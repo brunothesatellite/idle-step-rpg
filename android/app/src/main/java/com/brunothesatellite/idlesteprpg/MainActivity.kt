@@ -18,11 +18,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,12 +38,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.brunothesatellite.idlesteprpg.audio.SoundFx
 import com.brunothesatellite.idlesteprpg.notify.GameNotifications
 import com.brunothesatellite.idlesteprpg.ui.CampOverlay
+import com.brunothesatellite.idlesteprpg.ui.AppDialog
 import com.brunothesatellite.idlesteprpg.ui.ChestDialog
 import com.brunothesatellite.idlesteprpg.ui.ConsumablesOverlay
 import com.brunothesatellite.idlesteprpg.ui.CodexOverlay
@@ -48,7 +55,11 @@ import com.brunothesatellite.idlesteprpg.ui.DayBanner
 import com.brunothesatellite.idlesteprpg.ui.EndingOverlay
 import com.brunothesatellite.idlesteprpg.ui.endingPreviewState
 import com.brunothesatellite.idlesteprpg.ui.GarminScreen
+import com.brunothesatellite.idlesteprpg.ui.GoldButton
+import com.brunothesatellite.idlesteprpg.ui.GoldLight
 import com.brunothesatellite.idlesteprpg.ui.GuardianGateDialog
+import com.brunothesatellite.idlesteprpg.ui.HuntBanner
+import com.brunothesatellite.idlesteprpg.ui.HuntResultDialog
 import com.brunothesatellite.idlesteprpg.ui.ImportPreviewDialog
 import com.brunothesatellite.idlesteprpg.ui.Ink
 import com.brunothesatellite.idlesteprpg.ui.ItemDialog
@@ -57,6 +68,7 @@ import com.brunothesatellite.idlesteprpg.ui.JournalOverlay
 import com.brunothesatellite.idlesteprpg.ui.MarcheTheme
 import com.brunothesatellite.idlesteprpg.ui.OfflineOverlay
 import com.brunothesatellite.idlesteprpg.ui.OnboardingOverlay
+import com.brunothesatellite.idlesteprpg.ui.Parchment
 import com.brunothesatellite.idlesteprpg.ui.PostUpdateDialog
 import com.brunothesatellite.idlesteprpg.ui.ResumeOverlay
 import com.brunothesatellite.idlesteprpg.ui.Scene
@@ -113,6 +125,7 @@ private fun GameRoot(vm: GameViewModel) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var activeTab by rememberSaveable { mutableStateOf("stats") }
+    var huntAbandonConfirm by remember { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { }
@@ -176,13 +189,14 @@ private fun GameRoot(vm: GameViewModel) {
             state.offlineReport?.acknowledgedAt == 0L || state.special != null ||
             ui.pendingImport != null || !ui.onboardingDone || ui.specialOutcome != null ||
             ui.consumablesOpen || ui.availableUpdate != null || ui.postUpdateTag != null ||
-            ui.codexOpen
+            ui.codexOpen || state.mode == "hunt"
     ) {
         when {
             ui.resume != null -> Unit
             !ui.onboardingDone -> vm.completeOnboarding()
             ui.availableUpdate != null -> vm.dismissUpdate()
             ui.postUpdateTag != null -> vm.dismissPostUpdate()
+            state.mode == "hunt" -> huntAbandonConfirm = true
             ui.codexOpen -> vm.closeCodex()
             ui.pendingImport != null -> vm.cancelImport()
             ui.specialOutcome != null -> vm.dismissSpecialOutcome()
@@ -316,7 +330,11 @@ private fun GameRoot(vm: GameViewModel) {
                 GarminScreen(vm = vm, ui = ui, onClose = vm::closeSettings)
             }
             if (ui.codexOpen) {
-                CodexOverlay(state = state, onClose = vm::closeCodex)
+                CodexOverlay(
+                    state = state,
+                    onClose = vm::closeCodex,
+                    onHunt = { mob -> vm.startHunt(mob.id) }
+                )
             }
             if (ui.campOpen) {
                 CampOverlay(
@@ -483,6 +501,63 @@ private fun GameRoot(vm: GameViewModel) {
                     resume = resume,
                     reducedMotion = ui.reducedMotion,
                     onSkip = vm::skipResumeWait
+                )
+            }
+            if (state.mode == "hunt" && state.fight != null) {
+                HuntBanner(
+                    mobName = state.fight!!.enemyName,
+                    onAbandon = { huntAbandonConfirm = true },
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                )
+            }
+            if (huntAbandonConfirm) {
+                AppDialog(onDismissRequest = { huntAbandonConfirm = false }) {
+                    Column(
+                        Modifier.padding(20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            stringResource(R.string.codex_hunt_abandon_title),
+                            fontWeight = FontWeight.Bold,
+                            color = GoldLight
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            stringResource(R.string.codex_hunt_abandon_text),
+                            color = Parchment
+                        )
+                        Spacer(Modifier.height(14.dp))
+                        GoldButton(
+                            stringResource(R.string.codex_hunt_abandon_yes),
+                            Modifier.fillMaxWidth()
+                        ) {
+                            huntAbandonConfirm = false
+                            vm.abandonHunt()
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        GoldButton(
+                            stringResource(R.string.codex_hunt_abandon_no),
+                            Modifier.fillMaxWidth()
+                        ) { huntAbandonConfirm = false }
+                    }
+                }
+            }
+            state.huntResult?.let { result ->
+                HuntResultDialog(
+                    result = result,
+                    onContinue = vm::dismissHuntResult,
+                    onOpenCodex = {
+                        vm.dismissHuntResult()
+                        vm.openCodex()
+                    },
+                    onHeal = {
+                        vm.dismissHuntResult()
+                        vm.openConsumables()
+                    }
                 )
             }
         }

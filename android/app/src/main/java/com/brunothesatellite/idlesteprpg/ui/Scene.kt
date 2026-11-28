@@ -318,14 +318,14 @@ fun Scene(
     // compteur de retraites : une défaite incrémente `retreats`.
     var lastFight by remember { mutableStateOf<FightData?>(state.fight) }
     var lastRetreats by remember { mutableIntStateOf(state.retreats) }
-    LaunchedEffect(state.fight, state.retreats) {
+    LaunchedEffect(state.fight, state.retreats, state.lastFightWon) {
         val current = state.fight
         if (current != null) {
             lastFight = current
             lastRetreats = state.retreats
         } else {
             val dying = lastFight
-            val victory = state.retreats == lastRetreats
+            val victory = state.lastFightWon ?: (state.retreats == lastRetreats)
             if (dying != null && victory) {
                 delay(900)
                 if (state.fight == null) lastFight = null
@@ -334,7 +334,8 @@ fun Scene(
             }
         }
     }
-    val lingers = state.fight == null && lastFight != null && state.retreats == lastRetreats
+    val lingers = state.fight == null && lastFight != null &&
+        (state.lastFightWon ?: (state.retreats == lastRetreats))
     val displayedFight = state.fight ?: lastFight?.takeIf { lingers }?.let { dying ->
         // Le dernier état vu peut encore avoir ses PV pleins : la barre doit
         // être vide pendant l'affichage du cadavre.

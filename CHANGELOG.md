@@ -1,5 +1,15 @@
 # Journal des versions
 
+## v0.25.2-dev
+- **Chasse** : depuis le Codex, une créature encore inconnue d'un biome débloqué peut être **traquée** (`TRAQUER`). Combat réel hors progression : niveau recalé sur le palier courant, biome et tier d'origine, aucune élite.
+- **Risque réel** : les dégâts sont **conservés**. En cas de défaite, les PV descendent au seuil de défaite normal (60 %), sans jamais dépasser les PV d'entrée ; **aucun recul, aucune ténacité, aucune XP**. Abandon ou passage en arrière-plan : les blessures déjà subies restent.
+- **Récompense unique** : la victoire ajoute la créature au bestiaire (`firstSeen` source `chasse`) sans butin, XP, or ni progression de palier. La Chasse ne pollue ni la télémétrie ni les compteurs de farm.
+- **Tirage des monstres** : retour à un tirage **uniforme avec remise**, y compris en farm. Les gardiens restent inchangés. La Chasse devient le filet de sécurité pour les entrées manquantes, sans pity.
+- **Codex** : bouton `TRAQUER` sur les fiches inconnues, confirmation avec PV actuels, bandeau `CHASSE`, dialogue de résultat avec PV restants et retour au Codex. Le Codex reste complétable même après avoir quitté un biome.
+- **Absence** : une Chasse en cours est annulée avant la simulation d'absence ; les pas ne sont jamais bloqués.
+- **Manuel FR/EN** : section « Chasse » ajoutée.
+- **Tests** : **189 / 189** (6 nouveaux tests Chasse).
+
 ## v0.25.1
 - **Bestiaire / Codex** : le combat de **80 m** est désormais `hard` (le portail reste à 90 m). Les **34 monstres coriaces** des 8 biomes redeviennent accessibles et le Codex peut être complété. Un monstre homonyme d'un gardien déjà vaincu est compté comme découvert, et le tirage privilégie les monstres encore inconnus du biome.
 - **Analyse 0.25.1** : rapport de progression régénéré avec le tier `hard` à 80 m et les seuils de tier alignés sur le jeu (`easy` < 50 m, `mid` 50–79 m, `hard` ≥ 80 m).

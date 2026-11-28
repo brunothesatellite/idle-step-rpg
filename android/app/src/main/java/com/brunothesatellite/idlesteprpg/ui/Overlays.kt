@@ -89,6 +89,7 @@ import com.brunothesatellite.idlesteprpg.engine.CONSUMABLES
 import com.brunothesatellite.idlesteprpg.engine.ChestData
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
 import com.brunothesatellite.idlesteprpg.engine.GameState
+import com.brunothesatellite.idlesteprpg.engine.HuntResult
 import com.brunothesatellite.idlesteprpg.engine.ITEM_EFFECTS
 import com.brunothesatellite.idlesteprpg.engine.INVENTORY_CAP
 import com.brunothesatellite.idlesteprpg.engine.MAX_SHARDS
@@ -3121,6 +3122,146 @@ fun SpecialResultDialog(outcome: SpecialOutcome, onDismiss: () -> Unit) {
                 )
                 Spacer(Modifier.height(14.dp))
                 OverlayAction(stringResource(R.string.overlay_continue), Modifier.fillMaxWidth(), onDismiss, primary = true)
+            }
+        }
+    }
+}
+
+@Composable
+fun HuntBanner(mobName: String, onAbandon: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(Brush.horizontalGradient(listOf(Color(0xE6151020), Color(0xE6241930))))
+            .border(1.dp, Gold.copy(alpha = 0.55f), RoundedCornerShape(8.dp))
+            .padding(horizontal = 10.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.codex_hunt_banner, creatureNameRes(mobName)),
+                fontFamily = Press,
+                fontSize = 8.sp,
+                color = GoldLight
+            )
+            Text(
+                stringResource(R.string.codex_hunt_banner_note),
+                fontSize = 6.sp,
+                color = Muted
+            )
+        }
+        OverlayAction(
+            stringResource(R.string.codex_hunt_abandon),
+            onClick = onAbandon,
+            danger = true
+        )
+    }
+}
+
+@Composable
+fun HuntResultDialog(
+    result: HuntResult,
+    onContinue: () -> Unit,
+    onOpenCodex: () -> Unit,
+    onHeal: () -> Unit
+) {
+    val mob = allMobTemplates().firstOrNull { it.id == result.mobId }
+    val mobName = if (mob != null) creatureNameRes(mob.name) else result.mobName
+    val biome = biomeLabelRes(result.biomeKey)
+    val title = when (result.outcome) {
+        "won" -> stringResource(R.string.codex_hunt_won)
+        "lost" -> stringResource(R.string.codex_hunt_lost)
+        else -> stringResource(R.string.codex_hunt_abandoned)
+    }
+    val description = when (result.outcome) {
+        "won" -> stringResource(
+            R.string.codex_hunt_won_desc,
+            mobName,
+            biome,
+            result.found,
+            result.total
+        )
+        "lost" -> stringResource(R.string.codex_hunt_lost_desc)
+        else -> stringResource(R.string.codex_hunt_abandoned_desc)
+    }
+    AppDialog(
+        onDismissRequest = onContinue,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(Modifier.fillMaxWidth().padding(26.dp), contentAlignment = Alignment.Center) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Brush.verticalGradient(listOf(Color(0xFF251A31), Color(0xFF130E1C))))
+                    .border(
+                        1.dp,
+                        if (result.outcome == "won") Green.copy(alpha = 0.7f)
+                        else Blood.copy(alpha = 0.6f),
+                        RoundedCornerShape(12.dp)
+                    )
+                    .padding(18.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(title, fontFamily = Press, fontSize = 10.sp, color = GoldLight)
+                Spacer(Modifier.height(9.dp))
+                Text(
+                    description,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (result.outcome == "won") Green else Blood,
+                    textAlign = TextAlign.Center,
+                    lineHeight = 14.sp
+                )
+                if (result.outcome == "won" && result.found == result.total) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        stringResource(R.string.codex_hunt_biome_done, biome),
+                        fontSize = 7.sp,
+                        color = GoldLight,
+                        textAlign = TextAlign.Center
+                    )
+                }
+                if (result.outcome == "won" && result.allFound == result.allTotal) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        stringResource(R.string.codex_hunt_all_done, result.allTotal, result.allTotal),
+                        fontSize = 7.sp,
+                        color = Green,
+                        textAlign = TextAlign.Center
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    stringResource(R.string.codex_hunt_hp_left, result.hpPercent),
+                    fontSize = 8.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (result.hpPercent < 40) Ember else Green
+                )
+                Spacer(Modifier.height(14.dp))
+                if (result.outcome == "won") {
+                    OverlayAction(
+                        stringResource(R.string.codex_hunt_open_codex),
+                        Modifier.fillMaxWidth(),
+                        onOpenCodex
+                    )
+                    Spacer(Modifier.height(6.dp))
+                }
+                if (result.hpPercent < 40) {
+                    OverlayAction(
+                        stringResource(R.string.codex_hunt_heal),
+                        Modifier.fillMaxWidth(),
+                        onHeal,
+                        danger = false
+                    )
+                    Spacer(Modifier.height(6.dp))
+                }
+                OverlayAction(
+                    stringResource(R.string.codex_hunt_continue),
+                    Modifier.fillMaxWidth(),
+                    onContinue,
+                    primary = true
+                )
             }
         }
     }

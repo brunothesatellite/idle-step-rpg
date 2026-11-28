@@ -422,6 +422,7 @@ object GameEngine {
     )
 
     private fun recordCombat(state: GameState, f: FightData, win: Boolean) {
+        if (f.hunt) return
         if (f.elapsedMs <= 0.0) return
         val duration = f.elapsedMs.toLong().coerceAtLeast(1L)
         val s = if (f.heroAtStart.atk > 0) f.heroAtStart else reportStats(statsOf(state))
@@ -597,6 +598,9 @@ object GameEngine {
         dtMs: Double = 500.0,
         policy: OfflinePolicy = OfflinePolicy.Default
     ): AbsenceSim {
+        // Une Chasse ne se simule jamais hors ligne : on rend le sentier avant
+        // de calculer le budget de pas, en conservant les blessures déjà subies.
+        cancelHuntOnPause(state)
         val startBank = state.stepBank.toInt()
         val startGold = state.gold
         val startFloor = state.floor
@@ -779,7 +783,7 @@ object GameEngine {
         val s = statsOf(state)
         state.hp = state.hp.coerceIn(0.0, s.maxHp.toDouble())
 
-        val fighting = state.mode == "fight" || state.mode == "boss"
+        val fighting = state.mode == "fight" || state.mode == "boss" || state.mode == "hunt"
         val bonusRegen = (s.regen - 0.6).coerceAtLeast(0.0)
         val regen = (s.maxHp * 0.006 * (1.0 + 0.008 * state.ferveur) + bonusRegen) / 1000.0 *
             (if (fighting) 1.0 / 3.0 else 1.0)
@@ -791,7 +795,7 @@ object GameEngine {
 
         when (state.mode) {
             "walk" -> tickWalk(state, dtMs)
-            "fight", "boss" -> tickFight(state, dtMs)
+            "fight", "boss", "hunt" -> tickFight(state, dtMs)
             "chest" -> tickChest(state, dtMs)
             "farmWait" -> {
                 state.farmWaitMs -= dtMs
@@ -1349,7 +1353,7 @@ object GameEngine {
     }
 
     fun startFight(state: GameState, farm: Boolean = false) {
-        if (state.mode == "fight" || state.mode == "boss") return
+        if (state.mode == "fight" || state.mode == "boss" || state.mode == "hunt") return
         val f = if (farm) makeFarm(state) else makeMob(state)
         f.startHp = state.hp
         f.startFerveur = state.ferveur
@@ -1362,6 +1366,7 @@ object GameEngine {
         state.fight = f
         state.mode = if (farm) "fight" else "fight"
         state.farmWaitMs = 0.0
+        state.lastFightWon = null
         if (!farm) state.telemetry.normalFights++
     }
 
@@ -1378,10 +1383,127 @@ object GameEngine {
         state.fight = f
         state.pendingBoss = null
         state.mode = "boss"
+        state.lastFightWon = null
         state.telemetry.bossFights++
         state.telemetry.bossAttempts = state.telemetry.bossAttempts + (
             state.floor to ((state.telemetry.bossAttempts[state.floor] ?: 0) + 1)
             )
+    }
+
+    /**
+     * Une Chasse n'est possible que sur le sentier, pour un monstre ordinaire
+     * encore inconnu d'un biome déjà débloqué.
+     */
+    fun canHunt(state: GameState, mob: MobTemplate): Boolean {
+        if (state.mode != "walk" || state.fight != null || state.pendingBoss != null ||
+            state.special != null || state.hunt != null
+        ) return false
+        if (isMobDiscovered(state, mob.id)) return false
+        val loc = mobLocation(mob.name) ?: return false
+        return state.floor >= loc.fromFloor
+    }
+
+    fun startHunt(state: GameState, mobId: String): Boolean {
+        val mob = allMobTemplates().firstOrNull { it.id == mobId } ?: return false
+        if (!canHunt(state, mob)) return false
+        val loc = mobLocation(mob.name) ?: return false
+        val f = makeHunt(state, mob, loc)
+        f.startHp = state.hp
+        f.startFerveur = state.ferveur
+        f.tenacityStacks = state.tenacity.stacks
+        f.bossPity = state.bossPity
+        f.heroAtStart = reportStats(statsOf(state))
+        f.buffsAtStart = state.buffs
+            .filter { it.expiresAt > System.currentTimeMillis() }
+            .map { it.type }
+        state.fight = f
+        state.hunt = HuntState(
+            mobId = mob.id,
+            returnMode = state.mode,
+            biomeKey = loc.biomeKey,
+            tier = loc.tier
+        )
+        state.mode = "hunt"
+        state.farmWaitMs = 0.0
+        state.huntResult = null
+        state.lastFightWon = null
+        return true
+    }
+
+    /**
+     * Quitte la Chasse en gardant les dégâts déjà subis. Aucun recul, aucune
+     * ténacité, aucune XP : seule la position de marche est restaurée.
+     */
+    fun abandonHunt(state: GameState): Boolean {
+        val h = state.hunt ?: return false
+        if (state.mode != "hunt") return false
+        val f = state.fight
+        state.fight = null
+        state.hunt = null
+        state.mode = h.returnMode.ifBlank { "walk" }
+        state.lastFightWon = false
+        state.huntResult = f?.let { huntResult(state, it, h, "abandoned") }
+        state.journal = addJournal(state, "Chasse abandonnée · PV ${hpPercent(state)} %", "neutral")
+        return true
+    }
+
+    /** Annulation silencieuse (arrière-plan, absence) : les blessures restent. */
+    fun cancelHuntOnPause(state: GameState) {
+        val h = state.hunt ?: return
+        if (state.mode != "hunt") return
+        state.fight = null
+        state.hunt = null
+        state.mode = h.returnMode.ifBlank { "walk" }
+        state.huntResult = null
+        state.lastFightWon = false
+        state.journal = addJournal(state, "Chasse interrompue — les blessures restent", "neutral")
+    }
+
+    fun dismissHuntResult(state: GameState) {
+        state.huntResult = null
+    }
+
+    private fun hpPercent(state: GameState): Int =
+        ((state.hp / statsOf(state).maxHp) * 100.0).roundToInt().coerceIn(0, 100)
+
+    private fun huntResult(
+        state: GameState,
+        f: FightData,
+        h: HuntState?,
+        outcome: String
+    ): HuntResult {
+        val biomeKey = h?.biomeKey ?: biomeKeyFor(state.floor)
+        val pool = BIOME_POOLS[biomeKey]
+        val mobs = pool
+            ?.let { (it.easy + it.mid + it.hard).distinctBy { mob -> mob.name } }
+            ?: emptyList()
+        val all = allMobTemplates()
+        return HuntResult(
+            mobId = f.enemyId,
+            mobName = f.enemyName,
+            outcome = outcome,
+            hpPercent = hpPercent(state),
+            biomeKey = biomeKey,
+            found = mobs.count { isMobDiscovered(state, it.id) },
+            total = mobs.size,
+            allFound = all.count { isMobDiscovered(state, it.id) },
+            allTotal = all.size
+        )
+    }
+
+    private fun recordHuntKill(state: GameState, f: FightData, h: HuntState?) {
+        state.bestiary = state.bestiary + (f.enemyId to ((state.bestiary[f.enemyId] ?: 0) + 1))
+        if (state.firstSeen[f.enemyId] == null) {
+            state.firstSeen = state.firstSeen + (
+                f.enemyId to FirstSeen(
+                    biomeKey = h?.biomeKey ?: biomeKeyFor(state.floor),
+                    floor = state.floor,
+                    tier = f.tier,
+                    level = f.enemyLevel,
+                    source = "hunt"
+                )
+                )
+        }
     }
 
     /** Prépare le portail à 90 m : aperçu du gardien et choix du joueur. */
@@ -1510,7 +1632,7 @@ object GameEngine {
             "mid" -> biomePool.mid
             else -> biomePool.easy
         }
-        val t = pickMobFromPool(state, pool, rnd)
+        val t = pickMob(pool, rnd)
         val elite = rnd.nextDouble() < Balance.ELITE_CHANCE
         val rule = biomeRuleFor(state.floor)
         var level = state.floor + when {
@@ -1543,6 +1665,43 @@ object GameEngine {
             xp = xp,
             elite = elite,
             tier = tier
+        )
+    }
+
+    /**
+     * Combat de Chasse : la créature garde son tier et la règle de son biome
+     * d'origine, mais son niveau et ses stats sont recalés sur le palier courant.
+     * Aucun butin, aucune XP, pas d'élite.
+     */
+    private fun makeHunt(state: GameState, mob: MobTemplate, loc: MobLocation): FightData {
+        val tier = loc.tier
+        val gapMult = levelGapMultiplier(state)
+        val earlyHp = earlyThreatMultiplier(state.floor, Balance.Target.EARLY_HP_MAX)
+        val earlyAtk = earlyThreatMultiplier(state.floor, Balance.Target.EARLY_ATK_MAX)
+        val rule = biomeRuleFor(loc.fromFloor)
+        val offset = when (tier) {
+            "easy", "farm" -> -1
+            "mid" -> 0
+            else -> 1
+        }
+        val level = max(1, state.floor + offset)
+        val hpScale = mobHpScale(state.floor)
+        val atkScale = mobAtkScale(state.floor)
+        val hp = Balance.MOB_HP_BASE + Balance.MOB_HP_PER_LEVEL * (level - 1)
+        val atk = Balance.MOB_ATK_BASE + Balance.MOB_ATK_PER_LEVEL * (level - 1)
+        return FightData(
+            enemyName = mob.name,
+            enemyIcon = mob.icon,
+            enemyId = mob.id,
+            enemyLevel = level,
+            enemyHp = hp * hpScale * rule.enemyHpMult * gapMult * earlyHp,
+            enemyMaxHp = hp * hpScale * rule.enemyHpMult * gapMult * earlyHp,
+            enemyAtk = atk * atkScale * rule.enemyAtkMult * gapMult * earlyAtk,
+            enemyIntervalMs = (Balance.MOB_INTERVAL_MS * rule.enemyIntervalMult).roundToLong(),
+            gold = 0,
+            xp = 0,
+            tier = tier,
+            hunt = true
         )
     }
 
@@ -1697,7 +1856,7 @@ object GameEngine {
 
     private fun makeFarm(state: GameState): FightData {
         val easy = mobPoolFor(state.floor).easy
-        val t = pickMobFromPool(state, easy, rnd)
+        val t = pickMob(easy, rnd)
         val rule = biomeRuleFor(state.floor)
         val level = max(1, state.floor - Balance.FARM_LEVEL_OFFSET)
         val earlyHp = earlyThreatMultiplier(state.floor, Balance.Target.EARLY_HP_MAX)
@@ -1920,9 +2079,14 @@ object GameEngine {
                 return
             }
         }
-        if (!f.usedRation && !f.farm && state.hp < s.maxHp * Balance.Target.AUTO_RATION_THRESHOLD && state.rations > 0) {
+        if (!f.usedRation &&
+            !f.farm &&
+            state.hp < s.maxHp * Balance.Target.AUTO_RATION_THRESHOLD &&
+            state.rations > 0
+        ) {
             f.usedRation = true
             state.rations--
+
             val before = state.hp
             val heal = s.maxHp * Balance.Target.AUTO_RATION_HEAL
             state.hp = min(s.maxHp.toDouble(), state.hp + heal)
@@ -1932,6 +2096,22 @@ object GameEngine {
     }
 
     internal fun victory(state: GameState, f: FightData) {
+        if (f.hunt) {
+            val h = state.hunt
+            recordHuntKill(state, f, h)
+            state.fight = null
+            state.hunt = null
+            state.mode = (h?.returnMode ?: "walk").ifBlank { "walk" }
+            state.lastFightWon = true
+            state.huntResult = huntResult(state, f, h, "won")
+            state.journal = addJournal(
+                state,
+                "Chasse · ${f.enemyName} vaincu · PV ${hpPercent(state)} %",
+                "good"
+            )
+            return
+        }
+        state.lastFightWon = true
         recordCombat(state, f, win = true)
         val earned = goldGain(state, f.gold)
         state.gold += earned
@@ -2099,9 +2279,27 @@ object GameEngine {
     }
 
     private fun defeat(state: GameState, f: FightData) {
+        if (f.hunt) {
+            val h = state.hunt
+            val maxHp = statsOf(state).maxHp.toDouble()
+            state.hp = max(1.0, min(f.startHp, maxHp * Balance.DEFEAT_HP_RATIO))
+            state.fight = null
+            state.hunt = null
+            state.mode = (h?.returnMode ?: "walk").ifBlank { "walk" }
+            state.lastFightWon = false
+            state.huntResult = huntResult(state, f, h, "lost")
+            state.journal = addJournal(
+                state,
+                "Chasse · ${f.enemyName} vous a repoussé · PV ${hpPercent(state)} %",
+                "bad"
+            )
+            return
+        }
+        state.lastFightWon = false
         recordCombat(state, f, win = false)
         state.fight = null
         state.retreats++
+
         state.distance = max(0.0, floor((state.distance - 20.0) / 10.0) * 10.0)
         state.nextFight = (state.distance + 10).toInt()
         val retreatXp = if (f.xp > 0) {
@@ -2169,7 +2367,9 @@ object GameEngine {
     }
 
     fun stopForcing(state: GameState) {
-        if (state.mode == "chest") state.mode = "walk"
+        if (state.mode == "chest") {
+            state.mode = "walk"
+        }
     }
 
     private fun openChest(state: GameState, c: ChestData) {

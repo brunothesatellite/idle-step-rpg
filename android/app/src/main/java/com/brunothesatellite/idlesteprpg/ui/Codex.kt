@@ -50,6 +50,7 @@ import com.brunothesatellite.idlesteprpg.engine.BIOMES
 import com.brunothesatellite.idlesteprpg.engine.BIOME_POOLS
 import com.brunothesatellite.idlesteprpg.engine.BiomeRule
 import com.brunothesatellite.idlesteprpg.engine.BossTemplate
+import com.brunothesatellite.idlesteprpg.engine.GameEngine
 import com.brunothesatellite.idlesteprpg.engine.GameState
 import com.brunothesatellite.idlesteprpg.engine.ITEM_SETS
 import com.brunothesatellite.idlesteprpg.engine.MobTemplate
@@ -67,9 +68,11 @@ import com.brunothesatellite.idlesteprpg.engine.setBonusDescription
 import com.brunothesatellite.idlesteprpg.engine.setLabel
 import com.brunothesatellite.idlesteprpg.engine.isMobDiscovered
 import com.brunothesatellite.idlesteprpg.engine.mobKills
+import com.brunothesatellite.idlesteprpg.engine.mobLocation
 import com.brunothesatellite.idlesteprpg.engine.setSourceLabel
 import com.brunothesatellite.idlesteprpg.engine.slotLabel
 import com.brunothesatellite.idlesteprpg.engine.specialBossFloor
+import com.brunothesatellite.idlesteprpg.engine.statsOf
 import java.util.Locale
 import kotlin.math.min
 import kotlin.math.pow
@@ -78,7 +81,7 @@ import kotlin.math.roundToLong
 import kotlin.math.sqrt
 
 @Composable
-fun CodexOverlay(state: GameState, onClose: () -> Unit) {
+fun CodexOverlay(state: GameState, onClose: () -> Unit, onHunt: (MobTemplate) -> Unit = {}) {
     var tab by rememberSaveable { mutableStateOf("bestiary") }
     Column(
         Modifier
@@ -120,7 +123,7 @@ fun CodexOverlay(state: GameState, onClose: () -> Unit) {
             when (tab) {
                 "sets" -> SetsCodex(state)
                 "biomes" -> BiomesCodex(state)
-                else -> BestiaryCodex(state)
+                else -> BestiaryCodex(state, onHunt)
             }
             Spacer(Modifier.height(24.dp))
         }
@@ -156,7 +159,7 @@ private fun CodexTab(
 }
 
 @Composable
-private fun BestiaryCodex(state: GameState) {
+private fun BestiaryCodex(state: GameState, onHunt: (MobTemplate) -> Unit = {}) {
     var selectedMob by remember { mutableStateOf<MobTemplate?>(null) }
     var selectedBoss by remember { mutableStateOf<BossTemplate?>(null) }
     val mobs = allMobTemplates()
@@ -268,7 +271,7 @@ private fun BestiaryCodex(state: GameState) {
         Spacer(Modifier.height(7.dp))
     }
     selectedMob?.let { mob ->
-        MobDetailDialog(state, mob) { selectedMob = null }
+        MobDetailDialog(state, mob, onHunt) { selectedMob = null }
     }
     selectedBoss?.let { boss ->
         BossDetailDialog(state, boss) { selectedBoss = null }
@@ -353,7 +356,7 @@ private fun buildMobPreview(state: GameState, mob: MobTemplate): MobPreview {
     val biome = BIOMES.firstOrNull { it.key == key }
     val floor = seen?.floor ?: (if (key == biomeKeyFor(state.floor)) state.floor else (biome?.fromFloor ?: state.floor))
     val tier = seen?.tier ?: poolTier
-    val rule = biomeRuleFor(floor)
+    val rule = biomeRuleFor(biome?.fromFloor ?: floor)
     val level = seen?.level ?: (floor + when (tier) {
         "easy", "farm" -> -1
         "mid" -> 0
@@ -414,9 +417,18 @@ private fun MobStat(
 }
 
 @Composable
-private fun MobDetailDialog(state: GameState, mob: MobTemplate, onDismiss: () -> Unit) {
+private fun MobDetailDialog(
+    state: GameState,
+    mob: MobTemplate,
+    onHunt: (MobTemplate) -> Unit,
+    onDismiss: () -> Unit
+) {
     val kills = mobKills(state, mob.id)
     val known = kills > 0
+    val loc = mobLocation(mob.name)
+    val biomeUnlocked = loc != null && state.floor >= loc.fromFloor
+    val huntable = !known && GameEngine.canHunt(state, mob)
+    var confirmHunt by remember(mob.id) { mutableStateOf(false) }
     val preview = remember(mob.id, state.floor, kills) { buildMobPreview(state, mob) }
     AppDialog(
         onDismissRequest = onDismiss,
@@ -536,10 +548,16 @@ private fun MobDetailDialog(state: GameState, mob: MobTemplate, onDismiss: () ->
                     }
                     Spacer(Modifier.height(7.dp))
                     Text(
-                        if (state.firstSeen.containsKey(mob.id)) {
-                            stringResource(R.string.codex_stats_seen, preview.floor)
-                        } else {
-                            stringResource(R.string.codex_stats_base, preview.floor)
+                        when {
+                            state.firstSeen[mob.id]?.source == "hunt" ->
+                                stringResource(
+                                    R.string.codex_stats_hunt,
+                                    preview.floor,
+                                    preview.level
+                                )
+                            state.firstSeen.containsKey(mob.id) ->
+                                stringResource(R.string.codex_stats_seen, preview.floor)
+                            else -> stringResource(R.string.codex_stats_base, preview.floor)
                         },
                         fontSize = 5.6.sp,
                         color = Muted2,
@@ -548,7 +566,115 @@ private fun MobDetailDialog(state: GameState, mob: MobTemplate, onDismiss: () ->
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                GoldButton(if (known) stringResource(R.string.overlay_close) else stringResource(R.string.codex_understood), onClick = onDismiss)
+                if (huntable) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        GoldButton(
+                            stringResource(R.string.codex_hunt),
+                            Modifier.weight(1f)
+                        ) { confirmHunt = true }
+                        GoldButton(
+                            stringResource(R.string.codex_hunt_close),
+                            Modifier.weight(1f)
+                        ) { onDismiss() }
+                    }
+                } else {
+                    if (!known) {
+                        val reason = when {
+                            loc == null -> null
+                            !biomeUnlocked ->
+                                stringResource(R.string.codex_hunt_locked, loc.fromFloor)
+                            else -> stringResource(R.string.codex_hunt_unavailable)
+                        }
+                        if (reason != null) {
+                            Text(
+                                reason,
+                                fontSize = 6.5.sp,
+                                color = Muted,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(Modifier.height(6.dp))
+                        }
+                    }
+                    GoldButton(
+                        if (known) stringResource(R.string.overlay_close)
+                        else stringResource(R.string.codex_understood),
+                        onClick = onDismiss
+                    )
+                }
+            }
+        }
+    }
+    if (confirmHunt) {
+        HuntConfirmDialog(
+            state = state,
+            mob = mob,
+            onCancel = { confirmHunt = false },
+            onStart = {
+                confirmHunt = false
+                onHunt(mob)
+            }
+        )
+    }
+}
+
+@Composable
+private fun HuntConfirmDialog(
+    state: GameState,
+    mob: MobTemplate,
+    onCancel: () -> Unit,
+    onStart: () -> Unit
+) {
+    val maxHp = statsOf(state).maxHp.toDouble()
+    val hpPercent = if (maxHp <= 0.0) 0 else ((state.hp / maxHp) * 100.0).roundToInt()
+    AppDialog(
+        onDismissRequest = onCancel,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Brush.verticalGradient(listOf(Color(0xFF251A31), Color(0xFF130E1C))))
+                    .border(1.dp, Gold.copy(alpha = 0.7f), RoundedCornerShape(12.dp))
+                    .padding(18.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    stringResource(R.string.codex_hunt_title, creatureNameRes(mob.name)),
+                    fontFamily = Press,
+                    fontSize = 10.sp,
+                    color = GoldLight,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    stringResource(R.string.codex_hunt_warning),
+                    fontSize = 7.5.sp,
+                    color = Parchment,
+                    textAlign = TextAlign.Center,
+                    lineHeight = 11.sp
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    stringResource(R.string.codex_hunt_hp, hpPercent),
+                    fontSize = 8.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (hpPercent < 40) Ember else Green
+                )
+                Spacer(Modifier.height(14.dp))
+                GoldButton(
+                    stringResource(R.string.codex_hunt_start),
+                    Modifier.fillMaxWidth()
+                ) { onStart() }
+                Spacer(Modifier.height(6.dp))
+                GoldButton(
+                    stringResource(R.string.codex_hunt_cancel),
+                    Modifier.fillMaxWidth()
+                ) { onCancel() }
             }
         }
     }

@@ -336,6 +336,8 @@ data class FightData(
     var isBoss: Boolean = false,
     var elite: Boolean = false,
     var farm: Boolean = false,
+    /** Combat de Chasse : bestiaire uniquement, sans butin, XP ni progression. */
+    var hunt: Boolean = false,
     var heroTimerMs: Double = 380.0,
     var enemyTimerMs: Double = 900.0,
     var elapsedMs: Double = 0.0,
@@ -378,7 +380,32 @@ data class FirstSeen(
     val biomeKey: String,
     val floor: Int,
     val tier: String,
-    val level: Int
+    val level: Int,
+    /** Origine de la rencontre : `wild` (sentier) ou `hunt` (Chasse). */
+    val source: String = "wild"
+)
+
+/** Chasse en cours : le combat se déroule hors progression, sans butin. */
+@Serializable
+data class HuntState(
+    val mobId: String,
+    val returnMode: String = "walk",
+    val biomeKey: String = "",
+    val tier: String = "easy"
+)
+
+/** Résultat transitoire d'une Chasse, affiché dans un dialogue dédié. */
+data class HuntResult(
+    val mobId: String,
+    val mobName: String,
+    /** won, lost ou abandoned. */
+    val outcome: String,
+    val hpPercent: Int,
+    val biomeKey: String,
+    val found: Int,
+    val total: Int,
+    val allFound: Int,
+    val allTotal: Int
 )
 
 @Serializable
@@ -632,6 +659,8 @@ data class GameState(
     var chestQueue: List<ChestData> = emptyList(),
     var stash: List<Item> = emptyList(),
     var special: SpecialData? = null,
+    /** Chasse en cours, ou null sur le sentier. */
+    var hunt: HuntState? = null,
     var freeRestDay: String = "",
     var freeRestUses: Int = 0,
     var lastStepAt: Long = 0L,
@@ -671,7 +700,14 @@ data class GameState(
     /** Compteur monotone des coups, même après nettoyage de la liste (non sérialisé). */
     @Transient var hitSeq: Long = 0L,
     /** Derniers coups portés, pour l'affichage (non sérialisé). */
-    @Transient var recentHits: List<HitEvent> = emptyList()
+    @Transient var recentHits: List<HitEvent> = emptyList(),
+    /** Résultat de Chasse à afficher une fois (non sérialisé). */
+    @Transient var huntResult: HuntResult? = null,
+    /**
+     * Vainqueur du dernier combat, pour distinguer une victoire d'une défaite
+     * dans la scène sans dépendre du compteur de replis (non sérialisé).
+     */
+    @Transient var lastFightWon: Boolean? = null
 )
 
 data class Stats(
@@ -1116,14 +1152,9 @@ fun isMobDiscovered(state: GameState, mobId: String): Boolean =
 fun mobKills(state: GameState, mobId: String): Int =
     max(state.bestiary[mobId] ?: 0, state.bossKills[mobId] ?: 0)
 
-/**
- * Priorité aux monstres encore inconnus dans le pool, pour que le Codex reste
- * complétable sans dépendre d'une longue série de tirages.
- */
-internal fun pickMobFromPool(state: GameState, pool: List<MobTemplate>, rnd: Random): MobTemplate {
-    val unseen = pool.filter { (state.bestiary[it.id] ?: 0) == 0 }
-    return (if (unseen.isNotEmpty()) unseen else pool).random(rnd)
-}
+/** Tirage uniforme d'un monstre dans un pool, avec remise. */
+internal fun pickMob(pool: List<MobTemplate>, rnd: Random): MobTemplate =
+    pool[rnd.nextInt(pool.size)]
 
 /** Biome et pool d'un monstre, ou null s'il n'existe plus dans les pools actuels. */
 data class MobLocation(val biomeKey: String, val tier: String, val fromFloor: Int)

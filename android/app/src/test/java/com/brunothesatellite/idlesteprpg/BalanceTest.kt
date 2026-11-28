@@ -14,7 +14,7 @@ import com.brunothesatellite.idlesteprpg.engine.biomeKeyFor
 import com.brunothesatellite.idlesteprpg.engine.biomeRuleFor
 import com.brunothesatellite.idlesteprpg.engine.isMobDiscovered
 import com.brunothesatellite.idlesteprpg.engine.mobKills
-import com.brunothesatellite.idlesteprpg.engine.pickMobFromPool
+import com.brunothesatellite.idlesteprpg.engine.pickMob
 import com.brunothesatellite.idlesteprpg.engine.endgameEnemyMult
 import com.brunothesatellite.idlesteprpg.engine.isMaxLevel
 import com.brunothesatellite.idlesteprpg.engine.lootFloorScale
@@ -301,15 +301,12 @@ class BalanceTest {
     }
 
     @Test
-    fun unseenMobsArePickedBeforeRepeats() {
+    fun mobDrawAllowsRepeatsAndHasNoPriority() {
         val pool = BIOME_POOLS.getValue("crypts").hard
-        val last = pool.last()
-        val state = GameState().copy(
-            bestiary = pool.dropLast(1).associate { it.id to 1 }
-        )
-        repeat(20) { seed ->
-            assertEquals(last.id, pickMobFromPool(state, pool, Random(seed)).id)
-        }
+        val rnd = Random(7)
+        val ids = (0 until 200).map { pickMob(pool, rnd).id }
+        assertEquals(pool.map { it.id }.toSet(), ids.toSet())
+        assertTrue(ids.size > ids.toSet().size)
     }
 
     @Test

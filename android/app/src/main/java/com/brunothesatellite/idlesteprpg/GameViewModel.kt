@@ -436,6 +436,9 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         visible = false
         container.ambientMusic.onPause()
         viewModelScope.launch {
+            // Une Chasse ne survit pas à l'arrière-plan : on rend le sentier en
+            // conservant les blessures déjà subies.
+            container.gameRepository.mutate { GameEngine.cancelHuntOnPause(it) }
             container.gameRepository.markActive()
             container.gameRepository.refreshWidget()
         }
@@ -617,6 +620,27 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     fun openCodex() { _ui.update { it.copy(codexOpen = true) } }
 
     fun closeCodex() { _ui.update { it.copy(codexOpen = false) } }
+
+    /** Lance une Chasse depuis le Codex et referme l'overlay si elle démarre. */
+    fun startHunt(mobId: String) {
+        viewModelScope.launch {
+            var started = false
+            container.gameRepository.mutate { started = GameEngine.startHunt(it, mobId) }
+            if (started) _ui.update { it.copy(codexOpen = false) }
+        }
+    }
+
+    fun abandonHunt() {
+        viewModelScope.launch {
+            container.gameRepository.mutate { GameEngine.abandonHunt(it) }
+        }
+    }
+
+    fun dismissHuntResult() {
+        viewModelScope.launch {
+            container.gameRepository.mutate { GameEngine.dismissHuntResult(it) }
+        }
+    }
 
     fun dismissEnding() {
         viewModelScope.launch {
