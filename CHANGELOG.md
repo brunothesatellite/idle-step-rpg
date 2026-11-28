@@ -1,6 +1,6 @@
 # Journal des versions
 
-## v0.25.2-dev
+## v0.25.2
 - **Chasse** : depuis le Codex, une créature encore inconnue d'un biome débloqué peut être **traquée** (`TRAQUER`). Combat réel hors progression : niveau recalé sur le palier courant, biome et tier d'origine, aucune élite.
 - **Risque réel** : les dégâts sont **conservés**. En cas de défaite, les PV descendent au seuil de défaite normal (60 %), sans jamais dépasser les PV d'entrée ; **aucun recul, aucune ténacité, aucune XP**. Abandon ou passage en arrière-plan : les blessures déjà subies restent.
 - **Récompense unique** : la victoire ajoute la créature au bestiaire (`firstSeen` source `chasse`) sans butin, XP, or ni progression de palier. La Chasse ne pollue ni la télémétrie ni les compteurs de farm.

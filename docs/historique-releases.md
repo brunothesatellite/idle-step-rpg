@@ -1,9 +1,78 @@
 # Historique des releases GitHub
 
 > Archive créée le 26/11/2026 avant le ménage des releases GitHub, mise à jour le 28/11/2026.
-> Les releases **v0.25.1** (dernière) et **v0.25.0** (précédente) restent en ligne.
+> Les releases **v0.25.2** (dernière) et **v0.25.1** (précédente) restent en ligne.
 > Les **tags Git** de toutes les versions sont conservés : le code reste accessible.
 > Les binaires des releases ci-dessous ne sont plus disponibles sur GitHub.
+
+## v0.25.0 – 2026-11-26
+
+**Titre :** DungeonStep - La Marche des Ames v0.25.0
+**Assets :** `La-Marche-des-Ames-v0.25.0.aab` (31.9 Mo, 1 téléchargement(s)), `La-Marche-des-Ames-v0.25.0.apk` (51.8 Mo, 2 téléchargement(s)), `onboarding-fr.jpg` (183 Ko, 25 téléchargement(s)), `onboarding-en.jpg` (178 Ko, 24 téléchargement(s))
+
+# DungeonStep ÔÇö La Marche des ├émes v0.25.0
+
+> Lot 2 : gardien final m├®morable, ├®conomie de camp, auto-optimisation d├®sactiv├®e par d├®faut, onboarding et manuel mis ├á jour.
+
+## Gardien final
+
+- **Palier 100** : LÔÇÖ├éme Premi├¿re adapte ses PV au DPS du h├®ros pour viser **20ÔÇô30 s** de combat. Le multiplicateur reste born├® (0,75ÔÇô3,5) pour ├®viter les combats triviaux ou infaisables.
+- **Trois phases** : 100ÔÇô66 %, 66ÔÇô33 %, 33ÔÇô0 %. LÔÇÖATQ augmente de **+8 %** puis **+12 %**, et la capacit├® sÔÇÖacc├®l├¿re (6,5 s puis 5,8 s).
+- **RUPTURE DU TR├öNE** : 230 % de lÔÇÖATQ, ÔêÆ20 ferveur et 3 % de PV rendus.
+- Les multiplicateurs finaux sont maintenant **r├®ellement appliqu├®s** : ils ├®taient auparavant annul├®s par la courbe cible au palier 100.
+- Test r├®el sur Pixel 7a : **30,4 s**, phase 2 atteinte, victoire, ├®cran ┬½ Le Tr├┤ne est bris├® ┬╗.
+
+## ├ëconomie et camp
+
+- **Auto-optimisation d├®sactiv├®e par d├®faut** : elle reste disponible dans **R├®glages ÔåÆ Inventaire**, avec les coffres et soins automatiques.
+- **Relance du modificateur** au portail : une fois par gardien, co├╗t `200 + 30 ├ù palier` or.
+- **Marchand de camp** : potions de soin, ├®corce de fer, potion de force, ├®lixir du veilleur ; prix index├® sur le palier.
+- **Respec du camp** : rembourse **70 %** de lÔÇÖor investi et remet Lame, Souffle et Pas vifs ├á z├®ro.
+- **Camp** : le marchand est repli├® par d├®faut et la carte est plafonn├®e en hauteur ; la tente et le feu restent visibles.
+
+## Onboarding et manuel
+
+- La page 1 de lÔÇÖonboarding pr├®cise que le h├®ros avance seul, mais que **les grandes d├®cisions restent au joueur** : ├®quiper, forger, camper, oser le gardien.
+- LÔÇÖauto-optimisation est pr├®sent├®e comme une **option**, pas une obligation : ┬½ Pas besoin dÔÇÖoptimiser chaque d├®tail ÔÇö et si vous pr├®f├®rez, lÔÇÖauto-optimisation peut prendre le relais dans les r├®glages. ┬╗
+- Le manuel **FR/EN** reprend la m├¬me nuance dans ┬½ D├®couvrir le jeu ┬╗, avec une capture de la page 1.
+- **Langue de secours** : lÔÇÖanglais devient la langue par d├®faut des ressources (`values/`) ; le fran├ºais passe dans `values-fr/`. Appareil **FR ÔåÆ FR**, **EN ÔåÆ EN**, **toute autre langue ÔåÆ EN**. Le manuel et les formats de date/nombre suivent la m├¬me r├¿gle.
+
+## Donn├®es et compatibilit├®
+
+- **T├®l├®m├®trie v5** : phase finale, or investi dans le camp, nouveaux compteurs.
+- **Sauvegarde v9** : migration automatique ; les sauvegardes v8 restent lisibles.
+- **179 tests** unitaires, lint Android OK, CI verte.
+
+## Simulation
+
+- Analyse compl├¿te **5 profils ├ù 3 rythmes ├ù 5 graines**, paliers 1 ÔåÆ 101.
+- Le **passif minimal** (auto-optimisation off) ne termine pas : mur aux paliers 31ÔÇô34.
+- Le **passif optimis├®** termine 5/5, mais son gardien final monte ├á **35 s** ├á 8 000/15 000 pas/j.
+- Les sinks ├®conomiques sont **mod├®lis├®s mais marginaux** : 0ÔÇô2 relances, 0 potion achet├®e, 1 respec par run.
+- Rapport complet : [`docs/analyse-progression-025.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/main/docs/analyse-progression-025.md).
+
+## Installation
+
+- **APK** : `La-Marche-des-Ames-v0.25.0.apk` (Android 14+).
+- **AAB** : `La-Marche-des-Ames-v0.25.0.aab` pour la distribution Play.
+- **SHA-256 APK** : `3eaf3fb6030e9cd7cb411d0c6132b96b7c4d3c682e3ca0c2f47a39c4f5de6b2b`
+- Les mises ├á jour install├®es avec la m├¬me signature **conservent les donn├®es**.
+- Application sideload├®e, sans publicit├®, sans achat int├®gr├®, sans serveur ├®diteur.
+- Manuel en ligne : [FR](https://brunothesatellite.github.io/idle-step-rpg/manuel/) ┬À [EN](https://brunothesatellite.github.io/idle-step-rpg/manuel/en/)
+
+## Points connus
+
+- Le **passif minimal** reste non finissable sans intervention ; un signal dÔÇÖaide au premier mur est pr├®vu.
+- Le gardien final du **passif optimis├®** d├®passe la cible ├á haut rythme ; un plancher de PV final ├á **0,55** est ├á lÔÇÖ├®tude.
+- Les sinks dÔÇÖor (relance, marchand, respec) ne p├¿sent pas encore assez dans lÔÇÖ├®conomie simul├®e ; prochain chantier.
+
+## English summary
+
+v0.25.0 adds a memorable final guardian with adaptive HP and three phases (20ÔÇô30 s target), the camp economy (guardian modifier reroll, camp merchant, 70% camp respec), and disables auto-optimization by default. The onboarding and FR/EN manual now state that the hero walks alone but the big decisions remain the playerÔÇÖs; auto-optimization is an option, not an obligation. Includes telemetry v5, save v9, 179 unit tests and a green CI. Signed APK and Play AAB attached. SHA-256 APK: 3eaf3fb6030e9cd7cb411d0c6132b96b7c4d3c682e3ca0c2f47a39c4f5de6b2b.
+
+---
+
+Journal complet : [`CHANGELOG.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/main/CHANGELOG.md).
 
 ## v0.22.1 – 2026-11-25
 
