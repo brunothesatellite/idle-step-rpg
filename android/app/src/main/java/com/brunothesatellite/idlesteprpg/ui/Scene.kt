@@ -81,6 +81,7 @@ import com.brunothesatellite.idlesteprpg.R
 import com.brunothesatellite.idlesteprpg.audio.SoundFx
 import com.brunothesatellite.idlesteprpg.engine.Buff
 import com.brunothesatellite.idlesteprpg.engine.FLOOR_METERS
+import com.brunothesatellite.idlesteprpg.engine.GATE_METERS
 import com.brunothesatellite.idlesteprpg.engine.FightData
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
 import com.brunothesatellite.idlesteprpg.engine.GameState
@@ -361,7 +362,10 @@ fun Scene(
         val sceneWidth = maxWidth
         val sceneHeight = maxHeight
 
-        SceneBackground(state, density.density, animateDecor)
+        val corridorScroll = if (reducedMotion) 0f else {
+            ((state.floor - 1).coerceAtLeast(0) * GATE_METERS + state.distance).toFloat()
+        }
+        SceneBackground(state, density.density, animateDecor, corridorScroll)
 
         if (state.fight == null && state.distance >= 85) {
             GateView(
@@ -592,7 +596,8 @@ internal fun DrawScope.drawCorridor(
     statues: List<ImageBitmap?>,
     props: List<ImageBitmap?>,
     fireCloud: ImageBitmap?,
-    withFireClouds: Boolean
+    withFireClouds: Boolean,
+    scrollMeters: Float = 0f
 ) {
     val w = size.width
     val h = size.height
@@ -608,6 +613,15 @@ internal fun DrawScope.drawCorridor(
     val archInset = h * 0.012f
     val archStroke = (h * 0.009f).coerceAtLeast(1f)
 
+    // Parallaxe : la distance parcourue est convertie en pixels, puis chaque
+    // couche avance à sa propre vitesse. Le sol sert de référence (1,0×).
+    val scrollPx = scrollMeters * 8.dp.toPx()
+    fun wrap(value: Float, period: Float): Float {
+        if (period <= 0f) return 0f
+        val mod = value % period
+        return if (mod < 0f) mod + period else mod
+    }
+
     // Fond atmosphérique
     drawRect(
         Brush.verticalGradient(
@@ -617,13 +631,16 @@ internal fun DrawScope.drawCorridor(
 
     // Mur : simple toile de fond très estompée
     if (walls.isNotEmpty()) {
+        val wallTravel = scrollPx * 0.12f
+        val wallShift = wrap(wallTravel, tile)
+        val wallCell = (wallTravel / tile).toInt()
         var row = 0
         var y = 0f
         while (y < groundTop) {
             var col = 0
-            var x = 0f
+            var x = -wallShift
             while (x < w) {
-                val wall = walls[(row + col) % walls.size]
+                val wall = walls[(row + wallCell + col) % walls.size]
                 if (wall != null) {
                     drawImage(
                         image = wall,
@@ -650,63 +667,73 @@ internal fun DrawScope.drawCorridor(
         )
     )
 
-    // Arches et statues
-    val archXs = listOf(w * 0.20f, w * 0.50f, w * 0.80f)
+    // Arches et statues (couche intermédiaire)
+    val archShift = wrap(scrollPx * 0.35f, w)
+    val archBases = listOf(0.20f, 0.50f, 0.80f)
     val statueSize = h * 0.177f
-    var statueIndex = 0
-    archXs.forEach { cx ->
-        val left = cx - archWidth / 2f
-        drawRoundRect(
-            color = Color(0xFF0D0917),
-            topLeft = Offset(left, archTop),
-            size = Size(archWidth, archHeight),
-            cornerRadius = archRadius
-        )
-        drawRoundRect(
-            color = Color(0xFF2D223B),
-            topLeft = Offset(left, archTop),
-            size = Size(archWidth, archHeight),
-            cornerRadius = archRadius,
-            style = Stroke(width = archStroke)
-        )
-        drawRoundRect(
-            color = Color(0x332D223B),
-            topLeft = Offset(left + archInset, archTop + archInset),
-            size = Size(archWidth - archInset * 2f, archHeight - archInset * 2f),
-            cornerRadius = archRadius
-        )
-        val statue = if (statues.isNotEmpty()) statues[statueIndex % statues.size] else null
-        if (statue != null) {
-            drawImage(
-                image = statue,
-                dstOffset = IntOffset(
-                    (cx - statueSize / 2f).roundToInt(),
-                    (groundTop - statueSize / 2f).roundToInt()
-                ),
-                dstSize = IntSize(statueSize.roundToInt(), statueSize.roundToInt()),
-                alpha = 0.55f,
-                filterQuality = FilterQuality.None
+    archBases.forEachIndexed { index, fraction ->
+        val baseX = w * fraction - archShift
+        for (copy in -1..1) {
+            val cx = baseX + copy * w
+            if (cx < -archWidth || cx > w + archWidth) continue
+            val left = cx - archWidth / 2f
+            drawRoundRect(
+                color = Color(0xFF0D0917),
+                topLeft = Offset(left, archTop),
+                size = Size(archWidth, archHeight),
+                cornerRadius = archRadius
             )
+            drawRoundRect(
+                color = Color(0xFF2D223B),
+                topLeft = Offset(left, archTop),
+                size = Size(archWidth, archHeight),
+                cornerRadius = archRadius,
+                style = Stroke(width = archStroke)
+            )
+            drawRoundRect(
+                color = Color(0x332D223B),
+                topLeft = Offset(left + archInset, archTop + archInset),
+                size = Size(archWidth - archInset * 2f, archHeight - archInset * 2f),
+                cornerRadius = archRadius
+            )
+            val statue = if (statues.isNotEmpty()) statues[index % statues.size] else null
+            if (statue != null) {
+                drawImage(
+                    image = statue,
+                    dstOffset = IntOffset(
+                        (cx - statueSize / 2f).roundToInt(),
+                        (groundTop - statueSize / 2f).roundToInt()
+                    ),
+                    dstSize = IntSize(statueSize.roundToInt(), statueSize.roundToInt()),
+                    alpha = 0.55f,
+                    filterQuality = FilterQuality.None
+                )
+            }
         }
-        statueIndex++
     }
 
-    // Props posés sur la ligne de sol
+    // Props posés sur la ligne de sol (couche rapide)
     if (props.isNotEmpty()) {
         val positions = listOf(0.08f, 0.92f, 0.66f)
         val propSize = h * 0.159f
+        val propShift = wrap(scrollPx, w)
         props.forEachIndexed { index, prop ->
             if (prop != null && index < positions.size) {
-                drawImage(
-                    image = prop,
-                    dstOffset = IntOffset(
-                        (w * positions[index] - propSize / 2f).roundToInt(),
-                        (groundTop - propSize * 0.9f).roundToInt()
-                    ),
-                    dstSize = IntSize(propSize.roundToInt(), propSize.roundToInt()),
-                    alpha = 0.46f,
-                    filterQuality = FilterQuality.None
-                )
+                val baseX = w * positions[index] - propShift
+                for (copy in -1..1) {
+                    val cx = baseX + copy * w
+                    if (cx < -propSize || cx > w + propSize) continue
+                    drawImage(
+                        image = prop,
+                        dstOffset = IntOffset(
+                            (cx - propSize / 2f).roundToInt(),
+                            (groundTop - propSize * 0.9f).roundToInt()
+                        ),
+                        dstSize = IntSize(propSize.roundToInt(), propSize.roundToInt()),
+                        alpha = 0.46f,
+                        filterQuality = FilterQuality.None
+                    )
+                }
             }
         }
     }
@@ -714,70 +741,87 @@ internal fun DrawScope.drawCorridor(
     // Nuages de feu (cavernes de cendre)
     if (withFireClouds && fireCloud != null) {
         val cloudSize = h * 0.171f
+        val cloudShift = wrap(scrollPx * 0.5f, w)
         listOf(0.24f, 0.76f).forEach { fraction ->
-            drawImage(
-                image = fireCloud,
-                dstOffset = IntOffset(
-                    (w * fraction - cloudSize / 2f).roundToInt(),
-                    (groundTop - cloudSize * 0.75f).roundToInt()
-                ),
-                dstSize = IntSize(cloudSize.roundToInt(), cloudSize.roundToInt()),
-                alpha = 0.24f,
-                filterQuality = FilterQuality.None
+            val baseX = w * fraction - cloudShift
+            for (copy in -1..1) {
+                val cx = baseX + copy * w
+                if (cx < -cloudSize || cx > w + cloudSize) continue
+                drawImage(
+                    image = fireCloud,
+                    dstOffset = IntOffset(
+                        (cx - cloudSize / 2f).roundToInt(),
+                        (groundTop - cloudSize * 0.75f).roundToInt()
+                    ),
+                    dstSize = IntSize(cloudSize.roundToInt(), cloudSize.roundToInt()),
+                    alpha = 0.24f,
+                    filterQuality = FilterQuality.None
+                )
+            }
+        }
+    }
+
+    // Bannières suspendues (couche intermédiaire)
+    val bannerWidth = w * 0.067f
+    val bannerHeight = h * 0.25f
+    val bannerShift = wrap(scrollPx * 0.35f, w)
+    listOf(0.31f, 0.62f).forEach { fraction ->
+        val baseX = w * fraction - bannerShift
+        for (copy in -1..1) {
+            val cx = baseX + copy * w
+            if (cx < -bannerWidth || cx > w + bannerWidth) continue
+            drawRoundRect(
+                color = Color(0xFF4A1D26),
+                topLeft = Offset(cx - bannerWidth / 2f, 0f),
+                size = Size(bannerWidth, bannerHeight),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx(), 2.dp.toPx())
+            )
+            drawRect(
+                color = Color(0x88C4984E),
+                topLeft = Offset(cx - bannerWidth / 2f, bannerHeight * 0.38f),
+                size = Size(bannerWidth, (h * 0.0046f).coerceAtLeast(1f))
             )
         }
     }
 
-    // Bannières suspendues
-    val bannerWidth = w * 0.067f
-    val bannerHeight = h * 0.25f
-    listOf(0.31f, 0.62f).forEach { fraction ->
-        drawRoundRect(
-            color = Color(0xFF4A1D26),
-            topLeft = Offset(w * fraction - bannerWidth / 2f, 0f),
-            size = Size(bannerWidth, bannerHeight),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx(), 2.dp.toPx())
-        )
-        drawRect(
-            color = Color(0x88C4984E),
-            topLeft = Offset(w * fraction - bannerWidth / 2f, bannerHeight * 0.38f),
-            size = Size(bannerWidth, (h * 0.0046f).coerceAtLeast(1f))
-        )
-    }
-
-    // Torches
+    // Torches (attachées aux arches)
     val glow = h * 0.220f
     val flame = h * 0.030f
+    val torchShift = wrap(scrollPx * 0.35f, w)
     listOf(0.20f, 0.50f, 0.80f).forEach { fraction ->
-        val cx = w * fraction
-        val cy = h * 0.32f
-        drawCircle(
-            brush = Brush.radialGradient(
-                listOf(
-                    palette.torch.copy(alpha = 0.33f),
-                    palette.torch.copy(alpha = 0.07f),
-                    Color.Transparent
+        val baseX = w * fraction - torchShift
+        for (copy in -1..1) {
+            val cx = baseX + copy * w
+            if (cx < -glow || cx > w + glow) continue
+            val cy = h * 0.32f
+            drawCircle(
+                brush = Brush.radialGradient(
+                    listOf(
+                        palette.torch.copy(alpha = 0.33f),
+                        palette.torch.copy(alpha = 0.07f),
+                        Color.Transparent
+                    ),
+                    center = Offset(cx, cy),
+                    radius = glow
                 ),
-                center = Offset(cx, cy),
-                radius = glow
-            ),
-            radius = glow,
-            center = Offset(cx, cy)
-        )
-        val flamePath = Path().apply {
-            moveTo(cx, cy - flame)
-            quadraticBezierTo(cx + flame * 0.78f, cy - flame * 0.11f, cx + flame * 0.22f, cy + flame * 0.89f)
-            quadraticBezierTo(cx, cy + flame * 1.11f, cx - flame * 0.44f, cy + flame * 0.67f)
-            quadraticBezierTo(cx - flame * 0.78f, cy - flame * 0.11f, cx, cy - flame)
-            close()
+                radius = glow,
+                center = Offset(cx, cy)
+            )
+            val flamePath = Path().apply {
+                moveTo(cx, cy - flame)
+                quadraticBezierTo(cx + flame * 0.78f, cy - flame * 0.11f, cx + flame * 0.22f, cy + flame * 0.89f)
+                quadraticBezierTo(cx, cy + flame * 1.11f, cx - flame * 0.44f, cy + flame * 0.67f)
+                quadraticBezierTo(cx - flame * 0.78f, cy - flame * 0.11f, cx, cy - flame)
+                close()
+            }
+            drawPath(flamePath, Brush.verticalGradient(listOf(palette.torchLight, palette.torch, palette.torchDeep)))
+            drawRoundRect(
+                color = Color(0xFF3A2414),
+                topLeft = Offset(cx - w * 0.008f, cy + flame),
+                size = Size(w * 0.017f, h * 0.049f),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(1.dp.toPx())
+            )
         }
-        drawPath(flamePath, Brush.verticalGradient(listOf(palette.torchLight, palette.torch, palette.torchDeep)))
-        drawRoundRect(
-            color = Color(0xFF3A2414),
-            topLeft = Offset(cx - w * 0.008f, cy + flame),
-            size = Size(w * 0.017f, h * 0.049f),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(1.dp.toPx())
-        )
     }
 
     // Sol
@@ -788,13 +832,15 @@ internal fun DrawScope.drawCorridor(
     )
     if (floors.isNotEmpty()) {
         val floorTile = h * 0.165f
+        val floorShift = wrap(scrollPx, floorTile)
+        val floorCell = (scrollPx / floorTile).toInt()
         var row = 0
         var y = groundTop
         while (y < h) {
             var col = 0
-            var x = 0f
+            var x = -floorShift
             while (x < w) {
-                val floor = floors[(row + col) % floors.size]
+                val floor = floors[(row + floorCell + col) % floors.size]
                 if (floor != null) {
                     drawImage(
                         image = floor,
@@ -826,7 +872,12 @@ internal fun DrawScope.drawCorridor(
 }
 
 @Composable
-private fun SceneBackground(state: GameState, density: Float, animate: Boolean) {
+private fun SceneBackground(
+    state: GameState,
+    density: Float,
+    animate: Boolean,
+    scrollMeters: Float
+) {
     val biomeKey = biomeKeyFor(state.floor)
     val palette = biomePalette(biomeKey)
     val visuals = biomeVisuals(biomeKey)
@@ -853,7 +904,10 @@ private fun SceneBackground(state: GameState, density: Float, animate: Boolean) 
         val w = size.width
         val h = size.height
 
-        drawCorridor(palette, walls, floors, statues, props, fireCloud, visuals.fireClouds)
+        drawCorridor(
+            palette, walls, floors, statues, props, fireCloud, visuals.fireClouds,
+            scrollMeters = scrollMeters
+        )
 
         drawWeather(palette, visuals.weather, if (animate) drift else frozenDrift, state.floor)
 
@@ -1251,6 +1305,8 @@ private fun HeroUnit(
         animationSpec = infiniteRepeatable(tween(420), RepeatMode.Reverse),
         label = "bob"
     )
+    // Léger balancement latéral, synchronisé avec le haut du pas.
+    val sway = if (walking && animateDecor) (-bob / 3f) * 4f - 2f else 0f
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         UnitPlate("Kaelen", state.level, state.hp, stats.maxHp)
         Spacer(Modifier.height(4.dp))
@@ -1279,7 +1335,10 @@ private fun HeroUnit(
                 Modifier
                     .size(96.dp)
                     .align(Alignment.BottomCenter)
-                    .offset(y = if (walking && animateDecor) bob.dp else 0.dp)
+                    .offset(
+                        x = sway.dp,
+                        y = if (walking && animateDecor) bob.dp else 0.dp
+                    )
             ) {
                 if (state.floor >= 100) {
                     GoldenAura(

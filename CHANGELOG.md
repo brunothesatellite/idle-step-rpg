@@ -5,6 +5,7 @@
 - **Risque réel** : les dégâts sont **conservés**. En cas de défaite, les PV descendent au seuil de défaite normal (60 %), sans jamais dépasser les PV d'entrée ; **aucun recul, aucune ténacité, aucune XP**. Abandon ou passage en arrière-plan : les blessures déjà subies restent.
 - **Récompense unique** : la victoire ajoute la créature au bestiaire (`firstSeen` source `chasse`) sans butin, XP, or ni progression de palier. La Chasse ne pollue ni la télémétrie ni les compteurs de farm.
 - **Tirage des monstres** : retour à un tirage **uniforme avec remise**, y compris en farm. Les gardiens restent inchangés. La Chasse devient le filet de sécurité pour les entrées manquantes, sans pity.
+- **Scène** : parallaxe du couloir quand Kaelen marche (mur, arches, sol, props) et léger balancement latéral du héros. Le décor se fige hors marche, en pause, en combat et avec le mouvement réduit.
 - **Codex** : bouton `TRAQUER` sur les fiches inconnues, confirmation avec PV actuels, bandeau `CHASSE`, dialogue de résultat avec PV restants et retour au Codex. Le Codex reste complétable même après avoir quitté un biome.
 - **Absence** : une Chasse en cours est annulée avant la simulation d'absence ; les pas ne sont jamais bloqués.
 - **Manuel FR/EN** : section « Chasse » ajoutée.
