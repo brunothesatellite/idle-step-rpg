@@ -1,5 +1,6 @@
 package com.brunothesatellite.idlesteprpg
 
+import com.brunothesatellite.idlesteprpg.engine.BIOME_POOLS
 import com.brunothesatellite.idlesteprpg.engine.Balance
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
 import com.brunothesatellite.idlesteprpg.engine.GameState
@@ -9,7 +10,11 @@ import com.brunothesatellite.idlesteprpg.engine.MAX_SHARDS
 import com.brunothesatellite.idlesteprpg.engine.bossXpReward
 import com.brunothesatellite.idlesteprpg.engine.bossAbilityFor
 import com.brunothesatellite.idlesteprpg.engine.biomeBossFor
+import com.brunothesatellite.idlesteprpg.engine.biomeKeyFor
 import com.brunothesatellite.idlesteprpg.engine.biomeRuleFor
+import com.brunothesatellite.idlesteprpg.engine.isMobDiscovered
+import com.brunothesatellite.idlesteprpg.engine.mobKills
+import com.brunothesatellite.idlesteprpg.engine.pickMobFromPool
 import com.brunothesatellite.idlesteprpg.engine.endgameEnemyMult
 import com.brunothesatellite.idlesteprpg.engine.isMaxLevel
 import com.brunothesatellite.idlesteprpg.engine.lootFloorScale
@@ -27,6 +32,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.roundToInt
+import kotlin.random.Random
 
 class BalanceTest {
 
@@ -275,5 +281,42 @@ class BalanceTest {
         val rage = CONSUMABLES.first { it.id == "fiole_rage" }
         assertEquals("berserk", rage.effect)
         assertEquals(0.50, rage.secondary, 0.0001)
+    }
+
+    @Test
+    fun hardMobsSpawnAtEightyMetersInEveryBiome() {
+        listOf(1, 11, 21, 31, 41, 51, 61, 71).forEach { floor ->
+            val state = GameState().apply {
+                this.floor = floor
+                distance = 80.0
+                nextFight = 80
+                mode = "walk"
+            }
+            GameEngine.startFight(state)
+            val fight = state.fight!!
+            assertEquals("floor $floor", "hard", fight.tier)
+            val pool = BIOME_POOLS.getValue(biomeKeyFor(floor))
+            assertTrue("floor $floor", pool.hard.any { it.id == fight.enemyId })
+        }
+    }
+
+    @Test
+    fun unseenMobsArePickedBeforeRepeats() {
+        val pool = BIOME_POOLS.getValue("crypts").hard
+        val last = pool.last()
+        val state = GameState().copy(
+            bestiary = pool.dropLast(1).associate { it.id to 1 }
+        )
+        repeat(20) { seed ->
+            assertEquals(last.id, pickMobFromPool(state, pool, Random(seed)).id)
+        }
+    }
+
+    @Test
+    fun bossKillUnlocksHomonymMobInCodex() {
+        val state = GameState().copy(bossKills = mapOf("bone_dragon" to 2))
+        assertTrue(isMobDiscovered(state, "bone_dragon"))
+        assertEquals(2, mobKills(state, "bone_dragon"))
+        assertFalse(isMobDiscovered(state, "vampire"))
     }
 }

@@ -149,7 +149,7 @@ object GameEngine {
             if (fight.farm) {
                 fight.tier = "farm"
             } else if (fight.tier == "easy" && state.distance >= 50) {
-                fight.tier = if (state.distance >= 85) "hard" else "mid"
+                fight.tier = if (state.distance >= 80) "hard" else "mid"
             }
         }
         // v5 → v6 : les anciens noms partagés deviennent des variantes uniques.
@@ -1501,7 +1501,7 @@ object GameEngine {
         val earlyAtk = earlyThreatMultiplier(state.floor, Balance.Target.EARLY_ATK_MAX)
         val biomePool = mobPoolFor(state.floor)
         val tier = when {
-            pos >= 85 -> "hard"
+            pos >= 80 -> "hard"
             pos >= 50 -> "mid"
             else -> "easy"
         }
@@ -1510,7 +1510,7 @@ object GameEngine {
             "mid" -> biomePool.mid
             else -> biomePool.easy
         }
-        val t = pool[rnd.nextInt(pool.size)]
+        val t = pickMobFromPool(state, pool, rnd)
         val elite = rnd.nextDouble() < Balance.ELITE_CHANCE
         val rule = biomeRuleFor(state.floor)
         var level = state.floor + when {
@@ -1697,7 +1697,7 @@ object GameEngine {
 
     private fun makeFarm(state: GameState): FightData {
         val easy = mobPoolFor(state.floor).easy
-        val t = easy[rnd.nextInt(easy.size)]
+        val t = pickMobFromPool(state, easy, rnd)
         val rule = biomeRuleFor(state.floor)
         val level = max(1, state.floor - Balance.FARM_LEVEL_OFFSET)
         val earlyHp = earlyThreatMultiplier(state.floor, Balance.Target.EARLY_HP_MAX)

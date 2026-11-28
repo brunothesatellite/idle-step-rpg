@@ -65,6 +65,8 @@ import com.brunothesatellite.idlesteprpg.engine.equippedSetSlots
 import com.brunothesatellite.idlesteprpg.engine.lootTemplatesFor
 import com.brunothesatellite.idlesteprpg.engine.setBonusDescription
 import com.brunothesatellite.idlesteprpg.engine.setLabel
+import com.brunothesatellite.idlesteprpg.engine.isMobDiscovered
+import com.brunothesatellite.idlesteprpg.engine.mobKills
 import com.brunothesatellite.idlesteprpg.engine.setSourceLabel
 import com.brunothesatellite.idlesteprpg.engine.slotLabel
 import com.brunothesatellite.idlesteprpg.engine.specialBossFloor
@@ -159,7 +161,7 @@ private fun BestiaryCodex(state: GameState) {
     var selectedBoss by remember { mutableStateOf<BossTemplate?>(null) }
     val mobs = allMobTemplates()
     val bosses = allBossTemplates()
-    val discoveredMobs = mobs.count { (state.bestiary[it.id] ?: 0) > 0 }
+    val discoveredMobs = mobs.count { isMobDiscovered(state, it.id) }
     val discoveredBosses = bosses.count { (state.bossKills[it.id] ?: 0) > 0 }
     PixelCard(Modifier.fillMaxWidth(), borderColor = Gold.copy(alpha = 0.3f)) {
         SectionLabel(stringResource(R.string.codex_bestiary))
@@ -188,7 +190,7 @@ private fun BestiaryCodex(state: GameState) {
         val unlocked = state.floor >= biome.fromFloor
         val biomeMobs = (pool.easy + pool.mid + pool.hard).distinctBy { it.name }
         val biomeBosses = pool.bosses.distinctBy { it.name }
-        val foundMobs = biomeMobs.count { (state.bestiary[it.id] ?: 0) > 0 }
+        val foundMobs = biomeMobs.count { isMobDiscovered(state, it.id) }
         val foundBosses = biomeBosses.count { (state.bossKills[it.id] ?: 0) > 0 }
         PixelCard(
             Modifier.fillMaxWidth(),
@@ -280,7 +282,7 @@ private fun MobEntry(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
-    val kills = state.bestiary[mob.id] ?: 0
+    val kills = mobKills(state, mob.id)
     val known = kills > 0
     Row(
         modifier
@@ -346,7 +348,7 @@ private fun buildMobPreview(state: GameState, mob: MobTemplate): MobPreview {
         pool.mid.any { it.name == mob.name } -> "mid"
         else -> "hard"
     }
-    val seen = state.firstSeen[mob.id]
+    val seen = state.firstSeen[mob.id] ?: state.bossFirstSeen[mob.id]
     val key = seen?.biomeKey ?: entry?.key ?: biomeKeyFor(state.floor)
     val biome = BIOMES.firstOrNull { it.key == key }
     val floor = seen?.floor ?: (if (key == biomeKeyFor(state.floor)) state.floor else (biome?.fromFloor ?: state.floor))
@@ -413,7 +415,7 @@ private fun MobStat(
 
 @Composable
 private fun MobDetailDialog(state: GameState, mob: MobTemplate, onDismiss: () -> Unit) {
-    val kills = state.bestiary[mob.id] ?: 0
+    val kills = mobKills(state, mob.id)
     val known = kills > 0
     val preview = remember(mob.id, state.floor, kills) { buildMobPreview(state, mob) }
     AppDialog(
@@ -1040,7 +1042,7 @@ private fun BiomesCodex(state: GameState) {
         val mobs = pool?.let { (it.easy + it.mid + it.hard).distinctBy { mob -> mob.name } } ?: emptyList()
         val bosses = pool?.bosses?.distinctBy { it.name } ?: emptyList()
         val items = lootTemplatesFor(biome.fromFloor).distinctBy { it.name }
-        val foundMobs = mobs.count { (state.bestiary[it.id] ?: 0) > 0 }
+        val foundMobs = mobs.count { isMobDiscovered(state, it.id) }
         val foundBosses = bosses.count { (state.bossKills[it.id] ?: 0) > 0 }
         val foundItems = items.count { it.name in discoveredItemNames(state) }
         val rule = biomeRuleFor(biome.fromFloor)

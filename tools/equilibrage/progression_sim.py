@@ -1508,7 +1508,7 @@ class Progression:
     def farm_floor_walk(self) -> None:
         self.result.guardian_farms += 1
         for pos in range(10, 90, 10):
-            tier = "easy" if pos < 30 else "mid" if pos < 70 else "hard"
+            tier = "easy" if pos < 50 else "mid" if pos < 80 else "hard"
             self.do_normal_fight(tier, farm=True)
         # segment 90 m : portail
         if self.steps_left < 100:
@@ -1591,7 +1591,7 @@ class Progression:
                     self.next_fight += 10
                 else:
                     pos = self.next_fight
-                    tier = "easy" if pos < 30 else "mid" if pos < 70 else "hard"
+                    tier = "easy" if pos < 50 else "mid" if pos < 80 else "hard"
                     out = self.do_normal_fight(tier)
                     if not out["win"]:
                         self.distance = max(0.0, math.floor((self.distance - 20.0) / 10.0) * 10.0)

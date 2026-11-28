@@ -7,6 +7,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.roundToInt
+import kotlin.random.Random
 
 const val STEPS_PER_METER = 10.0
 const val FLOOR_METERS = 100
@@ -1106,6 +1107,23 @@ fun allMobTemplates(): List<MobTemplate> =
 
 fun allBossTemplates(): List<BossTemplate> =
     (BIOME_POOLS.values.flatMap { it.bosses } + SPECIAL_BOSSES).distinctBy { it.name }
+
+/** Un monstre est découvert s'il a été vaincu comme monstre ou comme gardien homonyme. */
+fun isMobDiscovered(state: GameState, mobId: String): Boolean =
+    (state.bestiary[mobId] ?: 0) > 0 || (state.bossKills[mobId] ?: 0) > 0
+
+/** Nombre de victoires affiché dans le Codex (monstre ou gardien homonyme). */
+fun mobKills(state: GameState, mobId: String): Int =
+    max(state.bestiary[mobId] ?: 0, state.bossKills[mobId] ?: 0)
+
+/**
+ * Priorité aux monstres encore inconnus dans le pool, pour que le Codex reste
+ * complétable sans dépendre d'une longue série de tirages.
+ */
+internal fun pickMobFromPool(state: GameState, pool: List<MobTemplate>, rnd: Random): MobTemplate {
+    val unseen = pool.filter { (state.bestiary[it.id] ?: 0) == 0 }
+    return (if (unseen.isNotEmpty()) unseen else pool).random(rnd)
+}
 
 /** Biome et pool d'un monstre, ou null s'il n'existe plus dans les pools actuels. */
 data class MobLocation(val biomeKey: String, val tier: String, val fromFloor: Int)

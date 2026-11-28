@@ -1,9 +1,11 @@
 # Journal des versions
 
-## v0.25.1-dev
-- **Résumé d'absence** : la simulation s'arrête désormais dès le **portail du gardien**, même s'il reste du budget. Le résumé affiche **PORTAIL** au lieu de « Paliers / Gardiens » quand aucun gardien n'a été combattu, avec la mention « Portail du gardien en attente — engagez-le à votre retour ».
+## v0.25.1
+- **Bestiaire / Codex** : le combat de **80 m** est désormais `hard` (le portail reste à 90 m). Les **34 monstres coriaces** des 8 biomes redeviennent accessibles et le Codex peut être complété. Un monstre homonyme d'un gardien déjà vaincu est compté comme découvert, et le tirage privilégie les monstres encore inconnus du biome.
+- **Analyse 0.25.1** : rapport de progression régénéré avec le tier `hard` à 80 m et les seuils de tier alignés sur le jeu (`easy` < 50 m, `mid` 50–79 m, `hard` ≥ 80 m).
+- **Résumé d'absence** : la simulation s'arrête désormais dès le **portail du gardien**, même s'il reste du budget. Le résumé affiche **PORTAIL** au lieu de « Paliers / Gardiens » quand aucun gardien n'a été combattu, avec la mention « Portail du gardien en attente - engagez-le à votre retour ».
 - **Manuel FR/EN** : section « Résumé d'absence » mise à jour ; les compteurs Paliers/Gardiens ne peuvent être non nuls que si un combat de gardien était déjà engagé à la fermeture.
-- **Tests** : **180 / 180**, lint OK.
+- **Tests** : **183 / 183**, lint OK.
 
 ## v0.25.0
 - **Optimisation automatique désactivée par défaut** : elle reste disponible dans Réglages → Inventaire, avec les coffres et soins automatiques.

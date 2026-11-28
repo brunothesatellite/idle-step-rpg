@@ -432,4 +432,5 @@ python tools/equilibrage/balance_sim.py --economy
 - **0.20.7 / lot 7** : rare garanti tous les 5 kills hors farm, set garanti tous les 10 gardiens, 1 non identifié max/10, fusion 90 %.
 - **0.20.8 / lot 8** : budget de menace, RAPIDE/BERSERK exclus avec les capacités de gardien lourdes.
 - **0.20.9 / lot 9** : Trône brisé +15 → +35 %, gardiens renforcés, boss final et fin au palier 100, mode sans fin, télémétrie locale.
+- **0.25.1 / correctif Codex** : le combat de 80 m passe en tier `hard` (le portail reste à 90 m) ; les 34 monstres coriaces des 8 biomes redeviennent accessibles, le Codex compte les homonymes de gardiens et privilégie les monstres inconnus.
 - **Ce document** : remplace les cibles contradictoires de l'ancien rapport et sert de base au plan `docs/plan-equilibrage.md`.
