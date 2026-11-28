@@ -367,11 +367,13 @@ fun Scene(
         }
         SceneBackground(state, density.density, animateDecor, corridorScroll)
 
-        if (state.fight == null && state.distance >= 85) {
+        val bossFight = state.fight?.isBoss == true
+        if (state.distance >= 85 && (state.fight == null || bossFight)) {
             GateView(
-                state,
-                animateDecor,
-                Modifier
+                state = state,
+                animateDecor = animateDecor,
+                showGuardian = !bossFight,
+                modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(end = 0.dp, bottom = 58.dp)
                     .width(160.dp)
@@ -1722,7 +1724,12 @@ private fun WaitingMob(state: GameState, animateDecor: Boolean, modifier: Modifi
 }
 
 @Composable
-private fun GateView(state: GameState, animateDecor: Boolean = false, modifier: Modifier = Modifier) {
+private fun GateView(
+    state: GameState,
+    animateDecor: Boolean = false,
+    showGuardian: Boolean = true,
+    modifier: Modifier = Modifier
+) {
     val active = state.distance >= 90 || state.fight?.isBoss == true
     val gateStyle = biomeVisuals(biomeKeyFor(state.floor)).gate
     val gatePrefix = when (gateStyle) {
@@ -1752,36 +1759,40 @@ private fun GateView(state: GameState, animateDecor: Boolean = false, modifier: 
             }
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                stringResource(R.string.codex_guardian_badge),
-                fontFamily = Press,
-                fontSize = 4.5.sp,
-                color = if (active) GoldLight else Muted2,
-                letterSpacing = 0.5.sp,
-                modifier = Modifier.padding(bottom = 1.dp)
-            )
-            Text(
-                creatureNameRes(guardian.name),
-                fontSize = 4.4.sp,
-                color = if (active) Blood else Muted2,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            if (showGuardian) {
+                Text(
+                    stringResource(R.string.codex_guardian_badge),
+                    fontFamily = Press,
+                    fontSize = 4.5.sp,
+                    color = if (active) GoldLight else Muted2,
+                    letterSpacing = 0.5.sp,
+                    modifier = Modifier.padding(bottom = 1.dp)
+                )
+                Text(
+                    creatureNameRes(guardian.name),
+                    fontSize = 4.4.sp,
+                    color = if (active) Blood else Muted2,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
             Box(contentAlignment = Alignment.BottomCenter) {
+                val doorWidth = if (showGuardian) 44.dp else 62.dp
+                val doorHeight = if (showGuardian) 116.dp else 150.dp
                 Row(Modifier.alpha(if (active) 1f else 0.55f)) {
                     listOf(left, middle, right).forEach { bmp ->
                         if (bmp != null) {
                             Image(
                                 bitmap = bmp,
                                 contentDescription = null,
-                                modifier = Modifier.width(44.dp).height(116.dp),
+                                modifier = Modifier.width(doorWidth).height(doorHeight),
                                 contentScale = ContentScale.FillBounds,
                                 filterQuality = FilterQuality.None
                             )
                         }
                     }
                 }
-                if (guardianArt != null) {
+                if (showGuardian && guardianArt != null) {
                     Image(
                         bitmap = guardianArt,
                         contentDescription = null,
@@ -1795,7 +1806,7 @@ private fun GateView(state: GameState, animateDecor: Boolean = false, modifier: 
                     )
                 }
             }
-            if (state.distance < FLOOR_METERS) {
+            if (showGuardian && state.distance < FLOOR_METERS) {
                 val remaining = (FLOOR_METERS - state.distance).roundToInt().coerceAtLeast(0)
                 val waiting = state.stepBank <= 0.0 && state.fight == null
                 Text(
