@@ -705,7 +705,7 @@ internal fun DrawScope.drawCorridor(
                         (groundTop - statueSize / 2f).roundToInt()
                     ),
                     dstSize = IntSize(statueSize.roundToInt(), statueSize.roundToInt()),
-                    alpha = 0.55f,
+                    alpha = 0.80f,
                     filterQuality = FilterQuality.None
                 )
             }
@@ -730,7 +730,7 @@ internal fun DrawScope.drawCorridor(
                             (groundTop - propSize * 0.9f).roundToInt()
                         ),
                         dstSize = IntSize(propSize.roundToInt(), propSize.roundToInt()),
-                        alpha = 0.46f,
+                        alpha = 0.95f,
                         filterQuality = FilterQuality.None
                     )
                 }
