@@ -1,9 +1,58 @@
 # Historique des releases GitHub
 
-> Archive créée le 26/11/2026 avant le ménage des releases GitHub.
-> Les releases **v0.25.0** (dernière) et **v0.22.1** (précédente) restent en ligne.
+> Archive créée le 26/11/2026 avant le ménage des releases GitHub, mise à jour le 28/11/2026.
+> Les releases **v0.25.1** (dernière) et **v0.25.0** (précédente) restent en ligne.
 > Les **tags Git** de toutes les versions sont conservés : le code reste accessible.
 > Les binaires des releases ci-dessous ne sont plus disponibles sur GitHub.
+
+## v0.22.1 – 2026-11-25
+
+**Titre :** DungeonStep - La Marche des Ames v0.22.1
+**Assets :** `La-Marche-des-Ames-v0.22.1.apk` (51.4 Mo, 2 téléchargement(s))
+
+# DungeonStep ÔÇö La Marche des ├émes v0.22.1
+
+> Correctif de progression et premi├¿re version publique de la difficult├® adaptative et de la t├®l├®m├®trie locale.
+
+## Difficult├® adaptative
+
+- Au-del├á de **4 niveaux d'avance** sur le palier, les ennemis gagnent **+5 % de PV et d'ATQ par niveau d'├®cart**, avec un plafond de **├ù2,0**.
+- Aucun effet au niveau du palier : un h├®ros de niveau 1 au palier 1 n'est pas p├®nalis├®.
+- Le build de test niveau 24 au palier 9 passe ainsi ├á **├ù1,55** ; au palier 15, le plafond ├ù2,0 s'applique.
+- La r├¿gle s'applique aux monstres, aux gardiens et au farm.
+
+## T├®l├®m├®trie locale
+
+- **100 derniers combats** d├®taill├®s : TTK/TTD, PV d├®but/fin, d├®g├óts, soins (lifesteal, r├®g├®n, ration, potion), stats du h├®ros au d├®part, ennemi, modificateur, capacit├®, potions, rations.
+- Agr├®gats par palier, historique des niveaux et **60 jours** de synth├¿se.
+- **Rapport d'├®quilibrage** d├®di├® : `R├®glages ÔåÆ Sauvegarde ÔåÆ Exporter le rapport d'├®quilibrage`.
+- Le rapport ne contient ni journal, ni inventaire, ni coffre, ni cl├® Garmin. Tout reste local.
+
+## Correctifs
+
+- **Portail du gardien masqu├®** : un drapeau de coffre rest├® ouvert apr├¿s l'ouverture ou la disparition du coffre pouvait bloquer le h├®ros ├á 90 m sans afficher la gate. Le drapeau est maintenant ferm├® d├¿s que le coffre n'existe plus.
+- Les donn├®es de combat sont enregistr├®es avec les statistiques du h├®ros **au d├®but** du combat, pas apr├¿s les mont├®es de niveau.
+
+## Validation
+
+- **160 tests** unitaires, 0 ├®chec.
+- Lint Android OK, CI verte.
+- **versionCode 63**, **versionName 0.22.1**.
+- APK release sign├® avec la m├¬me cl├® que les versions pr├®c├®dentes : les donn├®es sont conserv├®es lors de la mise ├á jour.
+
+## Installation
+
+- **APK uniquement** : `La-Marche-des-Ames-v0.22.1.apk` (Android 14+).
+- Aucun AAB n'est joint ├á cette release.
+- Application sideload├®e, sans publicit├®, sans achat int├®gr├®, sans serveur ├®diteur.
+
+## English summary
+
+v0.22.1 adds adaptive difficulty (+5% enemy HP/ATK per level above the floor's level, after 4 levels, capped at ├ù2.0), local combat telemetry (last 100 fights, per-floor aggregates, level history, 60 days of daily summaries), a dedicated balance report export, and a fix for the guardian gate being hidden by a stale chest overlay. 160 unit tests, lint OK. APK only; no AAB attached.
+
+---
+
+Journal complet : [`CHANGELOG.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/main/CHANGELOG.md).
 
 ## v0.21.3 — 2026-11-25
 
