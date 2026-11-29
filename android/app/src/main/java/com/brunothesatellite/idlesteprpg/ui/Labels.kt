@@ -7,6 +7,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.brunothesatellite.idlesteprpg.R
 import com.brunothesatellite.idlesteprpg.engine.BIOMES
+import com.brunothesatellite.idlesteprpg.engine.setLabel
 import java.util.Locale
 
 /* Libellés d'affichage traduits. Les fonctions du moteur restent la source
@@ -54,7 +55,7 @@ fun setLabelRes(name: String): String = when (name) {
     "bois" -> stringResource(R.string.dashboard_set_bois)
     "abysse" -> stringResource(R.string.dashboard_set_abysse)
     "trone" -> stringResource(R.string.dashboard_set_trone)
-    else -> ""
+    else -> setLabel(name)
 }
 
 @Composable
@@ -92,6 +93,92 @@ fun biomeLabelRes(id: String): String = when (id) {
     else -> BIOMES.firstOrNull { it.key == id }?.name ?: stringResource(R.string.dashboard_biome_throne)
 }
 
+private val EXTENSION_RULE_LABELS: Map<String, String> = mapOf(
+        "ext_marais_putride" to "Marais putride",
+        "ext_hauts_fonds" to "Hauts-fonds",
+        "ext_nid_de_serpents" to "Nid de serpents",
+        "ext_nid_d_araignees" to "Nid d'araignées",
+        "ext_fosses_de_vase" to "Fosses de vase",
+        "ext_cavernes_fongiques" to "Cavernes fongiques",
+        "ext_ruche" to "Ruche",
+        "ext_jungle_de_lianes" to "Jungle de lianes",
+        "ext_ossuaire" to "Ossuaire",
+        "ext_cathedrale_des_marees" to "Cathédrale des marées",
+        "ext_glaciers" to "Glaciers",
+        "ext_volcan" to "Volcan",
+        "ext_cavernes_de_cristal" to "Cavernes de cristal",
+        "ext_mechanopolis" to "Mechanopolis",
+        "ext_laboratoire_interdit" to "Laboratoire interdit",
+        "ext_coffres_forts" to "Coffres-forts",
+        "ext_tombes_royales" to "Tombes royales",
+        "ext_desert_de_verre" to "Désert de verre",
+        "ext_cite_celeste" to "Cité céleste",
+        "ext_ziggurat" to "Ziggurat",
+        "ext_dis_cite_de_fer" to "Dis, cité de fer",
+        "ext_gehenna" to "Gehenna",
+        "ext_cocytus" to "Cocytus",
+        "ext_tartarus" to "Tartarus",
+        "ext_pandemonium" to "Pandémonium",
+        "ext_chair_et_nerfs" to "Chair et nerfs",
+        "ext_braise_eternelle" to "Braise éternelle",
+        "ext_trone_brise" to "Trône brisé",
+        "ext_palais_des_miroirs" to "Palais des miroirs",
+        "ext_reve_fievreux" to "Rêve fiévreux",
+        "ext_horloge_de_sable" to "Horloge de sable",
+        "ext_cite_de_cuivre" to "Cité de cuivre",
+        "ext_vide" to "Vide",
+        "ext_foret_petrifiee" to "Forêt pétrifiée",
+        "ext_jardin_d_os" to "Jardin d'os",
+        "ext_necropole_de_sel" to "Nécropole de sel",
+        "ext_bibliotheque_noyee" to "Bibliothèque noyée",
+        "ext_noyau_abyssal" to "Noyau abyssal",
+        "ext_cathedrale_de_cendre" to "Cathédrale de cendre",
+        "ext_trone_de_l_ultra" to "Trône de l'Ultra"
+)
+
+private val EXTENSION_RULE_DESCS: Map<String, String> = mapOf(
+        "ext_marais_putride" to "L'eau monte : la marche coûte 20 % de pas en plus, amphibiens pullulants.",
+        "ext_hauts_fonds" to "La marée dicte le rythme : un combat sur trois est un gardien mineur.",
+        "ext_nid_de_serpents" to "Le venin s'accumule : chaque combat non mortel ajoute une dose de poison.",
+        "ext_nid_d_araignees" to "Les toiles ralentissent : la vitesse du héros baisse de 10 %.",
+        "ext_fosses_de_vase" to "L'acide ronge : l'équipement perd 1 % de durabilité par combat.",
+        "ext_cavernes_fongiques" to "Les spores explosent : nuage de dégâts à la mort des monstres.",
+        "ext_ruche" to "L'essaim coordonne : les monstres communs attaquent par deux.",
+        "ext_jungle_de_lianes" to "La canopée cache : les gardiens ne sont révélés qu'au dernier moment.",
+        "ext_ossuaire" to "Les os s'assemblent : les monstres vaincus laissent parfois un éclat d'os.",
+        "ext_cathedrale_des_marees" to "La marée bénit : soins +25 % PV, mais les gardiens frappent plus fort.",
+        "ext_glaciers" to "Le blizzard : 10 % de chances d'annuler un combat et de gagner 20 m.",
+        "ext_volcan" to "La lave monte : chaque défaite coûte 10 % de PV maximum en plus.",
+        "ext_cavernes_de_cristal" to "Les éclats chantent : critiques +15 %, PV des gardiens +10 %.",
+        "ext_mechanopolis" to "Les engrenages accélèrent : intervalle d'attaque des monstres -10 %.",
+        "ext_laboratoire_interdit" to "Les expériences débordent : chaque biome change une résistance aléatoire.",
+        "ext_coffres_forts" to "Tout est verrouillé : coffres rares mais pièce rare garantie.",
+        "ext_tombes_royales" to "Les rois veillent : les gardiens ressuscitent une fois à 30 % de PV.",
+        "ext_desert_de_verre" to "Le mirage : distances affichées ±10 %, embuscades fréquentes.",
+        "ext_cite_celeste" to "La lumière juge : dégâts contre les morts-vivants +30 %.",
+        "ext_ziggurat" to "Chaque étage juge : les gardiens gagnent une capacité par palier.",
+        "ext_dis_cite_de_fer" to "La cité broie : dégâts subis +15 %, or gagné +25 %.",
+        "ext_gehenna" to "Le soufre : potions de soin inefficaces, élixirs doublés.",
+        "ext_cocytus" to "Le froid absolu : la ferveur ne se recharge pas hors camp.",
+        "ext_tartarus" to "L'obscurité totale : critiques des monstres +10 %, vision réduite.",
+        "ext_pandemonium" to "Le chaos : un modificateur aléatoire s'applique à chaque palier.",
+        "ext_chair_et_nerfs" to "La chair repousse : les monstres récupèrent 5 % de PV à chaque attaque.",
+        "ext_braise_eternelle" to "La braise ne meurt pas : les gardiens enragent deux fois plus tôt.",
+        "ext_trone_brise" to "Le trône fissuré : gardiens à 2 capacités et +30 % PV.",
+        "ext_palais_des_miroirs" to "Les reflets : 20 % des combats sont des copies du héros.",
+        "ext_reve_fievreux" to "Le rêve se fissure : les paliers impairs sont deux fois plus longs.",
+        "ext_horloge_de_sable" to "Le temps file : chaque palier doit être fini en un nombre de pas limité.",
+        "ext_cite_de_cuivre" to "Les automates patrouillent : les coffres sont gardés par un gardien mineur.",
+        "ext_vide" to "Le vide aspire : 5 % de chances de perdre 10 m au lieu de progresser.",
+        "ext_foret_petrifiee" to "Le bois est pierre : monstres +20 % PV et plus lents.",
+        "ext_jardin_d_os" to "Les racines d'os : les monstres soignent les autres de 5 % par tour.",
+        "ext_necropole_de_sel" to "Le sel conserve : aucune régénération hors camp, rations +50 %.",
+        "ext_bibliotheque_noyee" to "Les livres murmurent : +1 capacité aléatoire pour les gardiens.",
+        "ext_noyau_abyssal" to "Le noyau bat : les monstres gagnent 2 % d'ATQ par palier du biome.",
+        "ext_cathedrale_de_cendre" to "Les cloches sonnent : chaque gardien vaincu rend 10 % de PV.",
+        "ext_trone_de_l_ultra" to "L'ultime gardien : 3 phases, capacités renforcées, aucune retraite."
+)
+
 @Composable
 fun biomeRuleLabelRes(id: String): String = when (id) {
     "crypts" -> stringResource(R.string.dashboard_rule_crypts_label)
@@ -103,7 +190,8 @@ fun biomeRuleLabelRes(id: String): String = when (id) {
     "abyss" -> stringResource(R.string.dashboard_rule_abyss_label)
     "extension" -> "Marche lointaine"
     "trone_broken" -> stringResource(R.string.dashboard_rule_trone_broken_label)
-    else -> stringResource(R.string.dashboard_rule_throne_label)
+    "extension" -> "Marche lointaine"
+    else -> EXTENSION_RULE_LABELS[id] ?: stringResource(R.string.dashboard_rule_throne_label)
 }
 
 @Composable
@@ -117,7 +205,8 @@ fun biomeRuleDescRes(id: String): String = when (id) {
     "abyss" -> stringResource(R.string.dashboard_rule_abyss_desc)
     "trone_broken" -> stringResource(R.string.dashboard_rule_trone_broken_desc)
     "extension" -> "La marche s'éloigne : PV et ATQ ennemis augmentent avec l'arc."
-    else -> stringResource(R.string.dashboard_rule_throne_desc)
+    "extension" -> "La marche s'éloigne : PV et ATQ ennemis augmentent avec l'arc."
+    else -> EXTENSION_RULE_DESCS[id] ?: stringResource(R.string.dashboard_rule_throne_desc)
 }
 
 @Composable

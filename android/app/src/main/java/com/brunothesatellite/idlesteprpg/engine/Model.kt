@@ -1730,9 +1730,10 @@ fun biomeRuleFor(floor: Int): BiomeRule {
     if (floor >= Balance.Target.EXTENSION_START_FLOOR) {
         val mult = endgameEnemyMult(floor)
         val pct = ((mult - 1.0) * 100).roundToInt()
+        val key = biomeKeyFor(floor)
         return BiomeRule(
-            "extension",
-            "Marche lointaine",
+            "ext_$key",
+            BIOMES.firstOrNull { it.key == key }?.name ?: "Marche lointaine",
             "+$pct % PV et ATQ ennemis",
             enemyHpMult = mult,
             enemyAtkMult = mult,
@@ -2291,7 +2292,47 @@ val BIOME_SETS = mapOf(
     "peaks" to listOf("givre", "serment"),
     "woods" to listOf("bois"),
     "abyss" to listOf("abysse"),
-    "throne" to listOf("trone")
+    "throne" to listOf("trone"),
+    "marais_putride" to listOf("marais"),
+    "hauts_fonds" to listOf("marais"),
+    "nid_de_serpents" to listOf("profondeurs"),
+    "nid_d_araignees" to listOf("toile"),
+    "fosses_de_vase" to listOf("profondeurs"),
+    "cavernes_fongiques" to listOf("jungle"),
+    "ruche" to listOf("ruche"),
+    "jungle_de_lianes" to listOf("jungle"),
+    "ossuaire" to listOf("os"),
+    "cathedrale_des_marees" to listOf("abysse"),
+    "glaciers" to listOf("glace"),
+    "volcan" to listOf("enfer"),
+    "cavernes_de_cristal" to listOf("cristal"),
+    "mechanopolis" to listOf("machine"),
+    "laboratoire_interdit" to listOf("machine"),
+    "coffres_forts" to listOf("machine"),
+    "tombes_royales" to listOf("os"),
+    "desert_de_verre" to listOf("cendre"),
+    "cite_celeste" to listOf("aube"),
+    "ziggurat" to listOf("os"),
+    "dis_cite_de_fer" to listOf("enfer"),
+    "gehenna" to listOf("enfer"),
+    "cocytus" to listOf("enfer"),
+    "tartarus" to listOf("enfer"),
+    "pandemonium" to listOf("enfer"),
+    "chair_et_nerfs" to listOf("enfer"),
+    "braise_eternelle" to listOf("braise"),
+    "trone_brise" to listOf("trone"),
+    "palais_des_miroirs" to listOf("cristal"),
+    "reve_fievreux" to listOf("vide"),
+    "horloge_de_sable" to listOf("machine"),
+    "cite_de_cuivre" to listOf("machine"),
+    "vide" to listOf("vide"),
+    "foret_petrifiee" to listOf("bois"),
+    "jardin_d_os" to listOf("os"),
+    "necropole_de_sel" to listOf("os"),
+    "bibliotheque_noyee" to listOf("profondeurs"),
+    "noyau_abyssal" to listOf("vide"),
+    "cathedrale_de_cendre" to listOf("cendre"),
+    "trone_de_l_ultra" to listOf("trone"),
 )
 
 fun defaultEquipment(): List<Item> = listOf(
@@ -2351,7 +2392,9 @@ val ITEM_EFFECTS = listOf("vampirisme", "rempart", "frenesie", "chasse", "vitali
 
 val ITEM_SETS = listOf(
     "veilleur", "braise", "givre", "os", "toile", "cendre",
-    "forge", "serment", "bois", "abysse", "trone"
+    "forge", "serment", "bois", "abysse", "trone",
+    "marais", "profondeurs", "ruche", "jungle", "glace",
+    "cristal", "machine", "enfer", "vide", "aube"
 )
 
 fun setLabel(name: String): String = when (name) {
@@ -2366,6 +2409,16 @@ fun setLabel(name: String): String = when (name) {
     "bois" -> "BOIS DES ÂMES"
     "abysse" -> "ABÎME ORGANIQUE"
     "trone" -> "TRÔNE DES ÂMES"
+    "marais" -> "MARÉCAGES"
+    "profondeurs" -> "PROFONDEURS"
+    "ruche" -> "ESSAIM"
+    "jungle" -> "JUNGLE"
+    "glace" -> "GLACE ÉTERNELLE"
+    "cristal" -> "CRISTAL"
+    "machine" -> "MACHINE"
+    "enfer" -> "ENFER"
+    "vide" -> "VIDE"
+    "aube" -> "AUBE"
     else -> ""
 }
 
@@ -2383,6 +2436,16 @@ fun setBonusDescription(name: String, pieces: Int): String {
         "bois" -> if (pieces >= 6) "+12 % VIT, +1,2 PV/s" else if (pieces >= 4) "+8 % VIT, +0,7 PV/s" else "+4 % VIT"
         "abysse" -> if (pieces >= 6) "+12 % PV, +12 % vol de vie" else if (pieces >= 4) "+8 % PV, +8 % vol de vie" else "+4 % PV, +4 % vol de vie"
         "trone" -> if (pieces >= 6) "+12 % ATQ, +45 % dégâts critiques" else if (pieces >= 4) "+8 % ATQ, +30 % dégâts critiques" else "+4 % ATQ, +15 % dégâts critiques"
+        "marais" -> if (pieces >= 6) "+12 % ATQ, +12 % PV" else if (pieces >= 4) "+8 % ATQ, +8 % PV" else "+4 % ATQ, +4 % PV"
+        "profondeurs" -> if (pieces >= 6) "+12 % ATQ, +12 % PV" else if (pieces >= 4) "+8 % ATQ, +8 % PV" else "+4 % ATQ, +4 % PV"
+        "ruche" -> if (pieces >= 6) "+9 % VIT, +6 % crit." else if (pieces >= 4) "+6 % VIT, +4 % crit." else "+3 % VIT, +2 % crit."
+        "jungle" -> if (pieces >= 6) "+12 % VIT, +0,9 PV/s" else if (pieces >= 4) "+8 % VIT, +0,6 PV/s" else "+4 % VIT, +0,3 PV/s"
+        "glace" -> if (pieces >= 6) "+15 % VIT, -6 % dégâts" else if (pieces >= 4) "+10 % VIT, -4 % dégâts" else "+5 % VIT, -2 % dégâts"
+        "cristal" -> if (pieces >= 6) "+9 % crit., +30 % crit. dmg" else if (pieces >= 4) "+6 % crit., +20 % crit. dmg" else "+3 % crit., +10 % crit. dmg"
+        "machine" -> if (pieces >= 6) "+12 % PV, -9 % dégâts" else if (pieces >= 4) "+8 % PV, -6 % dégâts" else "+4 % PV, -3 % dégâts"
+        "enfer" -> if (pieces >= 6) "+15 % ATQ, +18 % gardiens" else if (pieces >= 4) "+10 % ATQ, +12 % gardiens" else "+5 % ATQ, +6 % gardiens"
+        "vide" -> if (pieces >= 6) "+6 % crit., +12 % vol de vie" else if (pieces >= 4) "+4 % crit., +8 % vol de vie" else "+2 % crit., +4 % vol de vie"
+        "aube" -> if (pieces >= 6) "+12 % PV, +0,9 PV/s" else if (pieces >= 4) "+8 % PV, +0,6 PV/s" else "+4 % PV, +0,3 PV/s"
         else -> ""
     }
 }
@@ -2500,6 +2563,16 @@ private fun setBonusFor(name: String, tier: Int): SetBonus = when (name) {
     "bois" -> SetBonus(vitPct = 0.04 * tier, regen = 0.35 * tier)
     "abysse" -> SetBonus(hpPct = 0.04 * tier, lifesteal = 0.04 * tier)
     "trone" -> SetBonus(atkPct = 0.04 * tier, critDamage = 0.15 * tier)
+    "marais" -> SetBonus(atkPct = 0.04 * tier, hpPct = 0.04 * tier)
+    "profondeurs" -> SetBonus(atkPct = 0.04 * tier, hpPct = 0.04 * tier)
+    "ruche" -> SetBonus(vitPct = 0.03 * tier, crit = 2 * tier)
+    "jungle" -> SetBonus(vitPct = 0.04 * tier, regen = 0.35 * tier)
+    "glace" -> SetBonus(vitPct = 0.05 * tier, damageReduction = 0.02 * tier)
+    "cristal" -> SetBonus(crit = 3 * tier, critDamage = 0.10 * tier)
+    "machine" -> SetBonus(hpPct = 0.04 * tier, damageReduction = 0.03 * tier)
+    "enfer" -> SetBonus(atkPct = 0.05 * tier, bossDamage = 0.06 * tier)
+    "vide" -> SetBonus(crit = 2 * tier, lifesteal = 0.04 * tier)
+    "aube" -> SetBonus(hpPct = 0.04 * tier, regen = 0.3 * tier)
     else -> SetBonus()
 }
 

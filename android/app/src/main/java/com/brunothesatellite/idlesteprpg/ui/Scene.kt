@@ -139,8 +139,331 @@ private val EXTENSION_VISUAL_BASE: Map<String, String> = run {
     BIOMES.drop(8).associate { it.key to bases[(it.key.hashCode() and Int.MAX_VALUE) % bases.size] }
 }
 
+private val EXTENSION_PALETTES: Map<String, BiomePalette> = mapOf(
+    "marais_putride" to BiomePalette(
+        top = Color(0xFF050805), mid = Color(0xFF0c130c), bottom = Color(0xFF040604),
+        wallTint = Color(0xFF3a583b),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF0f0901), floorBottom = Color(0xFF060300),
+        groundEdge = Color(0xFF1f3020), groundEdgeDeep = Color(0xFF111a11), groundLine = Color(0xFF2b422c),
+        ambient = Color(0xFF4e764f), ambientCount = 14
+    ),
+    "hauts_fonds" to BiomePalette(
+        top = Color(0xFF100d0a), mid = Color(0xFF241e17), bottom = Color(0xFF0b0907),
+        wallTint = Color(0xFFa58a6c),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF2b2214), floorBottom = Color(0xFF110d08),
+        groundEdge = Color(0xFF5a4b3b), groundEdgeDeep = Color(0xFF312920), groundLine = Color(0xFF7b6751),
+        ambient = Color(0xFFdeba91), ambientCount = 14
+    ),
+    "nid_de_serpents" to BiomePalette(
+        top = Color(0xFF060702), mid = Color(0xFF0e1004), bottom = Color(0xFF040501),
+        wallTint = Color(0xFF404c14),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF060d05), floorBottom = Color(0xFF020502),
+        groundEdge = Color(0xFF23290b), groundEdgeDeep = Color(0xFF131606), groundLine = Color(0xFF30390f),
+        ambient = Color(0xFF56661b), ambientCount = 14
+    ),
+    "nid_d_araignees" to BiomePalette(
+        top = Color(0xFF090600), mid = Color(0xFF140d00), bottom = Color(0xFF060400),
+        wallTint = Color(0xFF5b3f00),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF231807), floorBottom = Color(0xFF0e0903),
+        groundEdge = Color(0xFF322200), groundEdgeDeep = Color(0xFF1b1200), groundLine = Color(0xFF442f00),
+        ambient = Color(0xFF7a5500), ambientCount = 14
+    ),
+    "fosses_de_vase" to BiomePalette(
+        top = Color(0xFF080e08), mid = Color(0xFF122012), bottom = Color(0xFF050a05),
+        wallTint = Color(0xFF529554),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF000d02), floorBottom = Color(0xFF000500),
+        groundEdge = Color(0xFF2d512e), groundEdgeDeep = Color(0xFF182c19), groundLine = Color(0xFF3d6f3f),
+        ambient = Color(0xFF6ec971), ambientCount = 14
+    ),
+    "cavernes_fongiques" to BiomePalette(
+        top = Color(0xFF0a0a05), mid = Color(0xFF17170b), bottom = Color(0xFF070703),
+        wallTint = Color(0xFF6c6c36),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF000700), floorBottom = Color(0xFF000300),
+        groundEdge = Color(0xFF3b3b1d), groundEdgeDeep = Color(0xFF202010), groundLine = Color(0xFF515128),
+        ambient = Color(0xFF919148), ambientCount = 14
+    ),
+    "ruche" to BiomePalette(
+        top = Color(0xFF0e0c04), mid = Color(0xFF201a09), bottom = Color(0xFF0a0802),
+        wallTint = Color(0xFF947929),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF140900), floorBottom = Color(0xFF080300),
+        groundEdge = Color(0xFF514216), groundEdgeDeep = Color(0xFF2c240c), groundLine = Color(0xFF6f5a1e),
+        ambient = Color(0xFFc7a337), ambientCount = 14
+    ),
+    "jungle_de_lianes" to BiomePalette(
+        top = Color(0xFF0a0a0a), mid = Color(0xFF161616), bottom = Color(0xFF070707),
+        wallTint = Color(0xFF646464),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF060606), floorBottom = Color(0xFF020202),
+        groundEdge = Color(0xFF373737), groundEdgeDeep = Color(0xFF1e1e1e), groundLine = Color(0xFF4b4b4b),
+        ambient = Color(0xFF878787), ambientCount = 14
+    ),
+    "ossuaire" to BiomePalette(
+        top = Color(0xFF0a0a0a), mid = Color(0xFF171717), bottom = Color(0xFF070707),
+        wallTint = Color(0xFF6a6a6a),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF000a0a), floorBottom = Color(0xFF000404),
+        groundEdge = Color(0xFF3a3a3a), groundEdgeDeep = Color(0xFF1f1f1f), groundLine = Color(0xFF4f4f4f),
+        ambient = Color(0xFF8f8f8f), ambientCount = 14
+    ),
+    "cathedrale_des_marees" to BiomePalette(
+        top = Color(0xFF100f0b), mid = Color(0xFF232119), bottom = Color(0xFF0b0a08),
+        wallTint = Color(0xFFa19a76),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF020701), floorBottom = Color(0xFF000300),
+        groundEdge = Color(0xFF585440), groundEdgeDeep = Color(0xFF302e23), groundLine = Color(0xFF787358),
+        ambient = Color(0xFFd9cf9f), ambientCount = 14
+    ),
+    "glaciers" to BiomePalette(
+        top = Color(0xFF02070d), mid = Color(0xFF050f1d), bottom = Color(0xFF010509),
+        wallTint = Color(0xFF194885),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF081117), floorBottom = Color(0xFF030609),
+        groundEdge = Color(0xFF0d2749), groundEdgeDeep = Color(0xFF071527), groundLine = Color(0xFF123663),
+        ambient = Color(0xFF2161b3), ambientCount = 14
+    ),
+    "volcan" to BiomePalette(
+        top = Color(0xFF0c0000), mid = Color(0xFF1b0000), bottom = Color(0xFF080000),
+        wallTint = Color(0xFF7b0000),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF220100), floorBottom = Color(0xFF0d0000),
+        groundEdge = Color(0xFF430000), groundEdgeDeep = Color(0xFF240000), groundLine = Color(0xFF5c0000),
+        ambient = Color(0xFFa60000), ambientCount = 14
+    ),
+    "cavernes_de_cristal" to BiomePalette(
+        top = Color(0xFF000f0f), mid = Color(0xFF012121), bottom = Color(0xFF000a0a),
+        wallTint = Color(0xFF069898),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF000707), floorBottom = Color(0xFF000202),
+        groundEdge = Color(0xFF035353), groundEdgeDeep = Color(0xFF012d2d), groundLine = Color(0xFF047272),
+        ambient = Color(0xFF08cdcd), ambientCount = 14
+    ),
+    "mechanopolis" to BiomePalette(
+        top = Color(0xFF050404), mid = Color(0xFF0c0909), bottom = Color(0xFF030302),
+        wallTint = Color(0xFF372b2a),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF040505), floorBottom = Color(0xFF010202),
+        groundEdge = Color(0xFF1e1717), groundEdgeDeep = Color(0xFF100c0c), groundLine = Color(0xFF29201f),
+        ambient = Color(0xFF4a3a38), ambientCount = 14
+    ),
+    "laboratoire_interdit" to BiomePalette(
+        top = Color(0xFF0d0603), mid = Color(0xFF1d0f06), bottom = Color(0xFF090402),
+        wallTint = Color(0xFF84451f),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF060606), floorBottom = Color(0xFF020202),
+        groundEdge = Color(0xFF482511), groundEdgeDeep = Color(0xFF271409), groundLine = Color(0xFF633317),
+        ambient = Color(0xFFb25d29), ambientCount = 14
+    ),
+    "coffres_forts" to BiomePalette(
+        top = Color(0xFF0e0700), mid = Color(0xFF1e0f00), bottom = Color(0xFF090400),
+        wallTint = Color(0xFF8c4700),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF05060e), floorBottom = Color(0xFF020205),
+        groundEdge = Color(0xFF4d2700), groundEdgeDeep = Color(0xFF2a1500), groundLine = Color(0xFF693500),
+        ambient = Color(0xFFbd5f00), ambientCount = 14
+    ),
+    "tombes_royales" to BiomePalette(
+        top = Color(0xFF0c0900), mid = Color(0xFF1b1400), bottom = Color(0xFF080600),
+        wallTint = Color(0xFF7e5f00),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF060606), floorBottom = Color(0xFF020202),
+        groundEdge = Color(0xFF453400), groundEdgeDeep = Color(0xFF251c00), groundLine = Color(0xFF5e4700),
+        ambient = Color(0xFFaa8000), ambientCount = 14
+    ),
+    "desert_de_verre" to BiomePalette(
+        top = Color(0xFF120f06), mid = Color(0xFF28220d), bottom = Color(0xFF0d0a04),
+        wallTint = Color(0xFFba9c3e),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF2b2214), floorBottom = Color(0xFF110d08),
+        groundEdge = Color(0xFF665522), groundEdgeDeep = Color(0xFF372e12), groundLine = Color(0xFF8b752e),
+        ambient = Color(0xFFfbd253), ambientCount = 14
+    ),
+    "cite_celeste" to BiomePalette(
+        top = Color(0xFF0a0e0e), mid = Color(0xFF172020), bottom = Color(0xFF070a0a),
+        wallTint = Color(0xFF6d9394),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF3a3331), floorBottom = Color(0xFF171413),
+        groundEdge = Color(0xFF3b5051), groundEdgeDeep = Color(0xFF202c2c), groundLine = Color(0xFF516e6f),
+        ambient = Color(0xFF93c6c7), ambientCount = 14
+    ),
+    "ziggurat" to BiomePalette(
+        top = Color(0xFF060606), mid = Color(0xFF0f0f0f), bottom = Color(0xFF040404),
+        wallTint = Color(0xFF454545),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF020701), floorBottom = Color(0xFF000300),
+        groundEdge = Color(0xFF252525), groundEdgeDeep = Color(0xFF141414), groundLine = Color(0xFF333333),
+        ambient = Color(0xFF5d5d5d), ambientCount = 14
+    ),
+    "dis_cite_de_fer" to BiomePalette(
+        top = Color(0xFF0f0b07), mid = Color(0xFF221910), bottom = Color(0xFF0b0805),
+        wallTint = Color(0xFF9f7449),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF070000), floorBottom = Color(0xFF030000),
+        groundEdge = Color(0xFF573f28), groundEdgeDeep = Color(0xFF2f2215), groundLine = Color(0xFF775736),
+        ambient = Color(0xFFd69c62), ambientCount = 14
+    ),
+    "gehenna" to BiomePalette(
+        top = Color(0xFF0c0000), mid = Color(0xFF1b0000), bottom = Color(0xFF080000),
+        wallTint = Color(0xFF7b0000),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF220100), floorBottom = Color(0xFF0d0000),
+        groundEdge = Color(0xFF430000), groundEdgeDeep = Color(0xFF240000), groundLine = Color(0xFF5c0000),
+        ambient = Color(0xFFa60000), ambientCount = 14
+    ),
+    "cocytus" to BiomePalette(
+        top = Color(0xFF020d0d), mid = Color(0xFF061e1e), bottom = Color(0xFF020909),
+        wallTint = Color(0xFF1d8989),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF080b1b), floorBottom = Color(0xFF03040a),
+        groundEdge = Color(0xFF0f4b4b), groundEdgeDeep = Color(0xFF082929), groundLine = Color(0xFF156666),
+        ambient = Color(0xFF27b8b8), ambientCount = 14
+    ),
+    "tartarus" to BiomePalette(
+        top = Color(0xFF040403), mid = Color(0xFF090907), bottom = Color(0xFF030302),
+        wallTint = Color(0xFF2c2c21),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF090000), floorBottom = Color(0xFF030000),
+        groundEdge = Color(0xFF181812), groundEdgeDeep = Color(0xFF0d0d09), groundLine = Color(0xFF212118),
+        ambient = Color(0xFF3b3b2c), ambientCount = 14
+    ),
+    "pandemonium" to BiomePalette(
+        top = Color(0xFF080000), mid = Color(0xFF110000), bottom = Color(0xFF050000),
+        wallTint = Color(0xFF500000),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF0f0505), floorBottom = Color(0xFF060202),
+        groundEdge = Color(0xFF2c0000), groundEdgeDeep = Color(0xFF180000), groundLine = Color(0xFF3c0000),
+        ambient = Color(0xFF6c0000), ambientCount = 14
+    ),
+    "chair_et_nerfs" to BiomePalette(
+        top = Color(0xFF17110d), mid = Color(0xFF33251d), bottom = Color(0xFF100c09),
+        wallTint = Color(0xFFeaac85),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF090100), floorBottom = Color(0xFF030000),
+        groundEdge = Color(0xFF805e49), groundEdgeDeep = Color(0xFF463327), groundLine = Color(0xFFaf8163),
+        ambient = Color(0xFFffe8b3), ambientCount = 14
+    ),
+    "braise_eternelle" to BiomePalette(
+        top = Color(0xFF060402), mid = Color(0xFF0e0a05), bottom = Color(0xFF040301),
+        wallTint = Color(0xFF442f18),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF220100), floorBottom = Color(0xFF0d0000),
+        groundEdge = Color(0xFF25190d), groundEdgeDeep = Color(0xFF140e07), groundLine = Color(0xFF332312),
+        ambient = Color(0xFF5b3f20), ambientCount = 14
+    ),
+    "trone_brise" to BiomePalette(
+        top = Color(0xFF01010b), mid = Color(0xFF020219), bottom = Color(0xFF000008),
+        wallTint = Color(0xFF0c0c74),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF0c0706), floorBottom = Color(0xFF040302),
+        groundEdge = Color(0xFF06063f), groundEdgeDeep = Color(0xFF030322), groundLine = Color(0xFF090957),
+        ambient = Color(0xFF10109c), ambientCount = 14
+    ),
+    "palais_des_miroirs" to BiomePalette(
+        top = Color(0xFF141414), mid = Color(0xFF2c2c2c), bottom = Color(0xFF0e0e0e),
+        wallTint = Color(0xFFc8c8c8),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF0b0606), floorBottom = Color(0xFF040202),
+        groundEdge = Color(0xFF6e6e6e), groundEdgeDeep = Color(0xFF3c3c3c), groundLine = Color(0xFF969696),
+        ambient = Color(0xFFffffff), ambientCount = 14
+    ),
+    "reve_fievreux" to BiomePalette(
+        top = Color(0xFF010a0a), mid = Color(0xFF041616), bottom = Color(0xFF010707),
+        wallTint = Color(0xFF136868),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF0b0606), floorBottom = Color(0xFF040202),
+        groundEdge = Color(0xFF0a3939), groundEdgeDeep = Color(0xFF051f1f), groundLine = Color(0xFF0e4e4e),
+        ambient = Color(0xFF198c8c), ambientCount = 14
+    ),
+    "horloge_de_sable" to BiomePalette(
+        top = Color(0xFF0e0f10), mid = Color(0xFF202224), bottom = Color(0xFF0a0a0b),
+        wallTint = Color(0xFF939ca4),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF2b2214), floorBottom = Color(0xFF110d08),
+        groundEdge = Color(0xFF50555a), groundEdgeDeep = Color(0xFF2c2e31), groundLine = Color(0xFF6e757b),
+        ambient = Color(0xFFc6d2dd), ambientCount = 14
+    ),
+    "cite_de_cuivre" to BiomePalette(
+        top = Color(0xFF000606), mid = Color(0xFF000d0d), bottom = Color(0xFF000404),
+        wallTint = Color(0xFF003d3d),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF020701), floorBottom = Color(0xFF000300),
+        groundEdge = Color(0xFF002121), groundEdgeDeep = Color(0xFF001212), groundLine = Color(0xFF002d2d),
+        ambient = Color(0xFF005252), ambientCount = 14
+    ),
+    "vide" to BiomePalette(
+        top = Color(0xFF080808), mid = Color(0xFF131313), bottom = Color(0xFF060606),
+        wallTint = Color(0xFF595959),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF020707), floorBottom = Color(0xFF000202),
+        groundEdge = Color(0xFF303030), groundEdgeDeep = Color(0xFF1a1a1a), groundLine = Color(0xFF424242),
+        ambient = Color(0xFF787878), ambientCount = 14
+    ),
+    "foret_petrifiee" to BiomePalette(
+        top = Color(0xFF090600), mid = Color(0xFF140d00), bottom = Color(0xFF060400),
+        wallTint = Color(0xFF5b3f00),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF000700), floorBottom = Color(0xFF000300),
+        groundEdge = Color(0xFF322200), groundEdgeDeep = Color(0xFF1b1200), groundLine = Color(0xFF442f00),
+        ambient = Color(0xFF7a5500), ambientCount = 14
+    ),
+    "jardin_d_os" to BiomePalette(
+        top = Color(0xFF070502), mid = Color(0xFF100b05), bottom = Color(0xFF050301),
+        wallTint = Color(0xFF4d3419),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF000a0a), floorBottom = Color(0xFF000404),
+        groundEdge = Color(0xFF2a1c0d), groundEdgeDeep = Color(0xFF170f07), groundLine = Color(0xFF392712),
+        ambient = Color(0xFF674621), ambientCount = 14
+    ),
+    "necropole_de_sel" to BiomePalette(
+        top = Color(0xFF120f06), mid = Color(0xFF28220d), bottom = Color(0xFF0d0a04),
+        wallTint = Color(0xFFba9c3e),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF2b2214), floorBottom = Color(0xFF110d08),
+        groundEdge = Color(0xFF665522), groundEdgeDeep = Color(0xFF372e12), groundLine = Color(0xFF8b752e),
+        ambient = Color(0xFFfbd253), ambientCount = 14
+    ),
+    "bibliotheque_noyee" to BiomePalette(
+        top = Color(0xFF100f0b), mid = Color(0xFF232119), bottom = Color(0xFF0b0a08),
+        wallTint = Color(0xFFa19a76),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF0c0706), floorBottom = Color(0xFF040302),
+        groundEdge = Color(0xFF585440), groundEdgeDeep = Color(0xFF302e23), groundLine = Color(0xFF787358),
+        ambient = Color(0xFFd9cf9f), ambientCount = 14
+    ),
+    "noyau_abyssal" to BiomePalette(
+        top = Color(0xFF020606), mid = Color(0xFF060d0d), bottom = Color(0xFF010404),
+        wallTint = Color(0xFF1c3c3c),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF020505), floorBottom = Color(0xFF000202),
+        groundEdge = Color(0xFF0f2121), groundEdgeDeep = Color(0xFF081212), groundLine = Color(0xFF152d2d),
+        ambient = Color(0xFF255151), ambientCount = 14
+    ),
+    "cathedrale_de_cendre" to BiomePalette(
+        top = Color(0xFF100f0b), mid = Color(0xFF232119), bottom = Color(0xFF0b0a08),
+        wallTint = Color(0xFFa19a76),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF0b0a0a), floorBottom = Color(0xFF040404),
+        groundEdge = Color(0xFF585440), groundEdgeDeep = Color(0xFF302e23), groundLine = Color(0xFF787358),
+        ambient = Color(0xFFd9cf9f), ambientCount = 14
+    ),
+    "trone_de_l_ultra" to BiomePalette(
+        top = Color(0xFF0d0d0d), mid = Color(0xFF1d1d1d), bottom = Color(0xFF090909),
+        wallTint = Color(0xFF878787),
+        torch = Color(0xFFFF9448), torchLight = Color(0xFFFFD479), torchDeep = Color(0xFF8F2D19),
+        floorTop = Color(0xFF352e2d), floorBottom = Color(0xFF151212),
+        groundEdge = Color(0xFF4a4a4a), groundEdgeDeep = Color(0xFF282828), groundLine = Color(0xFF656565),
+        ambient = Color(0xFFb6b6b6), ambientCount = 14
+    )
+)
+
 internal fun biomePalette(key: String): BiomePalette =
-    biomePaletteBase(EXTENSION_VISUAL_BASE[key] ?: key)
+    EXTENSION_PALETTES[key] ?: biomePaletteBase(EXTENSION_VISUAL_BASE[key] ?: key)
 
 private fun biomePaletteBase(key: String): BiomePalette = when (key) {
     "crypts" -> BiomePalette(

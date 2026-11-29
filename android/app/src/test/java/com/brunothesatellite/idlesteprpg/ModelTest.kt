@@ -1,6 +1,9 @@
 package com.brunothesatellite.idlesteprpg
 
 import com.brunothesatellite.idlesteprpg.engine.BIOME_POOLS
+import com.brunothesatellite.idlesteprpg.engine.BIOME_SETS
+import com.brunothesatellite.idlesteprpg.engine.BIOMES
+import com.brunothesatellite.idlesteprpg.engine.biomeRuleFor
 import com.brunothesatellite.idlesteprpg.engine.CONSUMABLES
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
 import com.brunothesatellite.idlesteprpg.engine.GameState
@@ -331,4 +334,17 @@ class ModelTest {
         val missing = paths.filter { !File(root, it).isFile }
         assertTrue("missing assets: $missing", missing.isEmpty())
     }
+    @Test
+    fun extensionHas48BiomesAnd40DistinctRules() {
+        assertEquals(48, BIOMES.size)
+        val ext = BIOMES.drop(8)
+        assertEquals(40, ext.size)
+        assertEquals(40, ext.map { it.key }.toSet().size)
+        ext.forEach { biome ->
+            assertTrue("pool ${biome.key}", BIOME_POOLS.containsKey(biome.key))
+            assertTrue("set ${biome.key}", BIOME_SETS[biome.key].orEmpty().isNotEmpty())
+        }
+        assertEquals(40, ext.map { biomeRuleFor(it.fromFloor).id }.toSet().size)
+    }
+
 }
