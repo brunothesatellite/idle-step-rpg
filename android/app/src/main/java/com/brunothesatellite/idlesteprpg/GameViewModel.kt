@@ -210,6 +210,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                 var stepMs = 500L
                 if (visible && !resuming && !_ui.value.paused && _ui.value.biomeSplash == null &&
                     !_ui.value.campOpen &&
+                    !_ui.value.codexOpen &&
                     !_ui.value.settingsOpen &&
                     !_ui.value.prefsOpen && !_ui.value.journalOpen && !reportOpen &&
                     !_ui.value.consumablesOpen && !_ui.value.endingPreview &&

@@ -99,6 +99,9 @@ import kotlin.math.sqrt
 @Composable
 fun CodexOverlay(state: GameState, onClose: () -> Unit, onHunt: (MobTemplate) -> Unit = {}) {
     var tab by rememberSaveable { mutableStateOf("bestiary") }
+    // Instantané : la marche continue derrière le Codex. Sans cela, chaque tick
+    // recompose toutes les cartes visibles et fait saccader le défilement.
+    val codexState = remember { state }
     Column(
         Modifier
             .fillMaxSize()
@@ -144,9 +147,9 @@ fun CodexOverlay(state: GameState, onClose: () -> Unit, onHunt: (MobTemplate) ->
                 CodexLoading()
             } else {
                 when (tab) {
-                    "sets" -> SetsCodex(state)
-                    "biomes" -> BiomesCodex(state)
-                    else -> BestiaryCodex(state, onHunt)
+                    "sets" -> SetsCodex(codexState)
+                    "biomes" -> BiomesCodex(codexState)
+                    else -> BestiaryCodex(codexState, onHunt)
                 }
             }
         }
@@ -247,6 +250,7 @@ private fun BestiaryCodex(state: GameState, onHunt: (MobTemplate) -> Unit = {}) 
     var selectedBoss by remember { mutableStateOf<BossTemplate?>(null) }
     val mobs = remember { allMobTemplates() }
     val bosses = remember { allBossTemplates() }
+    val biomeEntries = remember { BIOME_POOLS.entries.toList() }
     val discoveredMobs = mobs.count { isMobDiscovered(state, it.id) }
     val discoveredBosses = bosses.count { (state.bossKills[it.id] ?: 0) > 0 }
     val milestoneBosses = remember(bosses) {
@@ -282,7 +286,7 @@ private fun BestiaryCodex(state: GameState, onHunt: (MobTemplate) -> Unit = {}) 
             }
             Spacer(Modifier.height(8.dp))
         }
-        items(BIOME_POOLS.entries.toList(), key = { it.key }) { (key, pool) ->
+        items(biomeEntries, key = { it.key }, contentType = { "biome" }) { (key, pool) ->
             val biome = BIOMES.firstOrNull { it.key == key } ?: return@items
             val unlocked = state.floor >= biome.fromFloor
             val biomeMobs = (pool.easy + pool.mid + pool.hard).distinctBy { it.name }
@@ -1105,7 +1109,7 @@ private fun SetsCodex(state: GameState) {
             }
             Spacer(Modifier.height(8.dp))
         }
-        items(ITEM_SETS, key = { it }) { set ->
+        items(ITEM_SETS, key = { it }, contentType = { "set" }) { set ->
             val collected = discoveredSetSlots(state, set)
             val equipped = equippedSetSlots(state, set)
             val collectedCount = collected.size
@@ -1304,7 +1308,7 @@ private fun BiomesCodex(state: GameState) {
             }
             Spacer(Modifier.height(8.dp))
         }
-        items(BIOMES, key = { it.key }) { biome ->
+        items(BIOMES, key = { it.key }, contentType = { "biome" }) { biome ->
             val known = state.floor >= biome.fromFloor
             val pool = BIOME_POOLS[biome.key]
             val mobs = pool?.let { (it.easy + it.mid + it.hard).distinctBy { mob -> mob.name } } ?: emptyList()

@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -181,13 +182,25 @@ fun Context.findActivity(): Activity? {
     return null
 }
 
+private const val ASSET_CACHE_BYTES = 24 * 1024 * 1024
+
+/**
+ * Cache mémoire partagé des sprites : sans lui, chaque entrée qui sort puis
+ * revient dans une liste (ou change de biome) redécode son PNG sur le thread
+ * principal, ce qui fait saccader le défilement.
+ */
+private val assetBitmapCache = object : android.util.LruCache<String, ImageBitmap>(ASSET_CACHE_BYTES) {
+    override fun sizeOf(key: String, value: ImageBitmap): Int =
+        runCatching { value.asAndroidBitmap().byteCount }.getOrDefault(64 * 1024)
+}
+
 @Composable
 fun rememberAsset(path: String): ImageBitmap? {
     val context = LocalContext.current
     return remember(path) {
-        runCatching {
+        assetBitmapCache.get(path) ?: runCatching {
             context.assets.open(path).use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
-        }.getOrNull()
+        }.getOrNull()?.also { assetBitmapCache.put(path, it) }
     }
 }
 
