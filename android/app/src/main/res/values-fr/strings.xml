@@ -152,16 +152,16 @@
     <string name="settings_telemetry_note">Données locales, hors farm, sans réseau.</string>
     <string name="ending_title">LE TRÔNE EST BRISÉ</string>
     <string name="ending_subtitle">L\'ÂME PREMIÈRE EST TOMBÉE</string>
-    <string name="ending_body" formatted="false">Cent paliers, une âme première, un trône fissuré. La statue s\'élève au camp et le sentier continue — sans fin.</string>
+    <string name="ending_body" formatted="false">%1$d paliers, une âme première, un trône fissuré. La statue s\'élève au camp et le sentier continue - sans fin.</string>
     <string name="ending_stat_floors" formatted="false">Paliers franchis : %1$d</string>
     <string name="ending_stat_guardians" formatted="false">Gardiens vaincus : %1$d</string>
     <string name="ending_stat_kills" formatted="false">Ennemis vaincus : %1$d</string>
     <string name="ending_stat_level" formatted="false">Niveau %1$d · %2$s</string>
     <string name="ending_continue">CONTINUER SANS FIN</string>
-<string name="ending_eyebrow">Fin du sentier · palier 100</string>
-<string name="ending_badge">FIN · PALIER 100</string>
-<string name="ending_epilogue">Cent paliers, huit biomes, une âme première. La statue s\'élève au camp, le halo ne s\'éteint plus, et le sentier continue.</string>
-<string name="ending_legend_statue">Statue · 100</string>
+<string name="ending_eyebrow">Fin du sentier · palier %1$d</string>
+<string name="ending_badge">FIN · PALIER %1$d</string>
+<string name="ending_epilogue">%1$d paliers, %2$d biomes, une âme première. La statue s\'élève au camp, le halo ne s\'éteint plus, et le sentier continue.</string>
+<string name="ending_legend_statue">Statue · %1$d</string>
 <string name="ending_legend_hero">Le Marcheur</string>
 <string name="ending_legend_boss">L\'Âme Première</string>
 <string name="ending_dossier">Dossier du héros</string>
@@ -186,11 +186,11 @@
 <string name="ending_normal_fights">Combats normaux</string>
 <string name="ending_guardian_fights">Gardiens</string>
 <string name="ending_wins_fights">%1$d victoires / %2$d</string>
-<string name="ending_floor100">Palier 500</string>
+<string name="ending_floor100">Palier %1$d</string>
 <string name="ending_floor100_value">%1$d tentative(s) · %2$d victoire(s)</string>
 <string name="ending_avg_duration">Durée moyenne</string>
 <string name="ending_avg_value">%1$s s · %2$s combats</string>
-<string name="ending_guardians_title">Gardiens · paliers 81-100</string>
+<string name="ending_guardians_title">Gardiens · paliers %1$d-%2$d</string>
 <string name="ending_wins_attempts">%1$d/%2$d</string>
 <string name="ending_economy">Économie</string>
 <string name="ending_gold">Or</string>
@@ -201,16 +201,16 @@
 <string name="ending_creatures">Créatures</string>
 <string name="ending_sets">Ensembles</string>
 <string name="ending_milestones">Jalons</string>
-<string name="ending_milestone_100">Palier 500 · +8 éclats · Légende des âmes</string>
+<string name="ending_milestone_100">Palier %1$d · +8 éclats · Légende des âmes</string>
 <string name="ending_milestone_final">L\'Âme Première tombe · titre, aura et statue</string>
-<string name="ending_milestone_endless">Le Trône est brisé · mode sans fin au palier 101</string>
+<string name="ending_milestone_endless">Le Trône est brisé · mode sans fin au palier %1$d</string>
 <string name="ending_export">EXPORTER LES STATS · HTML</string>
-<string name="ending_export_filename">marche-fin-palier-100.html</string>
+<string name="ending_export_filename">marche-fin-palier-%1$d.html</string>
 <string name="ending_export_done">Rapport HTML exporté.</string>
 <string name="ending_export_error">Export impossible.</string>
 <string name="ending_telemetry_note">Données locales, hors farm, sans réseau.</string>
-<string name="ending_report_title">Marche — Rapport de fin · palier 100</string>
-<string name="ending_report_eyebrow">Marche · fin du sentier · palier 100</string>
+<string name="ending_report_title">Marche - Rapport de fin · palier %1$d</string>
+<string name="ending_report_eyebrow">Marche · fin du sentier · palier %1$d</string>
 <string name="ending_report_generated">Rapport généré le %1$s</string>
 <string name="ending_report_hero">Héros</string>
 <string name="ending_report_level">Niveau</string>

@@ -153,16 +153,16 @@
     <string name="settings_telemetry_note">Local data, farm excluded, no network.</string>
     <string name="ending_title">THE THRONE IS BROKEN</string>
     <string name="ending_subtitle">THE FIRST SOUL HAS FALLEN</string>
-    <string name="ending_body" formatted="false">One hundred floors, a first soul, a cracked throne. The statue rises at camp and the path goes on — endless.</string>
+    <string name="ending_body" formatted="false">%1$d floors, a first soul, a cracked throne. The statue rises at camp and the path goes on - endless.</string>
     <string name="ending_stat_floors" formatted="false">Floors cleared: %1$d</string>
     <string name="ending_stat_guardians" formatted="false">Guardians defeated: %1$d</string>
     <string name="ending_stat_kills" formatted="false">Enemies defeated: %1$d</string>
     <string name="ending_stat_level" formatted="false">Level %1$d · %2$s</string>
     <string name="ending_continue">CONTINUE ENDLESS</string>
-<string name="ending_eyebrow">End of the path · floor 100</string>
-<string name="ending_badge">END · FLOOR 100</string>
-<string name="ending_epilogue">One hundred floors, eight biomes, one first soul. The statue rises at camp, the halo never fades, and the path goes on.</string>
-<string name="ending_legend_statue">Statue · 100</string>
+<string name="ending_eyebrow">End of the path · floor %1$d</string>
+<string name="ending_badge">END · FLOOR %1$d</string>
+<string name="ending_epilogue">%1$d floors, %2$d biomes, one first soul. The statue rises at camp, the halo never fades, and the path goes on.</string>
+<string name="ending_legend_statue">Statue · %1$d</string>
 <string name="ending_legend_hero">The Walker</string>
 <string name="ending_legend_boss">The First Soul</string>
 <string name="ending_dossier">Hero dossier</string>
@@ -187,11 +187,11 @@
 <string name="ending_normal_fights">Normal fights</string>
 <string name="ending_guardian_fights">Guardians</string>
 <string name="ending_wins_fights">%1$d wins / %2$d</string>
-<string name="ending_floor100">Floor 500</string>
+<string name="ending_floor100">Floor %1$d</string>
 <string name="ending_floor100_value">%1$d attempt(s) · %2$d win(s)</string>
 <string name="ending_avg_duration">Average duration</string>
 <string name="ending_avg_value">%1$s s · %2$s fights</string>
-<string name="ending_guardians_title">Guardians · floors 81-100</string>
+<string name="ending_guardians_title">Guardians · floors %1$d-%2$d</string>
 <string name="ending_wins_attempts">%1$d/%2$d</string>
 <string name="ending_economy">Economy</string>
 <string name="ending_gold">Gold</string>
@@ -202,16 +202,16 @@
 <string name="ending_creatures">Creatures</string>
 <string name="ending_sets">Sets</string>
 <string name="ending_milestones">Milestones</string>
-<string name="ending_milestone_100">Floor 500 · +8 shards · Soul Legend</string>
+<string name="ending_milestone_100">Floor %1$d · +8 shards · Soul Legend</string>
 <string name="ending_milestone_final">The First Soul falls · title, aura and statue</string>
-<string name="ending_milestone_endless">The Throne is broken · endless mode at floor 101</string>
+<string name="ending_milestone_endless">The Throne is broken · endless mode at floor %1$d</string>
 <string name="ending_export">EXPORT STATS · HTML</string>
-<string name="ending_export_filename">march-end-floor-100.html</string>
+<string name="ending_export_filename">march-end-floor-%1$d.html</string>
 <string name="ending_export_done">HTML report exported.</string>
 <string name="ending_export_error">Export failed.</string>
 <string name="ending_telemetry_note">Local data, farm excluded, offline.</string>
-<string name="ending_report_title">March — End report · floor 100</string>
-<string name="ending_report_eyebrow">March · end of the path · floor 100</string>
+<string name="ending_report_title">March - End report · floor %1$d</string>
+<string name="ending_report_eyebrow">March · end of the path · floor %1$d</string>
 <string name="ending_report_generated">Report generated on %1$s</string>
 <string name="ending_report_hero">Hero</string>
 <string name="ending_report_level">Level</string>

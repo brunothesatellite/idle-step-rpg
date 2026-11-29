@@ -384,7 +384,7 @@ fun DividerLine(modifier: Modifier = Modifier) {
     )
 }
 
-/** Halo doré du héros au palier 100. */
+/** Halo doré du héros au dernier palier (fin du jeu). */
 @Composable
 fun GoldenAura(modifier: Modifier = Modifier, animate: Boolean = true) {
     val transition = rememberInfiniteTransition(label = "aura")

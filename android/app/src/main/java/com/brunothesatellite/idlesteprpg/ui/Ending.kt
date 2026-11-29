@@ -245,7 +245,10 @@ fun EndingOverlay(
                 EndingLegend()
                 Spacer(Modifier.height(14.dp))
                 Text(
-                    stringResource(R.string.ending_eyebrow),
+                    stringResource(
+                        R.string.ending_eyebrow,
+                        Balance.Target.ENDGAME_FINAL_FLOOR
+                    ),
                     fontFamily = Pixel,
                     fontSize = 6.5.sp,
                     letterSpacing = 2.sp,
@@ -278,7 +281,11 @@ fun EndingOverlay(
                 )
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    stringResource(R.string.ending_epilogue),
+                    stringResource(
+                        R.string.ending_epilogue,
+                        Balance.Target.ENDGAME_FINAL_FLOOR,
+                        BIOMES.size
+                    ),
                     fontFamily = Pixel,
                     fontSize = 8.sp,
                     lineHeight = 12.sp,
@@ -312,7 +319,7 @@ fun EndingOverlay(
                 OverlayAction(
                     stringResource(R.string.ending_export),
                     Modifier.fillMaxWidth(),
-                    onClick = { exportLauncher.launch(context.getString(R.string.ending_export_filename)) }
+                    onClick = { exportLauncher.launch(context.getString(R.string.ending_export_filename, Balance.Target.ENDGAME_FINAL_FLOOR)) }
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -387,7 +394,7 @@ private fun EndingScene(reducedMotion: Boolean) {
         )
 
         Text(
-            stringResource(R.string.ending_badge),
+            stringResource(R.string.ending_badge, Balance.Target.ENDGAME_FINAL_FLOOR),
             fontFamily = Pixel,
             fontSize = 6.sp,
             letterSpacing = 1.1.sp,
@@ -458,7 +465,7 @@ private fun EndingLegend() {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        LegendItem(stringResource(R.string.ending_legend_statue), Gold, Modifier.weight(1f))
+        LegendItem(stringResource(R.string.ending_legend_statue, Balance.Target.ENDGAME_FINAL_FLOOR), Gold, Modifier.weight(1f))
         LegendItem(stringResource(R.string.ending_legend_hero), GoldLight, Modifier.weight(1f), TextAlign.Center)
         LegendItem(stringResource(R.string.ending_legend_boss), Ember, Modifier.weight(1f), TextAlign.End)
     }
@@ -648,7 +655,7 @@ private fun EndTelemetryCard(state: GameState) {
         )
         Spacer(Modifier.height(8.dp))
         EndMeter(
-            stringResource(R.string.ending_floor100),
+            stringResource(R.string.ending_floor100, Balance.Target.ENDGAME_FINAL_FLOOR),
             stringResource(
                 R.string.ending_floor100_value,
                 summary.floor100Attempts,
@@ -681,7 +688,14 @@ private fun EndGuardiansCard(state: GameState) {
     val res = LocalContext.current.resources
     val guardians = remember(state) { endingGuardians(state, res) }
     PixelCard(Modifier.fillMaxWidth()) {
-        SectionLabel(stringResource(R.string.ending_guardians_title), color = Gold)
+        SectionLabel(
+            stringResource(
+                R.string.ending_guardians_title,
+                Balance.Target.ENDGAME_FINAL_FLOOR - 19,
+                Balance.Target.ENDGAME_FINAL_FLOOR
+            ),
+            color = Gold
+        )
         Spacer(Modifier.height(6.dp))
         guardians.forEach { guardian ->
             val last = guardian.floor == Balance.Target.ENDGAME_FINAL_FLOOR
@@ -865,9 +879,15 @@ private fun EndMilestonesCard() {
         SectionLabel(stringResource(R.string.ending_milestones), color = Gold)
         Spacer(Modifier.height(6.dp))
         listOf(
-            R.string.ending_milestone_100,
-            R.string.ending_milestone_final,
-            R.string.ending_milestone_endless
+            stringResource(
+                R.string.ending_milestone_100,
+                Balance.Target.ENDGAME_FINAL_FLOOR
+            ),
+            stringResource(R.string.ending_milestone_final),
+            stringResource(
+                R.string.ending_milestone_endless,
+                Balance.Target.ENDGAME_FINAL_FLOOR + 1
+            )
         ).forEach { text ->
             Row(
                 Modifier
@@ -878,7 +898,7 @@ private fun EndMilestonesCard() {
                 Box(Modifier.size(4.dp).rotate(45f).background(Gold.copy(alpha = 0.8f)))
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    stringResource(text),
+                    text,
                     fontFamily = Pixel,
                     fontSize = 7.sp,
                     color = Parchment
@@ -1018,7 +1038,7 @@ internal fun endingReportHtml(context: Context, state: GameState): String {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(res.getString(R.string.ending_report_title))}</title>
+<title>${escapeHtml(res.getString(R.string.ending_report_title, Balance.Target.ENDGAME_FINAL_FLOOR))}</title>
 <style>
 ${pixelFontCss(context)}
 :root{color-scheme:dark}
@@ -1045,7 +1065,7 @@ footer{margin-top:34px;padding-top:14px;border-top:1px solid rgba(216,169,75,.16
 </head>
 <body>
 <main>
-<p class="eyebrow">${escapeHtml(res.getString(R.string.ending_report_eyebrow))}</p>
+<p class="eyebrow">${escapeHtml(res.getString(R.string.ending_report_eyebrow, Balance.Target.ENDGAME_FINAL_FLOOR))}</p>
 <h1>${escapeHtml(res.getString(R.string.ending_title))}</h1>
 <p class="sub">${escapeHtml(res.getString(R.string.ending_subtitle))} · ${escapeHtml(res.getString(R.string.ending_report_generated, generated))}</p>
 
@@ -1073,7 +1093,7 @@ ${row(res.getString(R.string.ending_steps), n(summary.steps))}
 <table>
 ${row(res.getString(R.string.ending_normal_fights), res.getString(R.string.ending_wins_fights, summary.normalWins, summary.normalFights))}
 ${row(res.getString(R.string.ending_guardian_fights), res.getString(R.string.ending_wins_fights, summary.bossWins, summary.bossFights))}
-${row(res.getString(R.string.ending_floor100), res.getString(R.string.ending_floor100_value, summary.floor100Attempts, summary.floor100Wins))}
+${row(res.getString(R.string.ending_floor100, Balance.Target.ENDGAME_FINAL_FLOOR), res.getString(R.string.ending_floor100_value, summary.floor100Attempts, summary.floor100Wins))}
 ${row(res.getString(R.string.ending_avg_duration), res.getString(R.string.ending_avg_value, decimalRes(res, summary.averageCombatSeconds), n(summary.combatCount)))}
 </table>
 

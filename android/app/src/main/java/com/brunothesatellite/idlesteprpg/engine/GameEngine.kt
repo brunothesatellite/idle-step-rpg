@@ -337,7 +337,7 @@ object GameEngine {
         }
 
         // Les gardiens de jalon ont un palier fixe, parfois avant leur biome
-        // d'accueil (Mère des Abysses au 25, L'Âme Première au 100).
+        // d'accueil (Mère des Abysses au 25, L'Âme Première au 500).
         SPECIAL_BOSSES.forEach { boss ->
             val floor = specialBossFloor(boss.name) ?: return@forEach
             if (state.floor < floor) {
@@ -1921,7 +1921,7 @@ object GameEngine {
      * Le gardien final adapte ses PV au DPS réel du héros pour rester un combat
      * de 20 à 30 secondes. Le multiplicateur reste borné : un héros faible ne
      * voit pas le gardien devenir trivial, un héros sur-stuffé garde un vrai
-     * combat. Cette adaptation ne s'applique qu'au palier 100.
+     * combat. Cette adaptation ne s'applique qu'au dernier palier.
      */
     private fun finalBossGearHp(state: GameState): Double {
         val rule = biomeRuleFor(Balance.Target.ENDGAME_FINAL_FLOOR)

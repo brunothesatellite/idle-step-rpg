@@ -2079,7 +2079,7 @@ val SPECIAL_BOSSES = listOf(
 /** Palier de référence des gardiens de jalon qui n'appartiennent à aucun pool. */
 fun specialBossFloor(name: String): Int? = when (name) {
     "Mère des Abysses" -> 25
-    "L'Âme Première" -> 100
+    "L'Âme Première" -> 500
     else -> null
 }
 
