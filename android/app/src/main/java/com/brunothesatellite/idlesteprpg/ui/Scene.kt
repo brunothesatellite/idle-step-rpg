@@ -2010,7 +2010,7 @@ private fun HeroUnit(
                         y = if (walking && animateDecor) bob.dp else 0.dp
                     )
             ) {
-                if (state.floor >= 100) {
+                if (state.floor >= Balance.Target.ENDGAME_FINAL_FLOOR) {
                     GoldenAura(
                         Modifier.align(Alignment.Center).size(176.dp),
                         animate = !reducedMotion

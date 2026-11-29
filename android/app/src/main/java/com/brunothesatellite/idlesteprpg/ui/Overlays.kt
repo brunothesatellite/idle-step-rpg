@@ -85,6 +85,7 @@ import com.brunothesatellite.idlesteprpg.ResumePhase
 import com.brunothesatellite.idlesteprpg.ResumeUi
 import com.brunothesatellite.idlesteprpg.UiState
 import com.brunothesatellite.idlesteprpg.data.SaveSummary
+import com.brunothesatellite.idlesteprpg.engine.Balance
 import com.brunothesatellite.idlesteprpg.engine.CONSUMABLES
 import com.brunothesatellite.idlesteprpg.engine.ChestData
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
@@ -1807,7 +1808,7 @@ fun CampOverlay(
                 .clip(RoundedCornerShape(50))
                 .background(Color.Black.copy(alpha = 0.45f))
         )
-        if (state.floor >= 100) {
+        if (state.floor >= Balance.Target.ENDGAME_FINAL_FLOOR) {
             AssetImage(
                 "env/statue_hero.png",
                 Modifier
@@ -1824,7 +1825,7 @@ fun CampOverlay(
                 .size(88.dp),
             contentAlignment = Alignment.Center
         ) {
-            if (state.floor >= 100) {
+            if (state.floor >= Balance.Target.ENDGAME_FINAL_FLOOR) {
                 GoldenAura(Modifier.size(170.dp), animate = !reducedMotion)
             }
             AssetImage("hero/human.png", Modifier.size(88.dp))

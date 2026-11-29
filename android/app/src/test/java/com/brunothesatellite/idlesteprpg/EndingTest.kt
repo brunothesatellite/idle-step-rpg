@@ -63,12 +63,21 @@ class EndingTest {
         val state = GameState(level = 1, floor = 1)
         val preview = endingPreviewState(state)
 
-        assertEquals(101, preview.floor)
-        assertEquals(100, preview.level)
+        assertEquals(501, preview.floor)
+        assertEquals(200, preview.level)
         assertEquals(20, preview.telemetry.bossAttempts.size)
-        assertEquals(3, preview.telemetry.bossAttempts[100])
-        assertEquals(1, preview.telemetry.bossWinsByFloor[100])
+        assertEquals(3, preview.telemetry.bossAttempts[500])
+        assertEquals(1, preview.telemetry.bossWinsByFloor[500])
         assertEquals(1, state.floor)
         assertEquals(1, state.level)
     }
+
+    @Test
+    fun endingPreviewTargetsFloor500() {
+        val preview = endingPreviewState(GameState())
+        assertEquals(501, preview.floor)
+        assertTrue(preview.telemetry.bossAttempts.containsKey(500))
+        assertEquals(1, preview.telemetry.bossWinsByFloor[500])
+    }
+
 }

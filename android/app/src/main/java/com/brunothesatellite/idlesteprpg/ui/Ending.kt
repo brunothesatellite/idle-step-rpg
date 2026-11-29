@@ -144,21 +144,21 @@ internal fun endingSummary(state: GameState, today: LocalDate = LocalDate.now())
 
 /**
  * État de démonstration pour l'aperçu debug : mêmes objets et ressources que la
- * sauvegarde réelle, mais les compteurs d'un joueur arrivé au palier 100.
+ * sauvegarde réelle, mais les compteurs d'un joueur arrivé au palier 500.
  */
 internal fun endingPreviewState(state: GameState): GameState {
-    val attempts = (81..100).associateWith { if (it == 100) 3 else 1 + it % 3 }
+    val attempts = (481..500).associateWith { if (it == 500) 3 else 1 + it % 3 }
     val wins = attempts.mapValues { (floor, count) ->
         when {
             floor == 88 -> 0
-            floor == 100 -> 1
+            floor == 500 -> 1
             floor % 5 == 0 -> count
             else -> maxOf(1, count - 1)
         }
     }
     return state.copy(
-        floor = 101,
-        level = maxOf(state.level, 100),
+        floor = 501,
+        level = maxOf(state.level, 200),
         historyStart = LocalDate.now().minusDays(41).toString(),
         totalSteps = maxOf(state.totalSteps, 1_284_000),
         kills = maxOf(state.kills, 3_482),
@@ -178,7 +178,7 @@ internal fun endingPreviewState(state: GameState): GameState {
 }
 
 private fun endingGuardians(state: GameState, res: Resources): List<EndingGuardian> =
-    (81..100).map { floor ->
+    (481..500).map { floor ->
         EndingGuardian(
             floor = floor,
             name = creatureName(res, bossFor(floor).name),
@@ -400,7 +400,7 @@ private fun EndingScene(reducedMotion: Boolean) {
                 .padding(horizontal = 5.dp, vertical = 3.dp)
         )
 
-        // Vraie statue du palier 100, en monument derrière le héros.
+        // Vraie statue du palier 500, en monument derrière le héros.
         AssetImage(
             "env/statue_hero.png",
             Modifier
@@ -1008,7 +1008,7 @@ internal fun endingReportHtml(context: Context, state: GameState): String {
         } else {
             0
         }
-        "<tr${if (guardian.floor == 100) " class=\"final\"" else ""}>" +
+        "<tr${if (guardian.floor == Balance.Target.ENDGAME_FINAL_FLOOR) " class=\"final\"" else ""}>" +
             "<td>${guardian.floor}</td><td>${escapeHtml(guardian.name)}</td>" +
             "<td>${guardian.wins} / ${guardian.attempts}</td><td>$rate %</td></tr>"
     }

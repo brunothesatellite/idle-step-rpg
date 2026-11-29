@@ -187,7 +187,7 @@
 <string name="ending_normal_fights">Normal fights</string>
 <string name="ending_guardian_fights">Guardians</string>
 <string name="ending_wins_fights">%1$d wins / %2$d</string>
-<string name="ending_floor100">Floor 100</string>
+<string name="ending_floor100">Floor 500</string>
 <string name="ending_floor100_value">%1$d attempt(s) · %2$d win(s)</string>
 <string name="ending_avg_duration">Average duration</string>
 <string name="ending_avg_value">%1$s s · %2$s fights</string>
@@ -202,7 +202,7 @@
 <string name="ending_creatures">Creatures</string>
 <string name="ending_sets">Sets</string>
 <string name="ending_milestones">Milestones</string>
-<string name="ending_milestone_100">Floor 100 · +8 shards · Soul Legend</string>
+<string name="ending_milestone_100">Floor 500 · +8 shards · Soul Legend</string>
 <string name="ending_milestone_final">The First Soul falls · title, aura and statue</string>
 <string name="ending_milestone_endless">The Throne is broken · endless mode at floor 101</string>
 <string name="ending_export">EXPORT STATS · HTML</string>

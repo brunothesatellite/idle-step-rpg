@@ -186,7 +186,7 @@
 <string name="ending_normal_fights">Combats normaux</string>
 <string name="ending_guardian_fights">Gardiens</string>
 <string name="ending_wins_fights">%1$d victoires / %2$d</string>
-<string name="ending_floor100">Palier 100</string>
+<string name="ending_floor100">Palier 500</string>
 <string name="ending_floor100_value">%1$d tentative(s) · %2$d victoire(s)</string>
 <string name="ending_avg_duration">Durée moyenne</string>
 <string name="ending_avg_value">%1$s s · %2$s combats</string>
@@ -201,7 +201,7 @@
 <string name="ending_creatures">Créatures</string>
 <string name="ending_sets">Ensembles</string>
 <string name="ending_milestones">Jalons</string>
-<string name="ending_milestone_100">Palier 100 · +8 éclats · Légende des âmes</string>
+<string name="ending_milestone_100">Palier 500 · +8 éclats · Légende des âmes</string>
 <string name="ending_milestone_final">L\'Âme Première tombe · titre, aura et statue</string>
 <string name="ending_milestone_endless">Le Trône est brisé · mode sans fin au palier 101</string>
 <string name="ending_export">EXPORTER LES STATS · HTML</string>
