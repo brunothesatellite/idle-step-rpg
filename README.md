@@ -112,7 +112,7 @@ Le guide complet est généré séparément par `./gradlew :app:generateFullGuid
 
 ### Guide complet (spoilers)
 
-L'ancien manuel complet reste disponible comme **guide avancé**, pour les joueurs qui veulent tout savoir : biomes, règles, bestiaire, simulation et fin du jeu. Il est public mais **non indexé**, et n'est pas embarqué dans l'APK.
+L'ancien manuel complet reste disponible comme **guide avancé**, pour les joueurs qui veulent tout savoir : biomes, règles, bestiaire, simulation et fin du jeu. Il se termine par une **annexe Codex** qui liste toutes les créatures et tous les gardiens avec leurs sprites. Il est public mais **non indexé**, et n'est pas embarqué dans l'APK.
 
 - **HTML dans le dépôt** : [`guide-complet/index.html`](guide-complet/index.html) (FR), [`guide-complet/en/index.html`](guide-complet/en/index.html) (EN)
 - **En ligne** : <https://brunothesatellite.github.io/idle-step-rpg/guide-complet/> (FR), <https://brunothesatellite.github.io/idle-step-rpg/guide-complet/en/> (EN)
@@ -446,6 +446,7 @@ idle-step-rpg/
 │   ├── index.html           # FR
 │   ├── index.template.html  # source FR
 │   ├── images/              # captures complètes FR
+│   ├── mon/                 # sprites du codex (annexe)
 │   └── en/                  # guide EN
 ├── playstore/               # kit de publication FR/EN
 │   ├── 02-captures/         # 5 captures FR + en/ (5 captures EN)
@@ -641,7 +642,7 @@ The complete guide is generated separately with `./gradlew :app:generateFullGuid
 
 ### Complete guide (spoilers)
 
-The former full manual remains available as an **advanced guide** for players who want to know everything: biomes, rules, bestiary, simulation and the ending. It is public but **not indexed**, and is not embedded in the APK.
+The former full manual remains available as an **advanced guide** for players who want to know everything: biomes, rules, bestiary, simulation and the ending. It ends with a **Codex appendix** listing every creature and guardian with their sprites. It is public but **not indexed**, and is not embedded in the APK.
 
 - **HTML in the repository**: [`guide-complet/index.html`](guide-complet/index.html) (FR), [`guide-complet/en/index.html`](guide-complet/en/index.html) (EN)
 - **Online**: <https://brunothesatellite.github.io/idle-step-rpg/guide-complet/> (FR), <https://brunothesatellite.github.io/idle-step-rpg/guide-complet/en/> (EN)
@@ -975,6 +976,7 @@ idle-step-rpg/
 │   ├── index.html           # FR
 │   ├── index.template.html  # FR source
 │   ├── images/              # complete FR screenshots
+│   ├── mon/                 # codex sprites (appendix)
 │   └── en/                  # EN guide
 ├── playstore/               # FR/EN publishing kit
 │   ├── 02-captures/         # 5 FR screenshots + en/ (5 EN screenshots)

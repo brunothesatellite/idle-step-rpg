@@ -164,6 +164,13 @@ val guideRepoEn = rootProject.file("../guide-complet/en/index.html")
 val modelSource = file(
     "src/main/java/com/brunothesatellite/idlesteprpg/engine/Model.kt"
 )
+val catalogSource = file(
+    "src/main/java/com/brunothesatellite/idlesteprpg/ui/ContentCatalog.kt"
+)
+val stringsEn = file("src/main/res/values/strings.xml")
+val stringsFr = file("src/main/res/values-fr/strings.xml")
+val monSprites = file("src/main/assets/mon")
+val guideSprites = rootProject.file("../guide-complet/mon")
 val appVersionName = android.defaultConfig.versionName ?: "0.0.0"
 
 val generateManual by tasks.registering {
@@ -224,11 +231,16 @@ val generateManual by tasks.registering {
 
 val generateFullGuide by tasks.registering {
     inputs.file(modelSource)
+    inputs.file(catalogSource)
+    inputs.file(stringsEn)
+    inputs.file(stringsFr)
+    inputs.dir(monSprites)
     inputs.file(guideTemplate)
     inputs.file(guideTemplateEn)
     inputs.property("versionName", appVersionName)
     outputs.file(guideRepo)
     outputs.file(guideRepoEn)
+    outputs.dir(guideSprites)
 
     doLast {
         val model = modelSource.readText()
@@ -248,15 +260,190 @@ val generateFullGuide by tasks.registering {
             ?.get(1)
             .orEmpty()
         val setCount = Regex("\"([^\"]+)\"").findAll(setsBlock).count()
+
+        // --- Annexe : codex complet, extrait des mêmes sources que le jeu ---
+        fun xmlStrings(source: File): Map<String, String> =
+            Regex("<string name=\"([^\"]+)\"[^>]*>(.*?)</string>", setOf(RegexOption.DOT_MATCHES_ALL))
+                .findAll(source.readText())
+                .associate { match ->
+                    val value = match.groupValues[2]
+                        .replace("\\'", "'")
+                        .replace("&amp;", "&")
+                        .replace("&lt;", "<")
+                        .replace("&gt;", ">")
+                        .replace("&quot;", "\"")
+                    match.groupValues[1] to value
+                }
+
+        val labelsFr = xmlStrings(stringsFr)
+        val labelsEn = xmlStrings(stringsEn)
+        val nameToRes = Regex(
+            "\"([^\"]+)\"\\s*->\\s*res\\.getString\\(R\\.string\\.(content_creature_\\w+)\\)"
+        ).findAll(catalogSource.readText()).associate { it.groupValues[1] to it.groupValues[2] }
+
+        fun displayName(raw: String, labels: Map<String, String>): String {
+            val key = nameToRes[raw] ?: return raw
+            return labels[key] ?: raw
+        }
+
+        val biomeFloors = Regex("BiomeDefinition\\(\"([^\"]+)\",\\s*\"[^\"]+\",\\s*(\\d+)")
+            .findAll(model)
+            .associate { it.groupValues[1] to it.groupValues[2].toInt() }
+        val biomeOrder = listOf(
+            "crypts", "catacombs", "ash", "forge", "peaks", "woods", "abyss", "throne"
+        )
+        val poolKeyByPrefix = mapOf(
+            "CRYPT" to "crypts",
+            "CATACOMB" to "catacombs",
+            "ASH" to "ash",
+            "FORGE" to "forge",
+            "PEAK" to "peaks",
+            "WOOD" to "woods",
+            "ABYSS" to "abyss",
+            "THRONE" to "throne"
+        )
+        val mobRegex = Regex("MobTemplate\\(\"([^\"]+)\",\\s*\"([^\"]+)\"\\)")
+        val bossRegex = Regex("BossTemplate\\(\"([^\"]+)\",\\s*\"([^\"]+)\"\\)")
+        val poolRegex = Regex(
+            "val ([A-Z]+)_POOL = MobPool\\(\\s*" +
+                "easy = listOf\\((.*?)\\n    \\),\\s*" +
+                "mid = listOf\\((.*?)\\n    \\),\\s*" +
+                "hard = listOf\\((.*?)\\n    \\),\\s*" +
+                "bosses = listOf\\((.*?)\\n    \\)\\s*\\)",
+            setOf(RegexOption.DOT_MATCHES_ALL)
+        )
+
+        val pools = mutableMapOf<String, Pair<List<Pair<String, String>>, List<Pair<String, String>>>>()
+        poolRegex.findAll(model).forEach { match ->
+            val key = poolKeyByPrefix[match.groupValues[1]] ?: return@forEach
+            val mobs = (2..4).flatMap { index ->
+                mobRegex.findAll(match.groupValues[index]).map {
+                    it.groupValues[1] to it.groupValues[2]
+                }.toList()
+            }.distinctBy { it.first }
+            val bosses = bossRegex.findAll(match.groupValues[5]).map {
+                it.groupValues[1] to it.groupValues[2]
+            }.toList().distinctBy { it.first }
+            pools[key] = mobs to bosses
+        }
+
+        val specialBlock = Regex(
+            "val SPECIAL_BOSSES = listOf\\((.*?)\\n\\)",
+            setOf(RegexOption.DOT_MATCHES_ALL)
+        ).find(model)?.groupValues?.get(1).orEmpty()
+        val specialBosses = bossRegex.findAll(specialBlock)
+            .map { it.groupValues[1] to it.groupValues[2] }
+            .toList()
+            .distinctBy { it.first }
+        val milestoneFloors = Regex(
+            "fun specialBossFloor\\(name: String\\): Int\\? = when \\(name\\) \\{(.*?)else",
+            setOf(RegexOption.DOT_MATCHES_ALL)
+        ).find(model)?.groupValues?.get(1).orEmpty().let { block ->
+            Regex("\"([^\"]+)\"\\s*->\\s*(\\d+)").findAll(block)
+                .associate { it.groupValues[1] to it.groupValues[2].toInt() }
+        }
+        val poolBossNames = pools.values.flatMap { it.second }.map { it.first }.toSet()
+        val milestoneBosses = specialBosses.filter { it.first !in poolBossNames }
+
+        val totalMobs = pools.values.flatMap { it.first }.distinctBy { it.first }.size
+        val totalBosses = (pools.values.flatMap { it.second } + specialBosses)
+            .distinctBy { it.first }.size
+
+        fun renderCodex(lang: String, spritePrefix: String): String {
+            val labels = if (lang == "fr") labelsFr else labelsEn
+            val creatures = if (lang == "fr") "créatures" else "creatures"
+            val guardians = if (lang == "fr") "gardiens" else "guardians"
+            val biomes = if (lang == "fr") "biomes" else "biomes"
+            val floorWord = if (lang == "fr") "palier" else "floor"
+            val milestoneTitle = if (lang == "fr") "GARDIENS DE JALON" else "MILESTONE GUARDIANS"
+            val milestoneNote = if (lang == "fr") {
+                "Ces gardiens apparaissent à un palier fixe, en dehors de la rotation des biomes."
+            } else {
+                "These guardians appear at a fixed floor, outside the biome rotation."
+            }
+            val sb = StringBuilder()
+            sb.append("<div class=\"kpi\">\n")
+            sb.append("  <div><b>").append(totalMobs).append("</b><span>").append(creatures)
+                .append("</span></div>\n")
+            sb.append("  <div><b>").append(totalBosses).append("</b><span>").append(guardians)
+                .append("</span></div>\n")
+            sb.append("  <div><b>").append(pools.size).append("</b><span>").append(biomes)
+                .append("</span></div>\n")
+            sb.append("</div>\n")
+
+            biomeOrder.forEach { key ->
+                val pool = pools[key] ?: return@forEach
+                val mobs = pool.first
+                val bosses = pool.second
+                val biomeName = labels["dashboard_biome_$key"] ?: key
+                val floor = biomeFloors[key] ?: 1
+                sb.append("<div class=\"codex-biome\">\n")
+                sb.append("  <div class=\"codex-head\"><h3>").append(biomeName)
+                    .append("</h3><span class=\"meta\">").append(floorWord).append(" ")
+                    .append(floor).append(" · ").append(mobs.size).append(" ").append(creatures)
+                    .append(" · ").append(bosses.size).append(" ").append(guardians)
+                    .append("</span></div>\n")
+                sb.append("  <div class=\"codex-mobs\">\n")
+                mobs.forEach { (raw, icon) ->
+                    sb.append("    <div class=\"codex-mob\"><img src=\"").append(spritePrefix)
+                        .append(icon).append("\" alt=\"").append(displayName(raw, labels))
+                        .append("\" loading=\"lazy\"><span>").append(displayName(raw, labels))
+                        .append("</span></div>\n")
+                }
+                sb.append("  </div>\n")
+                if (bosses.isNotEmpty()) {
+                    sb.append("  <div class=\"codex-guardians\">\n")
+                    sb.append("    <h4>").append(if (lang == "fr") "GARDIENS" else "GUARDIANS")
+                        .append("</h4>\n")
+                    sb.append("    <div class=\"codex-mobs\">\n")
+                    bosses.forEach { (raw, icon) ->
+                        sb.append("      <div class=\"codex-mob boss\"><img src=\"").append(spritePrefix)
+                            .append(icon).append("\" alt=\"").append(displayName(raw, labels))
+                            .append("\" loading=\"lazy\"><span>").append(displayName(raw, labels))
+                            .append("</span></div>\n")
+                    }
+                    sb.append("    </div>\n")
+                    sb.append("  </div>\n")
+                }
+                sb.append("</div>\n")
+            }
+
+            if (milestoneBosses.isNotEmpty()) {
+                sb.append("<div class=\"codex-biome codex-milestone\">\n")
+                sb.append("  <div class=\"codex-head\"><h3>").append(milestoneTitle)
+                    .append("</h3></div>\n")
+                sb.append("  <p class=\"meta\">").append(milestoneNote).append("</p>\n")
+                sb.append("  <div class=\"codex-mobs\">\n")
+                milestoneBosses.forEach { (raw, icon) ->
+                    val floor = milestoneFloors[raw]
+                    sb.append("    <div class=\"codex-mob boss\"><img src=\"").append(spritePrefix)
+                        .append(icon).append("\" alt=\"").append(displayName(raw, labels))
+                        .append("\" loading=\"lazy\"><span>").append(displayName(raw, labels))
+                    if (floor != null) {
+                        sb.append("<small>").append(floorWord).append(" ").append(floor)
+                            .append("</small>")
+                    }
+                    sb.append("</span></div>\n")
+                }
+                sb.append("  </div>\n")
+                sb.append("</div>\n")
+            }
+            return sb.toString()
+        }
+
         fun render(template: File): String = template.readText()
             .replace("{{MOB_COUNT}}", mobCount.toString())
             .replace("{{BOSS_COUNT}}", bossCount.toString())
             .replace("{{SET_COUNT}}", setCount.toString())
             .replace("{{APP_VERSION}}", appVersionName)
 
-        guideRepo.writeText(render(guideTemplate))
+        guideRepo.writeText(render(guideTemplate).replace("{{CODEX}}", renderCodex("fr", "")))
         guideRepoEn.parentFile.mkdirs()
-        guideRepoEn.writeText(render(guideTemplateEn))
+        guideRepoEn.writeText(
+            render(guideTemplateEn).replace("{{CODEX}}", renderCodex("en", "../"))
+        )
+        guideSprites.deleteRecursively()
+        monSprites.copyRecursively(guideSprites, overwrite = true)
     }
 }
 

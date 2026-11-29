@@ -235,6 +235,63 @@
     }
     table.stack td:last-child { padding-bottom: 0; }
   }
+  .codex-biome {
+    margin: 18px 0;
+    padding: 12px 14px;
+    background: rgba(23, 17, 33, 0.6);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+  }
+  .codex-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+  .codex-head h3 { margin: 0; font-size: 16px; }
+  .codex-head .meta, .codex-milestone .meta { color: var(--muted); font-size: 12px; }
+  .codex-mobs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 6px;
+    margin: 8px 0 4px;
+  }
+  .codex-mob {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 5px 7px;
+    font-size: 13px;
+    line-height: 1.25;
+    min-width: 0;
+  }
+  .codex-mob img {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 auto;
+    object-fit: contain;
+    image-rendering: pixelated;
+  }
+  .codex-mob span { min-width: 0; overflow-wrap: anywhere; }
+  .codex-mob small { display: block; color: var(--muted2); font-size: 11px; }
+  .codex-guardians { margin-top: 10px; }
+  .codex-guardians h4 {
+    color: var(--blood);
+    letter-spacing: 1px;
+    font-size: 12px;
+    margin: 8px 0 4px;
+  }
+  .codex-mob.boss {
+    border-color: rgba(209, 84, 88, 0.45);
+    background: #20121b;
+  }
+  .codex-milestone { border-color: rgba(209, 84, 88, 0.35); }
   @media print {
     body { background: #fff; color: #111; }
     section, nav.toc, figure.shot { background: #fff; border-color: #bbb; }
@@ -285,6 +342,7 @@
     <li><a href="#faq">Frequently asked questions</a></li>
     <li><a href="#donnees">Data and privacy</a></li>
     <li><a href="#credits">Licences and credits</a></li>
+    <li><a href="#codex-annexe">Appendix: Complete Codex</a></li>
   </ol>
 </nav>
 
@@ -1168,6 +1226,249 @@
     <li>Details: <code>LICENSES.md</code>, <code>assets/CREDITS.md</code>, <code>assets/audio/LICENSE.txt</code>.</li>
   </ul>
   <p>Thank you for walking this far. Safe travels through the crypts.</p>
+</section>
+
+<section id="codex-annexe">
+  <h2>Appendix — Complete Codex</h2>
+  <p>The app's Codex, fully unlocked: every creature and every guardian, grouped by biome, with their original sprites.</p>
+  <div class="kpi">
+  <div><b>110</b><span>creatures</span></div>
+  <div><b>35</b><span>guardians</span></div>
+  <div><b>8</b><span>biomes</span></div>
+</div>
+<div class="codex-biome">
+  <div class="codex-head"><h3>CRYPTS OF VAEL</h3><span class="meta">floor 1 · 15 creatures · 4 guardians</span></div>
+  <div class="codex-mobs">
+    <div class="codex-mob"><img src="../mon/bat.png" alt="Bat" loading="lazy"><span>Bat</span></div>
+    <div class="codex-mob"><img src="../mon/ghoul.png" alt="Ghoul" loading="lazy"><span>Ghoul</span></div>
+    <div class="codex-mob"><img src="../mon/crawling_corpse.png" alt="Crawling Corpse" loading="lazy"><span>Crawling Corpse</span></div>
+    <div class="codex-mob"><img src="../mon/flying_skull.png" alt="Flying Skull" loading="lazy"><span>Flying Skull</span></div>
+    <div class="codex-mob"><img src="../mon/worm.png" alt="Grave Worm" loading="lazy"><span>Grave Worm</span></div>
+    <div class="codex-mob"><img src="../mon/skeletal_warrior.png" alt="Skeleton Warrior" loading="lazy"><span>Skeleton Warrior</span></div>
+    <div class="codex-mob"><img src="../mon/ghost.png" alt="Wraith" loading="lazy"><span>Wraith</span></div>
+    <div class="codex-mob"><img src="../mon/revenant.png" alt="Revenant" loading="lazy"><span>Revenant</span></div>
+    <div class="codex-mob"><img src="../mon/silent_spectre.png" alt="Silent Wraith" loading="lazy"><span>Silent Wraith</span></div>
+    <div class="codex-mob"><img src="../mon/wight.png" alt="Wight" loading="lazy"><span>Wight</span></div>
+    <div class="codex-mob"><img src="../mon/drowned_soul.png" alt="Drowned Soul" loading="lazy"><span>Drowned Soul</span></div>
+    <div class="codex-mob"><img src="../mon/vampire.png" alt="Vampire" loading="lazy"><span>Vampire</span></div>
+    <div class="codex-mob"><img src="../mon/vampire_knight.png" alt="Vampire Knight" loading="lazy"><span>Vampire Knight</span></div>
+    <div class="codex-mob"><img src="../mon/sigmund.png" alt="Sigmund the Recluse" loading="lazy"><span>Sigmund the Recluse</span></div>
+    <div class="codex-mob"><img src="../mon/bone_dragon.png" alt="Bone Dragon" loading="lazy"><span>Bone Dragon</span></div>
+  </div>
+  <div class="codex-guardians">
+    <h4>GUARDIANS</h4>
+    <div class="codex-mobs">
+      <div class="codex-mob boss"><img src="../mon/lich.png" alt="Crypt King" loading="lazy"><span>Crypt King</span></div>
+      <div class="codex-mob boss"><img src="../mon/bone_dragon.png" alt="Bone Dragon" loading="lazy"><span>Bone Dragon</span></div>
+      <div class="codex-mob boss"><img src="../mon/ancient_lich.png" alt="Ancient Lich" loading="lazy"><span>Ancient Lich</span></div>
+      <div class="codex-mob boss"><img src="../mon/vampire_knight.png" alt="Vampire Knight" loading="lazy"><span>Vampire Knight</span></div>
+    </div>
+  </div>
+</div>
+<div class="codex-biome">
+  <div class="codex-head"><h3>CATACOMBS</h3><span class="meta">floor 11 · 18 creatures · 4 guardians</span></div>
+  <div class="codex-mobs">
+    <div class="codex-mob"><img src="../mon/kobold.png" alt="Kobold" loading="lazy"><span>Kobold</span></div>
+    <div class="codex-mob"><img src="../mon/goblin.png" alt="Goblin" loading="lazy"><span>Goblin</span></div>
+    <div class="codex-mob"><img src="../mon/spider.png" alt="Spider" loading="lazy"><span>Spider</span></div>
+    <div class="codex-mob"><img src="../mon/jumping_spider.png" alt="Leaping Spider" loading="lazy"><span>Leaping Spider</span></div>
+    <div class="codex-mob"><img src="../mon/giant_cockroach.png" alt="Giant Roach" loading="lazy"><span>Giant Roach</span></div>
+    <div class="codex-mob"><img src="../mon/giant_frog.png" alt="Giant Frog" loading="lazy"><span>Giant Frog</span></div>
+    <div class="codex-mob"><img src="../mon/bat_galeries.png" alt="Gallery Bat" loading="lazy"><span>Gallery Bat</span></div>
+    <div class="codex-mob"><img src="../mon/gnoll.png" alt="Gnoll" loading="lazy"><span>Gnoll</span></div>
+    <div class="codex-mob"><img src="../mon/gnoll_sergeant.png" alt="Gnoll Sergeant" loading="lazy"><span>Gnoll Sergeant</span></div>
+    <div class="codex-mob"><img src="../mon/hobgoblin.png" alt="Hobgoblin" loading="lazy"><span>Hobgoblin</span></div>
+    <div class="codex-mob"><img src="../mon/orc.png" alt="Orc" loading="lazy"><span>Orc</span></div>
+    <div class="codex-mob"><img src="../mon/naga.png" alt="Naga" loading="lazy"><span>Naga</span></div>
+    <div class="codex-mob"><img src="../mon/boulder_beetle.png" alt="Armored Beetle" loading="lazy"><span>Armored Beetle</span></div>
+    <div class="codex-mob"><img src="../mon/orc_warrior.png" alt="Orc Warrior" loading="lazy"><span>Orc Warrior</span></div>
+    <div class="codex-mob"><img src="../mon/orc_knight.png" alt="Orc Knight" loading="lazy"><span>Orc Knight</span></div>
+    <div class="codex-mob"><img src="../mon/big_kobold.png" alt="Great Kobold" loading="lazy"><span>Great Kobold</span></div>
+    <div class="codex-mob"><img src="../mon/ogre.png" alt="Ogre" loading="lazy"><span>Ogre</span></div>
+    <div class="codex-mob"><img src="../mon/deep_troll.png" alt="Abyssal Troll" loading="lazy"><span>Abyssal Troll</span></div>
+  </div>
+  <div class="codex-guardians">
+    <h4>GUARDIANS</h4>
+    <div class="codex-mobs">
+      <div class="codex-mob boss"><img src="../mon/lernaean_hydra01.png" alt="Lernaean Hydra" loading="lazy"><span>Lernaean Hydra</span></div>
+      <div class="codex-mob boss"><img src="../mon/greater_naga.png" alt="Great Naga" loading="lazy"><span>Great Naga</span></div>
+      <div class="codex-mob boss"><img src="../mon/manticore.png" alt="Manticore" loading="lazy"><span>Manticore</span></div>
+      <div class="codex-mob boss"><img src="../mon/hydra1.png" alt="Lesser Hydra" loading="lazy"><span>Lesser Hydra</span></div>
+    </div>
+  </div>
+</div>
+<div class="codex-biome">
+  <div class="codex-head"><h3>ASH CAVERNS</h3><span class="meta">floor 21 · 12 creatures · 4 guardians</span></div>
+  <div class="codex-mobs">
+    <div class="codex-mob"><img src="../mon/crimson_imp.png" alt="Imp" loading="lazy"><span>Imp</span></div>
+    <div class="codex-mob"><img src="../mon/hell_hound.png" alt="Hellhound" loading="lazy"><span>Hellhound</span></div>
+    <div class="codex-mob"><img src="../mon/fire_bat.png" alt="Fire Bat" loading="lazy"><span>Fire Bat</span></div>
+    <div class="codex-mob"><img src="../mon/scorpion.png" alt="Scorpion" loading="lazy"><span>Scorpion</span></div>
+    <div class="codex-mob"><img src="../mon/fire_elemental.png" alt="Fire Elemental" loading="lazy"><span>Fire Elemental</span></div>
+    <div class="codex-mob"><img src="../mon/efreet.png" alt="Efreet" loading="lazy"><span>Efreet</span></div>
+    <div class="codex-mob"><img src="../mon/manticore_ember.png" alt="Ash Manticore" loading="lazy"><span>Ash Manticore</span></div>
+    <div class="codex-mob"><img src="../mon/hellion.png" alt="Infernal Legionnaire" loading="lazy"><span>Infernal Legionnaire</span></div>
+    <div class="codex-mob"><img src="../mon/balrug.png" alt="Balrug" loading="lazy"><span>Balrug</span></div>
+    <div class="codex-mob"><img src="../mon/sun_demon.png" alt="Solar Demon" loading="lazy"><span>Solar Demon</span></div>
+    <div class="codex-mob"><img src="../mon/brimstone_fiend.png" alt="Sulphur Flagellant" loading="lazy"><span>Sulphur Flagellant</span></div>
+    <div class="codex-mob"><img src="../mon/hell_sentinel.png" alt="Hell Sentinel" loading="lazy"><span>Hell Sentinel</span></div>
+  </div>
+  <div class="codex-guardians">
+    <h4>GUARDIANS</h4>
+    <div class="codex-mobs">
+      <div class="codex-mob boss"><img src="../mon/balrug.png" alt="Balrug" loading="lazy"><span>Balrug</span></div>
+      <div class="codex-mob boss"><img src="../mon/sun_demon.png" alt="Solar Demon" loading="lazy"><span>Solar Demon</span></div>
+      <div class="codex-mob boss"><img src="../mon/brimstone_fiend.png" alt="Sulphur Flagellant" loading="lazy"><span>Sulphur Flagellant</span></div>
+      <div class="codex-mob boss"><img src="../mon/hell_sentinel.png" alt="Hell Sentinel" loading="lazy"><span>Hell Sentinel</span></div>
+    </div>
+  </div>
+</div>
+<div class="codex-biome">
+  <div class="codex-head"><h3>DROWNED FORGE</h3><span class="meta">floor 31 · 12 creatures · 4 guardians</span></div>
+  <div class="codex-mobs">
+    <div class="codex-mob"><img src="../mon/iron_elemental.png" alt="Iron Elemental" loading="lazy"><span>Iron Elemental</span></div>
+    <div class="codex-mob"><img src="../mon/ushabti.png" alt="Ushabti" loading="lazy"><span>Ushabti</span></div>
+    <div class="codex-mob"><img src="../mon/deep_dwarf.png" alt="Deep Dwarf" loading="lazy"><span>Deep Dwarf</span></div>
+    <div class="codex-mob"><img src="../mon/kobold_mineur.png" alt="Minor Kobold" loading="lazy"><span>Minor Kobold</span></div>
+    <div class="codex-mob"><img src="../mon/iron_golem_workshop.png" alt="Workshop Golem" loading="lazy"><span>Workshop Golem</span></div>
+    <div class="codex-mob"><img src="../mon/guardian_golem.png" alt="Guardian Golem" loading="lazy"><span>Guardian Golem</span></div>
+    <div class="codex-mob"><img src="../mon/deep_troll_slag.png" alt="Slag Troll" loading="lazy"><span>Slag Troll</span></div>
+    <div class="codex-mob"><img src="../mon/iron_troll_molten.png" alt="Molten Troll" loading="lazy"><span>Molten Troll</span></div>
+    <div class="codex-mob"><img src="../mon/crystal_guardian.png" alt="Crystal Guardian" loading="lazy"><span>Crystal Guardian</span></div>
+    <div class="codex-mob"><img src="../mon/spellforged_servitor.png" alt="Runic Servant" loading="lazy"><span>Runic Servant</span></div>
+    <div class="codex-mob"><img src="../mon/iron_troll.png" alt="Iron Troll" loading="lazy"><span>Iron Troll</span></div>
+    <div class="codex-mob"><img src="../mon/iron_golem.png" alt="Iron Golem" loading="lazy"><span>Iron Golem</span></div>
+  </div>
+  <div class="codex-guardians">
+    <h4>GUARDIANS</h4>
+    <div class="codex-mobs">
+      <div class="codex-mob boss"><img src="../mon/iron_giant.png" alt="Forge Lord" loading="lazy"><span>Forge Lord</span></div>
+      <div class="codex-mob boss"><img src="../mon/crystal_guardian.png" alt="Crystal Guardian" loading="lazy"><span>Crystal Guardian</span></div>
+      <div class="codex-mob boss"><img src="../mon/spellforged_servitor.png" alt="Runic Servant" loading="lazy"><span>Runic Servant</span></div>
+      <div class="codex-mob boss"><img src="../mon/iron_golem.png" alt="Iron Golem" loading="lazy"><span>Iron Golem</span></div>
+    </div>
+  </div>
+</div>
+<div class="codex-biome">
+  <div class="codex-head"><h3>PEAKS OF THE OATH</h3><span class="meta">floor 41 · 14 creatures · 4 guardians</span></div>
+  <div class="codex-mobs">
+    <div class="codex-mob"><img src="../mon/wolf_snow.png" alt="Snow Wolf" loading="lazy"><span>Snow Wolf</span></div>
+    <div class="codex-mob"><img src="../mon/ice_beast.png" alt="Ice Beast" loading="lazy"><span>Ice Beast</span></div>
+    <div class="codex-mob"><img src="../mon/raiju.png" alt="Raiju" loading="lazy"><span>Raiju</span></div>
+    <div class="codex-mob"><img src="../mon/bat_neiges.png" alt="Snow Bat" loading="lazy"><span>Snow Bat</span></div>
+    <div class="codex-mob"><img src="../mon/polar_bear.png" alt="Polar Bear" loading="lazy"><span>Polar Bear</span></div>
+    <div class="codex-mob"><img src="../mon/griffon.png" alt="Griffon" loading="lazy"><span>Griffon</span></div>
+    <div class="codex-mob"><img src="../mon/ice_devil.png" alt="Ice Devil" loading="lazy"><span>Ice Devil</span></div>
+    <div class="codex-mob"><img src="../mon/harpy.png" alt="Harpy" loading="lazy"><span>Harpy</span></div>
+    <div class="codex-mob"><img src="../mon/wyvern.png" alt="Wyvern" loading="lazy"><span>Wyvern</span></div>
+    <div class="codex-mob"><img src="../mon/frost_giant.png" alt="Frost Giant" loading="lazy"><span>Frost Giant</span></div>
+    <div class="codex-mob"><img src="../mon/blizzard_demon.png" alt="Blizzard Demon" loading="lazy"><span>Blizzard Demon</span></div>
+    <div class="codex-mob"><img src="../mon/storm_dragon.png" alt="Storm Dragon" loading="lazy"><span>Storm Dragon</span></div>
+    <div class="codex-mob"><img src="../mon/shadow_dragon.png" alt="Shadow Dragon" loading="lazy"><span>Shadow Dragon</span></div>
+    <div class="codex-mob"><img src="../mon/quicksilver_dragon.png" alt="Quicksilver Dragon" loading="lazy"><span>Quicksilver Dragon</span></div>
+  </div>
+  <div class="codex-guardians">
+    <h4>GUARDIANS</h4>
+    <div class="codex-mobs">
+      <div class="codex-mob boss"><img src="../mon/ice_dragon.png" alt="Frost Dragon" loading="lazy"><span>Frost Dragon</span></div>
+      <div class="codex-mob boss"><img src="../mon/storm_dragon.png" alt="Storm Dragon" loading="lazy"><span>Storm Dragon</span></div>
+      <div class="codex-mob boss"><img src="../mon/frost_giant.png" alt="Frost Giant" loading="lazy"><span>Frost Giant</span></div>
+      <div class="codex-mob boss"><img src="../mon/shadow_dragon.png" alt="Shadow Dragon" loading="lazy"><span>Shadow Dragon</span></div>
+    </div>
+  </div>
+</div>
+<div class="codex-biome">
+  <div class="codex-head"><h3>WOOD OF SOULS</h3><span class="meta">floor 51 · 14 creatures · 4 guardians</span></div>
+  <div class="codex-mobs">
+    <div class="codex-mob"><img src="../mon/faun.png" alt="Faun" loading="lazy"><span>Faun</span></div>
+    <div class="codex-mob"><img src="../mon/killer_bee.png" alt="Killer Bee" loading="lazy"><span>Killer Bee</span></div>
+    <div class="codex-mob"><img src="../mon/giant_frog_woods.png" alt="Undergrowth Frog" loading="lazy"><span>Undergrowth Frog</span></div>
+    <div class="codex-mob"><img src="../mon/wolf.png" alt="Black Wolf" loading="lazy"><span>Black Wolf</span></div>
+    <div class="codex-mob"><img src="../mon/dryad.png" alt="Dryad" loading="lazy"><span>Dryad</span></div>
+    <div class="codex-mob"><img src="../mon/harpy_woods.png" alt="Sylvan Harpy" loading="lazy"><span>Sylvan Harpy</span></div>
+    <div class="codex-mob"><img src="../mon/satyr.png" alt="Satyr" loading="lazy"><span>Satyr</span></div>
+    <div class="codex-mob"><img src="../mon/queen_bee.png" alt="Bee Queen" loading="lazy"><span>Bee Queen</span></div>
+    <div class="codex-mob"><img src="../mon/vine_stalker_roots.png" alt="Root Prowler" loading="lazy"><span>Root Prowler</span></div>
+    <div class="codex-mob"><img src="../mon/black_bear.png" alt="Black Bear" loading="lazy"><span>Black Bear</span></div>
+    <div class="codex-mob"><img src="../mon/treant.png" alt="Treant" loading="lazy"><span>Treant</span></div>
+    <div class="codex-mob"><img src="../mon/thorn_hunter.png" alt="Thorn Hunter" loading="lazy"><span>Thorn Hunter</span></div>
+    <div class="codex-mob"><img src="../mon/vine_stalker.png" alt="Vine Prowler" loading="lazy"><span>Vine Prowler</span></div>
+    <div class="codex-mob"><img src="../mon/griffon_woods.png" alt="Wood Griffon" loading="lazy"><span>Wood Griffon</span></div>
+  </div>
+  <div class="codex-guardians">
+    <h4>GUARDIANS</h4>
+    <div class="codex-mobs">
+      <div class="codex-mob boss"><img src="../mon/treant.png" alt="Treant" loading="lazy"><span>Treant</span></div>
+      <div class="codex-mob boss"><img src="../mon/dryad.png" alt="Dryad" loading="lazy"><span>Dryad</span></div>
+      <div class="codex-mob boss"><img src="../mon/thorn_hunter.png" alt="Thorn Hunter" loading="lazy"><span>Thorn Hunter</span></div>
+      <div class="codex-mob boss"><img src="../mon/vine_stalker.png" alt="Vine Prowler" loading="lazy"><span>Vine Prowler</span></div>
+    </div>
+  </div>
+</div>
+<div class="codex-biome">
+  <div class="codex-head"><h3>ORGANIC ABYSS</h3><span class="meta">floor 61 · 13 creatures · 4 guardians</span></div>
+  <div class="codex-mobs">
+    <div class="codex-mob"><img src="../mon/ooze.png" alt="Ooze" loading="lazy"><span>Ooze</span></div>
+    <div class="codex-mob"><img src="../mon/jelly.png" alt="Jelly" loading="lazy"><span>Jelly</span></div>
+    <div class="codex-mob"><img src="../mon/azure_jelly.png" alt="Azure Jelly" loading="lazy"><span>Azure Jelly</span></div>
+    <div class="codex-mob"><img src="../mon/giant_eyeball.png" alt="Giant Eye" loading="lazy"><span>Giant Eye</span></div>
+    <div class="codex-mob"><img src="../mon/wandering_mushroom.png" alt="Wandering Mushroom" loading="lazy"><span>Wandering Mushroom</span></div>
+    <div class="codex-mob"><img src="../mon/death_ooze.png" alt="Deadly Ooze" loading="lazy"><span>Deadly Ooze</span></div>
+    <div class="codex-mob"><img src="../mon/deathcap.png" alt="Deathcap" loading="lazy"><span>Deathcap</span></div>
+    <div class="codex-mob"><img src="../mon/eye_of_draining.png" alt="Draining Eye" loading="lazy"><span>Draining Eye</span></div>
+    <div class="codex-mob"><img src="../mon/tentacled_starspawn.png" alt="Star Spawn" loading="lazy"><span>Star Spawn</span></div>
+    <div class="codex-mob"><img src="../mon/lurking_horror.png" alt="Crawling Horror" loading="lazy"><span>Crawling Horror</span></div>
+    <div class="codex-mob"><img src="../mon/starcursed_mass.png" alt="Stellar Mass" loading="lazy"><span>Stellar Mass</span></div>
+    <div class="codex-mob"><img src="../mon/great_orb_of_eyes.png" alt="Great Orb of Eyes" loading="lazy"><span>Great Orb of Eyes</span></div>
+    <div class="codex-mob"><img src="../mon/ancient_zyme.png" alt="Ancient Zyme" loading="lazy"><span>Ancient Zyme</span></div>
+  </div>
+  <div class="codex-guardians">
+    <h4>GUARDIANS</h4>
+    <div class="codex-mobs">
+      <div class="codex-mob boss"><img src="../mon/death_ooze.png" alt="Deadly Ooze" loading="lazy"><span>Deadly Ooze</span></div>
+      <div class="codex-mob boss"><img src="../mon/ancient_zyme.png" alt="Ancient Zyme" loading="lazy"><span>Ancient Zyme</span></div>
+      <div class="codex-mob boss"><img src="../mon/great_orb_of_eyes.png" alt="Great Orb of Eyes" loading="lazy"><span>Great Orb of Eyes</span></div>
+      <div class="codex-mob boss"><img src="../mon/lurking_horror.png" alt="Crawling Horror" loading="lazy"><span>Crawling Horror</span></div>
+    </div>
+  </div>
+</div>
+<div class="codex-biome">
+  <div class="codex-head"><h3>THRONE OF SOULS</h3><span class="meta">floor 71 · 12 creatures · 6 guardians</span></div>
+  <div class="codex-mobs">
+    <div class="codex-mob"><img src="../mon/crimson_imp_ember.png" alt="Ember Imp" loading="lazy"><span>Ember Imp</span></div>
+    <div class="codex-mob"><img src="../mon/shadow_imp.png" alt="Shadow Imp" loading="lazy"><span>Shadow Imp</span></div>
+    <div class="codex-mob"><img src="../mon/iron_imp.png" alt="Iron Imp" loading="lazy"><span>Iron Imp</span></div>
+    <div class="codex-mob"><img src="../mon/ufetubus.png" alt="Ufetubus" loading="lazy"><span>Ufetubus</span></div>
+    <div class="codex-mob"><img src="../mon/hellion_abyss.png" alt="Abyssal Legionnaire" loading="lazy"><span>Abyssal Legionnaire</span></div>
+    <div class="codex-mob"><img src="../mon/hell_sentinel_throne.png" alt="Throne Sentinel" loading="lazy"><span>Throne Sentinel</span></div>
+    <div class="codex-mob"><img src="../mon/ice_devil_lava.png" alt="Lava Devil" loading="lazy"><span>Lava Devil</span></div>
+    <div class="codex-mob"><img src="../mon/balrug_fallen.png" alt="Fallen Balrug" loading="lazy"><span>Fallen Balrug</span></div>
+    <div class="codex-mob"><img src="../mon/executioner.png" alt="Executioner" loading="lazy"><span>Executioner</span></div>
+    <div class="codex-mob"><img src="../mon/reaper.png" alt="Reaper" loading="lazy"><span>Reaper</span></div>
+    <div class="codex-mob"><img src="../mon/soul_eater.png" alt="Soul Eater" loading="lazy"><span>Soul Eater</span></div>
+    <div class="codex-mob"><img src="../mon/iron_giant.png" alt="Iron Giant" loading="lazy"><span>Iron Giant</span></div>
+  </div>
+  <div class="codex-guardians">
+    <h4>GUARDIANS</h4>
+    <div class="codex-mobs">
+      <div class="codex-mob boss"><img src="../mon/dispater.png" alt="Dispater" loading="lazy"><span>Dispater</span></div>
+      <div class="codex-mob boss"><img src="../mon/asmodeus.png" alt="Asmodeus" loading="lazy"><span>Asmodeus</span></div>
+      <div class="codex-mob boss"><img src="../mon/ereshkigal.png" alt="Ereshkigal" loading="lazy"><span>Ereshkigal</span></div>
+      <div class="codex-mob boss"><img src="../mon/gloorx_vloq.png" alt="Gloorx Vloq" loading="lazy"><span>Gloorx Vloq</span></div>
+      <div class="codex-mob boss"><img src="../mon/mnoleg.png" alt="Mnoleg" loading="lazy"><span>Mnoleg</span></div>
+      <div class="codex-mob boss"><img src="../mon/cerebov.png" alt="The First Soul" loading="lazy"><span>The First Soul</span></div>
+    </div>
+  </div>
+</div>
+<div class="codex-biome codex-milestone">
+  <div class="codex-head"><h3>MILESTONE GUARDIANS</h3></div>
+  <p class="meta">These guardians appear at a fixed floor, outside the biome rotation.</p>
+  <div class="codex-mobs">
+    <div class="codex-mob boss"><img src="../mon/jormungandr.png" alt="Mother of the Abyss" loading="lazy"><span>Mother of the Abyss<small>floor 25</small></span></div>
+  </div>
+</div>
+
+  <p class="top"><a href="#top">Back to top</a></p>
 </section>
 
 <footer>

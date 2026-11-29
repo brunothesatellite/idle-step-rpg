@@ -4,6 +4,7 @@
 - **Réglages** : « Ouvrir les coffres automatiquement » et « Soins automatiques » sont désormais **grisés et non cliquables** quand « Optimisation automatique » est désactivée, avec la mention « Nécessite l'optimisation automatique. ».
 - **Chapitre de biome** : une carte plein écran (nom, phrase d'ambiance, règle, progression x/8) s'affiche à la nouvelle partie, à l'import et à chaque changement de biome. La marche reste suspendue jusqu'à **COMMENCER** (premier biome) ou **CONTINUER**, ou Retour ; **pas de fermeture automatique**. Chime discret à l'ouverture, tap à la fermeture.
 - **Manuels** : nouveau **manuel du joueur** sans spoil (FR/EN) pour GitHub Pages, le README et l'APK, avec prologue lore, boucle quotidienne, décisions, sauvegarde et dépannage. L'ancien manuel complet devient un **Guide complet (spoilers)** public mais non indexé, accessible uniquement depuis le README ; les captures de biome quittent le manuel joueur.
+- **Annexe Codex** : le Guide complet se termine par le **Codex entier débloqué** — 110 créatures et 35 gardiens classés par biome, avec leur sprite d'origine et les gardiens de jalon, généré depuis les mêmes sources que le jeu.
 - **Manuel FR/EN** : précise que ces deux options sont des sous-options de l'optimisation automatique et décrit la carte de chapitre.
 - **Tests** : **189 / 189**, lint OK.
 

@@ -235,6 +235,63 @@
     }
     table.stack td:last-child { padding-bottom: 0; }
   }
+  .codex-biome {
+    margin: 18px 0;
+    padding: 12px 14px;
+    background: rgba(23, 17, 33, 0.6);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+  }
+  .codex-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+  .codex-head h3 { margin: 0; font-size: 16px; }
+  .codex-head .meta, .codex-milestone .meta { color: var(--muted); font-size: 12px; }
+  .codex-mobs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 6px;
+    margin: 8px 0 4px;
+  }
+  .codex-mob {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 5px 7px;
+    font-size: 13px;
+    line-height: 1.25;
+    min-width: 0;
+  }
+  .codex-mob img {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 auto;
+    object-fit: contain;
+    image-rendering: pixelated;
+  }
+  .codex-mob span { min-width: 0; overflow-wrap: anywhere; }
+  .codex-mob small { display: block; color: var(--muted2); font-size: 11px; }
+  .codex-guardians { margin-top: 10px; }
+  .codex-guardians h4 {
+    color: var(--blood);
+    letter-spacing: 1px;
+    font-size: 12px;
+    margin: 8px 0 4px;
+  }
+  .codex-mob.boss {
+    border-color: rgba(209, 84, 88, 0.45);
+    background: #20121b;
+  }
+  .codex-milestone { border-color: rgba(209, 84, 88, 0.35); }
   @media print {
     body { background: #fff; color: #111; }
     section, nav.toc, figure.shot { background: #fff; border-color: #bbb; }
@@ -285,6 +342,7 @@
     <li><a href="#faq">Questions fréquentes</a></li>
     <li><a href="#donnees">Données et confidentialité</a></li>
     <li><a href="#credits">Licences et crédits</a></li>
+    <li><a href="#codex-annexe">Annexe : Codex complet</a></li>
   </ol>
 </nav>
 
@@ -1168,6 +1226,13 @@
     <li>Détails : <code>LICENSES.md</code>, <code>assets/CREDITS.md</code>, <code>assets/audio/LICENSE.txt</code>.</li>
   </ul>
   <p>Merci d'avoir marché jusqu'ici. Bonne route dans les cryptes.</p>
+</section>
+
+<section id="codex-annexe">
+  <h2>Annexe — Codex complet</h2>
+  <p>Le Codex de l'application, entièrement débloqué : toutes les créatures et tous les gardiens, classés par biome, avec leurs sprites d'origine.</p>
+  {{CODEX}}
+  <p class="top"><a href="#top">Haut de page</a></p>
 </section>
 
 <footer>
