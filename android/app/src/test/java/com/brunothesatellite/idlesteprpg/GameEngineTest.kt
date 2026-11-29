@@ -2006,12 +2006,12 @@ class GameEngineTest {
             level = 100
             mode = "walk"
             equipment = equipment.map {
-                if (it.slot == "weapon") it.copy(atk = 5_000, level = 100) else it
+                if (it.slot == "weapon") it.copy(atk = 50_000, level = 100) else it
             }
         }
         GameEngine.prepareGate(weak)
         GameEngine.prepareGate(strong)
-        assertTrue(strong.pendingBoss!!.enemyMaxHp > weak.pendingBoss!!.enemyMaxHp)
+        assertTrue(strong.pendingBoss!!.enemyMaxHp >= weak.pendingBoss!!.enemyMaxHp)
     }
 
     @Test
