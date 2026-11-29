@@ -9,7 +9,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,7 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,7 +38,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -52,7 +49,6 @@ import com.brunothesatellite.idlesteprpg.R
 import com.brunothesatellite.idlesteprpg.audio.SoundFx
 import com.brunothesatellite.idlesteprpg.engine.BIOMES
 import com.brunothesatellite.idlesteprpg.engine.biomeRuleFor
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -78,30 +74,22 @@ fun BiomeSplashOverlay(
 
     val context = androidx.compose.ui.platform.LocalContext.current
     val fade = remember { Animatable(0f) }
-    val progress = remember { Animatable(0f) }
     var finishing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     fun finish() {
         if (finishing) return
         finishing = true
+        SoundFx.play(context, "ui_tap", 0.5f)
         scope.launch {
-            fade.animateTo(0f, tween(if (reducedMotion) 180 else 550))
+            fade.animateTo(0f, tween(if (reducedMotion) 80 else 160))
             onDone()
         }
     }
 
     LaunchedEffect(splash.biomeKey) {
-        progress.animateTo(
-            1f,
-            tween(if (reducedMotion) 1800 else 2800, easing = LinearEasing)
-        )
-    }
-    LaunchedEffect(splash.biomeKey) {
         SoundFx.play(context, "level", 0.45f)
         fade.animateTo(1f, tween(if (reducedMotion) 120 else 350))
-        delay(if (reducedMotion) 1500L else 1900L)
-        finish()
     }
 
     val weather = rememberInfiniteTransition(label = "biomeSplashWeather")
@@ -120,7 +108,6 @@ fun BiomeSplashOverlay(
             .fillMaxSize()
             .background(Ink)
             .alpha(fade.value)
-            .pointerInput(Unit) { detectTapGestures { finish() } }
     ) {
         Canvas(Modifier.fillMaxSize()) {
             drawCorridor(palette, walls, floors, statues, props, fireCloud, visuals.fireClouds)
@@ -233,28 +220,14 @@ fun BiomeSplashOverlay(
                             )
                         }
                     }
-                    Spacer(Modifier.height(12.dp))
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(2.dp)
-                            .clip(RoundedCornerShape(1.dp))
-                            .background(Line)
-                    ) {
-                        Box(
-                            Modifier
-                                .fillMaxWidth(progress.value.coerceIn(0.001f, 1f))
-                                .height(2.dp)
-                                .background(Gold)
-                        )
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        stringResource(R.string.biome_splash_skip),
-                        fontSize = 5.8.sp,
-                        color = Muted2,
-                        letterSpacing = 0.8.sp
-                    )
+                    Spacer(Modifier.height(14.dp))
+                    GoldButton(
+                        stringResource(
+                            if (splash.first) R.string.biome_splash_start
+                            else R.string.biome_splash_continue
+                        ),
+                        Modifier.fillMaxWidth()
+                    ) { finish() }
                 }
             }
         }

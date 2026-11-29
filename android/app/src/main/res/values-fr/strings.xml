@@ -1369,7 +1369,8 @@
     <string name="codex_stats_hunt">Rencontre de Chasse — palier %1$d · niveau %2$d</string>
     <string name="biome_splash_index">BIOME %1$d / %2$d</string>
     <string name="biome_splash_rule">RÈGLE DU BIOME</string>
-    <string name="biome_splash_skip">TOUCHEZ POUR CONTINUER</string>
+    <string name="biome_splash_start">COMMENCER</string>
+    <string name="biome_splash_continue">CONTINUER</string>
     <string name="biome_splash_crypts">Les morts n\'ont pas fini de marcher.</string>
     <string name="biome_splash_catacombs">Passages étroits, silence de pierre.</string>
     <string name="biome_splash_ash">La montagne respire encore.</string>

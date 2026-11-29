@@ -64,7 +64,11 @@ data class ResumeUi(
 )
 
 /** Écran de chapitre affiché à l'entrée d'un biome. */
-data class BiomeSplashUi(val biomeKey: String)
+data class BiomeSplashUi(
+    val biomeKey: String,
+    /** Vrai pour le tout premier biome d'une nouvelle partie. */
+    val first: Boolean = false
+)
 
 data class UiState(
     val campOpen: Boolean = false,
@@ -477,12 +481,12 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     /** Affiche immédiatement le splash (nouvelle partie, import). */
-    private fun showBiomeSplashNow(biomeKey: String) {
+    private fun showBiomeSplashNow(biomeKey: String, first: Boolean = false) {
         lastBiomeKey = biomeKey
         container.ambientMusic.setBiome(biomeKey)
         biomeSplashJob?.cancel()
         if (!visible) return
-        _ui.update { it.copy(biomeSplash = BiomeSplashUi(biomeKey)) }
+        _ui.update { it.copy(biomeSplash = BiomeSplashUi(biomeKey, first = first)) }
     }
 
     fun refreshGarmin() {
@@ -847,7 +851,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         container.settings.onboardingDone = true
         _ui.update { it.copy(onboardingDone = true) }
         container.ambientMusic.onResume()
-        if (showSplash) showBiomeSplashNow(biomeKeyFor(game.value.floor))
+        if (showSplash) showBiomeSplashNow(biomeKeyFor(game.value.floor), first = true)
     }
 
     fun restartOnboarding() {

@@ -2,7 +2,7 @@
 
 ## v0.25.3-dev
 - **Réglages** : « Ouvrir les coffres automatiquement » et « Soins automatiques » sont désormais **grisés et non cliquables** quand « Optimisation automatique » est désactivée, avec la mention « Nécessite l'optimisation automatique. ».
-- **Chapitre de biome** : une carte plein écran (nom, phrase d'ambiance, règle, progression x/8) s'affiche à la nouvelle partie, à l'import et à chaque changement de biome. La marche est suspendue **2,8 s** (**1,8 s** avec mouvement réduit), avec un **chime discret** et un tap pour passer.
+- **Chapitre de biome** : une carte plein écran (nom, phrase d'ambiance, règle, progression x/8) s'affiche à la nouvelle partie, à l'import et à chaque changement de biome. La marche reste suspendue jusqu'à **COMMENCER** (premier biome) ou **CONTINUER**, ou Retour ; **pas de fermeture automatique**. Chime discret à l'ouverture, tap à la fermeture.
 - **Manuel FR/EN** : précise que ces deux options sont des sous-options de l'optimisation automatique et décrit la carte de chapitre.
 - **Tests** : **189 / 189**, lint OK.
 
