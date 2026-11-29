@@ -1434,6 +1434,97 @@ object GameEngine {
      * Quitte la Chasse en gardant les dégâts déjà subis. Aucun recul, aucune
      * ténacité, aucune XP : seule la position de marche est restaurée.
      */
+    fun annexByKey(key: String): AnnexDefinition? = ANNEXES.firstOrNull { it.key == key }
+
+    fun annexUnlocked(state: GameState, annex: AnnexDefinition): Boolean =
+        state.floor >= annex.milestone
+
+    fun canStartAnnex(state: GameState, key: String): Boolean {
+        val annex = annexByKey(key) ?: return false
+        return state.mode == "walk" && state.fight == null && state.hunt == null &&
+            state.pendingBoss == null && state.annexActive == null &&
+            key !in state.annexCleared && annexUnlocked(state, annex)
+    }
+
+    fun startAnnex(state: GameState, key: String): Boolean {
+        if (!canStartAnnex(state, key)) return false
+        state.annexActive = key
+        state.annexStep = 0
+        state.huntResult = null
+        startNextAnnexFight(state)
+        return true
+    }
+
+    private fun startNextAnnexFight(state: GameState) {
+        val annex = annexByKey(state.annexActive ?: return) ?: return
+        val mobs = (annex.pool.easy + annex.pool.mid + annex.pool.hard).take(4)
+        val step = state.annexStep
+        val mob: MobTemplate
+        val tier: String
+        if (step < mobs.size) {
+            mob = mobs[step]
+            tier = when (step) {
+                0, 1 -> "easy"
+                2 -> "mid"
+                else -> "hard"
+            }
+        } else {
+            val boss = annex.pool.bosses.firstOrNull() ?: return
+            mob = MobTemplate(boss.name, boss.icon)
+            tier = "hard"
+        }
+        var f = makeHunt(state, mob, MobLocation(annex.key, tier, annex.milestone))
+        if (step >= mobs.size) f = f.copy(isBoss = true)
+        f.startHp = state.hp
+        f.startFerveur = state.ferveur
+        f.tenacityStacks = state.tenacity.stacks
+        f.bossPity = state.bossPity
+        f.heroAtStart = reportStats(statsOf(state))
+        f.buffsAtStart = state.buffs
+            .filter { it.expiresAt > System.currentTimeMillis() }
+            .map { it.type }
+        state.fight = f
+        state.hunt = HuntState(
+            mobId = mob.id,
+            returnMode = "walk",
+            biomeKey = annex.key,
+            tier = tier
+        )
+        state.mode = "hunt"
+        state.farmWaitMs = 0.0
+        state.huntResult = null
+        state.lastFightWon = null
+    }
+
+    private fun resolveAnnexVictory(state: GameState, f: FightData) {
+        val annex = annexByKey(state.annexActive ?: return) ?: return
+        recordHuntKill(state, f, state.hunt)
+        state.lastFightWon = true
+        state.annexStep += 1
+        state.fight = null
+        state.hunt = null
+        if (state.annexStep >= 5) {
+            state.annexCleared = state.annexCleared + annex.key
+            state.annexActive = null
+            state.annexStep = 0
+            state.mode = "walk"
+            state.gold += 300 + annex.milestone
+            state.goldEarned += 300 + annex.milestone
+            state.shards = min(MAX_SHARDS, state.shards + 2)
+            state.journal = addJournal(state, "Annexe terminée : ${annex.name}", "good")
+        } else {
+            startNextAnnexFight(state)
+        }
+    }
+
+    private fun cancelAnnex(state: GameState) {
+        state.annexActive = null
+        state.annexStep = 0
+        state.hunt = null
+        state.fight = null
+        state.mode = "walk"
+    }
+
     fun abandonHunt(state: GameState): Boolean {
         val h = state.hunt ?: return false
         if (state.mode != "hunt") return false
@@ -1442,6 +1533,11 @@ object GameEngine {
         state.hunt = null
         state.mode = h.returnMode.ifBlank { "walk" }
         state.lastFightWon = false
+        if (state.annexActive != null) {
+            cancelAnnex(state)
+            state.journal = addJournal(state, "Annexe abandonnée", "neutral")
+            return true
+        }
         state.huntResult = f?.let { huntResult(state, it, h, "abandoned") }
         state.journal = addJournal(state, "Chasse abandonnée · PV ${hpPercent(state)} %", "neutral")
         return true
@@ -2096,6 +2192,10 @@ object GameEngine {
     }
 
     internal fun victory(state: GameState, f: FightData) {
+        if (f.hunt && state.annexActive != null) {
+            resolveAnnexVictory(state, f)
+            return
+        }
         if (f.hunt) {
             val h = state.hunt
             recordHuntKill(state, f, h)
@@ -2287,6 +2387,11 @@ object GameEngine {
             state.hunt = null
             state.mode = (h?.returnMode ?: "walk").ifBlank { "walk" }
             state.lastFightWon = false
+            if (state.annexActive != null) {
+                cancelAnnex(state)
+                state.journal = addJournal(state, "Annexe échouée", "bad")
+                return
+            }
             state.huntResult = huntResult(state, f, h, "lost")
             state.journal = addJournal(
                 state,

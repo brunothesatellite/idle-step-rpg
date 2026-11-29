@@ -681,6 +681,16 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
+    fun startAnnex(key: String) {
+        viewModelScope.launch {
+            var started = false
+            container.gameRepository.mutate { state ->
+                started = GameEngine.startAnnex(state, key)
+            }
+            if (started) closeCamp()
+        }
+    }
+
     fun dismissEnding() {
         viewModelScope.launch {
             container.gameRepository.mutate { it.endingPending = false }

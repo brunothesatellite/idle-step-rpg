@@ -353,6 +353,7 @@ private fun GameRoot(vm: GameViewModel) {
                     onOpenConsumables = vm::openConsumables,
                     onBuyConsumable = vm::buyCampConsumable,
                     onRespec = vm::respecCamp,
+                    onStartAnnex = vm::startAnnex,
                     onResume = vm::closeCamp,
                     reducedMotion = ui.reducedMotion
                 )

@@ -361,4 +361,22 @@ class ModelTest {
         }
     }
 
+
+    @Test
+    fun annexRunsFiveFightsAndMarksCleared() {
+        val state = GameState(floor = 100, mode = "walk")
+        val key = ANNEXES.first().key
+        assertTrue(GameEngine.startAnnex(state, key))
+        assertEquals("hunt", state.mode)
+        assertEquals(key, state.annexActive)
+        repeat(5) {
+            val fight = state.fight
+            assertTrue(fight != null)
+            GameEngine.victory(state, fight!!)
+        }
+        assertTrue(key in state.annexCleared)
+        assertEquals(null, state.annexActive)
+        assertEquals("walk", state.mode)
+    }
+
 }

@@ -85,6 +85,7 @@ import com.brunothesatellite.idlesteprpg.ResumePhase
 import com.brunothesatellite.idlesteprpg.ResumeUi
 import com.brunothesatellite.idlesteprpg.UiState
 import com.brunothesatellite.idlesteprpg.data.SaveSummary
+import com.brunothesatellite.idlesteprpg.engine.ANNEXES
 import com.brunothesatellite.idlesteprpg.engine.Balance
 import com.brunothesatellite.idlesteprpg.engine.CONSUMABLES
 import com.brunothesatellite.idlesteprpg.engine.ChestData
@@ -1643,6 +1644,7 @@ fun CampOverlay(
     onOpenConsumables: () -> Unit,
     onBuyConsumable: (String) -> Unit,
     onRespec: () -> Unit,
+    onStartAnnex: (String) -> Unit,
     onResume: () -> Unit,
     reducedMotion: Boolean = false
 ) {
@@ -2007,6 +2009,21 @@ fun CampOverlay(
                 )
             }
             Spacer(Modifier.height(6.dp))
+            val unlockedAnnexes = ANNEXES.filter { state.floor >= it.milestone }
+            if (unlockedAnnexes.isNotEmpty()) {
+                Spacer(Modifier.height(6.dp))
+                Text("ANNEXES", fontSize = 7.sp, color = Gold, letterSpacing = 1.sp)
+                Spacer(Modifier.height(4.dp))
+                unlockedAnnexes.forEach { annex ->
+                    val cleared = annex.key in state.annexCleared
+                    OverlayAction(
+                        annex.name + if (cleared) "  ✓" else "",
+                        Modifier.fillMaxWidth(),
+                        onClick = { if (!cleared) onStartAnnex(annex.key) }
+                    )
+                    Spacer(Modifier.height(3.dp))
+                }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 OverlayAction(stringResource(R.string.overlay_journal), Modifier.weight(1f), onOpenJournal)
                 OverlayAction(stringResource(R.string.overlay_inventory), Modifier.weight(1f), onOpenInventory)
