@@ -1,5 +1,16 @@
 # Journal des versions
 
+## v0.26.0
+- **Extension 500** : le donjon passe à **500 paliers** et **48 biomes** — 8 historiques (1-100) + 40 nouveaux (101-500), 430 créatures et 195 gardiens. Méga boss aux paliers 100/200/300/400, **L'Âme Première au 500** avec l'écran de fin.
+- **Courbe d'extension** : +35 % ATQ/PV et +5 % VIT par arc de 100 paliers, camp max 60, butin max 12, items max 40, XP 1,045 après le niveau 100. Les paliers 1-100 restent inchangés.
+- **Annexes** : 8 fosses optionnelles de 5 combats, accessibles au camp aux paliers 100/200/300/400.
+- **Chasse** : une **proie errante quotidienne** parmi 20 créatures hors biome.
+- **Contenu** : 40 jeux de décors, 40 palettes, 96 pistes musicales, règles et phrases d'ambiance FR/EN.
+- **Codex** : 48 biomes, 430 créatures, 195 gardiens ; annexe du guide régénérée.
+- **Sauvegarde v10** : annexes, proie errante, progression conservée.
+- **Fin** : halo doré et aperçu debug déplacés au palier 500.
+- **Tests** : **197 / 197**, lint OK.
+
 ## v0.25.3
 - **Réglages** : « Ouvrir les coffres automatiquement » et « Soins automatiques » sont désormais **grisés et non cliquables** quand « Optimisation automatique » est désactivée, avec la mention « Nécessite l'optimisation automatique. ».
 - **Chapitre de biome** : une carte plein écran (nom, phrase d'ambiance, règle, progression x/8) s'affiche à la nouvelle partie, à l'import et à chaque changement de biome. La marche reste suspendue jusqu'à **COMMENCER** (premier biome) ou **CONTINUER**, ou Retour ; **pas de fermeture automatique**. Chime discret à l'ouverture, tap à la fermeture.

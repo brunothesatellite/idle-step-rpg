@@ -26,8 +26,8 @@ android {
         applicationId = "com.brunothesatellite.idlesteprpg"
         minSdk = 34
         targetSdk = 36
-        versionCode = 69
-        versionName = "0.25.3"
+        versionCode = 70
+        versionName = "0.26.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
         manifestPlaceholders["appIconRound"] = "@mipmap/ic_launcher_round"
@@ -289,9 +289,10 @@ val generateFullGuide by tasks.registering {
         val biomeFloors = Regex("BiomeDefinition\\(\"([^\"]+)\",\\s*\"[^\"]+\",\\s*(\\d+)")
             .findAll(model)
             .associate { it.groupValues[1] to it.groupValues[2].toInt() }
-        val biomeOrder = listOf(
-            "crypts", "catacombs", "ash", "forge", "peaks", "woods", "abyss", "throne"
-        )
+        val biomeNames = Regex("BiomeDefinition\\(\"([^\"]+)\",\\s*\"([^\"]+)\"")
+            .findAll(model)
+            .associate { it.groupValues[1] to it.groupValues[2] }
+        val biomeOrder = biomeFloors.entries.sortedBy { it.value }.map { it.key }
         val poolKeyByPrefix = mapOf(
             "CRYPT" to "crypts",
             "CATACOMB" to "catacombs",
@@ -325,6 +326,27 @@ val generateFullGuide by tasks.registering {
                 it.groupValues[1] to it.groupValues[2]
             }.toList().distinctBy { it.first }
             pools[key] = mobs to bosses
+        }
+
+        val extPoolRegex = Regex(
+            "\"([^\"]+)\" to MobPool\\(\\s*" +
+                "easy = listOf\\((.*?)\\n        \\),\\s*" +
+                "mid = listOf\\((.*?)\\n        \\),\\s*" +
+                "hard = listOf\\((.*?)\\n        \\),\\s*" +
+                "bosses = listOf\\((.*?)\\n        \\)\\s*\\)",
+            setOf(RegexOption.DOT_MATCHES_ALL)
+        )
+        extPoolRegex.findAll(model).forEach { match ->
+            val key = match.groupValues[1]
+            val mobs = (2..4).flatMap { index ->
+                mobRegex.findAll(match.groupValues[index]).map {
+                    it.groupValues[1] to it.groupValues[2]
+                }.toList()
+            }.distinctBy { it.first }
+            val bosses = bossRegex.findAll(match.groupValues[5]).map {
+                it.groupValues[1] to it.groupValues[2]
+            }.toList().distinctBy { it.first }
+            if (mobs.isNotEmpty()) pools[key] = mobs to bosses
         }
 
         val specialBlock = Regex(
@@ -375,7 +397,7 @@ val generateFullGuide by tasks.registering {
                 val pool = pools[key] ?: return@forEach
                 val mobs = pool.first
                 val bosses = pool.second
-                val biomeName = labels["dashboard_biome_$key"] ?: key
+                val biomeName = labels["dashboard_biome_$key"] ?: biomeNames[key] ?: key.uppercase()
                 val floor = biomeFloors[key] ?: 1
                 sb.append("<div class=\"codex-biome\">\n")
                 sb.append("  <div class=\"codex-head\"><h3>").append(biomeName)
