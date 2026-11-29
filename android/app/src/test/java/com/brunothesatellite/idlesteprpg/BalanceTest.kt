@@ -23,6 +23,12 @@ import com.brunothesatellite.idlesteprpg.engine.mobXpReward
 import com.brunothesatellite.idlesteprpg.engine.rarityMultiplier
 import com.brunothesatellite.idlesteprpg.engine.statsOf
 import com.brunothesatellite.idlesteprpg.engine.upgradeCost
+import com.brunothesatellite.idlesteprpg.engine.arcAtkMultiplier
+import com.brunothesatellite.idlesteprpg.engine.arcHpMultiplier
+import com.brunothesatellite.idlesteprpg.engine.arcVitMultiplier
+import com.brunothesatellite.idlesteprpg.engine.campLevelCap
+import com.brunothesatellite.idlesteprpg.engine.lootScaleCap
+import com.brunothesatellite.idlesteprpg.engine.itemMaxLevels
 import com.brunothesatellite.idlesteprpg.engine.xpCatchUpMultiplier
 import com.brunothesatellite.idlesteprpg.engine.xpFloorMultiplier
 import com.brunothesatellite.idlesteprpg.engine.xpNext
@@ -315,5 +321,38 @@ class BalanceTest {
         assertTrue(isMobDiscovered(state, "bone_dragon"))
         assertEquals(2, mobKills(state, "bone_dragon"))
         assertFalse(isMobDiscovered(state, "vampire"))
+    }
+
+    @Test
+    fun extensionArcMultipliersStartAtFloor101() {
+        assertEquals(1.0, arcAtkMultiplier(100), 1e-9)
+        assertEquals(1.0, arcHpMultiplier(100), 1e-9)
+        assertEquals(1.0, arcVitMultiplier(100), 1e-9)
+        assertEquals(1.35, arcAtkMultiplier(101), 1e-9)
+        assertEquals(1.35, arcHpMultiplier(200), 1e-9)
+        assertEquals(1.05, arcVitMultiplier(200), 1e-9)
+        assertEquals(2.40, arcAtkMultiplier(500), 1e-9)
+        assertEquals(1.20, arcVitMultiplier(500), 1e-9)
+    }
+
+    @Test
+    fun extensionCapsOnlyApplyAfterFloor100() {
+        assertEquals(30, campLevelCap(100))
+        assertEquals(60, campLevelCap(101))
+        assertEquals(60, campLevelCap(500))
+        assertEquals(6.0, lootScaleCap(100), 1e-9)
+        assertEquals(12.0, lootScaleCap(101), 1e-9)
+        assertEquals(12.0, lootFloorScale(300), 1e-9)
+        assertEquals(20, itemMaxLevels(100))
+        assertEquals(40, itemMaxLevels(101))
+    }
+
+    @Test
+    fun extensionXpKeepsLevel100ThenSoftens() {
+        val x100 = xpNext(100)
+        val x101 = xpNext(101)
+        assertTrue(x101 > x100)
+        assertEquals(1.045, x101.toDouble() / x100.toDouble(), 0.01)
+        assertTrue(xpNext(200).toDouble() / xpNext(199).toDouble() < 1.09)
     }
 }

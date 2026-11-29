@@ -132,6 +132,19 @@ object Balance {
     /** Décisions validées le 24/11/2026, à brancher dans les lots suivants. */
     object Target {
         const val XP_GROWTH = 1.09
+        // Extension 1-500 : la courbe d'XP reprend une croissance plus douce
+        // après le niveau 100 pour que les 4 arcs restent franchissables.
+        const val EXTENSION_XP_LEVEL = 100
+        const val EXTENSION_XP_GROWTH = 1.045
+        // Multiplicateur d'arc : +35 % ATQ/PV et +5 % VIT par tranche de 100 paliers.
+        const val ARC_SIZE = 100
+        const val ARC_ATK_PCT = 0.35
+        const val ARC_HP_PCT = 0.35
+        const val ARC_VIT_PCT = 0.05
+        const val EXTENSION_START_FLOOR = 101
+        const val EXTENSION_CAMP_LEVEL = 60
+        const val EXTENSION_LOOT_SCALE_CAP = 12.0
+        const val EXTENSION_ITEM_MAX_LEVELS = 40
         const val XP_FLOOR_MULT = 0.12
         const val XP_CATCHUP_LEVEL_GAP = 4
         const val XP_CATCHUP_MULT = 1.25

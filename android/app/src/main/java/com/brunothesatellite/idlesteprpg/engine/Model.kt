@@ -1565,6 +1565,40 @@ private fun setBonusFor(name: String, tier: Int): SetBonus = when (name) {
 fun tenacityMultiplier(stacks: Int): Double =
     1.0 + 0.05 * stacks.coerceIn(0, 5)
 
+/** Index d'arc : 0 pour 1-100, 1 pour 101-200, etc. */
+fun arcIndex(floor: Int): Int =
+    ((floor - 1).coerceAtLeast(0)) / Balance.Target.ARC_SIZE
+
+fun arcAtkMultiplier(floor: Int): Double =
+    1.0 + Balance.Target.ARC_ATK_PCT * arcIndex(floor)
+
+fun arcHpMultiplier(floor: Int): Double =
+    1.0 + Balance.Target.ARC_HP_PCT * arcIndex(floor)
+
+fun arcVitMultiplier(floor: Int): Double =
+    1.0 + Balance.Target.ARC_VIT_PCT * arcIndex(floor)
+
+fun campLevelCap(floor: Int): Int =
+    if (floor >= Balance.Target.EXTENSION_START_FLOOR) {
+        Balance.Target.EXTENSION_CAMP_LEVEL
+    } else {
+        Balance.Target.MAX_CAMP_LEVEL
+    }
+
+fun lootScaleCap(floor: Int): Double =
+    if (floor >= Balance.Target.EXTENSION_START_FLOOR) {
+        Balance.Target.EXTENSION_LOOT_SCALE_CAP
+    } else {
+        Balance.Target.LOOT_SCALE_CAP
+    }
+
+fun itemMaxLevels(floor: Int): Int =
+    if (floor >= Balance.Target.EXTENSION_START_FLOOR) {
+        Balance.Target.EXTENSION_ITEM_MAX_LEVELS
+    } else {
+        Balance.Target.ITEM_MAX_LEVELS
+    }
+
 fun statsOf(state: GameState): Stats {
     val milestone = milestoneBonus(state.floor)
     val baseAtk = Balance.HERO_ATK_BASE + Balance.HERO_ATK_PER_LEVEL * (state.level - 1) +
@@ -1660,6 +1694,9 @@ fun statsOf(state: GameState): Stats {
     val tenacity = tenacityMultiplier(state.tenacity.stacks)
     atk = (atk * tenacity).roundToInt()
     maxHp = (maxHp * tenacity).roundToInt()
+    atk = (atk * arcAtkMultiplier(state.floor)).roundToInt()
+    maxHp = (maxHp * arcHpMultiplier(state.floor)).roundToInt()
+    vit *= arcVitMultiplier(state.floor)
     vit = vit.coerceAtMost(Balance.Target.VIT_CAP)
     crit = crit.coerceAtMost(Balance.Target.CRIT_CAP.toInt())
     lifesteal = lifesteal.coerceAtMost(Balance.Target.LIFESTEAL_CAP)
@@ -1679,8 +1716,16 @@ fun statsOf(state: GameState): Stats {
     )
 }
 
-fun xpNext(level: Int): Int =
-    (Balance.XP_BASE * Balance.Target.XP_GROWTH.pow(level - 1)).roundToInt()
+fun xpNext(level: Int): Int {
+    val growthLevel = level.coerceAtMost(Balance.Target.EXTENSION_XP_LEVEL)
+    val base = Balance.XP_BASE * Balance.Target.XP_GROWTH.pow(growthLevel - 1)
+    val extension = if (level > Balance.Target.EXTENSION_XP_LEVEL) {
+        Balance.Target.EXTENSION_XP_GROWTH.pow(level - Balance.Target.EXTENSION_XP_LEVEL)
+    } else {
+        1.0
+    }
+    return (base * extension).roundToInt()
+}
 
 fun xpFloorMultiplier(floor: Int): Double =
     1.0 + Balance.Target.XP_FLOOR_MULT * (floor - 1).coerceAtLeast(0)
@@ -1710,7 +1755,7 @@ fun bossXpReward(enemyLevel: Int, floor: Int, playerLevel: Int): Int =
 
 fun lootFloorScale(floor: Int): Double =
     min(
-        Balance.Target.LOOT_SCALE_CAP,
+        lootScaleCap(floor),
         1.0 + Balance.Target.LOOT_FLOOR_SCALE * (floor - 1).coerceAtLeast(0)
     )
 

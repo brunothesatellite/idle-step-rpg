@@ -725,11 +725,21 @@ internal fun DrawScope.drawCorridor(
                 for (copy in -1..1) {
                     val cx = baseX + copy * w
                     if (cx < -propSize || cx > w + propSize) continue
+                    // Ombre de contact : le prop repose sur la ligne de sol,
+                    // sans etre recouvert par le plancher.
+                    drawOval(
+                        color = Color(0x66000000),
+                        topLeft = Offset(
+                            cx - propSize * 0.44f,
+                            groundTop - propSize * 0.07f
+                        ),
+                        size = Size(propSize * 0.88f, propSize * 0.14f)
+                    )
                     drawImage(
                         image = prop,
                         dstOffset = IntOffset(
                             (cx - propSize / 2f).roundToInt(),
-                            (groundTop - propSize * 0.9f).roundToInt()
+                            (groundTop - propSize).roundToInt()
                         ),
                         dstSize = IntSize(propSize.roundToInt(), propSize.roundToInt()),
                         alpha = 0.95f,

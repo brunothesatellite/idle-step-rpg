@@ -2442,7 +2442,7 @@ object GameEngine {
 
     fun buyUpgrade(state: GameState, key: String): Boolean {
         val level = upgradeLevel(state, key)
-        if (level >= Balance.Target.MAX_CAMP_LEVEL) return false
+        if (level >= campLevelCap(state.floor)) return false
         val cost = upgradeCost(key, level, state.floor)
         if (state.gold < cost) return false
         val oldMax = statsOf(state).maxHp
@@ -2650,7 +2650,7 @@ object GameEngine {
             var acted = false
             for (key in listOf("blade", "breath", "swift")) {
                 val level = upgradeLevel(state, key)
-                if (level >= Balance.Target.MAX_CAMP_LEVEL) continue
+                if (level >= campLevelCap(state.floor)) continue
                 val cost = upgradeCost(key, level, state.floor)
                 if (state.gold < cost * 3) continue
                 if (buyUpgrade(state, key)) {
@@ -2972,7 +2972,7 @@ object GameEngine {
             value = chosen.sumOf { it.value } + 120,
             effect = effect,
             locked = false,
-            maxLevel = level + Balance.Target.ITEM_MAX_LEVELS,
+            maxLevel = level + itemMaxLevels(state.floor),
             baseAtk = atk,
             baseHp = hp,
             baseVitPct = vit,
@@ -3154,7 +3154,7 @@ object GameEngine {
             effect = effect,
             identified = identified,
             setName = setName,
-            maxLevel = level + Balance.Target.ITEM_MAX_LEVELS,
+            maxLevel = level + itemMaxLevels(floor),
             baseAtk = atk,
             baseHp = hp,
             baseVitPct = vit,
