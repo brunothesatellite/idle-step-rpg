@@ -82,7 +82,7 @@ const val MAX_RATIONS = Balance.Target.RATIONS_CAP
 const val FERVEUR_GRACE_MS = 2L * 60L * 60L * 1000L
 const val FERVEUR_DECAY_STEP_MS = 180_000.0
 const val MAX_STEPS_PER_MINUTE = 250
-const val SAVE_VERSION = 9
+const val SAVE_VERSION = 10
 
 @Serializable
 data class Upgrades(
@@ -661,6 +661,9 @@ data class GameState(
     var special: SpecialData? = null,
     /** Chasse en cours, ou null sur le sentier. */
     var hunt: HuntState? = null,
+    var annexCleared: Set<String> = emptySet(),
+    var annexActive: String? = null,
+    var annexStep: Int = 0,
     var freeRestDay: String = "",
     var freeRestUses: Int = 0,
     var lastStepAt: Long = 0L,

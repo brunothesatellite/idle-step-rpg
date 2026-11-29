@@ -3,6 +3,8 @@ package com.brunothesatellite.idlesteprpg
 import com.brunothesatellite.idlesteprpg.engine.BIOME_POOLS
 import com.brunothesatellite.idlesteprpg.engine.BIOME_SETS
 import com.brunothesatellite.idlesteprpg.engine.BIOMES
+import com.brunothesatellite.idlesteprpg.engine.ANNEXES
+import com.brunothesatellite.idlesteprpg.engine.HUNT_ONLY_MOBS
 import com.brunothesatellite.idlesteprpg.engine.biomeRuleFor
 import com.brunothesatellite.idlesteprpg.engine.CONSUMABLES
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
@@ -345,6 +347,18 @@ class ModelTest {
             assertTrue("set ${biome.key}", BIOME_SETS[biome.key].orEmpty().isNotEmpty())
         }
         assertEquals(40, ext.map { biomeRuleFor(it.fromFloor).id }.toSet().size)
+    }
+
+
+    @Test
+    fun annexAndHuntDataArePresent() {
+        assertEquals(8, ANNEXES.size)
+        assertEquals(20, HUNT_ONLY_MOBS.size)
+        assertEquals(8, ANNEXES.map { it.key }.toSet().size)
+        ANNEXES.forEach { annex ->
+            assertTrue(annex.milestone in listOf(100, 200, 300, 400))
+            assertEquals(4, annex.pool.bosses.size)
+        }
     }
 
 }
