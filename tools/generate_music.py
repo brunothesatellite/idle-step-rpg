@@ -75,6 +75,46 @@ BIOMES = [
 ]
 
 
+EXTENSION_KEYS = [
+    "marais_putride", "hauts_fonds", "nid_de_serpents", "nid_d_araignees",
+    "fosses_de_vase", "cavernes_fongiques", "ruche", "jungle_de_lianes",
+    "ossuaire", "cathedrale_des_marees", "glaciers", "volcan",
+    "cavernes_de_cristal", "mechanopolis", "laboratoire_interdit", "coffres_forts",
+    "tombes_royales", "desert_de_verre", "cite_celeste", "ziggurat",
+    "dis_cite_de_fer", "gehenna", "cocytus", "tartarus", "pandemonium",
+    "chair_et_nerfs", "braise_eternelle", "trone_brise", "palais_des_miroirs",
+    "reve_fievreux", "horloge_de_sable", "cite_de_cuivre", "vide",
+    "foret_petrifiee", "jardin_d_os", "necropole_de_sel", "bibliotheque_noyee",
+    "noyau_abyssal", "cathedrale_de_cendre", "trone_de_l_ultra",
+]
+_EXT_SCALES = [MINOR, PHRYGIAN, DORIAN, MAJOR, LYDIAN]
+_EXT_WAVES = [
+    ("triangle", "square", "triangle", "sine"),
+    ("saw", "square", "square", "pulse"),
+    ("sine", "sine", "triangle", "sine"),
+    ("square", "triangle", "square", "pulse"),
+    ("triangle", "pulse", "saw", "sine"),
+]
+_EXT_DRUMS = ["drip", "bone", "soft", "anvil", "heart"]
+_EXT_AMBIENT = ["crypt", "catacomb", "ember", "forge", "wind", "forest", "abyss", "throne"]
+_EXT_PROGS = [
+    [[0, 5, 3, 4], [0, 3, 5, 4]],
+    [[0, 1, 0, 4], [0, 4, 1, 0]],
+    [[0, 4, 5, 3], [0, 3, 4, 0]],
+    [[0, 2, 5, 4], [0, 5, 2, 4]],
+]
+for _i, _key in enumerate(EXTENSION_KEYS):
+    _pw, _lw, _bw, _aw = _EXT_WAVES[_i % len(_EXT_WAVES)]
+    BIOMES.append(Biome(
+        _key, 36 + (_i * 5) % 30, _EXT_SCALES[_i % len(_EXT_SCALES)],
+        42 + (_i % 10), _pw, _lw, _bw, _aw,
+        _EXT_PROGS[_i % len(_EXT_PROGS)],
+        _EXT_DRUMS[_i % len(_EXT_DRUMS)],
+        _EXT_AMBIENT[_i % len(_EXT_AMBIENT)],
+        lead_octave=(0 if _i % 3 == 0 else 1),
+    ))
+
+
 def note(midi: float) -> float:
     return 440.0 * (2.0 ** ((midi - 69.0) / 12.0))
 
