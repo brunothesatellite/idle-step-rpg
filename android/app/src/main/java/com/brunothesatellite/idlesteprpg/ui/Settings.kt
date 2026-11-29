@@ -428,12 +428,16 @@ fun SettingsOverlay(vm: GameViewModel, ui: UiState, state: GameState, onClose: (
                 ToggleRow(
                     stringResource(R.string.settings_auto_chests),
                     stringResource(R.string.settings_auto_chests_desc),
-                    ui.autoOpenChests
+                    ui.autoOpenChests,
+                    available = ui.autoOptimize,
+                    unavailableHint = stringResource(R.string.settings_requires_auto_optimize)
                 ) { vm.setAutoOpenChests(it) }
                 ToggleRow(
                     stringResource(R.string.settings_auto_heal),
                     stringResource(R.string.settings_auto_heal_desc),
-                    ui.autoHeal
+                    ui.autoHeal,
+                    available = ui.autoOptimize,
+                    unavailableHint = stringResource(R.string.settings_requires_auto_optimize)
                 ) { vm.setAutoHeal(it) }
             }
             Spacer(Modifier.height(10.dp))
@@ -940,23 +944,48 @@ private fun SourceRow(
 }
 
 @Composable
+/**
+ * Ligne de réglage. `checked` est l'état du toggle ; `available` indique si la
+ * ligne est interactive. Les sous-options de l'auto-optimisation sont grisées
+ * quand le maître est désactivé.
+ */
 private fun ToggleRow(
     title: String,
     subtitle: String,
-    enabled: Boolean,
+    checked: Boolean,
+    available: Boolean = true,
+    unavailableHint: String? = null,
     onChange: (Boolean) -> Unit
 ) {
     Row(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(4.dp))
-            .clickable { onChange(!enabled) }
+            .clickable(enabled = available) { if (available) onChange(!checked) }
             .padding(vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 8.sp, fontWeight = FontWeight.Bold, color = Parchment)
-            Text(subtitle, fontSize = 6.2.sp, color = Muted, lineHeight = 9.sp)
+            Text(
+                title,
+                fontSize = 8.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (available) Parchment else Muted2
+            )
+            Text(
+                subtitle,
+                fontSize = 6.2.sp,
+                color = if (available) Muted else Muted2,
+                lineHeight = 9.sp
+            )
+            if (!available && unavailableHint != null) {
+                Text(
+                    unavailableHint,
+                    fontSize = 5.8.sp,
+                    color = Ember,
+                    lineHeight = 8.sp
+                )
+            }
         }
         Spacer(Modifier.width(8.dp))
         Box(
@@ -964,16 +993,20 @@ private fun ToggleRow(
                 .width(42.dp)
                 .height(20.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .background(if (enabled) Green.copy(alpha = 0.28f) else Panel3)
-                .border(1.dp, if (enabled) Green.copy(alpha = 0.7f) else Line2, RoundedCornerShape(10.dp)),
-            contentAlignment = if (enabled) Alignment.CenterEnd else Alignment.CenterStart
+                .background(if (available && checked) Green.copy(alpha = 0.28f) else Panel3)
+                .border(
+                    1.dp,
+                    if (available && checked) Green.copy(alpha = 0.7f) else Line2,
+                    RoundedCornerShape(10.dp)
+                ),
+            contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart
         ) {
             Box(
                 Modifier
                     .padding(horizontal = 3.dp)
                     .size(14.dp)
                     .clip(RoundedCornerShape(7.dp))
-                    .background(if (enabled) Green else Muted2)
+                    .background(if (available && checked) Green else Muted2)
             )
         }
     }

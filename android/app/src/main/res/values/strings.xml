@@ -94,6 +94,7 @@
     <string name="settings_auto_chests_desc">Opens the pending chest as soon as the step reserve allows it.</string>
     <string name="settings_auto_heal">Automatic healing</string>
     <string name="settings_auto_heal_desc">Uses free rests and a few rations to restore HP before moving on.</string>
+    <string name="settings_requires_auto_optimize">Requires automatic optimization.</string>
     <string name="settings_save">Save</string>
     <string name="settings_save_note">Progress is also saved automatically. Export it before changing phones.</string>
     <string name="settings_export">EXPORT</string>

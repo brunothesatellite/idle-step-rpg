@@ -93,6 +93,7 @@
     <string name="settings_auto_chests_desc">Ouvre le coffre en attente dès que la réserve de pas le permet.</string>
     <string name="settings_auto_heal">Soins automatiques</string>
     <string name="settings_auto_heal_desc">Utilise les repos gratuits et quelques rations pour remonter les PV avant de repartir.</string>
+    <string name="settings_requires_auto_optimize">Nécessite l\'optimisation automatique.</string>
     <string name="settings_save">Sauvegarde</string>
     <string name="settings_save_note">La progression est aussi sauvegardée automatiquement. Exportez-la avant de changer de téléphone.</string>
     <string name="settings_export">EXPORTER</string>
