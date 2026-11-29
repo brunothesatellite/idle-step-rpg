@@ -14,7 +14,7 @@ class EndingTest {
     @Test
     fun summaryCountsFinalSave() {
         val state = GameState(
-            floor = 101,
+            floor = 501,
             level = 100,
             totalSteps = 1_284_000,
             kills = 3_482,
@@ -28,15 +28,15 @@ class EndingTest {
                 bossWins = 124,
                 combatCount = 3_563,
                 combatMs = 136_819_200L,
-                bossAttempts = mapOf(100 to 3),
-                bossWinsByFloor = mapOf(100 to 1)
+                bossAttempts = mapOf(500 to 3),
+                bossWinsByFloor = mapOf(500 to 1)
             )
         )
 
         val summary = endingSummary(state, LocalDate.of(2026, 11, 24))
 
-        assertEquals(100, summary.floors)
-        assertEquals(8, summary.biomes)
+        assertEquals(500, summary.floors)
+        assertEquals(48, summary.biomes)
         assertEquals(24, summary.days)
         assertEquals(1_284_000, summary.steps)
         assertEquals(3_412, summary.normalFights)

@@ -751,6 +751,933 @@ data class BiomeDefinition(
     val title: String
 )
 
+// Généré depuis docs/planche-500-v2 : 40 biomes, 8 créatures + 4 gardiens.
+val EXTENSION_BIOMES = listOf(
+    BiomeDefinition("marais_putride", "MARAIS PUTRIDE", 101, "Marcheur de Marais putride"),
+    BiomeDefinition("hauts_fonds", "HAUTS-FONDS", 111, "Marcheur de Hauts-fonds"),
+    BiomeDefinition("nid_de_serpents", "NID DE SERPENTS", 121, "Marcheur de Nid de serpents"),
+    BiomeDefinition("nid_d_araignees", "NID D'ARAIGNÉES", 131, "Marcheur de Nid d'araignées"),
+    BiomeDefinition("fosses_de_vase", "FOSSES DE VASE", 141, "Marcheur de Fosses de vase"),
+    BiomeDefinition("cavernes_fongiques", "CAVERNES FONGIQUES", 151, "Marcheur de Cavernes fongiques"),
+    BiomeDefinition("ruche", "RUCHE", 161, "Marcheur de Ruche"),
+    BiomeDefinition("jungle_de_lianes", "JUNGLE DE LIANES", 171, "Marcheur de Jungle de lianes"),
+    BiomeDefinition("ossuaire", "OSSUAIRE", 181, "Marcheur de Ossuaire"),
+    BiomeDefinition("cathedrale_des_marees", "CATHÉDRALE DES MARÉES", 191, "Marcheur de Cathédrale des marées"),
+    BiomeDefinition("glaciers", "GLACIERS", 201, "Marcheur de Glaciers"),
+    BiomeDefinition("volcan", "VOLCAN", 211, "Marcheur de Volcan"),
+    BiomeDefinition("cavernes_de_cristal", "CAVERNES DE CRISTAL", 221, "Marcheur de Cavernes de cristal"),
+    BiomeDefinition("mechanopolis", "MECHANOPOLIS", 231, "Marcheur de Mechanopolis"),
+    BiomeDefinition("laboratoire_interdit", "LABORATOIRE INTERDIT", 241, "Marcheur de Laboratoire interdit"),
+    BiomeDefinition("coffres_forts", "COFFRES-FORTS", 251, "Marcheur de Coffres-forts"),
+    BiomeDefinition("tombes_royales", "TOMBES ROYALES", 261, "Marcheur de Tombes royales"),
+    BiomeDefinition("desert_de_verre", "DÉSERT DE VERRE", 271, "Marcheur de Désert de verre"),
+    BiomeDefinition("cite_celeste", "CITÉ CÉLESTE", 281, "Marcheur de Cité céleste"),
+    BiomeDefinition("ziggurat", "ZIGGURAT", 291, "Marcheur de Ziggurat"),
+    BiomeDefinition("dis_cite_de_fer", "DIS, CITÉ DE FER", 301, "Marcheur de Dis, cité de fer"),
+    BiomeDefinition("gehenna", "GEHENNA", 311, "Marcheur de Gehenna"),
+    BiomeDefinition("cocytus", "COCYTUS", 321, "Marcheur de Cocytus"),
+    BiomeDefinition("tartarus", "TARTARUS", 331, "Marcheur de Tartarus"),
+    BiomeDefinition("pandemonium", "PANDÉMONIUM", 341, "Marcheur de Pandémonium"),
+    BiomeDefinition("chair_et_nerfs", "CHAIR ET NERFS", 351, "Marcheur de Chair et nerfs"),
+    BiomeDefinition("braise_eternelle", "BRAISE ÉTERNELLE", 361, "Marcheur de Braise éternelle"),
+    BiomeDefinition("trone_brise", "TRÔNE BRISÉ", 371, "Marcheur de Trône brisé"),
+    BiomeDefinition("palais_des_miroirs", "PALAIS DES MIROIRS", 381, "Marcheur de Palais des miroirs"),
+    BiomeDefinition("reve_fievreux", "RÊVE FIÉVREUX", 391, "Marcheur de Rêve fiévreux"),
+    BiomeDefinition("horloge_de_sable", "HORLOGE DE SABLE", 401, "Marcheur de Horloge de sable"),
+    BiomeDefinition("cite_de_cuivre", "CITÉ DE CUIVRE", 411, "Marcheur de Cité de cuivre"),
+    BiomeDefinition("vide", "VIDE", 421, "Marcheur de Vide"),
+    BiomeDefinition("foret_petrifiee", "FORÊT PÉTRIFIÉE", 431, "Marcheur de Forêt pétrifiée"),
+    BiomeDefinition("jardin_d_os", "JARDIN D'OS", 441, "Marcheur de Jardin d'os"),
+    BiomeDefinition("necropole_de_sel", "NÉCROPOLE DE SEL", 451, "Marcheur de Nécropole de sel"),
+    BiomeDefinition("bibliotheque_noyee", "BIBLIOTHÈQUE NOYÉE", 461, "Marcheur de Bibliothèque noyée"),
+    BiomeDefinition("noyau_abyssal", "NOYAU ABYSSAL", 471, "Marcheur de Noyau abyssal"),
+    BiomeDefinition("cathedrale_de_cendre", "CATHÉDRALE DE CENDRE", 481, "Marcheur de Cathédrale de cendre"),
+    BiomeDefinition("trone_de_l_ultra", "TRÔNE DE L'ULTRA", 491, "Marcheur de Trône de l'Ultra")
+)
+
+val EXTENSION_POOLS = mapOf(
+    "marais_putride" to MobPool(
+        easy = listOf(
+            MobTemplate("Alligator", "mon/alligator.png"),
+            MobTemplate("Alligator baby", "mon/alligator_baby.png"),
+            MobTemplate("Alligator snapping tortue", "mon/alligator_snapping_turtle.png"),
+            MobTemplate("Blink grenouille", "mon/blink_frog.png")
+        ),
+        mid = listOf(
+            MobTemplate("Crocodile", "mon/crocodile.png"),
+            MobTemplate("Éléphant limace", "mon/elephant_slug.png")
+        ),
+        hard = listOf(
+            MobTemplate("Géant crapaud", "mon/giant_toad.png"),
+            MobTemplate("Épineux grenouille", "mon/spiny_frog.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Alligator snapping tortue shell", "mon/alligator_snapping_turtle_shell.png"),
+            BossTemplate("Géant sangsue", "mon/giant_leech.png"),
+            BossTemplate("Géant limace", "mon/giant_slug.png"),
+            BossTemplate("Géant escargot", "mon/giant_snail.png")
+        )
+    ),
+    "hauts_fonds" to MobPool(
+        easy = listOf(
+            MobTemplate("Feu crabe", "mon/fire_crab.png"),
+            MobTemplate("Lave poisson", "mon/lava_fish.png"),
+            MobTemplate("Homme-poisson", "mon/merfolk.png"),
+            MobTemplate("Homme-poisson aquamancer", "mon/merfolk_aquamancer.png")
+        ),
+        mid = listOf(
+            MobTemplate("Homme-poisson avatar", "mon/merfolk_avatar.png"),
+            MobTemplate("Homme-poisson fighter", "mon/merfolk_fighter.png")
+        ),
+        hard = listOf(
+            MobTemplate("Homme-poisson impaler", "mon/merfolk_impaler.png"),
+            MobTemplate("Homme-poisson javelineer", "mon/merfolk_javelineer.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Grand poisson", "mon/big_fish.png"),
+            BossTemplate("Electric anguille", "mon/electric_eel.png"),
+            BossTemplate("Kraken head", "mon/kraken_head.png"),
+            BossTemplate("Snapping tortue shell", "mon/snapping_turtle_shell.png")
+        )
+    ),
+    "nid_de_serpents" to MobPool(
+        easy = listOf(
+            MobTemplate("Mamba noir", "mon/black_mamba.png"),
+            MobTemplate("Serpent gris", "mon/grey_snake.png"),
+            MobTemplate("Lave serpent", "mon/lava_snake.png"),
+            MobTemplate("Mana vipère", "mon/mana_viper.png")
+        ),
+        mid = listOf(
+            MobTemplate("Naga mage", "mon/naga_mage.png"),
+            MobTemplate("Naga ritualiste", "mon/naga_ritualist.png")
+        ),
+        hard = listOf(
+            MobTemplate("Naga tireur d'élite", "mon/naga_sharpshooter.png"),
+            MobTemplate("Naga guerrier", "mon/naga_warrior.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Anaconda", "mon/anaconda.png"),
+            BossTemplate("Ball python", "mon/ball_python.png"),
+            BossTemplate("Gardien naga", "mon/guardian_naga.png"),
+            BossTemplate("Shock serpent", "mon/shock_serpent.png")
+        )
+    ),
+    "nid_d_araignees" to MobPool(
+        easy = listOf(
+            MobTemplate("Foreur scarabée", "mon/boring_beetle.png"),
+            MobTemplate("Papillon de nuit de wrath", "mon/moth_of_wrath.png"),
+            MobTemplate("Guêpe rouge", "mon/red_wasp.png"),
+            MobTemplate("Redback", "mon/redback.png")
+        ),
+        mid = listOf(
+            MobTemplate("Tarantella", "mon/tarantella.png"),
+            MobTemplate("Trapdoor araignée", "mon/trapdoor_spider.png")
+        ),
+        hard = listOf(
+            MobTemplate("Loup araignée", "mon/wolf_spider.png"),
+            MobTemplate("Jaune guêpe", "mon/yellow_wasp.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Éléphant démoniaque", "mon/elephant_demonic.png"),
+            BossTemplate("Géant fourmi", "mon/giant_ant.png"),
+            BossTemplate("Géant scarabée", "mon/giant_beetle.png"),
+            BossTemplate("Géant mille-pattes", "mon/giant_centipede.png")
+        )
+    ),
+    "fosses_de_vase" to MobPool(
+        easy = listOf(
+            MobTemplate("Acid blob", "mon/acid_blob.png"),
+            MobTemplate("Vipère", "mon/adder.png"),
+            MobTemplate("Ours", "mon/bear.png"),
+            MobTemplate("Mouton noir", "mon/black_sheep.png")
+        ),
+        mid = listOf(
+            MobTemplate("Ver cérébral", "mon/brain_worm.png"),
+            MobTemplate("Ooze brun", "mon/brown_ooze.png")
+        ),
+        hard = listOf(
+            MobTemplate("Catoblepas", "mon/catoblepas.png"),
+            MobTemplate("Royal jelly", "mon/royal_jelly.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Géant amoeba", "mon/giant_amoeba.png"),
+            BossTemplate("Géant chauve-souris", "mon/giant_bat.png"),
+            BossTemplate("Géant blowfly", "mon/giant_blowfly.png"),
+            BossTemplate("Géant spore", "mon/giant_spore.png")
+        )
+    ),
+    "cavernes_fongiques" to MobPool(
+        easy = listOf(
+            MobTemplate("Géant mite", "mon/giant_mite.png"),
+            MobTemplate("Géant moustique", "mon/giant_mosquito.png"),
+            MobTemplate("Géant scorpion", "mon/giant_scorpion.png"),
+            MobTemplate("Hyperactive ballistomycète", "mon/hyperactive_ballistomycete.png")
+        ),
+        mid = listOf(
+            MobTemplate("Oklob plante", "mon/oklob_plant.png"),
+            MobTemplate("Plante", "mon/plant.png")
+        ),
+        hard = listOf(
+            MobTemplate("Plante crypt", "mon/plant_crypt.png"),
+            MobTemplate("Épine lotus", "mon/thorn_lotus.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Des profondeurs elfe demonologist", "mon/deep_elf_demonologist.png"),
+            BossTemplate("Demonspawn", "mon/demonspawn.png"),
+            BossTemplate("Géant firefly", "mon/giant_firefly.png"),
+            BossTemplate("Plante démoniaque", "mon/plant_demonic.png")
+        )
+    ),
+    "ruche" to MobPool(
+        easy = listOf(
+            MobTemplate("Bumblebee", "mon/bumblebee.png"),
+            MobTemplate("Papillon", "mon/butterfly.png"),
+            MobTemplate("Papillon I", "mon/butterfly_1.png"),
+            MobTemplate("Papillon 10", "mon/butterfly_10.png")
+        ),
+        mid = listOf(
+            MobTemplate("Papillon II", "mon/butterfly_2.png"),
+            MobTemplate("Papillon III", "mon/butterfly_3.png")
+        ),
+        hard = listOf(
+            MobTemplate("Papillon IV", "mon/butterfly_4.png"),
+            MobTemplate("Papillon V", "mon/butterfly_5.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Killer abeille larva", "mon/killer_bee_larva.png"),
+            BossTemplate("Reine fourmi", "mon/queen_ant.png"),
+            BossTemplate("Soldat fourmi", "mon/soldier_ant.png"),
+            BossTemplate("Ouvrier fourmi", "mon/worker_ant.png")
+        )
+    ),
+    "jungle_de_lianes" to MobPool(
+        easy = listOf(
+            MobTemplate("Basilic", "mon/basilisk.png"),
+            MobTemplate("Caustic shrike", "mon/caustic_shrike.png"),
+            MobTemplate("Éléphant", "mon/elephant.png"),
+            MobTemplate("Éléphant sinistre", "mon/elephant_dire.png")
+        ),
+        mid = listOf(
+            MobTemplate("Sea serpent", "mon/sea_snake.png"),
+            MobTemplate("Petit serpent", "mon/small_snake.png")
+        ),
+        hard = listOf(
+            MobTemplate("Serpent", "mon/snake.png"),
+            MobTemplate("Jaune serpent", "mon/yellow_snake.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Géant gecko", "mon/giant_gecko.png"),
+            BossTemplate("Géant goldfish", "mon/giant_goldfish.png"),
+            BossTemplate("Géant lézard", "mon/giant_lizard.png"),
+            BossTemplate("Géant triton", "mon/giant_newt.png")
+        )
+    ),
+    "ossuaire" to MobPool(
+        easy = listOf(
+            MobTemplate("Curse crâne", "mon/curse_skull.png"),
+            MobTemplate("Squelette de hydre I", "mon/skeleton_hydra_1.png"),
+            MobTemplate("Squelette de hydre II", "mon/skeleton_hydra_2.png"),
+            MobTemplate("Squelette de hydre III", "mon/skeleton_hydra_3.png")
+        ),
+        mid = listOf(
+            MobTemplate("Squelette de hydre IV", "mon/skeleton_hydra_4.png"),
+            MobTemplate("Squelette de hydre V", "mon/skeleton_hydra_5.png")
+        ),
+        hard = listOf(
+            MobTemplate("Zonguldrok liche I", "mon/zonguldrok_lich_1.png"),
+            MobTemplate("Zonguldrok liche II", "mon/zonguldrok_lich_2.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Grand momie", "mon/greater_mummy.png"),
+            BossTemplate("Gardien momie", "mon/guardian_mummy.png"),
+            BossTemplate("Momie", "mon/mummy.png"),
+            BossTemplate("Momie prêtre", "mon/mummy_priest.png")
+        )
+    ),
+    "cathedrale_des_marees" to MobPool(
+        easy = listOf(
+            MobTemplate("Gila monster", "mon/gila_monster.png"),
+            MobTemplate("Grizzly ours", "mon/grizzly_bear.png"),
+            MobTemplate("Porc", "mon/hog.png"),
+            MobTemplate("Chien de chasse", "mon/hound.png")
+        ),
+        mid = listOf(
+            MobTemplate("Iguana", "mon/iguana.png"),
+            MobTemplate("Chacal", "mon/jackal.png")
+        ),
+        hard = listOf(
+            MobTemplate("Jellyfish", "mon/jellyfish.png"),
+            MobTemplate("Sirène", "mon/mermaid.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Yak mort", "mon/death_yak.png"),
+            BossTemplate("Sacré swine", "mon/holy_swine.png"),
+            BossTemplate("Homme-poisson plain", "mon/merfolk_plain.png"),
+            BossTemplate("Sirène", "mon/siren.png")
+        )
+    ),
+    "glaciers" to MobPool(
+        easy = listOf(
+            MobTemplate("Ettin", "mon/ettin.png"),
+            MobTemplate("Géant orange brain", "mon/giant_orange_brain.png"),
+            MobTemplate("Hill géant", "mon/hill_giant.png"),
+            MobTemplate("Kobold demonologist", "mon/kobold_demonologist.png")
+        ),
+        mid = listOf(
+            MobTemplate("Minotaure", "mon/minotaur.png"),
+            MobTemplate("Moon troll", "mon/moon_troll.png")
+        ),
+        hard = listOf(
+            MobTemplate("Ogre mage", "mon/ogre_mage.png"),
+            MobTemplate("Orc warlord", "mon/orc_warlord.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Cyclope", "mon/cyclops.png"),
+            BossTemplate("Des profondeurs troll berserker", "mon/deep_troll_berserker.png"),
+            BossTemplate("Des profondeurs troll terre mage", "mon/deep_troll_earth_mage.png"),
+            BossTemplate("Des profondeurs troll chaman", "mon/deep_troll_shaman.png")
+        )
+    ),
+    "volcan" to MobPool(
+        easy = listOf(
+            MobTemplate("Sacré dragon", "mon/holy_dragon.png"),
+            MobTemplate("Fer dragon", "mon/iron_dragon.png"),
+            MobTemplate("Komodo dragon", "mon/komodo_dragon.png"),
+            MobTemplate("Mottled dragon", "mon/mottled_dragon.png")
+        ),
+        mid = listOf(
+            MobTemplate("Orange démon", "mon/orange_demon.png"),
+            MobTemplate("Pandémonium démon", "mon/pandemonium_demon.png")
+        ),
+        hard = listOf(
+            MobTemplate("Ombre démon", "mon/shadow_demon.png"),
+            MobTemplate("Simulacre de dragon", "mon/simulacrum_dragon.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Dragon", "mon/dragon.png"),
+            BossTemplate("Eastern dragon", "mon/eastern_dragon.png"),
+            BossTemplate("Feu drake", "mon/fire_drake.png"),
+            BossTemplate("Dragon doré", "mon/golden_dragon.png")
+        )
+    ),
+    "cavernes_de_cristal" to MobPool(
+        easy = listOf(
+            MobTemplate("Terre elemental", "mon/earth_elemental.png"),
+            MobTemplate("Electric golem", "mon/electric_golem.png"),
+            MobTemplate("Chair golem", "mon/flesh_golem.png"),
+            MobTemplate("Orange cristal statue", "mon/orange_crystal_statue.png")
+        ),
+        mid = listOf(
+            MobTemplate("Pierre golem", "mon/stone_golem.png"),
+            MobTemplate("Toenail golem", "mon/toenail_golem.png")
+        ),
+        hard = listOf(
+            MobTemplate("Eau elemental", "mon/water_elemental.png"),
+            MobTemplate("Bois golem", "mon/wood_golem.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Air elemental", "mon/air_elemental.png"),
+            BossTemplate("Argile golem", "mon/clay_golem.png"),
+            BossTemplate("Cristal golem", "mon/crystal_golem.png"),
+            BossTemplate("Orbe gardien", "mon/orb_guardian.png")
+        )
+    ),
+    "mechanopolis" to MobPool(
+        easy = listOf(
+            MobTemplate("Air elementalist statue", "mon/air_elementalist_statue.png"),
+            MobTemplate("Terre elementalist statue", "mon/earth_elementalist_statue.png"),
+            MobTemplate("Feu elementalist statue", "mon/fire_elementalist_statue.png"),
+            MobTemplate("Feu géant", "mon/fire_giant.png")
+        ),
+        mid = listOf(
+            MobTemplate("Métal gargouille", "mon/metal_gargoyle.png"),
+            MobTemplate("Pierre géant", "mon/stone_giant.png")
+        ),
+        hard = listOf(
+            MobTemplate("Titan", "mon/titan.png"),
+            MobTemplate("Two à deux têtes ogre", "mon/two_headed_ogre.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Orbe de d'electricity", "mon/orb_of_electricity.png"),
+            BossTemplate("Orbe de feu", "mon/orb_of_fire.png"),
+            BossTemplate("Orbe de glace", "mon/orb_of_ice.png"),
+            BossTemplate("Orbe araignée", "mon/orb_spider.png")
+        )
+    ),
+    "laboratoire_interdit" to MobPool(
+        easy = listOf(
+            MobTemplate("Anubis garde", "mon/anubis_guard.png"),
+            MobTemplate("Ball foudre", "mon/ball_lightning.png"),
+            MobTemplate("Bloc de glace", "mon/block_of_ice.png"),
+            MobTemplate("Bloc de glace II", "mon/block_of_ice_2.png")
+        ),
+        mid = listOf(
+            MobTemplate("Centaure guerrier", "mon/centaur_warrior.png"),
+            MobTemplate("Chilling statue", "mon/chilling_statue.png")
+        ),
+        hard = listOf(
+            MobTemplate("Chevalier mort", "mon/death_knight.png"),
+            MobTemplate("Des profondeurs nain artificier", "mon/deep_dwarf_artificer.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Des profondeurs elfe maître archer", "mon/deep_elf_master_archer.png"),
+            BossTemplate("Rock troll", "mon/rock_troll.png"),
+            BossTemplate("Troll", "mon/troll.png"),
+            BossTemplate("Eau elementalist statue", "mon/water_elementalist_statue.png")
+        )
+    ),
+    "coffres_forts" to MobPool(
+        easy = listOf(
+            MobTemplate("Des profondeurs nain berserker", "mon/deep_dwarf_berserker.png"),
+            MobTemplate("Des profondeurs elfe conjurateur", "mon/deep_elf_conjurer.png"),
+            MobTemplate("Des profondeurs elfe mort mage", "mon/deep_elf_death_mage.png"),
+            MobTemplate("Des profondeurs elfe grand prêtre", "mon/deep_elf_high_priest.png")
+        ),
+        mid = listOf(
+            MobTemplate("Des profondeurs elfe chevalier", "mon/deep_elf_knight.png"),
+            MobTemplate("Des profondeurs elfe mage", "mon/deep_elf_mage.png")
+        ),
+        hard = listOf(
+            MobTemplate("Des profondeurs elfe prêtre", "mon/deep_elf_priest.png"),
+            MobTemplate("Des profondeurs elfe soldat", "mon/deep_elf_soldier.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Des profondeurs nain mort chevalier", "mon/deep_dwarf_death_knight.png"),
+            BossTemplate("Coffre garde", "mon/vault_guard.png"),
+            BossTemplate("Coffre sentinelle", "mon/vault_sentinel.png"),
+            BossTemplate("Coffre gardien", "mon/vault_warden.png")
+        )
+    ),
+    "tombes_royales" to MobPool(
+        easy = listOf(
+            MobTemplate("Rock troll moine fantôme", "mon/rock_troll_monk_ghost.png"),
+            MobTemplate("Ombre spectre", "mon/shadow_wraith.png"),
+            MobTemplate("Simulacre de drake", "mon/simulacrum_drake.png"),
+            MobTemplate("Simulacre de hydre I", "mon/simulacrum_hydra_1.png")
+        ),
+        mid = listOf(
+            MobTemplate("Simulacre de hydre II", "mon/simulacrum_hydra_2.png"),
+            MobTemplate("Simulacre de hydre III", "mon/simulacrum_hydra_3.png")
+        ),
+        hard = listOf(
+            MobTemplate("Simulacre de hydre IV", "mon/simulacrum_hydra_4.png"),
+            MobTemplate("Simulacre de hydre V", "mon/simulacrum_hydra_5.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Demonspawn moine fantôme", "mon/demonspawn_monk_ghost.png"),
+            BossTemplate("Glaçant spectre", "mon/freezing_wraith.png"),
+            BossTemplate("Fer troll moine fantôme", "mon/iron_troll_monk_ghost.png"),
+            BossTemplate("Wight roi", "mon/wight_king.png")
+        )
+    ),
+    "desert_de_verre" to MobPool(
+        easy = listOf(
+            MobTemplate("Quokka", "mon/quokka.png"),
+            MobTemplate("Rat", "mon/rat.png"),
+            MobTemplate("Rock ver", "mon/rock_worm.png"),
+            MobTemplate("Requin", "mon/shark.png")
+        ),
+        mid = listOf(
+            MobTemplate("Mouton", "mon/sheep.png"),
+            MobTemplate("Snapping tortue", "mon/snapping_turtle.png")
+        ),
+        hard = listOf(
+            MobTemplate("Épineux ver", "mon/spiny_worm.png"),
+            MobTemplate("Swamp ver", "mon/swamp_worm.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Rat vert", "mon/green_rat.png"),
+            BossTemplate("Rat gris", "mon/grey_rat.png"),
+            BossTemplate("Naga guerrier unique", "mon/naga_warrior_unique.png"),
+            BossTemplate("Orange rat", "mon/orange_rat.png")
+        )
+    ),
+    "cite_celeste" to MobPool(
+        easy = listOf(
+            MobTemplate("Centaure paladin", "mon/centaur_paladin.png"),
+            MobTemplate("Daeva", "mon/daeva.png"),
+            MobTemplate("Forest drake", "mon/forest_drake.png"),
+            MobTemplate("Hydre I", "mon/hydra_1.png")
+        ),
+        mid = listOf(
+            MobTemplate("Hydre II", "mon/hydra_2.png"),
+            MobTemplate("Hydre III", "mon/hydra_3.png")
+        ),
+        hard = listOf(
+            MobTemplate("Ophan", "mon/ophan.png"),
+            MobTemplate("Paladin", "mon/paladin.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Ange", "mon/angel.png"),
+            BossTemplate("Ange mace", "mon/angel_mace.png"),
+            BossTemplate("Chérubin", "mon/cherub.png"),
+            BossTemplate("Drake mort", "mon/death_drake.png")
+        )
+    ),
+    "ziggurat" to MobPool(
+        easy = listOf(
+            MobTemplate("Spectre de hydre I", "mon/spectral_hydra_1.png"),
+            MobTemplate("Spectre de hydre II", "mon/spectral_hydra_2.png"),
+            MobTemplate("Spectre de hydre III", "mon/spectral_hydra_3.png"),
+            MobTemplate("Spectre de hydre IV", "mon/spectral_hydra_4.png")
+        ),
+        mid = listOf(
+            MobTemplate("Spectre de hydre V", "mon/spectral_hydra_5.png"),
+            MobTemplate("Spectre de kraken", "mon/spectral_kraken.png")
+        ),
+        hard = listOf(
+            MobTemplate("Vampire mage", "mon/vampire_mage.png"),
+            MobTemplate("Spectre errant", "mon/wraith.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Simulacre de kraken", "mon/simulacrum_kraken.png"),
+            BossTemplate("Squelette de dragon", "mon/skeleton_dragon.png"),
+            BossTemplate("Spectre de dragon", "mon/spectral_dragon.png"),
+            BossTemplate("Spectre de drake", "mon/spectral_drake.png")
+        )
+    ),
+    "dis_cite_de_fer" to MobPool(
+        easy = listOf(
+            MobTemplate("Enfer chevalier", "mon/hell_knight.png"),
+            MobTemplate("Enfer sorcier 100", "mon/hell_wizard_100.png"),
+            MobTemplate("Enfer sorcier 50", "mon/hell_wizard_50.png"),
+            MobTemplate("Enfer sorcier 75", "mon/hell_wizard_75.png")
+        ),
+        mid = listOf(
+            MobTemplate("Diable rouge", "mon/red_devil.png"),
+            MobTemplate("Putride diable", "mon/rotting_devil.png")
+        ),
+        hard = listOf(
+            MobTemplate("Rust diable", "mon/rust_devil.png"),
+            MobTemplate("Serpent de d'enfer", "mon/serpent_of_hell.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Diable bleu", "mon/blue_devil.png"),
+            BossTemplate("Hairy diable", "mon/hairy_devil.png"),
+            BossTemplate("Enfer porc", "mon/hell_hog.png"),
+            BossTemplate("Fer diable", "mon/iron_devil.png")
+        )
+    ),
+    "gehenna" to MobPool(
+        easy = listOf(
+            MobTemplate("Hellwing", "mon/hellwing.png"),
+            MobTemplate("Hydre IV", "mon/hydra_4.png"),
+            MobTemplate("Hydre V", "mon/hydra_5.png"),
+            MobTemplate("Lernaean hydre", "mon/lernaean_hydra.png")
+        ),
+        mid = listOf(
+            MobTemplate("Pit fiélon", "mon/pit_fiend.png"),
+            MobTemplate("Ombre fiélon", "mon/shadow_fiend.png")
+        ),
+        hard = listOf(
+            MobTemplate("Steam dragon", "mon/steam_dragon.png"),
+            MobTemplate("Swamp dragon", "mon/swamp_dragon.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Cacodémon", "mon/cacodemon.png"),
+            BossTemplate("Démoniaque crawler", "mon/demonic_crawler.png"),
+            BossTemplate("Fiélon", "mon/fiend.png"),
+            BossTemplate("Fumée démon", "mon/smoke_demon.png")
+        )
+    ),
+    "cocytus" to MobPool(
+        easy = listOf(
+            MobTemplate("Abomination large", "mon/abomination_large.png"),
+            MobTemplate("Abomination large I", "mon/abomination_large_1.png"),
+            MobTemplate("Abomination large II", "mon/abomination_large_2.png"),
+            MobTemplate("Abomination large III", "mon/abomination_large_3.png")
+        ),
+        mid = listOf(
+            MobTemplate("Abomination large IV", "mon/abomination_large_4.png"),
+            MobTemplate("Abomination large V", "mon/abomination_large_5.png")
+        ),
+        hard = listOf(
+            MobTemplate("Abomination large VI", "mon/abomination_large_6.png"),
+            MobTemplate("Zombi de ogre", "mon/zombie_ogre.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Glace fiélon", "mon/ice_fiend.png"),
+            BossTemplate("Swamp drake", "mon/swamp_drake.png"),
+            BossTemplate("Zombi de drake", "mon/zombie_drake.png"),
+            BossTemplate("Zombi de kraken head", "mon/zombie_kraken_head.png")
+        )
+    ),
+    "tartarus" to MobPool(
+        easy = listOf(
+            MobTemplate("Sun noir", "mon/black_sun.png"),
+            MobTemplate("Blood saint", "mon/blood_saint.png"),
+            MobTemplate("Bog body", "mon/bog_body.png"),
+            MobTemplate("Chaos champion", "mon/chaos_champion.png")
+        ),
+        mid = listOf(
+            MobTemplate("Chaos rejeton I", "mon/chaos_spawn_1.png"),
+            MobTemplate("Chaos rejeton II", "mon/chaos_spawn_2.png")
+        ),
+        hard = listOf(
+            MobTemplate("Cob mort", "mon/death_cob.png"),
+            MobTemplate("Ombre", "mon/shadow.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Beast", "mon/beast.png"),
+            BossTemplate("Mort bleu", "mon/blue_death.png"),
+            BossTemplate("Chaos rejeton", "mon/chaos_spawn.png"),
+            BossTemplate("Mort vert", "mon/green_death.png")
+        )
+    ),
+    "pandemonium" to MobPool(
+        easy = listOf(
+            MobTemplate("Corrupter", "mon/corrupter.png"),
+            MobTemplate("Curse toe", "mon/curse_toe.png"),
+            MobTemplate("Dimme", "mon/dimme.png"),
+            MobTemplate("Draconian moine fantôme", "mon/draconian_monk_ghost.png")
+        ),
+        mid = listOf(
+            MobTemplate("Eidolon", "mon/eidolon.png"),
+            MobTemplate("Flayed fantôme", "mon/flayed_ghost.png")
+        ),
+        hard = listOf(
+            MobTemplate("Gelid", "mon/gelid.png"),
+            MobTemplate("Fantôme papillon de nuit", "mon/ghost_moth.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Chaos rejeton III", "mon/chaos_spawn_3.png"),
+            BossTemplate("Chaos rejeton IV", "mon/chaos_spawn_4.png"),
+            BossTemplate("Chaos rejeton V", "mon/chaos_spawn_5.png"),
+            BossTemplate("Cigotuvis monster", "mon/cigotuvis_monster.png")
+        )
+    ),
+    "chair_et_nerfs" to MobPool(
+        easy = listOf(
+            MobTemplate("Putride", "mon/putrid.png"),
+            MobTemplate("Squelette de chose hideuse", "mon/skeleton_ugly_thing.png"),
+            MobTemplate("Hideux thing IV", "mon/ugly_thing_4.png"),
+            MobTemplate("Hideux thing V", "mon/ugly_thing_5.png")
+        ),
+        mid = listOf(
+            MobTemplate("Abomination", "mon/very_ugly_thing.png"),
+            MobTemplate("Très hideux thing I", "mon/very_ugly_thing_1.png")
+        ),
+        hard = listOf(
+            MobTemplate("Très hideux thing II", "mon/very_ugly_thing_2.png"),
+            MobTemplate("Très hideux thing III", "mon/very_ugly_thing_3.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Chose hideuse", "mon/ugly_thing.png"),
+            BossTemplate("Hideux thing I", "mon/ugly_thing_1.png"),
+            BossTemplate("Hideux thing II", "mon/ugly_thing_2.png"),
+            BossTemplate("Hideux thing III", "mon/ugly_thing_3.png")
+        )
+    ),
+    "braise_eternelle" to MobPool(
+        easy = listOf(
+            MobTemplate("Azrael", "mon/azrael.png"),
+            MobTemplate("Blork orc", "mon/blork_the_orc.png"),
+            MobTemplate("Boris", "mon/boris.png"),
+            MobTemplate("Chuck", "mon/chuck.png")
+        ),
+        mid = listOf(
+            MobTemplate("Fou yiuf", "mon/crazy_yiuf.png"),
+            MobTemplate("Dissolution", "mon/dissolution.png")
+        ),
+        hard = listOf(
+            MobTemplate("Donald", "mon/donald.png"),
+            MobTemplate("Duane", "mon/duane.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Agnes", "mon/agnes.png"),
+            BossTemplate("Aizul", "mon/aizul.png"),
+            BossTemplate("Norbert", "mon/norbert.png"),
+            BossTemplate("Prince ribbit", "mon/prince_ribbit.png")
+        )
+    ),
+    "trone_brise" to MobPool(
+        easy = listOf(
+            MobTemplate("Eustachio", "mon/eustachio.png"),
+            MobTemplate("Fannar", "mon/fannar.png"),
+            MobTemplate("Frances", "mon/frances.png"),
+            MobTemplate("Frances male", "mon/frances_male.png")
+        ),
+        mid = listOf(
+            MobTemplate("Francis", "mon/francis.png"),
+            MobTemplate("Frederick", "mon/frederick.png")
+        ),
+        hard = listOf(
+            MobTemplate("Gastronok", "mon/gastronok.png"),
+            MobTemplate("Geryon", "mon/geryon.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Edmund", "mon/edmund.png"),
+            BossTemplate("Enchantress", "mon/enchantress.png"),
+            BossTemplate("Erica", "mon/erica.png"),
+            BossTemplate("Erolcha", "mon/erolcha.png")
+        )
+    ),
+    "palais_des_miroirs" to MobPool(
+        easy = listOf(
+            MobTemplate("Simulacre de centaure", "mon/simulacrum_centaur.png"),
+            MobTemplate("Simulacre de poisson", "mon/simulacrum_fish.png"),
+            MobTemplate("Simulacre de large", "mon/simulacrum_large.png"),
+            MobTemplate("Simulacre de lézard", "mon/simulacrum_lizard.png")
+        ),
+        mid = listOf(
+            MobTemplate("Simulacre de naga", "mon/simulacrum_naga.png"),
+            MobTemplate("Simulacre de quadruped large", "mon/simulacrum_quadruped_large.png")
+        ),
+        hard = listOf(
+            MobTemplate("Simulacre de serpent", "mon/simulacrum_snake.png"),
+            MobTemplate("Simulacre de araignée", "mon/simulacrum_spider.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Kraken tentacule I", "mon/kraken_tentacle_1.png"),
+            BossTemplate("Simulacre de fourmi", "mon/simulacrum_ant.png"),
+            BossTemplate("Simulacre de chauve-souris", "mon/simulacrum_bat.png"),
+            BossTemplate("Simulacre de abeille", "mon/simulacrum_bee.png")
+        )
+    ),
+    "reve_fievreux" to MobPool(
+        easy = listOf(
+            MobTemplate("Apocalypse crabe", "mon/apocalypse_crab.png"),
+            MobTemplate("Œil de devastation", "mon/eye_of_devastation.png"),
+            MobTemplate("Œil doré", "mon/golden_eye.png"),
+            MobTemplate("Humain moine fantôme", "mon/human_monk_ghost.png")
+        ),
+        mid = listOf(
+            MobTemplate("Affamé fantôme", "mon/hungry_ghost.png"),
+            MobTemplate("Kraken tentacule VI", "mon/kraken_tentacle_6.png")
+        ),
+        hard = listOf(
+            MobTemplate("Missing fantôme", "mon/missing_ghost.png"),
+            MobTemplate("Brillant œil", "mon/shining_eye.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Kraken tentacule II", "mon/kraken_tentacle_2.png"),
+            BossTemplate("Kraken tentacule III", "mon/kraken_tentacle_3.png"),
+            BossTemplate("Kraken tentacule IV", "mon/kraken_tentacle_4.png"),
+            BossTemplate("Kraken tentacule V", "mon/kraken_tentacle_5.png")
+        )
+    ),
+    "horloge_de_sable" to MobPool(
+        easy = listOf(
+            MobTemplate("Firespitter statue", "mon/firespitter_statue.png"),
+            MobTemplate("Formicid venom mage", "mon/formicid_venom_mage.png"),
+            MobTemplate("Gargouille", "mon/gargoyle.png"),
+            MobTemplate("Gnoll chaman", "mon/gnoll_shaman.png")
+        ),
+        mid = listOf(
+            MobTemplate("Glace statue", "mon/ice_statue.png"),
+            MobTemplate("Insubstantial feu follet", "mon/insubstantial_wisp.png")
+        ),
+        hard = listOf(
+            MobTemplate("Molten gargouille", "mon/molten_gargoyle.png"),
+            MobTemplate("Nécromancien", "mon/necromancer.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Des profondeurs elfe sorcier", "mon/deep_elf_sorcerer.png"),
+            BossTemplate("Des profondeurs elfe invocateur", "mon/deep_elf_summoner.png"),
+            BossTemplate("Difforme orc", "mon/deformed_orc.png"),
+            BossTemplate("Feu vortex", "mon/fire_vortex.png")
+        )
+    ),
+    "cite_de_cuivre" to MobPool(
+        easy = listOf(
+            MobTemplate("Obélisque", "mon/obelisk.png"),
+            MobTemplate("Orc grand prêtre", "mon/orc_high_priest.png"),
+            MobTemplate("Orc prêtre", "mon/orc_priest.png"),
+            MobTemplate("Orc sorcier", "mon/orc_sorcerer.png")
+        ),
+        mid = listOf(
+            MobTemplate("Orc sorcier ancien", "mon/orc_wizard.png"),
+            MobTemplate("Pilier de sel", "mon/pillar_of_salt.png")
+        ),
+        hard = listOf(
+            MobTemplate("Spatial vortex", "mon/spatial_vortex.png"),
+            MobTemplate("Zot statue", "mon/zot_statue.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Statue argenté", "mon/silver_statue.png"),
+            BossTemplate("Escargot statue", "mon/snail_statue.png"),
+            BossTemplate("Spooky statue", "mon/spooky_statue.png"),
+            BossTemplate("Wucad mu statue", "mon/wucad_mu_statue.png")
+        )
+    ),
+    "vide" to MobPool(
+        easy = listOf(
+            MobTemplate("Eldritch tentacule 10", "mon/eldritch_tentacle_10.png"),
+            MobTemplate("Eldritch tentacule II", "mon/eldritch_tentacle_2.png"),
+            MobTemplate("Eldritch tentacule III", "mon/eldritch_tentacle_3.png"),
+            MobTemplate("Eldritch tentacule IV", "mon/eldritch_tentacle_4.png")
+        ),
+        mid = listOf(
+            MobTemplate("Eldritch tentacule V", "mon/eldritch_tentacle_5.png"),
+            MobTemplate("Eldritch tentacule VI", "mon/eldritch_tentacle_6.png")
+        ),
+        hard = listOf(
+            MobTemplate("Eldritch tentacule VII", "mon/eldritch_tentacle_7.png"),
+            MobTemplate("Eldritch tentacule VIII", "mon/eldritch_tentacle_8.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Eldritch tentacule I", "mon/eldritch_tentacle_1.png"),
+            BossTemplate("Star argenté", "mon/silver_star.png"),
+            BossTemplate("Unseen horreur", "mon/unseen_horror.png"),
+            BossTemplate("Wretched star", "mon/wretched_star.png")
+        )
+    ),
+    "foret_petrifiee" to MobPool(
+        easy = listOf(
+            MobTemplate("Boggart", "mon/boggart.png"),
+            MobTemplate("Roncier patch", "mon/briar_patch.png"),
+            MobTemplate("Buisson II", "mon/bush_2.png"),
+            MobTemplate("Buisson III", "mon/bush_3.png")
+        ),
+        mid = listOf(
+            MobTemplate("Buisson IV", "mon/bush_4.png"),
+            MobTemplate("Papillon VI", "mon/butterfly_6.png")
+        ),
+        hard = listOf(
+            MobTemplate("Papillon VII", "mon/butterfly_7.png"),
+            MobTemplate("Sphinx", "mon/sphinx.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Gardien serpent", "mon/guardian_serpent.png"),
+            BossTemplate("Hellbinder", "mon/hellbinder.png"),
+            BossTemplate("Hydrataur", "mon/hydrataur.png"),
+            BossTemplate("Juggernaut", "mon/juggernaut.png")
+        )
+    ),
+    "jardin_d_os" to MobPool(
+        easy = listOf(
+            MobTemplate("Jiangshi", "mon/jiangshi.png"),
+            MobTemplate("Perdu âme", "mon/lost_soul.png"),
+            MobTemplate("Macabre masse", "mon/macabre_mass.png"),
+            MobTemplate("Manes", "mon/manes.png")
+        ),
+        mid = listOf(
+            MobTemplate("Necrophage", "mon/necrophage.png"),
+            MobTemplate("Squelette de naga", "mon/skeleton_naga.png")
+        ),
+        hard = listOf(
+            MobTemplate("Squelette de quadruped large", "mon/skeleton_quadruped_large.png"),
+            MobTemplate("Squelette de serpent", "mon/skeleton_snake.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Squelette de chauve-souris", "mon/skeleton_bat.png"),
+            BossTemplate("Squelette de centaure", "mon/skeleton_centaur.png"),
+            BossTemplate("Squelette de poisson", "mon/skeleton_fish.png"),
+            BossTemplate("Squelette de humanoid large", "mon/skeleton_humanoid_large.png")
+        )
+    ),
+    "necropole_de_sel" to MobPool(
+        easy = listOf(
+            MobTemplate("Spectre de fourmi", "mon/spectral_ant.png"),
+            MobTemplate("Spectre de chauve-souris", "mon/spectral_bat.png"),
+            MobTemplate("Spectre de abeille", "mon/spectral_bee.png"),
+            MobTemplate("Spectre de centaure", "mon/spectral_centaur.png")
+        ),
+        mid = listOf(
+            MobTemplate("Spectre de poisson", "mon/spectral_fish.png"),
+            MobTemplate("Spectre de large", "mon/spectral_large.png")
+        ),
+        hard = listOf(
+            MobTemplate("Spectre de lézard", "mon/spectral_lizard.png"),
+            MobTemplate("Spectre de naga", "mon/spectral_naga.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Phantasmal guerrier", "mon/phantasmal_warrior.png"),
+            BossTemplate("Fantôme", "mon/phantom.png"),
+            BossTemplate("Profane serviteur", "mon/profane_servitor.png"),
+            BossTemplate("Putride hulk", "mon/rotting_hulk.png")
+        )
+    ),
+    "bibliotheque_noyee" to MobPool(
+        easy = listOf(
+            MobTemplate("Spectre de guerrier", "mon/spectral_warrior.png"),
+            MobTemplate("Spectre de ver", "mon/spectral_worm.png"),
+            MobTemplate("Unborn", "mon/unborn.png"),
+            MobTemplate("Zombi de crabe", "mon/zombie_crab.png")
+        ),
+        mid = listOf(
+            MobTemplate("Zombi de chien de chasse", "mon/zombie_hound.png"),
+            MobTemplate("Zombi de lézard", "mon/zombie_lizard.png")
+        ),
+        hard = listOf(
+            MobTemplate("Zombi de octopode", "mon/zombie_octopode.png"),
+            MobTemplate("Zombi de crapaud", "mon/zombie_toad.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Spectre de quadruped large", "mon/spectral_quadruped_large.png"),
+            BossTemplate("Spectre de serpent", "mon/spectral_snake.png"),
+            BossTemplate("Spectre de araignée", "mon/spectral_spider.png"),
+            BossTemplate("Spectre de thing", "mon/spectral_thing.png")
+        )
+    ),
+    "noyau_abyssal" to MobPool(
+        easy = listOf(
+            MobTemplate("Eldritch tentacule IX", "mon/eldritch_tentacle_9.png"),
+            MobTemplate("Infernal", "mon/infernal.png"),
+            MobTemplate("Monstrueux", "mon/monstrous.png"),
+            MobTemplate("Neqoxec", "mon/neqoxec.png")
+        ),
+        mid = listOf(
+            MobTemplate("Quasit", "mon/quasit.png"),
+            MobTemplate("Rakshasa", "mon/rakshasa.png")
+        ),
+        hard = listOf(
+            MobTemplate("Sixfirhy", "mon/sixfirhy.png"),
+            MobTemplate("Tentaculaire monstrosity", "mon/tentacled_monstrosity.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Diablotin", "mon/imp.png"),
+            BossTemplate("Lémure", "mon/lemure.png"),
+            BossTemplate("Lorocyproca", "mon/lorocyproca.png"),
+            BossTemplate("Midge", "mon/midge.png")
+        )
+    ),
+    "cathedrale_de_cendre" to MobPool(
+        easy = listOf(
+            MobTemplate("Shedu", "mon/shedu.png"),
+            MobTemplate("Spriggan air mage", "mon/spriggan_air_mage.png"),
+            MobTemplate("Spriggan berserker", "mon/spriggan_berserker.png"),
+            MobTemplate("Spriggan druide", "mon/spriggan_druid.png")
+        ),
+        mid = listOf(
+            MobTemplate("Spriggan enchanteur", "mon/spriggan_enchanter.png"),
+            MobTemplate("Tengu conjurateur", "mon/tengu_conjurer.png")
+        ),
+        hard = listOf(
+            MobTemplate("Tengu guerrier", "mon/tengu_warrior.png"),
+            MobTemplate("Sorcier", "mon/wizard.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Apis", "mon/apis.png"),
+            BossTemplate("Zombi de rat", "mon/zombie_rat.png"),
+            BossTemplate("Zombi de tortue", "mon/zombie_turtle.png"),
+            BossTemplate("Zombi de chose hideuse", "mon/zombie_ugly_thing.png")
+        )
+    ),
+    "trone_de_l_ultra" to MobPool(
+        easy = listOf(
+            MobTemplate("Harold", "mon/harold.png"),
+            MobTemplate("Ignacio", "mon/ignacio.png"),
+            MobTemplate("Ijyb", "mon/ijyb.png"),
+            MobTemplate("Ilsuiw", "mon/ilsuiw.png")
+        ),
+        mid = listOf(
+            MobTemplate("Jessica", "mon/jessica.png"),
+            MobTemplate("Jorgrun", "mon/jorgrun.png")
+        ),
+        hard = listOf(
+            MobTemplate("Jormungandr", "mon/jormungandr.png"),
+            MobTemplate("Jory", "mon/jory.png")
+        ),
+        bosses = listOf(
+            BossTemplate("Giaggostuono", "mon/giaggostuono.png"),
+            BossTemplate("Grinder", "mon/grinder.png"),
+            BossTemplate("Grinder cleaver", "mon/grinder_cleaver.png"),
+            BossTemplate("Grum", "mon/grum.png")
+        )
+    )
+)
+
 val BIOMES = listOf(
     BiomeDefinition("crypts", "CRYPTES DE VAEL", 1, "Pèlerin des Cryptes"),
     BiomeDefinition("catacombs", "CATACOMBES", 11, "Pèlerin des Abysses"),
@@ -760,7 +1687,7 @@ val BIOMES = listOf(
     BiomeDefinition("woods", "BOIS DES ÂMES", 51, "Veilleur du Bois"),
     BiomeDefinition("abyss", "ABÎME ORGANIQUE", 61, "Marcheur de l'Abîme"),
     BiomeDefinition("throne", "TRÔNE DES ÂMES", 71, "Légende des Âmes")
-)
+) + EXTENSION_BIOMES
 
 fun biomeDefFor(floor: Int): BiomeDefinition =
     BIOMES.last { floor >= it.fromFloor }
@@ -799,8 +1726,21 @@ fun endgameEnemyMult(floor: Int): Double {
         (Balance.Target.ENDGAME_ENEMY_MULT_END - Balance.Target.ENDGAME_ENEMY_MULT_START) * t
 }
 
-fun biomeRuleFor(floor: Int): BiomeRule =
-    if (floor >= Balance.Target.ENDGAME_FLOOR) {
+fun biomeRuleFor(floor: Int): BiomeRule {
+    if (floor >= Balance.Target.EXTENSION_START_FLOOR) {
+        val mult = endgameEnemyMult(floor)
+        val pct = ((mult - 1.0) * 100).roundToInt()
+        return BiomeRule(
+            "extension",
+            "Marche lointaine",
+            "+$pct % PV et ATQ ennemis",
+            enemyHpMult = mult,
+            enemyAtkMult = mult,
+            bossHpMult = Balance.Target.ENDGAME_BOSS_HP_MULT,
+            bossAtkMult = Balance.Target.ENDGAME_BOSS_ATK_MULT
+        )
+    }
+    return if (floor >= Balance.Target.ENDGAME_FLOOR) {
         val mult = endgameEnemyMult(floor)
         val pct = ((mult - 1.0) * 100).roundToInt()
         BiomeRule(
@@ -842,9 +1782,10 @@ fun biomeRuleFor(floor: Int): BiomeRule =
         atkPct = 0.12, hpPct = -0.05, enemyHpMult = 0.90, enemyAtkMult = 1.10
     )
     else -> BiomeRule(
-        "throne", "Pression des âmes", "+12 % dégâts gardiens · −8 % PV max · ennemis renforcés",
+        "throne", "Pression des âmes", "+12 % dégâts gardiens · -8 % PV max · ennemis renforcés",
         hpPct = -0.08, bossDamage = 0.12, enemyHpMult = 1.10, enemyAtkMult = 1.10
     )
+    }
 }
 
 data class BossAbility(val id: String, val label: String)
@@ -1124,7 +2065,7 @@ val BIOME_POOLS = mapOf(
     "woods" to WOOD_POOL,
     "abyss" to ABYSS_POOL,
     "throne" to THRONE_POOL
-)
+) + EXTENSION_POOLS
 
 val SPECIAL_BOSSES = listOf(
     BossTemplate("Mère des Abysses", "mon/jormungandr.png"),
@@ -1805,7 +2746,11 @@ fun biomeBossFor(floor: Int): BossTemplate {
 }
 
 fun bossFor(floor: Int): BossTemplate = when {
-    floor % 100 == 0 -> BossTemplate("L'Âme Première", "mon/cerebov.png")
+    floor == 500 -> BossTemplate("L'Âme Première", "mon/cerebov.png")
+    floor == 100 -> BossTemplate("Antée, le Seuil", "mon/antaeus.png")
+    floor == 200 -> BossTemplate("Géryon, le Triple", "mon/geryon_new.png")
+    floor == 300 -> BossTemplate("Tiamat, la Mère", "mon/tiamat.png")
+    floor == 400 -> BossTemplate("Lom Lobon, le Vent", "mon/lom_lobon.png")
     floor % 50 == 0 -> BossTemplate("Dragon de givre", "mon/ice_dragon.png")
     floor % 25 == 0 -> BossTemplate("Mère des Abysses", "mon/jormungandr.png")
     else -> biomeBossFor(floor)

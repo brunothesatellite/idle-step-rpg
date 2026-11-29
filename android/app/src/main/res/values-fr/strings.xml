@@ -1379,4 +1379,5 @@
     <string name="biome_splash_woods">Chaque pas réveille une racine.</string>
     <string name="biome_splash_abyss">Quelque chose vous observe.</string>
     <string name="biome_splash_throne">Il n\'y a plus de marche. Seulement la fin.</string>
+    <string name="biome_splash_extension">La marche continue.</string>
 </resources>

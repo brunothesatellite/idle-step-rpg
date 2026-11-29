@@ -79,6 +79,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import com.brunothesatellite.idlesteprpg.BuildConfig
 import com.brunothesatellite.idlesteprpg.R
 import com.brunothesatellite.idlesteprpg.audio.SoundFx
+import com.brunothesatellite.idlesteprpg.engine.BIOMES
 import com.brunothesatellite.idlesteprpg.engine.Buff
 import com.brunothesatellite.idlesteprpg.engine.FLOOR_METERS
 import com.brunothesatellite.idlesteprpg.engine.GATE_METERS
@@ -133,7 +134,15 @@ internal data class BiomeVisuals(
     val fireClouds: Boolean = false
 )
 
-internal fun biomePalette(key: String): BiomePalette = when (key) {
+private val EXTENSION_VISUAL_BASE: Map<String, String> = run {
+    val bases = listOf("crypts", "catacombs", "ash", "forge", "peaks", "woods", "abyss", "throne")
+    BIOMES.drop(8).associate { it.key to bases[(it.key.hashCode() and Int.MAX_VALUE) % bases.size] }
+}
+
+internal fun biomePalette(key: String): BiomePalette =
+    biomePaletteBase(EXTENSION_VISUAL_BASE[key] ?: key)
+
+private fun biomePaletteBase(key: String): BiomePalette = when (key) {
     "crypts" -> BiomePalette(
         top = Color(0xFF07050C), mid = Color(0xFF151022), bottom = Color(0xFF09060F),
         wallTint = Color(0xFF3A2C4C),
@@ -200,7 +209,333 @@ internal fun biomePalette(key: String): BiomePalette = when (key) {
     )
 }
 
-internal fun biomeVisuals(key: String): BiomeVisuals = when (key) {
+private val EXTENSION_VISUALS: Map<String, BiomeVisuals> = mapOf(
+    "marais_putride" to BiomeVisuals(
+        walls = listOf("env/ext_marais_putride_w0.png", "env/ext_marais_putride_w1.png"),
+        floors = listOf("env/ext_marais_putride_f0.png", "env/ext_marais_putride_f1.png"),
+        statues = listOf("env/statue_dragon.png", "env/statue_iron.png", "env/statue_wraith.png"),
+        props = listOf("env/ext_marais_putride_p0.png", "env/ext_marais_putride_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "runed"
+    ),
+    "hauts_fonds" to BiomeVisuals(
+        walls = listOf("env/ext_hauts_fonds_w0.png", "env/ext_hauts_fonds_w1.png"),
+        floors = listOf("env/ext_hauts_fonds_f0.png", "env/ext_hauts_fonds_f1.png"),
+        statues = listOf("env/statue_naga.png", "env/statue_angel.png", "env/statue_demonic_bust.png"),
+        props = listOf("env/ext_hauts_fonds_p0.png", "env/ext_hauts_fonds_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "closed"
+    ),
+    "nid_de_serpents" to BiomeVisuals(
+        walls = listOf("env/ext_nid_de_serpents_w0.png", "env/ext_nid_de_serpents_w1.png"),
+        floors = listOf("env/ext_nid_de_serpents_f0.png", "env/ext_nid_de_serpents_f1.png"),
+        statues = listOf("env/statue_sword.png", "env/statue_orb_guardian.png", "env/statue_centaur.png"),
+        props = listOf("env/ext_nid_de_serpents_p0.png", "env/ext_nid_de_serpents_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "runed"
+    ),
+    "nid_d_araignees" to BiomeVisuals(
+        walls = listOf("env/ext_nid_d_araignees_w0.png", "env/ext_nid_d_araignees_w1.png"),
+        floors = listOf("env/ext_nid_d_araignees_f0.png", "env/ext_nid_d_araignees_f1.png"),
+        statues = listOf("env/statue_ancient_hero.png", "env/statue_archer.png", "env/statue_cat.png"),
+        props = listOf("env/ext_nid_d_araignees_p0.png", "env/ext_nid_d_araignees_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "closed"
+    ),
+    "fosses_de_vase" to BiomeVisuals(
+        walls = listOf("env/ext_fosses_de_vase_w0.png", "env/ext_fosses_de_vase_w1.png"),
+        floors = listOf("env/ext_fosses_de_vase_f0.png", "env/ext_fosses_de_vase_f1.png"),
+        statues = listOf("env/statue_dragon.png", "env/statue_iron.png", "env/statue_wraith.png"),
+        props = listOf("env/ext_fosses_de_vase_p0.png", "env/ext_fosses_de_vase_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "runed"
+    ),
+    "cavernes_fongiques" to BiomeVisuals(
+        walls = listOf("env/ext_cavernes_fongiques_w0.png", "env/ext_cavernes_fongiques_w1.png"),
+        floors = listOf("env/ext_cavernes_fongiques_f0.png", "env/ext_cavernes_fongiques_f1.png"),
+        statues = listOf("env/statue_naga.png", "env/statue_angel.png", "env/statue_demonic_bust.png"),
+        props = listOf("env/ext_cavernes_fongiques_p0.png", "env/ext_cavernes_fongiques_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "closed"
+    ),
+    "ruche" to BiomeVisuals(
+        walls = listOf("env/ext_ruche_w0.png", "env/ext_ruche_w1.png"),
+        floors = listOf("env/ext_ruche_f0.png", "env/ext_ruche_f1.png"),
+        statues = listOf("env/statue_sword.png", "env/statue_orb_guardian.png", "env/statue_centaur.png"),
+        props = listOf("env/ext_ruche_p0.png", "env/ext_ruche_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "runed"
+    ),
+    "jungle_de_lianes" to BiomeVisuals(
+        walls = listOf("env/ext_jungle_de_lianes_w0.png", "env/ext_jungle_de_lianes_w1.png"),
+        floors = listOf("env/ext_jungle_de_lianes_f0.png", "env/ext_jungle_de_lianes_f1.png"),
+        statues = listOf("env/statue_ancient_hero.png", "env/statue_archer.png", "env/statue_cat.png"),
+        props = listOf("env/ext_jungle_de_lianes_p0.png", "env/ext_jungle_de_lianes_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "closed"
+    ),
+    "ossuaire" to BiomeVisuals(
+        walls = listOf("env/ext_ossuaire_w0.png", "env/ext_ossuaire_w1.png"),
+        floors = listOf("env/ext_ossuaire_f0.png", "env/ext_ossuaire_f1.png"),
+        statues = listOf("env/statue_dragon.png", "env/statue_iron.png", "env/statue_wraith.png"),
+        props = listOf("env/ext_ossuaire_p0.png", "env/ext_ossuaire_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "runed"
+    ),
+    "cathedrale_des_marees" to BiomeVisuals(
+        walls = listOf("env/ext_cathedrale_des_marees_w0.png", "env/ext_cathedrale_des_marees_w1.png"),
+        floors = listOf("env/ext_cathedrale_des_marees_f0.png", "env/ext_cathedrale_des_marees_f1.png"),
+        statues = listOf("env/statue_naga.png", "env/statue_angel.png", "env/statue_demonic_bust.png"),
+        props = listOf("env/ext_cathedrale_des_marees_p0.png", "env/ext_cathedrale_des_marees_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "closed"
+    ),
+    "glaciers" to BiomeVisuals(
+        walls = listOf("env/ext_glaciers_w0.png", "env/ext_glaciers_w1.png"),
+        floors = listOf("env/ext_glaciers_f0.png", "env/ext_glaciers_f1.png"),
+        statues = listOf("env/statue_sword.png", "env/statue_orb_guardian.png", "env/statue_centaur.png"),
+        props = listOf("env/ext_glaciers_p0.png", "env/ext_glaciers_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "runed"
+    ),
+    "volcan" to BiomeVisuals(
+        walls = listOf("env/ext_volcan_w0.png", "env/ext_volcan_w1.png"),
+        floors = listOf("env/ext_volcan_f0.png", "env/ext_volcan_f1.png"),
+        statues = listOf("env/statue_ancient_hero.png", "env/statue_archer.png", "env/statue_cat.png"),
+        props = listOf("env/ext_volcan_p0.png", "env/ext_volcan_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "closed"
+    ),
+    "cavernes_de_cristal" to BiomeVisuals(
+        walls = listOf("env/ext_cavernes_de_cristal_w0.png", "env/ext_cavernes_de_cristal_w1.png"),
+        floors = listOf("env/ext_cavernes_de_cristal_f0.png", "env/ext_cavernes_de_cristal_f1.png"),
+        statues = listOf("env/statue_dragon.png", "env/statue_iron.png", "env/statue_wraith.png"),
+        props = listOf("env/ext_cavernes_de_cristal_p0.png", "env/ext_cavernes_de_cristal_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "runed"
+    ),
+    "mechanopolis" to BiomeVisuals(
+        walls = listOf("env/ext_mechanopolis_w0.png", "env/ext_mechanopolis_w1.png"),
+        floors = listOf("env/ext_mechanopolis_f0.png", "env/ext_mechanopolis_f1.png"),
+        statues = listOf("env/statue_naga.png", "env/statue_angel.png", "env/statue_demonic_bust.png"),
+        props = listOf("env/ext_mechanopolis_p0.png", "env/ext_mechanopolis_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "closed"
+    ),
+    "laboratoire_interdit" to BiomeVisuals(
+        walls = listOf("env/ext_laboratoire_interdit_w0.png", "env/ext_laboratoire_interdit_w1.png"),
+        floors = listOf("env/ext_laboratoire_interdit_f0.png", "env/ext_laboratoire_interdit_f1.png"),
+        statues = listOf("env/statue_sword.png", "env/statue_orb_guardian.png", "env/statue_centaur.png"),
+        props = listOf("env/ext_laboratoire_interdit_p0.png", "env/ext_laboratoire_interdit_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "runed"
+    ),
+    "coffres_forts" to BiomeVisuals(
+        walls = listOf("env/ext_coffres_forts_w0.png", "env/ext_coffres_forts_w1.png"),
+        floors = listOf("env/ext_coffres_forts_f0.png", "env/ext_coffres_forts_f1.png"),
+        statues = listOf("env/statue_ancient_hero.png", "env/statue_archer.png", "env/statue_cat.png"),
+        props = listOf("env/ext_coffres_forts_p0.png", "env/ext_coffres_forts_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "closed"
+    ),
+    "tombes_royales" to BiomeVisuals(
+        walls = listOf("env/ext_tombes_royales_w0.png", "env/ext_tombes_royales_w1.png"),
+        floors = listOf("env/ext_tombes_royales_f0.png", "env/ext_tombes_royales_f1.png"),
+        statues = listOf("env/statue_dragon.png", "env/statue_iron.png", "env/statue_wraith.png"),
+        props = listOf("env/ext_tombes_royales_p0.png", "env/ext_tombes_royales_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "runed"
+    ),
+    "desert_de_verre" to BiomeVisuals(
+        walls = listOf("env/ext_desert_de_verre_w0.png", "env/ext_desert_de_verre_w1.png"),
+        floors = listOf("env/ext_desert_de_verre_f0.png", "env/ext_desert_de_verre_f1.png"),
+        statues = listOf("env/statue_naga.png", "env/statue_angel.png", "env/statue_demonic_bust.png"),
+        props = listOf("env/ext_desert_de_verre_p0.png", "env/ext_desert_de_verre_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "closed"
+    ),
+    "cite_celeste" to BiomeVisuals(
+        walls = listOf("env/ext_cite_celeste_w0.png", "env/ext_cite_celeste_w1.png"),
+        floors = listOf("env/ext_cite_celeste_f0.png", "env/ext_cite_celeste_f1.png"),
+        statues = listOf("env/statue_sword.png", "env/statue_orb_guardian.png", "env/statue_centaur.png"),
+        props = listOf("env/ext_cite_celeste_p0.png", "env/ext_cite_celeste_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "runed"
+    ),
+    "ziggurat" to BiomeVisuals(
+        walls = listOf("env/ext_ziggurat_w0.png", "env/ext_ziggurat_w1.png"),
+        floors = listOf("env/ext_ziggurat_f0.png", "env/ext_ziggurat_f1.png"),
+        statues = listOf("env/statue_ancient_hero.png", "env/statue_archer.png", "env/statue_cat.png"),
+        props = listOf("env/ext_ziggurat_p0.png", "env/ext_ziggurat_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "closed"
+    ),
+    "dis_cite_de_fer" to BiomeVisuals(
+        walls = listOf("env/ext_dis_cite_de_fer_w0.png", "env/ext_dis_cite_de_fer_w1.png"),
+        floors = listOf("env/ext_dis_cite_de_fer_f0.png", "env/ext_dis_cite_de_fer_f1.png"),
+        statues = listOf("env/statue_dragon.png", "env/statue_iron.png", "env/statue_wraith.png"),
+        props = listOf("env/ext_dis_cite_de_fer_p0.png", "env/ext_dis_cite_de_fer_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "runed"
+    ),
+    "gehenna" to BiomeVisuals(
+        walls = listOf("env/ext_gehenna_w0.png", "env/ext_gehenna_w1.png"),
+        floors = listOf("env/ext_gehenna_f0.png", "env/ext_gehenna_f1.png"),
+        statues = listOf("env/statue_naga.png", "env/statue_angel.png", "env/statue_demonic_bust.png"),
+        props = listOf("env/ext_gehenna_p0.png", "env/ext_gehenna_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "closed"
+    ),
+    "cocytus" to BiomeVisuals(
+        walls = listOf("env/ext_cocytus_w0.png", "env/ext_cocytus_w1.png"),
+        floors = listOf("env/ext_cocytus_f0.png", "env/ext_cocytus_f1.png"),
+        statues = listOf("env/statue_sword.png", "env/statue_orb_guardian.png", "env/statue_centaur.png"),
+        props = listOf("env/ext_cocytus_p0.png", "env/ext_cocytus_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "runed"
+    ),
+    "tartarus" to BiomeVisuals(
+        walls = listOf("env/ext_tartarus_w0.png", "env/ext_tartarus_w1.png"),
+        floors = listOf("env/ext_tartarus_f0.png", "env/ext_tartarus_f1.png"),
+        statues = listOf("env/statue_ancient_hero.png", "env/statue_archer.png", "env/statue_cat.png"),
+        props = listOf("env/ext_tartarus_p0.png", "env/ext_tartarus_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "closed"
+    ),
+    "pandemonium" to BiomeVisuals(
+        walls = listOf("env/ext_pandemonium_w0.png", "env/ext_pandemonium_w1.png"),
+        floors = listOf("env/ext_pandemonium_f0.png", "env/ext_pandemonium_f1.png"),
+        statues = listOf("env/statue_dragon.png", "env/statue_iron.png", "env/statue_wraith.png"),
+        props = listOf("env/ext_pandemonium_p0.png", "env/ext_pandemonium_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "runed"
+    ),
+    "chair_et_nerfs" to BiomeVisuals(
+        walls = listOf("env/ext_chair_et_nerfs_w0.png", "env/ext_chair_et_nerfs_w1.png"),
+        floors = listOf("env/ext_chair_et_nerfs_f0.png", "env/ext_chair_et_nerfs_f1.png"),
+        statues = listOf("env/statue_naga.png", "env/statue_angel.png", "env/statue_demonic_bust.png"),
+        props = listOf("env/ext_chair_et_nerfs_p0.png", "env/ext_chair_et_nerfs_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "closed"
+    ),
+    "braise_eternelle" to BiomeVisuals(
+        walls = listOf("env/ext_braise_eternelle_w0.png", "env/ext_braise_eternelle_w1.png"),
+        floors = listOf("env/ext_braise_eternelle_f0.png", "env/ext_braise_eternelle_f1.png"),
+        statues = listOf("env/statue_sword.png", "env/statue_orb_guardian.png", "env/statue_centaur.png"),
+        props = listOf("env/ext_braise_eternelle_p0.png", "env/ext_braise_eternelle_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "runed"
+    ),
+    "trone_brise" to BiomeVisuals(
+        walls = listOf("env/ext_trone_brise_w0.png", "env/ext_trone_brise_w1.png"),
+        floors = listOf("env/ext_trone_brise_f0.png", "env/ext_trone_brise_f1.png"),
+        statues = listOf("env/statue_ancient_hero.png", "env/statue_archer.png", "env/statue_cat.png"),
+        props = listOf("env/ext_trone_brise_p0.png", "env/ext_trone_brise_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "closed"
+    ),
+    "palais_des_miroirs" to BiomeVisuals(
+        walls = listOf("env/ext_palais_des_miroirs_w0.png", "env/ext_palais_des_miroirs_w1.png"),
+        floors = listOf("env/ext_palais_des_miroirs_f0.png", "env/ext_palais_des_miroirs_f1.png"),
+        statues = listOf("env/statue_dragon.png", "env/statue_iron.png", "env/statue_wraith.png"),
+        props = listOf("env/ext_palais_des_miroirs_p0.png", "env/ext_palais_des_miroirs_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "runed"
+    ),
+    "reve_fievreux" to BiomeVisuals(
+        walls = listOf("env/ext_reve_fievreux_w0.png", "env/ext_reve_fievreux_w1.png"),
+        floors = listOf("env/ext_reve_fievreux_f0.png", "env/ext_reve_fievreux_f1.png"),
+        statues = listOf("env/statue_naga.png", "env/statue_angel.png", "env/statue_demonic_bust.png"),
+        props = listOf("env/ext_reve_fievreux_p0.png", "env/ext_reve_fievreux_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "closed"
+    ),
+    "horloge_de_sable" to BiomeVisuals(
+        walls = listOf("env/ext_horloge_de_sable_w0.png", "env/ext_horloge_de_sable_w1.png"),
+        floors = listOf("env/ext_horloge_de_sable_f0.png", "env/ext_horloge_de_sable_f1.png"),
+        statues = listOf("env/statue_sword.png", "env/statue_orb_guardian.png", "env/statue_centaur.png"),
+        props = listOf("env/ext_horloge_de_sable_p0.png", "env/ext_horloge_de_sable_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "runed"
+    ),
+    "cite_de_cuivre" to BiomeVisuals(
+        walls = listOf("env/ext_cite_de_cuivre_w0.png", "env/ext_cite_de_cuivre_w1.png"),
+        floors = listOf("env/ext_cite_de_cuivre_f0.png", "env/ext_cite_de_cuivre_f1.png"),
+        statues = listOf("env/statue_ancient_hero.png", "env/statue_archer.png", "env/statue_cat.png"),
+        props = listOf("env/ext_cite_de_cuivre_p0.png", "env/ext_cite_de_cuivre_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "closed"
+    ),
+    "vide" to BiomeVisuals(
+        walls = listOf("env/ext_vide_w0.png", "env/ext_vide_w1.png"),
+        floors = listOf("env/ext_vide_f0.png", "env/ext_vide_f1.png"),
+        statues = listOf("env/statue_dragon.png", "env/statue_iron.png", "env/statue_wraith.png"),
+        props = listOf("env/ext_vide_p0.png", "env/ext_vide_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "runed"
+    ),
+    "foret_petrifiee" to BiomeVisuals(
+        walls = listOf("env/ext_foret_petrifiee_w0.png", "env/ext_foret_petrifiee_w1.png"),
+        floors = listOf("env/ext_foret_petrifiee_f0.png", "env/ext_foret_petrifiee_f1.png"),
+        statues = listOf("env/statue_naga.png", "env/statue_angel.png", "env/statue_demonic_bust.png"),
+        props = listOf("env/ext_foret_petrifiee_p0.png", "env/ext_foret_petrifiee_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "closed"
+    ),
+    "jardin_d_os" to BiomeVisuals(
+        walls = listOf("env/ext_jardin_d_os_w0.png", "env/ext_jardin_d_os_w1.png"),
+        floors = listOf("env/ext_jardin_d_os_f0.png", "env/ext_jardin_d_os_f1.png"),
+        statues = listOf("env/statue_sword.png", "env/statue_orb_guardian.png", "env/statue_centaur.png"),
+        props = listOf("env/ext_jardin_d_os_p0.png", "env/ext_jardin_d_os_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "runed"
+    ),
+    "necropole_de_sel" to BiomeVisuals(
+        walls = listOf("env/ext_necropole_de_sel_w0.png", "env/ext_necropole_de_sel_w1.png"),
+        floors = listOf("env/ext_necropole_de_sel_f0.png", "env/ext_necropole_de_sel_f1.png"),
+        statues = listOf("env/statue_ancient_hero.png", "env/statue_archer.png", "env/statue_cat.png"),
+        props = listOf("env/ext_necropole_de_sel_p0.png", "env/ext_necropole_de_sel_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "closed"
+    ),
+    "bibliotheque_noyee" to BiomeVisuals(
+        walls = listOf("env/ext_bibliotheque_noyee_w0.png", "env/ext_bibliotheque_noyee_w1.png"),
+        floors = listOf("env/ext_bibliotheque_noyee_f0.png", "env/ext_bibliotheque_noyee_f1.png"),
+        statues = listOf("env/statue_dragon.png", "env/statue_iron.png", "env/statue_wraith.png"),
+        props = listOf("env/ext_bibliotheque_noyee_p0.png", "env/ext_bibliotheque_noyee_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "runed"
+    ),
+    "noyau_abyssal" to BiomeVisuals(
+        walls = listOf("env/ext_noyau_abyssal_w0.png", "env/ext_noyau_abyssal_w1.png"),
+        floors = listOf("env/ext_noyau_abyssal_f0.png", "env/ext_noyau_abyssal_f1.png"),
+        statues = listOf("env/statue_naga.png", "env/statue_angel.png", "env/statue_demonic_bust.png"),
+        props = listOf("env/ext_noyau_abyssal_p0.png", "env/ext_noyau_abyssal_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "closed"
+    ),
+    "cathedrale_de_cendre" to BiomeVisuals(
+        walls = listOf("env/ext_cathedrale_de_cendre_w0.png", "env/ext_cathedrale_de_cendre_w1.png"),
+        floors = listOf("env/ext_cathedrale_de_cendre_f0.png", "env/ext_cathedrale_de_cendre_f1.png"),
+        statues = listOf("env/statue_sword.png", "env/statue_orb_guardian.png", "env/statue_centaur.png"),
+        props = listOf("env/ext_cathedrale_de_cendre_p0.png", "env/ext_cathedrale_de_cendre_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "runed"
+    ),
+    "trone_de_l_ultra" to BiomeVisuals(
+        walls = listOf("env/ext_trone_de_l_ultra_w0.png", "env/ext_trone_de_l_ultra_w1.png"),
+        floors = listOf("env/ext_trone_de_l_ultra_f0.png", "env/ext_trone_de_l_ultra_f1.png"),
+        statues = listOf("env/statue_ancient_hero.png", "env/statue_archer.png", "env/statue_cat.png"),
+        props = listOf("env/ext_trone_de_l_ultra_p0.png", "env/ext_trone_de_l_ultra_p1.png", "env/crumbled_column_1.png"),
+        weather = "dust",
+        gate = "closed"
+    )
+)
+
+internal fun biomeVisuals(key: String): BiomeVisuals =
+    EXTENSION_VISUALS[key] ?: biomeVisualsBase(EXTENSION_VISUAL_BASE[key] ?: key)
+
+private fun biomeVisualsBase(key: String): BiomeVisuals = when (key) {
     "crypts" -> BiomeVisuals(
         walls = listOf("env/brick_gray1.png", "env/brick_gray0.png", "env/brick_gray2.png"),
         floors = listOf("env/cobble_blood1.png", "env/cobble_blood2.png", "env/cobble_blood3.png"),

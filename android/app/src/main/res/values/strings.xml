@@ -1380,4 +1380,5 @@
     <string name="biome_splash_woods">Every step wakes a root.</string>
     <string name="biome_splash_abyss">Something is watching you.</string>
     <string name="biome_splash_throne">There is no path left. Only the end.</string>
+    <string name="biome_splash_extension">The march goes on.</string>
 </resources>

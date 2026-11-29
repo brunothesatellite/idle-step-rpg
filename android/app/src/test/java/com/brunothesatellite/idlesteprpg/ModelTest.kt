@@ -34,7 +34,9 @@ class ModelTest {
         assertEquals("woods", biomeKeyFor(51))
         assertEquals("abyss", biomeKeyFor(61))
         assertEquals("throne", biomeKeyFor(71))
-        assertEquals("throne", biomeKeyFor(200))
+        assertEquals("cathedrale_des_marees", biomeKeyFor(200))
+        assertEquals("glaciers", biomeKeyFor(201))
+        assertEquals("trone_de_l_ultra", biomeKeyFor(500))
     }
 
     @Test
@@ -68,7 +70,11 @@ class ModelTest {
         assertEquals(mobPoolFor(60).bosses[1].name, bossFor(60).name)
         assertEquals(mobPoolFor(70).bosses[1].name, bossFor(70).name)
         assertEquals(mobPoolFor(80).bosses[3].name, bossFor(80).name)
-        assertEquals("L'Âme Première", bossFor(100).name)
+        assertEquals("Antée, le Seuil", bossFor(100).name)
+        assertEquals("Géryon, le Triple", bossFor(200).name)
+        assertEquals("Tiamat, la Mère", bossFor(300).name)
+        assertEquals("Lom Lobon, le Vent", bossFor(400).name)
+        assertEquals("L'Âme Première", bossFor(500).name)
     }
 
     @Test
@@ -199,9 +205,9 @@ class ModelTest {
     @Test
     fun mobNamesAreUniqueAcrossPools() {
         val all = BIOME_POOLS.values.flatMap { it.easy + it.mid + it.hard }
-        assertEquals(110, all.size)
-        assertEquals(110, all.distinctBy { it.name }.size)
-        assertEquals(35, allBossTemplates().size)
+        assertEquals(430, all.size)
+        assertEquals(430, all.distinctBy { it.name }.size)
+        assertEquals(195, allBossTemplates().size)
     }
 
     @Test

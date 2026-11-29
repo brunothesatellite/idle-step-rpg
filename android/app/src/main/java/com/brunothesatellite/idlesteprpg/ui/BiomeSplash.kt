@@ -242,5 +242,5 @@ private fun splashFlavorRes(key: String): Int = when (key) {
     "peaks" -> R.string.biome_splash_peaks
     "woods" -> R.string.biome_splash_woods
     "abyss" -> R.string.biome_splash_abyss
-    else -> R.string.biome_splash_throne
+    else -> R.string.biome_splash_extension
 }

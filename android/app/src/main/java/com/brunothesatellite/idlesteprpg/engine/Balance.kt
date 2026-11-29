@@ -205,7 +205,7 @@ object Balance {
         const val BOSS_ENRAGE_STEP = 0.15
         const val BOSS_ENRAGE_CAP = 0.60
         const val ENDGAME_FLOOR = 81
-        const val ENDGAME_FINAL_FLOOR = 100
+        const val ENDGAME_FINAL_FLOOR = 500
         const val ENDGAME_ENEMY_MULT_START = 1.15
         const val ENDGAME_ENEMY_MULT_END = 1.35
         const val ENDGAME_BOSS_HP_MULT = 1.10

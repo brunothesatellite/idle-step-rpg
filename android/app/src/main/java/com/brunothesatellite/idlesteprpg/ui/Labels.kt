@@ -6,6 +6,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.brunothesatellite.idlesteprpg.R
+import com.brunothesatellite.idlesteprpg.engine.BIOMES
 import java.util.Locale
 
 /* Libellés d'affichage traduits. Les fonctions du moteur restent la source
@@ -88,7 +89,7 @@ fun biomeLabelRes(id: String): String = when (id) {
     "peaks" -> stringResource(R.string.dashboard_biome_peaks)
     "woods" -> stringResource(R.string.dashboard_biome_woods)
     "abyss" -> stringResource(R.string.dashboard_biome_abyss)
-    else -> stringResource(R.string.dashboard_biome_throne)
+    else -> BIOMES.firstOrNull { it.key == id }?.name ?: stringResource(R.string.dashboard_biome_throne)
 }
 
 @Composable
@@ -100,6 +101,7 @@ fun biomeRuleLabelRes(id: String): String = when (id) {
     "peaks" -> stringResource(R.string.dashboard_rule_peaks_label)
     "woods" -> stringResource(R.string.dashboard_rule_woods_label)
     "abyss" -> stringResource(R.string.dashboard_rule_abyss_label)
+    "extension" -> "Marche lointaine"
     "trone_broken" -> stringResource(R.string.dashboard_rule_trone_broken_label)
     else -> stringResource(R.string.dashboard_rule_throne_label)
 }

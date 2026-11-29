@@ -31,6 +31,7 @@ class AmbientMusic(
     private var fadeRunnable: Runnable? = null
     private var visible = false
     private var started = false
+    private val baseBiomes = listOf("crypts", "catacombs", "ash", "forge", "peaks", "woods", "abyss", "throne")
     private var currentBiome = "crypts"
     private var currentTrackBiome = ""
     private var currentVariant = 0
@@ -38,8 +39,9 @@ class AmbientMusic(
     private val trackMillis = 180_000L
 
     fun setBiome(key: String) {
-        if (key.isBlank() || key == currentBiome) return
-        currentBiome = key
+        val mapped = if (key in baseBiomes) key else baseBiomes[(key.hashCode() and Int.MAX_VALUE) % baseBiomes.size]
+        if (key.isBlank() || mapped == currentBiome) return
+        currentBiome = mapped
         if (visible && started) switchTrack()
     }
 

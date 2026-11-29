@@ -208,10 +208,10 @@ class BalanceTest {
     fun endgameRampRisesFromEightyOneToHundred() {
         assertEquals(1.15, endgameEnemyMult(81), 0.0001)
         assertEquals(1.15, endgameEnemyMult(50), 0.0001)
-        assertEquals(1.25, endgameEnemyMult(90), 0.01)
-        assertEquals(1.35, endgameEnemyMult(100), 0.0001)
-        assertEquals(1.35, endgameEnemyMult(160), 0.0001)
-        assertTrue(endgameEnemyMult(100) > endgameEnemyMult(81))
+        assertEquals(1.35, endgameEnemyMult(500), 0.0001)
+        assertEquals(1.35, endgameEnemyMult(600), 0.0001)
+        assertTrue(endgameEnemyMult(500) > endgameEnemyMult(81))
+        assertTrue(endgameEnemyMult(101) < endgameEnemyMult(500))
     }
 
     @Test
@@ -229,8 +229,8 @@ class BalanceTest {
 
     @Test
     fun finalGuardianUsesThroneRupture() {
-        assertEquals("pressure", bossAbilityFor("L'Âme Première", 99).id)
-        assertEquals("rupture", bossAbilityFor("L'Âme Première", 100).id)
+        assertEquals("pressure", bossAbilityFor("L'Âme Première", 499).id)
+        assertEquals("rupture", bossAbilityFor("L'Âme Première", 500).id)
     }
 
     @Test

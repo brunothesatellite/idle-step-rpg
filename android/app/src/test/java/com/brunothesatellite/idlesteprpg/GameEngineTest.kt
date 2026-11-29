@@ -1552,12 +1552,12 @@ class GameEngineTest {
     @Test
     fun finalVictoryOpensEndingOnlyOnce() {
         val state = GameState()
-        state.floor = 100
+        state.floor = 500
         state.mode = "boss"
         val finalFight = FightData(
             enemyName = "L'Âme Première",
             enemyIcon = "mon/cerebov.png",
-            enemyLevel = 101,
+            enemyLevel = 501,
             enemyHp = 0.0,
             enemyMaxHp = 200_000.0,
             enemyAtk = 600.0,
@@ -1568,13 +1568,13 @@ class GameEngineTest {
             enemyId = "cerebov"
         )
         GameEngine.victory(state, finalFight)
-        assertEquals(101, state.floor)
+        assertEquals(501, state.floor)
         assertTrue(state.endingSeen)
         assertTrue(state.endingPending)
 
         state.endingPending = false
         GameEngine.victory(state, finalFight.copy())
-        assertEquals(102, state.floor)
+        assertEquals(502, state.floor)
         assertEquals(false, state.endingPending)
     }
 
@@ -1969,13 +1969,13 @@ class GameEngineTest {
     @Test
     fun finalBossPhasesTriggerAtThresholds() {
         val state = GameState().apply {
-            floor = 100
+            floor = 500
             mode = "boss"
             hp = 100.0
             fight = FightData(
                 enemyName = "L'Âme Première",
                 enemyIcon = "x",
-                enemyLevel = 101,
+                enemyLevel = 501,
                 enemyHp = 65.0,
                 enemyMaxHp = 100.0,
                 enemyAtk = 10.0,
@@ -1997,12 +1997,12 @@ class GameEngineTest {
     @Test
     fun finalBossGearScalingRewardsStrongerHeroesWithMoreHp() {
         val weak = GameState().apply {
-            floor = 100
+            floor = 500
             level = 1
             mode = "walk"
         }
         val strong = GameState().apply {
-            floor = 100
+            floor = 500
             level = 100
             mode = "walk"
             equipment = equipment.map {
