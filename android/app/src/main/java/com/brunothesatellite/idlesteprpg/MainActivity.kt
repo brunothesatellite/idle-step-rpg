@@ -47,6 +47,7 @@ import com.brunothesatellite.idlesteprpg.audio.SoundFx
 import com.brunothesatellite.idlesteprpg.notify.GameNotifications
 import com.brunothesatellite.idlesteprpg.ui.CampOverlay
 import com.brunothesatellite.idlesteprpg.ui.AppDialog
+import com.brunothesatellite.idlesteprpg.ui.BiomeSplashOverlay
 import com.brunothesatellite.idlesteprpg.ui.ChestDialog
 import com.brunothesatellite.idlesteprpg.ui.ConsumablesOverlay
 import com.brunothesatellite.idlesteprpg.ui.CodexOverlay
@@ -189,13 +190,14 @@ private fun GameRoot(vm: GameViewModel) {
             state.offlineReport?.acknowledgedAt == 0L || state.special != null ||
             ui.pendingImport != null || !ui.onboardingDone || ui.specialOutcome != null ||
             ui.consumablesOpen || ui.availableUpdate != null || ui.postUpdateTag != null ||
-            ui.codexOpen || state.mode == "hunt"
+            ui.codexOpen || state.mode == "hunt" || ui.biomeSplash != null
     ) {
         when {
             ui.resume != null -> Unit
             !ui.onboardingDone -> vm.completeOnboarding()
             ui.availableUpdate != null -> vm.dismissUpdate()
             ui.postUpdateTag != null -> vm.dismissPostUpdate()
+            ui.biomeSplash != null -> vm.dismissBiomeSplash()
             state.mode == "hunt" -> huntAbandonConfirm = true
             ui.codexOpen -> vm.closeCodex()
             ui.pendingImport != null -> vm.cancelImport()
@@ -484,13 +486,13 @@ private fun GameRoot(vm: GameViewModel) {
             }
             if (!ui.onboardingDone) {
                 OnboardingOverlay(
-                    onFinish = vm::completeOnboarding,
+                    onFinish = { vm.completeOnboarding() },
                     onConnect = {
-                        vm.completeOnboarding()
+                        vm.completeOnboarding(showSplash = false)
                         vm.openSettings()
                     },
                     onHealth = {
-                        vm.completeOnboarding()
+                        vm.completeOnboarding(showSplash = false)
                         vm.setStepSource("health")
                         vm.openPreferences()
                     }
@@ -558,6 +560,13 @@ private fun GameRoot(vm: GameViewModel) {
                         vm.dismissHuntResult()
                         vm.openConsumables()
                     }
+                )
+            }
+            ui.biomeSplash?.let { splash ->
+                BiomeSplashOverlay(
+                    splash = splash,
+                    reducedMotion = ui.reducedMotion,
+                    onDone = vm::dismissBiomeSplash
                 )
             }
         }

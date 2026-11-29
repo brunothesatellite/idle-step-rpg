@@ -1367,4 +1367,15 @@
     <string name="codex_hunt_continue">CONTINUER</string>
     <string name="codex_hunt_heal">SE SOIGNER</string>
     <string name="codex_stats_hunt">Rencontre de Chasse — palier %1$d · niveau %2$d</string>
+    <string name="biome_splash_index">BIOME %1$d / %2$d</string>
+    <string name="biome_splash_rule">RÈGLE DU BIOME</string>
+    <string name="biome_splash_skip">TOUCHEZ POUR CONTINUER</string>
+    <string name="biome_splash_crypts">Les morts n\'ont pas fini de marcher.</string>
+    <string name="biome_splash_catacombs">Passages étroits, silence de pierre.</string>
+    <string name="biome_splash_ash">La montagne respire encore.</string>
+    <string name="biome_splash_forge">Le métal se souvient du feu.</string>
+    <string name="biome_splash_peaks">Le vent juge les serments.</string>
+    <string name="biome_splash_woods">Chaque pas réveille une racine.</string>
+    <string name="biome_splash_abyss">Quelque chose vous observe.</string>
+    <string name="biome_splash_throne">Il n\'y a plus de marche. Seulement la fin.</string>
 </resources>

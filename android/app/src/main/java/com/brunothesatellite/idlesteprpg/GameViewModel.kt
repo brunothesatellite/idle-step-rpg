@@ -63,6 +63,9 @@ data class ResumeUi(
     val sourceLabel: String
 )
 
+/** Écran de chapitre affiché à l'entrée d'un biome. */
+data class BiomeSplashUi(val biomeKey: String)
+
 data class UiState(
     val campOpen: Boolean = false,
     val paused: Boolean = false,
@@ -113,6 +116,8 @@ data class UiState(
     val syncLog: List<String> = emptyList(),
     val pendingImport: SaveSummary? = null,
     val dayBanner: String? = null,
+    /** Splash de biome en cours ; il suspend la marche. */
+    val biomeSplash: BiomeSplashUi? = null,
     val autoUpdateCheck: Boolean = true,
     val lastUpdateCheckAt: Long = 0L,
     val updateChecking: Boolean = false,
@@ -151,6 +156,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     private var lastSavedFloor: Int = -1
     private var lastSavedLevel: Int = -1
     private var autosaving: Boolean = false
+    private var biomeSplashJob: Job? = null
 
     init {
         _ui.update {
@@ -198,7 +204,8 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
             while (isActive) {
                 val reportOpen = game.value.offlineReport?.let { it.acknowledgedAt == 0L } == true
                 var stepMs = 500L
-                if (visible && !resuming && !_ui.value.paused && !_ui.value.campOpen &&
+                if (visible && !resuming && !_ui.value.paused && _ui.value.biomeSplash == null &&
+                    !_ui.value.campOpen &&
                     !_ui.value.settingsOpen &&
                     !_ui.value.prefsOpen && !_ui.value.journalOpen && !reportOpen &&
                     !_ui.value.consumablesOpen && !_ui.value.endingPreview &&
@@ -252,6 +259,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                 if (currentBiome != lastBiomeKey) {
                     lastBiomeKey = currentBiome
                     container.ambientMusic.setBiome(currentBiome)
+                    if (!reportOpen && !resuming) queueBiomeSplash(currentBiome)
                 }
                 delay(stepMs)
             }
@@ -434,6 +442,8 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
 
     fun onAppPause() {
         visible = false
+        biomeSplashJob?.cancel()
+        _ui.update { it.copy(biomeSplash = null) }
         container.ambientMusic.onPause()
         viewModelScope.launch {
             // Une Chasse ne survit pas à l'arrière-plan : on rend le sentier en
@@ -448,6 +458,31 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         val next = !_ui.value.paused
         _ui.update { it.copy(paused = next) }
         _toasts.tryEmit(if (next) tr(R.string.toast_pause) else tr(R.string.toast_resume))
+    }
+
+    /** Ferme le splash de biome et rend la marche. */
+    fun dismissBiomeSplash() {
+        biomeSplashJob?.cancel()
+        _ui.update { it.copy(biomeSplash = null) }
+    }
+
+    /** Affiche le splash après un court délai (pour laisser mourir le gardien). */
+    private fun queueBiomeSplash(biomeKey: String, delayMs: Long = 500L) {
+        biomeSplashJob?.cancel()
+        biomeSplashJob = viewModelScope.launch {
+            if (delayMs > 0L) delay(delayMs)
+            if (!visible) return@launch
+            _ui.update { it.copy(biomeSplash = BiomeSplashUi(biomeKey)) }
+        }
+    }
+
+    /** Affiche immédiatement le splash (nouvelle partie, import). */
+    private fun showBiomeSplashNow(biomeKey: String) {
+        lastBiomeKey = biomeKey
+        container.ambientMusic.setBiome(biomeKey)
+        biomeSplashJob?.cancel()
+        if (!visible) return
+        _ui.update { it.copy(biomeSplash = BiomeSplashUi(biomeKey)) }
     }
 
     fun refreshGarmin() {
@@ -808,10 +843,11 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         SoundFx.preview(container.context)
     }
 
-    fun completeOnboarding() {
+    fun completeOnboarding(showSplash: Boolean = true) {
         container.settings.onboardingDone = true
         _ui.update { it.copy(onboardingDone = true) }
         container.ambientMusic.onResume()
+        if (showSplash) showBiomeSplashNow(biomeKeyFor(game.value.floor))
     }
 
     fun restartOnboarding() {
@@ -905,6 +941,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                     )
                 }
                 _toasts.emit(tr(R.string.toast_import_ok))
+                showBiomeSplashNow(biomeKeyFor(game.value.floor))
             } else {
                 _ui.update { it.copy(pendingImport = null) }
                 _toasts.emit(tr(R.string.toast_import_fail))

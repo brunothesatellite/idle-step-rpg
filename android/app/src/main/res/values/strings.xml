@@ -1368,4 +1368,15 @@
     <string name="codex_hunt_continue">CONTINUE</string>
     <string name="codex_hunt_heal">HEAL</string>
     <string name="codex_stats_hunt">Hunt encounter — floor %1$d · level %2$d</string>
+    <string name="biome_splash_index">BIOME %1$d / %2$d</string>
+    <string name="biome_splash_rule">BIOME RULE</string>
+    <string name="biome_splash_skip">TAP TO CONTINUE</string>
+    <string name="biome_splash_crypts">The dead have not finished walking.</string>
+    <string name="biome_splash_catacombs">Narrow passages, stone silence.</string>
+    <string name="biome_splash_ash">The mountain still breathes.</string>
+    <string name="biome_splash_forge">Metal remembers the fire.</string>
+    <string name="biome_splash_peaks">The wind judges oaths.</string>
+    <string name="biome_splash_woods">Every step wakes a root.</string>
+    <string name="biome_splash_abyss">Something is watching you.</string>
+    <string name="biome_splash_throne">There is no path left. Only the end.</string>
 </resources>

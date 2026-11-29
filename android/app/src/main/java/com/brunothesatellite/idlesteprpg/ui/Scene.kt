@@ -512,7 +512,7 @@ internal fun rememberAssets(paths: List<String>): List<ImageBitmap?> {
     return result
 }
 
-private fun DrawScope.drawWeather(
+internal fun DrawScope.drawWeather(
     palette: BiomePalette,
     weather: String,
     drift: Float,
