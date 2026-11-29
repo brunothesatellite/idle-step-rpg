@@ -14,8 +14,8 @@
 **Version :** 0.25.3 · **Android :** 14+ · `com.brunothesatellite.idlesteprpg`
 
 [APK Android](https://github.com/brunothesatellite/idle-step-rpg/releases/latest) ·
-[Manuel en ligne](https://brunothesatellite.github.io/idle-step-rpg/manuel/) ·
-[Online manual](https://brunothesatellite.github.io/idle-step-rpg/manuel/en/) ·
+[Manuel du joueur](https://brunothesatellite.github.io/idle-step-rpg/manuel/) ·
+[Online player's manual](https://brunothesatellite.github.io/idle-step-rpg/manuel/en/) ·
 [Démonstration web (en français uniquement)](https://brunothesatellite.github.io/idle-step-rpg/)
 
 ---
@@ -97,17 +97,27 @@ Le **Codex** (`Stats → Codex`) suit le bestiaire, les ensembles et les biomes.
 
 ---
 
-## Manuel utilisateur
+## Manuel du joueur
 
-Le manuel complet contient les mécaniques, les tableaux, les écrans et la FAQ. Il existe en **français** et en **anglais**, avec un sélecteur de langue.
+Le **manuel du joueur** est volontairement **sans spoil** : démarrage, boucle quotidienne, décisions, Codex/Chasse, sauvegarde, réglages et dépannage. Il ne décrit pas les biomes, leurs règles, le bestiaire ni la fin.
 
-- **Dans l’application** : `Réglages → Aide → Ouvrir le manuel du jeu` (le manuel suit la langue de l’app).
+- **Dans l'application** : `Réglages → Aide → Ouvrir le manuel du jeu` (le manuel suit la langue de l'app).
 - **HTML dans le dépôt** : [`manuel/index.html`](manuel/index.html) (FR), [`manuel/en/index.html`](manuel/en/index.html) (EN)
 - **En ligne** : <https://brunothesatellite.github.io/idle-step-rpg/manuel/> (FR), <https://brunothesatellite.github.io/idle-step-rpg/manuel/en/> (EN)
 - **Captures** : [`manuel/images/`](manuel/images/) (FR), [`manuel/en/images/`](manuel/en/images/) (EN)
 
-Il est embarqué dans l’APK (`android/app/src/main/assets/manuel/` et `manuel/en/`) et s’ouvre hors ligne dans une activité WebView native.
-Le HTML publié et les assets sont générés au build depuis `manuel/index.template.html` et `manuel/index.en.template.html` ; la tâche Gradle `generateManual` y injecte les compteurs réels du Codex et la version de l’application.
+Il est embarqué dans l'APK (`android/app/src/main/assets/manuel/` et `manuel/en/`) et s'ouvre hors ligne dans une activité WebView native.
+Le HTML publié et les assets sont générés au build depuis `manuel/index.template.html` et `manuel/index.en.template.html` ; la tâche Gradle `generateManual` injecte la version de l'application.
+Le guide complet est généré séparément par `./gradlew :app:generateFullGuide` et n'est pas copié dans l'APK.
+
+### Guide complet (spoilers)
+
+L'ancien manuel complet reste disponible comme **guide avancé**, pour les joueurs qui veulent tout savoir : biomes, règles, bestiaire, simulation et fin du jeu. Il est public mais **non indexé**, et n'est pas embarqué dans l'APK.
+
+- **HTML dans le dépôt** : [`guide-complet/index.html`](guide-complet/index.html) (FR), [`guide-complet/en/index.html`](guide-complet/en/index.html) (EN)
+- **En ligne** : <https://brunothesatellite.github.io/idle-step-rpg/guide-complet/> (FR), <https://brunothesatellite.github.io/idle-step-rpg/guide-complet/en/> (EN)
+
+> **Spoilers.** Ne consultez ce guide que si vous voulez connaître les biomes, les règles, le bestiaire et la fin du jeu.
 
 ---
 
@@ -422,16 +432,21 @@ idle-step-rpg/
 ├── android/                 # application Android (Kotlin/Compose)
 │   ├── app/src/main/
 │   │   ├── java/...         # code
-│   │   ├── assets/          # sprites, sons, manuel (FR et EN)
+│   │   ├── assets/          # sprites, sons, manuel du joueur (FR et EN)
 │   │   └── res/             # thème, icône, widget, values (EN) / values-fr (FR)
 │   ├── app/src/test/        # tests unitaires
 │   └── app/src/androidTest/ # tests UI
-├── manuel/                  # manuel HTML et captures
+├── manuel/                  # manuel du joueur HTML et captures
 │   ├── index.html           # FR
 │   ├── index.template.html  # source FR
 │   ├── index.en.template.html # source EN
-│   ├── images/              # captures FR
-│   └── en/                  # manuel EN et 36 captures EN
+│   ├── images/              # captures d'interface FR
+│   └── en/                  # manuel du joueur EN
+├── guide-complet/           # guide complet (spoilers), public non indexé
+│   ├── index.html           # FR
+│   ├── index.template.html  # source FR
+│   ├── images/              # captures complètes FR
+│   └── en/                  # guide EN
 ├── playstore/               # kit de publication FR/EN
 │   ├── 02-captures/         # 5 captures FR + en/ (5 captures EN)
 │   ├── 03-textes/           # textes FR + en/
@@ -529,7 +544,7 @@ Détails : [`LICENSES.md`](LICENSES.md), [`assets/CREDITS.md`](assets/CREDITS.md
 
 [Android APK](https://github.com/brunothesatellite/idle-step-rpg/releases/latest) ·
 [Manual online](https://brunothesatellite.github.io/idle-step-rpg/manuel/) ·
-[Online manual](https://brunothesatellite.github.io/idle-step-rpg/manuel/en/) ·
+[Online player's manual](https://brunothesatellite.github.io/idle-step-rpg/manuel/en/) ·
 [Web demo (French only)](https://brunothesatellite.github.io/idle-step-rpg/)
 
 ---
@@ -611,9 +626,9 @@ The **Codex** (`Stats → Codex`) tracks the bestiary, sets and biomes. **Farm m
 
 ---
 
-## User manual
+## Player's manual
 
-The full manual covers mechanics, tables, screens and the FAQ. It is available in **French** and **English**, with a language selector.
+The **player's manual** is deliberately **spoiler-free**: getting started, daily loop, decisions, Codex/Hunt, save, settings and troubleshooting. It does not describe biomes, their rules, the bestiary or the ending.
 
 - **In the app**: `Settings → Help → Open the game manual` (the manual follows the app language).
 - **HTML in the repository**: [`manuel/index.html`](manuel/index.html) (FR), [`manuel/en/index.html`](manuel/en/index.html) (EN)
@@ -621,7 +636,17 @@ The full manual covers mechanics, tables, screens and the FAQ. It is available i
 - **Screenshots**: [`manuel/images/`](manuel/images/) (FR), [`manuel/en/images/`](manuel/en/images/) (EN)
 
 It is embedded in the APK (`android/app/src/main/assets/manuel/` and `manuel/en/`) and opens offline in a native WebView activity.
-The published HTML and the assets are generated at build time from `manuel/index.template.html` and `manuel/index.en.template.html`; the `generateManual` Gradle task injects the real Codex counters and the app version.
+The published HTML and assets are generated at build time from `manuel/index.template.html` and `manuel/index.en.template.html`; the `generateManual` Gradle task injects the app version.
+The complete guide is generated separately with `./gradlew :app:generateFullGuide` and is not copied into the APK.
+
+### Complete guide (spoilers)
+
+The former full manual remains available as an **advanced guide** for players who want to know everything: biomes, rules, bestiary, simulation and the ending. It is public but **not indexed**, and is not embedded in the APK.
+
+- **HTML in the repository**: [`guide-complet/index.html`](guide-complet/index.html) (FR), [`guide-complet/en/index.html`](guide-complet/en/index.html) (EN)
+- **Online**: <https://brunothesatellite.github.io/idle-step-rpg/guide-complet/> (FR), <https://brunothesatellite.github.io/idle-step-rpg/guide-complet/en/> (EN)
+
+> **Spoilers.** Read this guide only if you want to know the biomes, rules, bestiary and ending.
 
 ---
 
@@ -936,16 +961,21 @@ idle-step-rpg/
 ├── android/                 # Android app (Kotlin/Compose)
 │   ├── app/src/main/
 │   │   ├── java/...         # code
-│   │   ├── assets/          # sprites, sounds, manual (FR and EN)
+│   │   ├── assets/          # sprites, sounds, player's manual (FR and EN)
 │   │   └── res/             # theme, icon, widget, values (EN) / values-fr (FR)
 │   ├── app/src/test/        # unit tests
 │   └── app/src/androidTest/ # UI tests
-├── manuel/                  # HTML manual and screenshots
+├── manuel/                  # player's manual and UI screenshots
 │   ├── index.html           # FR
 │   ├── index.template.html  # FR source
 │   ├── index.en.template.html # EN source
 │   ├── images/              # FR screenshots
-│   └── en/                  # EN manual and 36 EN screenshots
+│   └── en/                  # EN player's manual
+├── guide-complet/           # complete guide (spoilers), public, noindex
+│   ├── index.html           # FR
+│   ├── index.template.html  # FR source
+│   ├── images/              # complete FR screenshots
+│   └── en/                  # EN guide
 ├── playstore/               # FR/EN publishing kit
 │   ├── 02-captures/         # 5 FR screenshots + en/ (5 EN screenshots)
 │   ├── 03-textes/           # FR texts + en/

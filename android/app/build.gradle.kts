@@ -153,8 +153,14 @@ val manualRepo = rootProject.file("../manuel/index.html")
 val manualRepoEn = rootProject.file("../manuel/en/index.html")
 val manualAsset = file("src/main/assets/manuel/index.html")
 val manualAssetEn = file("src/main/assets/manuel/en/index.html")
+val manualImages = rootProject.file("../manuel/images")
 val manualImagesEn = rootProject.file("../manuel/en/images")
+val manualAssetImages = file("src/main/assets/manuel/images")
 val manualAssetImagesEn = file("src/main/assets/manuel/en/images")
+val guideTemplate = rootProject.file("../guide-complet/index.template.html")
+val guideTemplateEn = rootProject.file("../guide-complet/index.en.template.html")
+val guideRepo = rootProject.file("../guide-complet/index.html")
+val guideRepoEn = rootProject.file("../guide-complet/en/index.html")
 val modelSource = file(
     "src/main/java/com/brunothesatellite/idlesteprpg/engine/Model.kt"
 )
@@ -164,12 +170,14 @@ val generateManual by tasks.registering {
     inputs.file(modelSource)
     inputs.file(manualTemplate)
     inputs.file(manualTemplateEn)
+    inputs.dir(manualImages)
     inputs.dir(manualImagesEn)
     inputs.property("versionName", appVersionName)
     outputs.file(manualRepo)
     outputs.file(manualRepoEn)
     outputs.file(manualAsset)
     outputs.file(manualAssetEn)
+    outputs.dir(manualAssetImages)
     outputs.dir(manualAssetImagesEn)
 
     doLast {
@@ -209,6 +217,46 @@ val generateManual by tasks.registering {
 
         manualAssetImagesEn.deleteRecursively()
         manualImagesEn.copyRecursively(manualAssetImagesEn, overwrite = true)
+        manualAssetImages.deleteRecursively()
+        manualImages.copyRecursively(manualAssetImages, overwrite = true)
+    }
+}
+
+val generateFullGuide by tasks.registering {
+    inputs.file(modelSource)
+    inputs.file(guideTemplate)
+    inputs.file(guideTemplateEn)
+    inputs.property("versionName", appVersionName)
+    outputs.file(guideRepo)
+    outputs.file(guideRepoEn)
+
+    doLast {
+        val model = modelSource.readText()
+        val mobCount = Regex("MobTemplate\\(\"([^\"]+)\"")
+            .findAll(model)
+            .map { it.groupValues[1] }
+            .toSet()
+            .size
+        val bossCount = Regex("BossTemplate\\(\"([^\"]+)\"")
+            .findAll(model)
+            .map { it.groupValues[1] }
+            .toSet()
+            .size
+        val setsBlock = Regex("val ITEM_SETS = listOf\\(([\\s\\S]*?)\\)")
+            .find(model)
+            ?.groupValues
+            ?.get(1)
+            .orEmpty()
+        val setCount = Regex("\"([^\"]+)\"").findAll(setsBlock).count()
+        fun render(template: File): String = template.readText()
+            .replace("{{MOB_COUNT}}", mobCount.toString())
+            .replace("{{BOSS_COUNT}}", bossCount.toString())
+            .replace("{{SET_COUNT}}", setCount.toString())
+            .replace("{{APP_VERSION}}", appVersionName)
+
+        guideRepo.writeText(render(guideTemplate))
+        guideRepoEn.parentFile.mkdirs()
+        guideRepoEn.writeText(render(guideTemplateEn))
     }
 }
 

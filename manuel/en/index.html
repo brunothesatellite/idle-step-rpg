@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Player's manual for The March of Souls: getting started, daily loop, decisions, save, settings and troubleshooting, spoiler-free.">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="../favicon-48.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <meta name="theme-color" content="#150F1E">
-<title>Manual — The March of Souls</title>
+<title>Player's Manual - The March of Souls</title>
 <style>
   :root {
     --ink: #0b0810;
@@ -126,6 +127,17 @@
     border-radius: 4px;
   }
   .warn { border-left-color: var(--blood); background: rgba(51, 22, 27, 0.5); }
+.spoiler-banner {
+    border: 1px solid var(--blood);
+    background: rgba(70, 20, 26, 0.65);
+    color: var(--parchment);
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin: 0 0 18px;
+    font-size: 14px;
+  }
+  .spoiler-banner strong { color: var(--blood); letter-spacing: 1px; }
+
   .ok { border-left-color: var(--green); background: rgba(22, 45, 30, 0.45); }
   .note strong, .warn strong, .ok strong { color: var(--gold-light); }
   .grid {
@@ -235,932 +247,284 @@
   p.lang strong { color: var(--gold); }
 </style>
 </head>
-<body>
+<body id="top">
 <div class="wrap">
-
 <header class="hero">
   <h1>THE MARCH OF SOULS</h1>
-  <p>Complete user manual — a walking RPG where your steps become your progress.</p>
+  <p>Player's manual — your steps become your progression.</p>
   <p class="lang"><a href="../index.html">Français</a> · <strong>English</strong></p>
   <span class="badge">Version 0.25.3 · Android 14+ · Garmin or Health Connect</span>
 </header>
 
 <nav class="toc">
   <h2>CONTENTS</h2>
-  <p class="tocHistoire"><a href="#histoire">Story — the origin of the march</a></p>
   <ol>
-    <li><a href="#decouvrir">Discovering the game</a></li>
-    <li><a href="#installer">Installing and choosing your step source</a></li>
-    <li><a href="#boucle">The daily loop</a></li>
-    <li><a href="#interface">Interface and HUD</a></li>
-    <li><a href="#combat">Automatic combat</a></li>
-    <li><a href="#ferveur">Fervour</a></li>
-    <li><a href="#ressources">Resources</a></li>
-    <li><a href="#serments">Daily oaths</a></li>
-    <li><a href="#coffres">Chests</a></li>
-    <li><a href="#camp">Camp</a></li>
-    <li><a href="#inventaire">Inventory and equipment</a></li>
-    <li><a href="#consommables">Consumables</a></li>
-    <li><a href="#rencontres">Special encounters</a></li>
-    <li><a href="#progression">Progression and content</a></li>
-    <li><a href="#journal">Journal, legend, bestiary</a></li>
-    <li><a href="#reglages">Settings</a></li>
-    <li><a href="#mises-a-jour">Updates</a></li>
-    <li><a href="#garmin">Garmin sync</a></li>
-    <li><a href="#absence">Absence summary</a></li>
-    <li><a href="#faq">Frequently asked questions</a></li>
-    <li><a href="#donnees">Data and privacy</a></li>
-    <li><a href="#credits">Licences and credits</a></li>
+    <li><a href="#welcome">Welcome</a></li>
+    <li><a href="#install">Install and start</a></li>
+    <li><a href="#loop">The screen and the daily loop</a></li>
+    <li><a href="#decisions">The player's decisions</a></li>
+    <li><a href="#combat">Combat and guardians</a></li>
+    <li><a href="#progression">Loot, camp and progression</a></li>
+    <li><a href="#codex">Codex, Hunt and collections</a></li>
+    <li><a href="#save">Save, absence and device</a></li>
+    <li><a href="#settings">Settings, accessibility and troubleshooting</a></li>
   </ol>
 </nav>
 
-<section id="histoire">
-  <h2>Story</h2>
-  <p><em>Souls do not die. They wait.</em></p>
-  <p>They say that at the gates of Vael, the earth opened one morning without trembling. No chasm, no fire: a low stone door covered in runes, and behind it a staircase descending further than the light.</p>
-  <p>The first to enter never came back. Not dead — held. Their names stayed hooked to the walls, and since then every hall of the dungeon breathes with the breath of someone who has not quite finished leaving.</p>
-  <p>Kaelen was a pilgrim. He carried a satchel, an inherited blade, and an ember in an iron pot. People called him slow. That is why the march was entrusted to him: souls have no need of hurried heroes.</p>
-  <p>He understood one simple thing: dungeons are not tombs, they are knots. Each floor is a thread pulled tight around a soul. The guardian who seals it is not an executioner — it is the last keeper of a pain, the one who refuses to let it go. So Kaelen walks. Ten steps to a metre, a hundred metres to a floor. Each step is a word in a prayer he never says aloud.</p>
-  <p>In the Crypts of Vael, the stone is cold and the candles burn without wax. In the Catacombs, the air smells of moss and old oaths. In the Ash Caverns, he learns to breathe short. In the Drowned Forge, he lays his hand on the anvils and still feels the heat of those who forged for the living. On the Peaks of the Oath, the wind steals his words. In the Wood of Souls, the trees have golden leaves and roots that remember. In the Organic Abyss, the stone bleeds and he does not stop. At the Throne of Souls there is no corridor left: only a door, a guardian, and behind it the First Soul, the one who refused to leave first.</p>
-  <p>The ember never goes out. As long as he walks, it watches; when he stops, he sets it at the centre of the camp, and the souls passing by warm themselves without daring to come closer.</p>
-  <p>Kaelen is not looking for an ending. He knows there is none. He is looking for the next soul willing to breathe.</p>
-  <p><em>“Defeat is only a detour. Twenty metres back, the gold still flows.”</em></p>
-</section>
+<section id="welcome">
+  <h2>1. Welcome</h2>
+  <div class="note">
+    <p><em>Souls do not die. They wait.</em></p>
+    <p>They say that at the gates of Vael, the earth opened one morning without trembling. No chasm, no fire: a low stone door covered in runes, and behind it a stairway descending farther than the light. The first to enter did not return. Not dead — held.</p>
+    <p>Kaelen was a pilgrim. He carried a satchel, an inherited blade, and an ember in an iron pot. They called him slow. That is why the march was entrusted to him: souls have no need for hurried heroes.</p>
+    <p>Dungeons are not tombs; they are knots. Each floor is a thread pulled tight around a soul, and the guardian who seals it is the last keeper of a pain. So Kaelen walks. Ten steps to a metre, one hundred metres to a floor. Each step is a word in a prayer he does not say aloud.</p>
+    <p><em>“Defeat is only a detour. Twenty metres back, gold still flows.”</em></p>
+  </div>
 
-<section id="decouvrir">
-  <h2>1. Discovering the game</h2>
-  <p><strong>The March of Souls</strong> is an idle pixel-art RPG. You do not steer the walk or the fights: you walk in real life, and your steps are converted into distance in an endless dungeon.</p>
+  <p><strong>The March of Souls</strong> is an idle pixel-art RPG. You walk in real life; your steps become the distance travelled by Kaelen through an endless dungeon.</p>
   <div class="kpi">
     <div><b>10 steps</b><span>= 1 metre</span></div>
-    <div><b>100 m</b><span>= 1 floor + guardian</span></div>
-    <div><b>24 h</b><span>lifetime of a chest</span></div>
-    <div><b>00:00</b><span>daily local reset</span></div>
+    <div><b>100 m</b><span>= 1 floor and its guardian</span></div>
+    <div><b>8</b><span>environments to cross</span></div>
   </div>
-  <ul>
-    <li><strong>Two step sources to choose from</strong>: Garmin (Personal API) or Health Connect — only one active at a time.</li>
-    <li><strong>2FA in the browser</strong>: the app never sees your Garmin password or code.</li>
-    <li><strong>No publisher server</strong>: progress and the key stay on the phone.</li>
-    <li><strong>16 ambient 8-bit tracks</strong>: two variants per biome, long loop and random start.</li>
-    <li><strong>You decide</strong>: force a chest, change equipment, drink a potion, pick an encounter.</li>
-  </ul>
-  <div class="note"><strong>The hero walks alone, but not the big decisions:</strong> to break the Throne, you will sometimes have to take the reins — equip, forge, camp, face the guardian. No need to optimize every detail: consistency matters more than perfection. If you prefer to delegate, auto-optimization is available in <strong>Settings → Inventory</strong>.</div>
-  <div class="note"><strong>The heart of the game:</strong> your steps fill a reserve. The hero spends it automatically to walk, meet monsters, open chests and face guardians.</div>
+
+  <div class="grid">
+    <div class="note">
+      <strong>The game…</strong>
+      <ul>
+        <li>walks Kaelen when the step reserve allows it;</li>
+        <li>triggers fights and encounters;</li>
+        <li>grants loot, gold, shards and experience;</li>
+        <li>handles the day and the midnight reset.</li>
+      </ul>
+    </div>
+    <div class="note">
+      <strong>You decide…</strong>
+      <ul>
+        <li>to equip, forge, fuse or sell;</li>
+        <li>to camp, rest or upgrade the camp;</li>
+        <li>to engage the guardian, farm the floor or camp;</li>
+        <li>to enable auto-optimization and its options.</li>
+      </ul>
+    </div>
+  </div>
+
   <figure class="shot">
-    <img src="images/onboarding.jpg" alt="Onboarding page 1: the hero walks alone, but the big decisions remain yours">
-    <figcaption>Onboarding page 1: the hero walks alone, the big decisions remain yours. Auto-optimization is an option, not an obligation.</figcaption>
+    <img src="images/home.jpg" alt="Main screen of The March of Souls with Kaelen, the HUD and the dashboard">
+    <figcaption>The main screen: the scene above, the dashboard below.</figcaption>
   </figure>
+
+  <div class="ok"><strong>Spoiler-free:</strong> this manual explains mechanics, not content. Biomes, guardians and the ending are discovered by walking.</div>
 </section>
 
-<section id="installer">
-  <h2>2. Installing and choosing your step source</h2>
-  <h3>Installing the APK</h3>
-  <ol>
-    <li>Download the latest APK from GitHub Releases.</li>
-    <li>Allow unknown-app installs for your browser or file manager.</li>
-    <li>Open the APK and install it. Later updates keep your data.</li>
-  </ol>
-  <h3>Choosing the step source</h3>
-  <p>The game can read your steps in two ways, <strong>one at a time</strong>:</p>
+<section id="install">
+  <h2>2. Install and start</h2>
+  <h3>Install the app</h3>
+  <p>Install the APK from the GitHub release page, or from Google Play if you use that distribution. The app requires Android 14 or later. Updates signed with the same key keep your data.</p>
+  <p>If Play Protect shows a warning, this is normal for an app installed outside the Play Store. The APK is signed and its SHA-256 fingerprint is published with the release.</p>
+
+  <h3>Choose your step source</h3>
+  <p>Two sources are available: <strong>Garmin</strong> and <strong>Health Connect</strong>. Without a watch or health app, you can use the steps recorded by the phone through Health Connect.</p>
   <ul>
-    <li><strong>Garmin</strong> — Garmin personal key (Personal API).</li>
-    <li><strong>Health Connect</strong> — steps recorded by Google Fit, Samsung Health or a watch. No key is needed, but you must allow step reading.</li>
+    <li><strong>Garmin:</strong> create a key in Garmin Connect, paste it into the app settings, then start a sync.</li>
+    <li><strong>Health Connect:</strong> allow step reading. If no provider app records steps, the hub returns zero.</li>
+    <li>Sync happens at launch and manually. It stays local: no data is sent to a publisher server.</li>
   </ul>
-  <p>The choice is made on first launch, then in <strong>Settings → Step source</strong>. Changing source does not credit steps already counted today again: the first import of the new source becomes the baseline, and later steps count normally.</p>
-  <div class="warn"><strong>Health Connect</strong> is a hub: without a provider app (Google Fit, Samsung Health, a watch), it returns zero steps.</div>
-  <figure class="shot">
-    <img src="images/source_pas.jpg" alt="Settings, Step source section: Health Connect selected and active, Garmin offered above">
-    <figcaption>Settings → Step source: one card per source, the active one highlighted, with its state and actions. Here Health Connect is active.</figcaption>
-  </figure>
-  <figure class="shot">
-    <img src="images/source_sante_connect.jpg" alt="Settings, Step source section with Health Connect selected and authorised">
-    <figcaption>Health Connect selected: step reading is authorised and sync happens locally, without a key.</figcaption>
-  </figure>
-  <h3>Creating the Garmin key</h3>
-  <ol>
-    <li>In the game, open <strong>Settings</strong> (⚙) then the <strong>Garmin account</strong> section.</li>
-    <li>Tap <strong>Open Garmin Connect</strong>: sign-in and 2FA happen in the browser.</li>
-    <li>In Garmin Connect, create a <strong>Personal API Key</strong> and copy it.</li>
-    <li>Paste the key into the app.</li>
-    <li>Enter the <strong>expiry date</strong>: Garmin does not expose it via the API.</li>
-    <li>Tap <strong>Test and save</strong>, then <strong>Sync</strong>.</li>
-  </ol>
-  <div class="warn"><strong>Security:</strong> never share your key. If it has been exposed, revoke it in Garmin Connect and create a new one. The key and token are encrypted in Android Keystore.</div>
-  <h3>What sync does</h3>
-  <ul>
-    <li>The very first sync only credits <strong>today's</strong> steps: you do not start with a reserve inherited from last week.</li>
-    <li>After that, it reads the <strong>last 7 days</strong>, never going back before the <strong>first connection date</strong>.</li>
-    <li>Each day is counted only once: no double counting.</li>
-    <li>Catch-up is capped at <strong>100,000 steps</strong> per sync (a marathon is about 45,000 steps).</li>
-    <li>Recovered steps can be simulated offline: fights, gold, floors.</li>
-    <li>Garmin sync runs every 60 minutes, at launch and manually. Health Connect is read at launch and manually: Android forbids background reading without a dedicated permission, so the game does not attempt it.</li>
-    <li>The <strong>sync diagnostic</strong> (Settings) shows the active source, the 7 days with their state (credited, today, before connection, no steps) and the safeguards applied.</li>
-  </ul>
-  <div class="note"><strong>Forgot to sync:</strong> after 3 days without opening the game, the next sync recovers the 3 missing days (within the 7-day window and the cap). Beyond that, days that are too old are ignored.</div>
+
+  <div class="grid">
+    <figure class="shot">
+      <img src="images/onboarding.jpg" alt="First onboarding page of The March of Souls">
+      <figcaption>Onboarding introduces the principle and the big decisions.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="images/source_pas.jpg" alt="Step source choice between Garmin and Health Connect">
+      <figcaption>Choose the step source that matches your hardware.</figcaption>
+    </figure>
+  </div>
+
+  <div class="note">The first sync may take a few seconds. If no steps arrive, check the key, the permission or the health app, then sync again.</div>
 </section>
 
-<section id="boucle">
-  <h2>3. The daily loop</h2>
+<section id="loop">
+  <h2>3. The screen and the daily loop</h2>
+  <p>The scene shows Kaelen, the corridor, fights and encounters. The dashboard gathers stats, inventory, upgrades and the journal. The top bar shows the floor, the current biome, distance, gold, shards and the bag.</p>
   <h3>From steps to distance</h3>
-  <p>Each synced step increases the walking reserve. The hero spends that reserve continuously: about 30 steps/second, or 60 steps/second when the reserve is large. A step is never spent twice.</p>
+  <p>The step reserve is converted into distance: <strong>10 steps = 1 metre</strong>. When the reserve is empty, Kaelen stops; a new sync starts him again. The reserve is never lost.</p>
+  <h3>The day</h3>
   <ul>
-    <li><strong>Daily cap:</strong> 60,000 steps.</li>
-    <li><strong>Suspicious rate:</strong> above 250 steps/minute on average since the last sync, excess steps are ignored and reported in the journal.</li>
-    <li><strong>Reserve at zero:</strong> the hero stops. He sets off again as soon as a sync brings new steps.</li>
-    <li><strong>Encounters:</strong> every 10 m. <strong>Guardian gate:</strong> at 90 m; the fight starts at 100 m if you engage.</li>
+    <li>The day and daily counters reset at <strong>00:00</strong>, local time.</li>
+    <li>Oaths, chests, camp and guardian rewards follow the day.</li>
+    <li><strong>Pause</strong> stops walking without consuming the reserve. The button resumes at the same place.</li>
+    <li>The <strong>journal</strong> keeps events, the legend and the discovered bestiary.</li>
   </ul>
-  <h3>Reset at 00:00</h3>
-  <p>At local midnight: the daily counter, fervour, ration/shard quotas and oaths reset. Distance already travelled, gold, equipment and floors are kept.</p>
-  <div class="ok"><strong>Tip:</strong> sync after a walk rather than every five minutes. The reserve then drains automatically in the background.</div>
-  <div class="note"><strong>Absence:</strong> if you close the app with a reserve, it keeps draining on your behalf, within <strong>30% of the day's steps</strong> (adjustable in <a href="#reglages">Advanced settings</a>) and 4 simulated minutes. The simulation stops on a special encounter, a new chest, a camp visit or the <strong>guardian gate at 90 m</strong>. The guardian is never engaged automatically: the Engage / Farm / Camp choice waits for you on return, and the remaining reserve is kept. See <a href="#absence">Absence summary</a>.</div>
+
+  <figure class="shot">
+    <img src="images/pause.jpg" alt="Pause button and pause indicator on the game screen">
+    <figcaption>Pause suspends walking; the reserve remains available.</figcaption>
+  </figure>
+
+  <div class="note">If you close the app with reserve left, an absence simulation may advance the game for you. The summary is detailed in section 8.</div>
 </section>
 
-<section id="interface">
-  <h2>4. Interface and HUD</h2>
-  <figure class="shot">
-    <img src="images/home.jpg" alt="Main screen with the scene, the hero, the sync button, fervour, steps and the Stats dashboard">
-    <figcaption>Main screen: scene at the top, sync button top-left, dashboard below.</figcaption>
-  </figure>
-  <h3>Reading the screen at a glance</h3>
-  <figure class="shot">
-    <img src="images/stats_legend.jpg" alt="Annotated main screen: each area numbered from 1 to 16">
-    <figcaption>The sixteen areas of the main screen, with the Stats tab open.</figcaption>
-  </figure>
-  <ol>
-    <li><strong>Floor</strong> — current level. One floor is 100 m; 8 biomes of 10 floors.</li>
-    <li><strong>Biome</strong> — name of the biome you are crossing, with its active rule below.</li>
-    <li><strong>Gold</strong> — game currency (forge, camp, merchant).</li>
-    <li><strong>Distance</strong> — progress within the floor (0 to 100 m). The guardian gate appears at 90 m; the fight starts at 100 m if you engage.</li>
-    <li><strong>BAG</strong> — stored consumables; tap to open them.</li>
-    <li><strong>Scene</strong> — the biome corridor: arches, torches, floor props, hero on the left, enemy or waiting silhouette on the right.</li>
-    <li><strong>Fervour</strong> — 0 to 100, gained with steps, decaying after 2 h without steps; it speeds up SPD and regeneration.</li>
-    <li><strong>Steps today</strong> — synced total (Garmin or Health Connect), from midnight to midnight.</li>
-    <li><strong>Character</strong> — level, floor title, experience bar and value.</li>
-    <li><strong>Currencies and settings</strong> — gold, rations, shards, and access to settings (⚙). The “!” alert appears if no source is configured, if the Garmin key is expiring or if Health Connect permission is missing.</li>
-    <li><strong>Power</strong> — overall indicator of the hero's strength (equipment, level, upgrades).</li>
-    <li><strong>Rank</strong> — rank tier reached (I, II, III…), computed from depth.</li>
-    <li><strong>Stats</strong> — ATK (damage per attack), maximum HP, SPD (attack speed).</li>
-    <li><strong>Resources</strong> — rations (cap 30), soul shards (cap 24), gold and consumables.</li>
-    <li><strong>Biome and farm</strong> — biome rule and <strong>FARM</strong> button to lock the current floor.</li>
-    <li><strong>Codex</strong> — bestiary, sets and discovered biomes, with direct access.</li>
-    <li><strong>Step reserve</strong> — available steps the hero spends (walking, fights, chests). The bar is full at 4,000 steps.</li>
-  </ol>
-  <h3>Top bar</h3>
+<section id="decisions">
+  <h2>4. The player's decisions</h2>
+  <p>The game moves on its own, but the important choices remain yours. That is what separates a stroll from solid progression.</p>
+  <h3>Equip and forge</h3>
   <ul>
-    <li><strong>Floor</strong> and biome name.</li>
-    <li><strong>Gold</strong> and <strong>campfire</strong> button.</li>
-    <li><strong>Floor gauge</strong>: 0 to 100 m, with the guardian gate in the last 10 metres.</li>
-    <li><strong>BAG</strong>: consumables, healing and buffs.</li>
-    <li><strong>CHEST</strong>: number of waiting chests and remaining time. A chest never blocks the walk.</li>
-    <li><strong>Sync button</strong>: small square top-left, aligned with the BAG. ↻ icon and status dot (green = recent, amber = old, red = error). Tap to sync; if the source is not ready (Garmin key missing, Health Connect permission denied), it opens <strong>Settings → Step source</strong>.</li>
+    <li><strong>Equip best:</strong> compares the six slots and replaces what can be improved.</li>
+    <li><strong>Forge:</strong> upgrades a piece with gold and shards; sets complete across several pieces.</li>
+    <li><strong>Fuse:</strong> turns duplicates into a higher-rarity piece.</li>
+    <li><strong>Sell or salvage:</strong> frees slots and recovers gold or shards.</li>
   </ul>
-  <h3>Walking pause</h3>
-  <figure class="shot">
-    <img src="images/pause.jpg" alt="Pause button under sync, PAUSE badge and frozen fight">
-    <figcaption>The pause button under sync, with the PAUSE badge and the frozen fight.</figcaption>
-  </figure>
-  <p>The square button under sync freezes the walk, fights, chest opening and animations. A second tap resumes at exactly the same point.</p>
+
+  <h3>The camp</h3>
   <ul>
-    <li>Pause is kept if you switch to the background; closing the app completely ends it.</li>
-    <li>Fervour, timed buffs, chests and the midnight reset keep following the real clock.</li>
-    <li>The <strong>PAUSE</strong> badge stays visible as long as the walk is frozen.</li>
+    <li><strong>Rest:</strong> consumes a ration and restores HP.</li>
+    <li><strong>Free rest:</strong> available according to the day; it costs nothing.</li>
+    <li><strong>Shard heal:</strong> immediate recovery for shards.</li>
+    <li><strong>Merchant:</strong> potions, bark, strength and elixir, with prices that follow the floor.</li>
+    <li><strong>Respec:</strong> refunds part of the invested gold and resets camp upgrades.</li>
   </ul>
-  <h3>Scene</h3>
-  <ul>
-    <li>The hero on the left, the monster on the right.</li>
-    <li>Health bars, names, levels, floating damage, crits and heals.</li>
-    <li>Fervour aura behind the hero, biome particles, guardian door.</li>
-  </ul>
-  <h3>Dashboard</h3>
-  <ul>
-    <li><strong>Stats</strong>: power, ATK, HP, SPD, resources, fervour, oaths, feats, journal.</li>
-    <li><strong>Inventory</strong>: equipment, loot, consumables, camp stash.</li>
-    <li><strong>Upgrades</strong>: three permanent upgrades and the next guardian.</li>
-    <li><strong>Sync bar</strong>: replaced by the square button top-left of the scene. Details remain in <strong>Settings → Step source</strong>.</li>
-  </ul>
+
+  <h3>The guardian gate</h3>
+  <p>Near the exit of a floor, a gate opens. You can <strong>engage</strong> the guardian, <strong>farm</strong> the floor or <strong>camp</strong> to prepare. The choice is yours: the gate waits.</p>
+
+  <h3>Auto-optimization</h3>
+  <p>It is <strong>disabled by default</strong>. If enabled, it identifies, fuses non-set duplicates, forges with reserves, buys camp upgrades, equips the best gear and can open chests or heal automatically.</p>
+  <div class="note"><strong>Auto chests and healing:</strong> these two options are sub-options of auto-optimization. They are greyed out while auto-optimization is disabled.</div>
+
+  <div class="grid">
+    <figure class="shot">
+      <img src="images/inventory_gear.jpg" alt="Inventory and equipment with the six slots">
+      <figcaption>Compare, equip and keep useful pieces.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="images/atelier.jpg" alt="Forge workshop with before-and-after comparison">
+      <figcaption>The forge shows the gain before you spend.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="images/camp.jpg" alt="Camp with the fire, tent and rest options">
+      <figcaption>The camp is your recovery and upgrade hub.</figcaption>
+    </figure>
+  </div>
 </section>
 
 <section id="combat">
-  <h2>5. Automatic combat</h2>
-  <p>Combat is automatic. The hero attacks according to SPD, the enemy according to its interval. Damage depends on ATK, fervour, crit and equipment effects.</p>
-  <table>
-    <tr><th>Stat</th><th>Effect</th></tr>
-    <tr><td>ATK</td><td>Damage dealt.</td></tr>
-    <tr><td>HP</td><td>Maximum health points.</td></tr>
-    <tr><td>SPD</td><td>Attack speed and out-of-combat regeneration.</td></tr>
-    <tr><td>Crit</td><td>Critical hit chance (boosted damage).</td></tr>
-    <tr><td>Regeneration</td><td>HP restored per second.</td></tr>
-  </table>
+  <h2>5. Combat and guardians</h2>
+  <p>Fights are automatic. Kaelen attacks according to his speed, crits and fervour; you do not need to click during the fight. Preparation is what matters: gear, upgrades, potions and rations.</p>
+  <ul>
+    <li><strong>Fervour:</strong> increases crit chance and decays over time. It refills at camp and with some items.</li>
+    <li><strong>Rations:</strong> heal automatically when HP falls too low, if you have any.</li>
+    <li><strong>Potions:</strong> usable during combat, depending on their context.</li>
+    <li><strong>Defeat:</strong> a retreat, not a punishment. You step back, keep your progression and can go again.</li>
+  </ul>
+
   <h3>Guardians</h3>
-  <ul>
-    <li><strong>Gate at 90 m</strong>: the walk stops and the guardian is revealed with its HP, ATK, ability and modifier.</li>
-    <li>The panel also shows the hero's <strong>current / max HP</strong> and <strong>ATK</strong> to help you prepare.</li>
-    <li>Choice: <strong>ENGAGE</strong>, <strong>FARM THIS FLOOR</strong> or <strong>CAMP</strong>. The fight only starts after ENGAGE, at 100 m.</li>
-    <li><strong>Phase 2</strong> below 50% HP: telegraphed ability, with no permanent speed-up.</li>
-    <li><strong>Pity</strong>: each defeat weakens the guardian by <strong>-3% HP/ATK</strong>, up to <strong>-15%</strong>, reset on victory.</li>
-    <li><strong>Reroll</strong>: at the gate, once per guardian, you can reroll its modifier for gold (cost scales with the floor).</li>
-    <li><strong>Tenacity</strong>: each defeat on a floor grants <strong>+5% ATK/HP</strong> (max <strong>+25%</strong>), reset on guardian victory or floor change. The gate and HUD show the bonus.</li>
-    <li><strong>After victory</strong>, HP is capped at <strong>65% of max HP</strong> (farming included): the hero leaves wounded and must manage rations.</li>
-    <li>Possible modifiers: <strong>Fast</strong>, <strong>Armored</strong>, <strong>Berserk</strong>, <strong>Regenerating</strong>, <strong>Thief</strong>. <strong>Fast</strong> and <strong>Berserk</strong> never combine with a heavy ability (blow, breath, drain, pressure).</li>
-  </ul>
-  <h3>Guardian gate</h3>
-  <figure class="shot">
-    <img src="images/guardian_gate.jpg" alt="Guardian gate with guardian HP and ATK, hero HP and ATK, ability, modifier and Engage, Farm this floor and Camp buttons">
-    <figcaption>The gate: compare guardian and hero HP/ATK, then engage, farm or camp.</figcaption>
-  </figure>
-  <p>The gate is a choice, not a forced fight. <strong>ENGAGE</strong> starts the guardian, <strong>FARM THIS FLOOR</strong> locks the floor and returns to the start for farming, <strong>CAMP</strong> opens the camp. During offline progression, the simulation stops at the gate and never chooses for you.</p>
-  <h3>Guardian abilities</h3>
-  <figure class="shot">
-    <img src="images/combat_boss.jpg" alt="Fight against the Lernaean Hydra with the Regeneration ability displayed">
-    <figcaption>The guardian's ability is shown under its name, then a red banner appears when it triggers.</figcaption>
-  </figure>
-  <table>
-    <tr><th>Ability</th><th>Guardians</th><th>Effect</th></tr>
-    <tr><td>Soul drain</td><td>Lich, Crypt King</td><td>Drains the hero's HP and heals the guardian.</td></tr>
-    <tr><td>Regeneration</td><td>Hydra</td><td>Restores about 7% of the guardian's max HP.</td></tr>
-    <tr><td>Heavy blow</td><td>Balrug, demons, executioners</td><td>Very powerful attack.</td></tr>
-    <tr><td>Armor</td><td>Golems, Forge guardians</td><td>Strongly reduces damage taken for 3 s.</td></tr>
-    <tr><td>Breath</td><td>Dragons</td><td>High damage and temporary vulnerability.</td></tr>
-    <tr><td>Roots</td><td>Treant, dryads</td><td>Slows the hero's SPD.</td></tr>
-    <tr><td>Acid</td><td>Oozes, zymes, horrors</td><td>Damage and temporary vulnerability.</td></tr>
-    <tr><td>Pressure</td><td>Throne lords</td><td>Damage and fervour loss.</td></tr>
-  </table>
-  <h3>Defeat and retreat</h3>
-  <ul>
-    <li>The hero steps back <strong>20 m</strong> and resumes at 60% HP.</li>
-    <li>Farm zone: three weakened fights, then the walk resumes.</li>
-    <li>Defeat destroys neither gold nor equipment.</li>
-  </ul>
-</section>
-
-<section id="ferveur">
-  <h2>6. Fervour</h2>
-  <p>Fervour is daily momentum. It rises with new steps and burns away with time.</p>
-  <table>
-    <tr><th>Tier</th><th>Threshold</th><th>Bonus</th></tr>
-    <tr><td>Kindling</td><td>0–24</td><td>No notable bonus</td></tr>
-    <tr><td>Ember</td><td>25–49</td><td>+10% SPD, +20% regeneration, +0.5% crit.</td></tr>
-    <tr><td>Furnace</td><td>50–74</td><td>+20% SPD, +40% regeneration, +1% crit.</td></tr>
-    <tr><td>Tempest</td><td>75–99</td><td>+30% SPD, +60% regeneration, +1.5% crit.</td></tr>
-    <tr><td>Burning soul</td><td>100</td><td>+40% SPD, +80% regeneration, +2% crit.</td></tr>
-  </table>
-  <ul>
-    <li>After <strong>2 hours without new steps</strong>, fervour decays by about 1 point every 3 minutes.</li>
-    <li>Decay is caught up even if the app was closed.</li>
-    <li>Mushrooms, herbs and potions can restore it.</li>
-    <li>An ember aura surrounds the hero depending on its tier.</li>
-  </ul>
-</section>
-
-<section id="ressources">
-  <h2>7. Resources</h2>
-  <div class="kpi">
-    <div><b>Gold</b><span>monsters, guardians, chests, sales</span></div>
-    <div><b>Rations</b><span>1 per 200 steps, max 24/day</span></div>
-    <div><b>Shards</b><span>1 per 500 steps, max 12/day</span></div>
-    <div><b>Consumables</b><span>loot from monsters and chests</span></div>
-  </div>
-  <p>The <strong>RESOURCES</strong> card in the Stats tab always shows: rations, shards, gold and the number of consumables. Rations are also visible in the header and in camp.</p>
-  <ul>
-    <li><strong>Rations:</strong> camp healing, automatic emergency healing in combat, waybread.</li>
-    <li><strong>Shards:</strong> full heal, identification, forge, altars.</li>
-    <li><strong>Gold:</strong> upgrades, merchant, statue, forge, wager.</li>
-    <li><strong>Loot:</strong> guardians give 3 shards and 2 rations; chests give 2 shards and 3 rations.</li>
-  </ul>
-</section>
-
-<section id="serments">
-  <h2>8. Daily oaths</h2>
-  <p>Three optional objectives, renewed at 00:00. Targets vary by date.</p>
-  <table>
-    <tr><th>Oath</th><th>Example target</th><th>Reward</th></tr>
-    <tr><td>Walk</td><td>2,500 to 4,000 steps</td><td>150 gold + 1 shard</td></tr>
-    <tr><td>Hunt</td><td>1 or 2 guardians</td><td>250 gold + 2 shards</td></tr>
-    <tr><td>Curiosity</td><td>1 or 2 chests</td><td>100 gold + 1 uncommon item</td></tr>
-  </table>
-  <ul>
-    <li>Rewards are <strong>automatic</strong> as soon as the target is reached.</li>
-    <li>An unfinished oath disappears at midnight with no penalty.</li>
-    <li>The walking streak and weekly steps are shown in the oaths card.</li>
-  </ul>
-</section>
-
-<section id="coffres">
-  <h2>9. Chests</h2>
-  <figure class="shot">
-    <img src="images/chest.jpg" alt="Iron chest sheet with quota, rewards, expiry and buttons">
-    <figcaption>A chest is never a wall: “Keep walking” closes the sheet and leaves it waiting.</figcaption>
-  </figure>
-  <table>
-    <tr><th>Chest</th><th>Quota</th><th>Gold</th><th>Item</th></tr>
-    <tr><td>Wood</td><td>150 steps</td><td>40–80</td><td>Uncommon</td></tr>
-    <tr><td>Iron</td><td>400 steps</td><td>130–220</td><td>Rare</td></tr>
-    <tr><td>Runic</td><td>900 steps</td><td>380–550</td><td>Epic</td></tr>
-  </table>
-  <ul>
-    <li><strong>24 h</strong> lifetime, <strong>2 chests</strong> waiting at most.</li>
-    <li>A chest can be ignored: the walk continues.</li>
-    <li><strong>Commit my steps</strong> freezes the walk and spends the reserve to fill the lock.</li>
-    <li><strong>Stop forcing</strong> returns to walking; lock progress is kept.</li>
-    <li>The <strong>cross</strong> (or “Hide · forcing continues”) closes the sheet without interrupting the forcing: the CHEST chip then shows lock progress, or “WAITING” if no steps remain.</li>
-    <li>Chests also drop consumables: 1 to 3 depending on type.</li>
-  </ul>
-  <div class="note"><strong>Tip:</strong> force a chest when you have no steps left to convert into distance, for example in the evening.</div>
-</section>
-
-<section id="camp">
-  <h2>10. Camp</h2>
-  <figure class="shot">
-    <img src="images/camp.jpg" alt="Camp with tent, fire, hero and rest panel">
-    <figcaption>Camp pauses the walk, resets an ongoing fight and gives access to healing, potions and the inventory.</figcaption>
-  </figure>
-  <ul>
-    <li><strong>Rest:</strong> +40% HP for 1 ration.</li>
-    <li><strong>Resupply:</strong> full HP for 1 shard.</li>
-    <li><strong>Free vigil:</strong> +15% HP, once a day.</li>
-    <li><strong>POTIONS:</strong> opens the consumable bag.</li>
-    <li><strong>INVENTORY / JOURNAL:</strong> management and history.</li>
-    <li><strong>Resume expedition:</strong> closes camp and applies waiting steps.</li>
-  </ul>
-  <p>The panel shows floor, distance, fervour, HP, pending steps, gold, streak and total steps.</p>
-</section>
-
-<section id="inventaire">
-  <h2>11. Inventory and equipment</h2>
-  <div class="grid">
-    <figure class="shot">
-      <img src="images/inventory_gear.jpg" alt="Inventory with six slots, equip best, filters and loot">
-      <figcaption>Equipment, sorting, filters and loot.</figcaption>
-    </figure>
-    <figure class="shot">
-      <img src="images/item.jpg" alt="Item sheet with Equipped and This item comparison table, effect, forge, fusion and equip">
-      <figcaption>Numerical comparison, effect, forge, fusion and locking.</figcaption>
-    </figure>
-    <figure class="shot">
-      <img src="images/atelier.jpg" alt="Upgrade workshop with Equipped, Item and After table, cost and Keep upgrading button">
-      <figcaption>Workshop: next level, cost and chained upgrades.</figcaption>
-    </figure>
-  </div>
-  <h3>Six slots</h3>
-  <p>Weapon, head, body, hands, boots, talisman. An equipped item replaces the old one, which returns to the bag.</p>
-  <h3>Rarities</h3>
-  <p>Common, uncommon, rare, epic, legendary. The border and name colour show it. Rare and above items may have an effect, a set, or be unidentified.</p>
-  <p><strong>Level-scaled loot:</strong> the effective loot level follows the hero: <code>min(floor + 10, max(floor, level − 10))</code>. A player moving faster than their floor still gets usable gear, without changing the biome identity.</p>
-  <h3>Actions</h3>
-  <ul>
-    <li><strong>Equip best:</strong> compares the six slots and equips every improvement.</li>
-    <li><strong>Automatic optimization:</strong> disabled by default; enable it in <strong>Settings → Inventory</strong>. It identifies items, fuses non-set duplicates, forges with reserves, buys camp upgrades, equips gear, opens chests and heals automatically. It never touches locked items or set pieces. The chest and healing options are greyed out while optimization is disabled.</li>
-    <li><strong>Sell commons:</strong> converts unlocked common items into gold.</li>
-    <li><strong>Lock:</strong> protects an item from selling and fusion.</li>
-    <li><strong>Fuse:</strong> the open item and the <strong>two best</strong> identified, unlocked items of the same slot and rarity give an item of higher rarity. Three legendaries give a fused legendary. The result keeps <strong>90%</strong> of the summed stats, along with the effect and set. The button shows <strong>FUSE</strong> when all three are gathered, otherwise <strong>FUSE 2/3</strong> and stays greyed out.</li>
-    <li><strong>Identify:</strong> 1 shard reveals the stats of a mysterious item.</li>
-    <li><strong>Reforge:</strong> 1 shard remove or replace the effect (random roll).</li>
-    <li><strong>Upgrade:</strong> gold + 1 shard increase level, ATK and HP.</li>
-    <li><strong>Salvage:</strong> destroys the item for shards.</li>
-  </ul>
-  <h3>Sorting and filtering loot</h3>
-  <p><strong>Score</strong>, <strong>Rarity</strong> and <strong>Level</strong> change the list order; the choice is kept when you switch tabs. The <strong>Fusion</strong> button is an independent filter: when active, it only shows items whose <strong>FUSE</strong> button is enabled, meaning those with at least two eligible partners. It combines with the slot filter (<strong>All</strong>, Weapon, Head, Body, Hands, Boots, Talisman) and shows “No fusable item.” when the list is empty.</p>
-  <h3>Workshop: compare, upgrade, reforge</h3>
-  <p>The item sheet starts with a <strong>Stat / Equipped / This item</strong> table: the item value is green if it beats the equipped gear, red otherwise, with the gain in small text. For an equipped item, the table becomes <strong>Current / After +1 lv.</strong> and a <strong>Hero</strong> line shows the impact on total ATK and HP. The sale value stays under the table.</p>
-  <p><strong>UPGRADE</strong> opens the workshop: current level → next, stat table (Equipped, Item, After), gold and shard cost, then a confirm button. After an upgrade the sheet stays open: a banner recalls the gain applied, the preview moves to the next level and <strong>KEEP UPGRADING</strong> chains without returning to the inventory. The ← arrow returns to the item sheet, CLOSE exits.</p>
-  <p><strong>REFORGE</strong> opens the effect workshop for 1 shard. The roll is random: <strong>25%</strong> no effect, <strong>12.5%</strong> for each of the six effects. Level, stats and set do not change; the effect may stay identical or vanish. The result shows <strong>old → new</strong>, then <strong>REFORGE AGAIN</strong> rolls again.</p>
-  <h3>Sets and forge</h3>
-  <ul>
-    <li>Eleven sets: <strong>Watcher</strong>, <strong>Ember</strong>, <strong>Frost</strong>, <strong>Frame</strong>, <strong>Web</strong>, <strong>Ash</strong>, <strong>Forge</strong>, <strong>Oath</strong>, <strong>Wood</strong>, <strong>Abyss</strong> and <strong>Throne</strong>.</li>
-    <li>Each set covers the <strong>6 slots</strong>: weapon, head, body, hands, boots, talisman. It completes at <strong>6/6</strong>.</li>
-    <li>The <strong>collection is permanent</strong>: a discovered piece stays owned even if you sell, salvage or fuse it. Pieces in the bag, stash and equipment count, identified or not.</li>
-    <li><strong>Bonuses</strong> only apply to <strong>equipped</strong> pieces: tiers at <strong>2, 4 and 6</strong> pieces. Having 6 pieces in the bag gives no bonus.</li>
-    <li>Each biome only drops its own sets, on <strong>rare, epic or legendary</strong> loot, with a <strong>30%</strong> chance of being a set piece. The slot is random: duplicates are frequent.</li>
-    <li>The forge unlocks after the first guardian is defeated.</li>
-    <li>Items may carry <strong>Vampirism</strong>, <strong>Bulwark</strong>, <strong>Frenzy</strong>, <strong>Hunt</strong>, <strong>Vitality</strong> or <strong>Precision</strong>. Lifesteal healing is capped at <strong>3% of max HP per second</strong>.</li>
-    <li>The hero shows a <strong>paper doll</strong>: helmet, armour, legs, boots and weapon change with worn equipment.</li>
-    <li>Appearance follows the <strong>item family</strong>: sword, axe, mace, staff, dagger, spear or whip; leather, mail, plate or robe; hood, helm or crown; leather or metal boots. Rarity separates items without a family.</li>
-    <li><strong>Tap an equipped slot</strong> to open its sheet, compare and see its stats. Hands and talisman do not change the sprite.</li>
-  </ul>
-  <h3>Camp stash</h3>
-  <p>The inventory is limited to 24 items. When it is full, the game compares the new item with the worst unlocked item: the better one stays in the bag and the other goes to the stash. Locked items are never moved automatically. Unidentified items use a temporary score based on rarity and level. No item is destroyed: you can take them back one by one, or all at once if everything fits in the inventory.</p>
-  <p><strong>Capacity:</strong> when the inventory is full, the <strong>TAKE</strong> buttons are greyed out. <strong>TAKE ALL</strong> is only active when every stashed item fits in the free slots; otherwise it stays greyed out and shows how many slots are missing. The camp's <strong>Camp stash</strong> shortcut follows the same rule.</p>
-  <p><strong>Round trip:</strong> in an inventory item's sheet, the chest icon at the top right, next to the close cross, sends the item to the stash. It is greyed out if the item is locked and hidden if it is equipped. Tapping a stashed item opens a reduced sheet: comparison with worn equipment, <strong>TAKE</strong> when a slot is free, <strong>SELL</strong> and <strong>DISMANTLE</strong>.</p>
-</section>
-
-<section id="consommables">
-  <h2>12. Consumables</h2>
-  <div class="grid">
-    <figure class="shot">
-      <img src="images/inventory_consumables.jpg" alt="Consumables tab of the inventory with potions and buffs">
-      <figcaption>Consumables tab of the inventory.</figcaption>
-    </figure>
-    <figure class="shot">
-      <img src="images/consumables_overlay.jpg" alt="Consumable bag with potions, herbs, ironbark and vampire elixir">
-      <figcaption>The BAG, accessible from the scene and camp.</figcaption>
-    </figure>
-  </div>
-  <h3>Healing and fervour — camp and exploration</h3>
-  <table>
-    <tr><th>Item</th><th>Rarity</th><th>Effect</th></tr>
-    <tr><td>Potion of Healing</td><td>Common</td><td>Restores 30% of max HP.</td></tr>
-    <tr><td>Moon Herb</td><td>Common</td><td>Restores 12% HP and 6 fervour.</td></tr>
-    <tr><td>Ember Mushroom</td><td>Uncommon</td><td>Restores 20 fervour.</td></tr>
-    <tr><td>Watcher's Elixir</td><td>Rare</td><td>Restores all HP.</td></tr>
-    <tr><td>Waybread</td><td>Common</td><td>Restores 20% HP and 1 ration.</td></tr>
-    <tr><td>Dried Meat</td><td>Common</td><td>Restores 25% HP and 1 ration.</td></tr>
-  </table>
-  <h3>Combat — during a fight only</h3>
-  <table>
-    <tr><th>Item</th><th>Rarity</th><th>Effect</th></tr>
-    <tr><td>Rage Vial</td><td>Uncommon</td><td>ATK +50% for 20 s.</td></tr>
-    <tr><td>Ironbark</td><td>Uncommon</td><td>Damage taken −40% for 20 s.</td></tr>
-    <tr><td>Lightning Powder</td><td>Uncommon</td><td>SPD +60% for 15 s.</td></tr>
-    <tr><td>Fire Bomb</td><td>Rare</td><td>Immediately deals 2× your ATK.</td></tr>
-    <tr><td>Vampire Elixir</td><td>Rare</td><td>20% of damage dealt returned as HP for 30 s.</td></tr>
-    <tr><td>Crit Scroll</td><td>Rare</td><td>Crit +50% for 15 s.</td></tr>
-    <tr><td>Berserk Mushroom</td><td>Rare</td><td>ATK +80%, but damage taken +20% for 15 s.</td></tr>
-    <tr><td>Haste Potion</td><td>Rare</td><td>SPD +60% for 20 s.</td></tr>
-    <tr><td>Strength Potion</td><td>Uncommon</td><td>ATK +40% for 20 s.</td></tr>
-    <tr><td>Regeneration Potion</td><td>Rare</td><td>Regeneration +2 HP/s for 30 s.</td></tr>
-  </table>
-  <h3>Where to find them</h3>
-  <ul>
-    <li><strong>Normal monsters:</strong> 18% chance, 1 item.</li>
-    <li><strong>Guardians:</strong> 1 to 2 guaranteed items.</li>
-    <li><strong>Chests:</strong> 1 to 3 items depending on type.</li>
-    <li><strong>Start:</strong> 2 potions of healing and 1 moon herb.</li>
-  </ul>
-  <h3>Active effects and remaining time</h3>
-  <div class="grid">
-    <figure class="shot">
-      <img src="images/effects_1.jpg" alt="Active effects strip with a single RAGE chip, width capped at one third">
-      <figcaption>One effect: the chip takes one third of the line.</figcaption>
-    </figure>
-    <figure class="shot">
-      <img src="images/effects_6.jpg" alt="Active effects strip with six chips RAGE, BARK, SWIFT, CRIT, VAMP and FRAGILE">
-      <figcaption>Six effects: one line, six chips and debuffs in red.</figcaption>
-    </figure>
-  </div>
-  <p>Timed effects appear in a single-line strip, just above fervour and the reserve. It shows up to <strong>6 effects</strong> with their remaining time. Each chip width is the available width divided by the number of effects, <strong>capped at one third</strong>.</p>
-  <ul>
-    <li>Bonuses are coloured by family: attack, defence, speed, crit, lifesteal and regeneration.</li>
-    <li>Debuffs (<strong>FRAGILE</strong>, <strong>ROOTS</strong>, <strong>ACID</strong>, <strong>FROST</strong>) appear in red.</li>
-    <li>The countdown refreshes every second, even when the game is paused or the bag is open.</li>
-    <li>Durations are real: a 30 s effect expires after 30 s, even with the app closed. Use them just before playing.</li>
-    <li>The strip disappears when no effect is active and reserves no space.</li>
-  </ul>
-</section>
-
-<section id="rencontres">
-  <h2>13. Special encounters</h2>
-  <p>About 8% of encounters are replaced by an event. It is never mandatory.</p>
-  <table>
-    <tr><th>Encounter</th><th>Choice</th><th>Result</th></tr>
-    <tr><td>Altar of embers</td><td>Offer 2 shards</td><td>+180 XP</td></tr>
-    <tr><td>Clear spring</td><td>Drink 1 ration</td><td>Full HP</td></tr>
-    <tr><td>Wandering merchant</td><td>Buy with gold</td><td>Rare or epic item</td></tr>
-    <tr><td>Oath statue</td><td>Pray 100 gold</td><td>+15 fervour, +1 shard</td></tr>
-    <tr><td>Sealed chest</td><td>Wager 100 gold</td><td>45%: +300 gold · 55%: lost</td></tr>
-  </table>
-  <p>After each choice, a <strong>RESULT</strong> window clearly shows the gain or loss. For the wager: <em>“Bet won · +300 gold”</em> or <em>“Bet lost · −100 gold”</em>.</p>
+  <p>Each floor ends with a guardian. It announces its abilities through visible effects: read the fight, adapt your gear and do not engage if your margin is too thin. The gate always leaves you the choice.</p>
+  <div class="warn">This manual does not list guardian abilities: discovering them is part of the game. Watch the warnings, phases and effects, then adjust your preparation.</div>
 </section>
 
 <section id="progression">
-  <h2>14. Progression and content</h2>
-  <h3>Levels and experience</h3>
-  <p>Monsters, guardians, oaths and events give XP. Each level increases ATK, HP and SPD, and heals <strong>25% of max HP</strong>. The curve slows down gradually.</p>
-  <p>A <strong>defeat</strong> grants <strong>25% of the fight's XP</strong>, without gold or loot: even without optimising, the hero eventually levels up and clears the floor.</p>
-  <h3>Permanent upgrades</h3>
-  <div class="grid">
-    <figure class="shot">
-      <img src="images/upgrades.jpg" alt="Upgrades tab with Honed blade, Ancient breath, Swift steps and next guardian">
-      <figcaption>Three upgrades, rising cost, and the next guardian.</figcaption>
-    </figure>
-  </div>
+  <h2>6. Loot, camp and progression</h2>
+  <p>The dungeon crosses <strong>8 environments</strong>, each with its own scenery, weather and loot. Their names, rules and inhabitants are discovered by walking: this manual does not reveal them.</p>
+  <h3>Loot</h3>
   <ul>
-    <li><strong>Honed blade:</strong> +3 ATK per level.</li>
-    <li><strong>Ancient breath:</strong> +30 max HP per level.</li>
-    <li><strong>Swift steps:</strong> +2.5% SPD per level.</li>
+    <li>Items range from common to legendary; the higher the rarity, the better the stats.</li>
+    <li><strong>Sets</strong> grant a bonus when you wear several pieces of the same set.</li>
+    <li>Chests, guardians and special encounters add to your loot.</li>
+    <li>The bag, camp stash and workshop let you sort, compare and keep.</li>
   </ul>
-  <h3>Milestones</h3>
+
+  <h3>Resources and rhythm</h3>
   <ul>
-    <li>Every 10 floors: +5% gold, 8 shards, a new title, a legend entry.</li>
-    <li>Floors 10, 25, 50 and 100: unique guardians.</li>
-    <li>After floor 10, a depth factor increases enemy HP and ATK.</li>
+    <li><strong>Gold:</strong> used for upgrades, camp and the merchant.</li>
+    <li><strong>Shards:</strong> used to identify, forge and heal.</li>
+    <li><strong>Rations:</strong> heal in combat and at camp.</li>
+    <li><strong>Daily oaths:</strong> short objectives that grant a bonus without blocking the march.</li>
   </ul>
-  <h3>Biomes</h3>
-  <p>The dungeon crosses <strong>8 biomes</strong>, each with its own walls, floors, statues, props, doors and weather. The change happens every 10 floors.</p>
-  <p>When entering a biome, a <strong>chapter card</strong> shows its name, a flavor line and its rule. Walking stays paused until you press <strong>BEGIN</strong> (first biome) or <strong>CONTINUE</strong>, or the Back button.</p>
-  <table>
-    <tr><th>Floors</th><th>Biome</th><th>Atmosphere</th></tr>
-    <tr><td>1–10</td><td>Crypts of Vael</td><td>Purple stone, dust, closed doors.</td></tr>
-    <tr><td>11–20</td><td>Catacombs</td><td>Green stone, spores, runic doors.</td></tr>
-    <tr><td>21–30</td><td>Ash Caverns</td><td>Volcanic rock, embers, blood fountains.</td></tr>
-    <tr><td>31–40</td><td>Drowned Forge</td><td>Metal, sparks, blue pools.</td></tr>
-    <tr><td>41–50</td><td>Peaks of the Oath</td><td>Ice, snow, crystals.</td></tr>
-    <tr><td>51–60</td><td>Wood of Souls</td><td>Grass, golden trees, leaves.</td></tr>
-    <tr><td>61–70</td><td>Organic Abyss</td><td>Slime, spores, acidity.</td></tr>
-    <tr><td>71+</td><td>Throne of Souls</td><td>Red hell, ashes, sealed doors.</td></tr>
-  </table>
-  <h3>Biome rules</h3>
-  <p>Each biome applies a modifier to the hero and to enemies. The <strong>BIOME</strong> card in the Stats tab shows the active rule.</p>
-  <table>
-    <tr><th>Biome</th><th>Rule</th><th>Effect</th></tr>
-    <tr><td>Crypts</td><td>Crypt vigil</td><td>+3% crit · weakened enemies.</td></tr>
-    <tr><td>Catacombs</td><td>Narrow passages</td><td>+6% SPD · slower enemies.</td></tr>
-    <tr><td>Ash</td><td>Poisoned air</td><td>+10% ATK · reduced regeneration · aggressive enemies.</td></tr>
-    <tr><td>Forge</td><td>Iron hides</td><td>−6% damage taken · tougher enemies.</td></tr>
-    <tr><td>Peaks</td><td>Freezing wind</td><td>+8% SPD · −5% max HP · fast enemies.</td></tr>
-    <tr><td>Wood</td><td>Ancient sap</td><td>+0.5 HP/s · sturdy enemies.</td></tr>
-    <tr><td>Abyss</td><td>Acidity</td><td>+12% ATK · −5% max HP · fragile but violent enemies.</td></tr>
-    <tr><td>Throne</td><td>Soul pressure</td><td>+12% guardian damage · −8% max HP · empowered enemies.</td></tr>
-    <tr><td>Throne (81+)</td><td>Broken Throne</td><td>+15% to +35% enemy HP and ATK · reinforced guardians · final boss on floor 100.</td></tr>
-  </table>
-  <p><strong>Level gap:</strong> beyond <strong>4 levels ahead</strong> of the floor, enemies gain <strong>+2% HP and ATK per level of gap</strong>, capped at <strong>×1.25</strong>. At the floor's own level there is no penalty.</p>
-  <p><strong>Early-game floor curve:</strong> enemy HP and ATK rise progressively up to <strong>×3.0 HP / ×2.5 ATK</strong> between floors 6 and 8, then return to normal by floor 20. The first guardian and the very start remain accessible; the mid game rewards better gear.</p>
-  <h3>Farm mode</h3>
+
   <figure class="shot">
-    <img src="images/farm_mode.jpg" alt="Biome card with farm mode active and the FARM badge in the HUD">
-    <figcaption>Farm mode active: the floor is locked, the FARM badge appears and the button disables it.</figcaption>
+    <img src="images/chest.jpg" alt="Pending chest with the button to open it">
+    <figcaption>A chest can be opened now or left pending.</figcaption>
   </figure>
-  <p>Farm mode lives in the <strong>BIOME card</strong> of the Stats tab. It is <strong>inactive by default</strong>.</p>
-  <ul>
-    <li><strong>ENABLE:</strong> locks the current floor. A defeated guardian no longer advances to the next floor; the floor restarts from the beginning.</li>
-    <li><strong>DISABLE:</strong> the next defeated guardian advances normally.</li>
-    <li>A <strong>FARM</strong> badge shows in the HUD while the mode is active, with <strong>RECOVERY · +10% HP</strong> per farm win.</li>
-    <li>A <strong>farmed guardian</strong> also caps HP at 65% of max HP after victory: farming remains a source of loot, not a full heal.</li>
-    <li><strong>Camp merchant:</strong> buy healing potions, ironbark, force potion or elixir with gold.</li>
-    <li><strong>Respec:</strong> refunds 70% of invested gold and resets Sharpened Blade, Ancient Breath and Swift Steps.</li>
-    <li>During farming, <strong>milestones are disabled</strong>: no +8 shards and no repeated legend entry. The guardian's loot, gold and XP remain.</li>
-    <li>A farmed guardian gives <strong>+1 shard and +1 ration</strong>, capped at <strong>5 farmed guardians per day</strong>; beyond that, only loot continues.</li>
-    <li>The setting is kept in the save and survives a restart.</li>
-  </ul>
-  <h3>Estimated play time</h3>
-  <p>The dungeon continues <strong>endlessly</strong> after floor 100, but it now has an <strong>ending</strong>: floor 100 ends with a fight against <strong>The First Soul</strong>, then an ending screen appears once. The figures below come from the <strong>0.25.1 simulation</strong>: 5 profiles × 3 paces × 5 seeds, from floor 1 to floor 101, including loot, gear, chests, forging, camp, farming, tenacity, pity and the final guardian. Days are <strong>medians</strong> and include farming and retreats.</p>
-  <table class="stack">
-    <tr><th>Profile</th><th>5,000 steps/day</th><th>8,000 steps/day</th><th>15,000 steps/day</th></tr>
-    <tr><td><strong>Minimal passive</strong><br><small>auto-optimization off</small></td><td data-label="5,000 steps/day">Not finished<br><small>wall f.30</small></td><td data-label="8,000 steps/day">Not finished<br><small>wall f.30</small></td><td data-label="15,000 steps/day">Not finished<br><small>wall f.30</small></td></tr>
-    <tr><td><strong>Optimized passive</strong><br><small>auto on</small></td><td data-label="5,000 steps/day">30.5 d</td><td data-label="8,000 steps/day">21.0 d</td><td data-label="15,000 steps/day">12.4 d</td></tr>
-    <tr><td><strong>Normal</strong></td><td data-label="5,000 steps/day">31.2 d</td><td data-label="8,000 steps/day">19.7 d</td><td data-label="15,000 steps/day">11.1 d</td></tr>
-    <tr><td><strong>Optimized</strong></td><td data-label="5,000 steps/day">29.5 d</td><td data-label="8,000 steps/day">20.3 d</td><td data-label="15,000 steps/day">10.9 d</td></tr>
-    <tr><td><strong>Hyper-optimized</strong></td><td data-label="5,000 steps/day">36.6 d</td><td data-label="8,000 steps/day">22.4 d</td><td data-label="15,000 steps/day">12.3 d</td></tr>
-  </table>
-  <p>The <strong>minimal passive</strong> profile (auto-optimization off, no chests/fusion/forge/camp/heal) does not finish: it gets stuck at floor 30, despite level 100–105. It is the default profile; enable auto-optimization in <strong>Settings → Inventory</strong> to finish without optimizing by hand.</p>
-  <div class="note"><strong>Why is hyper-optimized sometimes slower?</strong> It farms each guardian up to 3 times and only engages at 75% estimated win chance. It dies far less (22 retreats at 5,000 steps/day vs 48 for optimized) but takes more calendar time. “More optimized” does not mean “faster”: it is a safety choice.</div>
-  <p>The <strong>final guardian</strong> stays in the 20–30 s target for optimized and hyper (19.3–21.7 s), and above it for normal (31–38 s). The optimized passive is 27.1–31.3 s: its lower DPS triggers the HP floor. Win rates are measured on the median arrival build, before farming and tenacity.</p>
-  <table class="stack">
-    <tr><th>Profile</th><th>5,000 steps/day</th><th>8,000 steps/day</th><th>15,000 steps/day</th></tr>
-    <tr><td><strong>Optimized passive</strong></td><td data-label="5,000 steps/day">27.3 s · 60%</td><td data-label="8,000 steps/day">31.3 s · 78%</td><td data-label="15,000 steps/day">27.1 s · 66%</td></tr>
-    <tr><td><strong>Normal</strong></td><td data-label="5,000 steps/day">38.1 s · 98%</td><td data-label="8,000 steps/day">33.1 s · 81%</td><td data-label="15,000 steps/day">31.3 s · 78%</td></tr>
-    <tr><td><strong>Optimized</strong></td><td data-label="5,000 steps/day">20.0 s · 100%</td><td data-label="8,000 steps/day">21.7 s · 96%</td><td data-label="15,000 steps/day">20.2 s · 100%</td></tr>
-    <tr><td><strong>Hyper-optimized</strong></td><td data-label="5,000 steps/day">19.3 s · 100%</td><td data-label="8,000 steps/day">19.3 s · 100%</td><td data-label="15,000 steps/day">19.4 s · 100%</td></tr>
-  </table>
-  <p>In <strong>effective walking time</strong> (≈100 steps/minute), 100,000 steps is about <strong>17 h</strong>. The days above include farming, fights and retreats: the rest is not walking.</p>
-  <div class="note"><strong>Assumptions:</strong> 5 seeds per profile × pace, medians; minimal passive is the only non-finishable profile. The full Codex is not included in the simulation: expect several extra months after floor 101, depending on missing pieces. A dash means no simulation won with the median arrival build, not that the profile cannot finish. The real device test of the final guardian lasted 30.4 s.</div>
-  <h3>End of the path · floor 100</h3>
-  <p>From floor <strong>81</strong> to floor <strong>100</strong>, the <strong>Broken Throne</strong> rule replaces Soul pressure. Pressure rises gradually: <strong>+15%</strong> enemy HP and ATK on floor 81, <strong>+35%</strong> on floor 100, then caps. Throne guardians also get <strong>+10% HP</strong> and <strong>+5% ATK</strong>.</p>
-  <ul>
-    <li><strong>Floor 100:</strong> <strong>The First Soul</strong> becomes a final boss whose HP adapts to the hero's DPS to target a <strong>20–30 s</strong> fight (base ×1.35, multiplier 0.75–3.5 depending on power), with base ATK ×0.80. Three phases: 100–66%, 66–33%, 33–0%; the ability speeds up and ATK rises by <strong>+8%</strong> then <strong>+12%</strong>. It casts <strong>THRONE RUPTURE</strong>: 230% of its ATK, −20 fervour and 3% HP restored.</li>
-    <li><strong>Victory:</strong> an ending screen appears <strong>once</strong>: hero stats, progression, telemetry, guardians 81-100, economy, worn equipment, collections and milestones. A button exports this report as HTML. A legend entry is added to the journal.</li>
-    <li><strong>CONTINUE ENDLESS:</strong> play resumes on floor 101. Difficulty stays capped; guardians and milestones continue (125, 150, 200…).</li>
-    <li><strong>At camp:</strong> the golden aura and the hero statue remain visible after floor 100.</li>
-  </ul>
-  <h3>Biome gallery</h3>
-  <p>Each biome has its decor, weather and creatures. The hero's paper doll reflects worn equipment.</p>
-  <div class="grid">
-    <figure class="shot">
-      <img src="images/biome_crypts.jpg" alt="Crypts of Vael with stone walls, candles and dust">
-      <figcaption>Crypts of Vael: cold stone, candles and dust.</figcaption>
-    </figure>
-    <figure class="shot">
-      <img src="images/biome_catacombs.jpg" alt="Catacombs with the Lernaean Hydra guardian and the hero's paper doll">
-      <figcaption>Catacombs: floor guardian and paper doll.</figcaption>
-    </figure>
-    <figure class="shot">
-      <img src="images/biome_ash.jpg" alt="Ash Caverns with volcanic rock, embers and an efreet">
-      <figcaption>Ash Caverns: volcanic rock and embers.</figcaption>
-    </figure>
-    <figure class="shot">
-      <img src="images/biome_forge.jpg" alt="Drowned Forge with blue metal walls, pools and crystal guardian">
-      <figcaption>Drowned Forge: blue metal, pools and sparks.</figcaption>
-    </figure>
-    <figure class="shot">
-      <img src="images/biome_peaks.jpg" alt="Peaks of the Oath with ice, snow and shadow dragon">
-      <figcaption>Peaks of the Oath: ice, snow and crystals.</figcaption>
-    </figure>
-    <figure class="shot">
-      <img src="images/biome_woods.jpg" alt="Wood of Souls with grass, golden trees and a treant">
-      <figcaption>Wood of Souls: grass, golden trees and leaves.</figcaption>
-    </figure>
-    <figure class="shot">
-      <img src="images/biome_abyss.jpg" alt="Organic Abyss with slime, spores and an ancient zyme">
-      <figcaption>Organic Abyss: slime, spores and acidity.</figcaption>
-    </figure>
-    <figure class="shot">
-      <img src="images/biome_throne.jpg" alt="Throne of Souls with red hell, ashes and Asmodeus">
-      <figcaption>Throne of Souls: red hell, ashes and sealed doors.</figcaption>
-    </figure>
-  </div>
-  <h3>Creatures and loot</h3>
-  <ul>
-    <li>Each biome has its <strong>easy monsters</strong> (0–49 m), <strong>mid</strong> (50–84 m), <strong>hard</strong> (85–99 m) and its <strong>guardians</strong>.</li>
-    <li><strong>Loot tables</strong> are biome-specific: thematic weapons, armour, helmets, boots, gauntlets and talismans.</li>
-    <li>Floors 10, 25, 50 and 100 keep milestone guardians; other floors rotate the biome bosses.</li>
-    <li>Biome sets are favoured in their region: Frame and Web in the catacombs, Ash in the caverns, Forge in the forge, Oath on the peaks, Wood in the forest, Abyss in the abyss and Throne at the summit.</li>
-  </ul>
-  <h3>Ranks and titles</h3>
-  <p>Rank progresses with floors: Pilgrim, Watcher of the Crypts, Pilgrim of the Abyss, Ash Walker, Forge Guardian, Sovereign of the Peaks, Watcher of the Wood, Walker of the Abyss, Legend of Souls.</p>
+
+  <div class="note"><strong>Farm</strong> locks the current floor: the guardian no longer advances, but loot continues. Milestones are disabled while farming. The setting is kept in the save.</div>
 </section>
 
-<section id="journal">
-  <h2>15. Journal, legend, bestiary</h2>
+<section id="codex">
+  <h2>7. Codex, Hunt and collections</h2>
+  <p>The <strong>Codex</strong> tracks what you have discovered: creatures, guardians, sets and biomes. An entry opens on the first victory; unknown silhouettes remain visible.</p>
+  <h3>The Hunt</h3>
+  <p>An unknown regular creature in an already unlocked biome can be <strong>tracked</strong> from its sheet. It is a real fight, outside progression:</p>
+  <ul>
+    <li>no loot, no XP, no gold, no floor progression;</li>
+    <li>damage is kept; a defeat causes no retreat and no XP loss;</li>
+    <li>abandoning or closing the app keeps the wounds already taken;</li>
+    <li>the Hunt helps recover a missed monster; it is not a farming loop.</li>
+  </ul>
+  <h3>Collections</h3>
+  <p>A set completes with one piece from each slot. The collection is <strong>permanent</strong>: a discovered piece stays owned even if you sell it. Only equipped pieces grant the 2/4/6 bonus.</p>
+</section>
+
+<section id="save">
+  <h2>8. Save, absence and device</h2>
+  <h3>Save and phone change</h3>
+  <ul>
+    <li>Progress is saved automatically.</li>
+    <li><strong>Export</strong> creates a JSON file to keep.</li>
+    <li><strong>Import</strong> replaces the current progress; the Garmin key and settings stay unchanged.</li>
+    <li>An update signed with the same key keeps your data.</li>
+  </ul>
+
+  <h3>The absence summary</h3>
+  <p>If you close the app with reserve left, a simulation can advance the game for you: steps consumed, distance, fights, gold, levels, chests, remaining reserve and any gate. The simulation stops at the guardian gate: engaging it is up to you.</p>
+  <p>The summary is persistent: you can close it and find it again in the journal.</p>
+
   <figure class="shot">
-    <img src="images/journal.jpg" alt="Journal with filters, Legend and Bestiary tabs, combat events and loot">
-    <figcaption>Filterable journal, legend log and bestiary.</figcaption>
+    <img src="images/absence_report.jpg" alt="Absence summary with steps consumed, distance and fights">
+    <figcaption>The absence summary explains what happened while you were away.</figcaption>
   </figure>
-  <ul>
-    <li><strong>Journal:</strong> 80 events, Good / Alerts / Neutral filters.</li>
-    <li><strong>Legend:</strong> milestones and persistent feats.</li>
-    <li><strong>Bestiary:</strong> number of kills per creature.</li>
-    <li>Events are also summarised in the Stats tab.</li>
-  </ul>
-  <h3>Codex</h3>
-  <p>The Codex lives in <code>Stats → CODEX card → OPEN CODEX</code>. It tracks the collection across three tabs.</p>
-  <div class="grid">
-    <figure class="shot">
-      <img src="images/codex_bestiary.jpg" alt="Bestiary Codex with known creatures, unknown silhouettes and guardians by biome">
-      <figcaption>Bestiary: discovered creatures and guardians, still-unknown silhouettes.</figcaption>
-    </figure>
-    <figure class="shot">
-      <img src="images/codex_sets.jpg" alt="Sets Codex with permanent collection, equipped pieces and owned slots">
-      <figcaption>Sets: permanent collection, equipped pieces, missing slots and next tier.</figcaption>
-    </figure>
-    <figure class="shot">
-      <img src="images/codex_biomes.jpg" alt="Biomes Codex with creature, guardian and item progress per biome">
-      <figcaption>Biomes: active rule, creatures, guardians and discovered items.</figcaption>
-    </figure>
-  </div>
-  <ul>
-    <li><strong>Bestiary:</strong> a creature is revealed by the first victory. Guardians are tracked separately.</li>
-    <li><strong>Sets:</strong> the collection is <strong>permanent</strong> (a discovered piece stays owned even if you sell it); the tab distinguishes <strong>Collection x/6</strong> and <strong>Equipped y/6</strong>, shows missing slots, the biome to farm and the next tier. Only equipped pieces give the 2/4/6 bonus.</li>
-    <li><strong>Biomes:</strong> a biome is discovered as soon as you reach its first floor. The Codex shows its rule, creatures, guardians and items.</li>
-    <li>Items already owned are recognised immediately; items picked up later are added to the collection.</li>
-  </ul>
-  <h3>Hunt</h3>
-  <p>A still-unknown creature from an unlocked biome can be <strong>tracked</strong> from its sheet: <code>TRACK</code>. It is a real fight, outside progression.</p>
-  <ul>
-    <li><strong>Damage is kept</strong>: the Hunt does not heal. Rations and potions remain usable.</li>
-    <li><strong>Defeat</strong>: you stay in place (no retreat, no XP lost, no tenacity), but your HP drop to the normal defeat threshold, never above your entry HP.</li>
-    <li><strong>Victory</strong>: the creature enters the bestiary. No loot, no XP, no gold, no floor progression.</li>
-    <li><strong>Abandon or background</strong>: the Hunt stops, damage already taken is kept, your position does not change.</li>
-    <li>The Hunt is available on the path, outside combat and outside the gate. It can be retried as long as the creature remains unknown.</li>
-  </ul>
-  <h3>Completing a collection</h3>
-  <p>A set completes at <strong>6/6</strong>: you need one piece from each of the six slots (weapon, head, body, hands, boots, talisman) bearing the same set name.</p>
-  <div class="note"><strong>Two counters not to confuse:</strong> the <strong>collection</strong> (x/6) is permanent and counts everything you have discovered, wherever it is — equipped, in the bag or in the stash, identified or not. <strong>Equipped</strong> (y/6) only counts worn pieces, and it triggers the bonus at 2, 4 or 6 pieces. Selling or salvaging a piece does not reduce the collection.</div>
-  <ul>
-    <li><strong>Where to farm:</strong> each set only drops in one or two biomes. The Codex shows “Found in: …” on the set sheet.</li>
-    <li><strong>When:</strong> only <strong>rare, epic or legendary</strong> loot can be set pieces, with a <strong>30%</strong> chance. The slot is random: duplicates are frequent and do not help completion.</li>
-    <li><strong>Unidentified piece:</strong> it already counts in the collection. Identify it (1 shard) to reveal its set and bonus on the sheet.</li>
-    <li><strong>Bonus:</strong> equip 2, then 4, then 6 pieces of the same set. The Codex shows the active bonus and the next tier; the item sheet recalls “equipped y/6 · collection x/6”.</li>
-  </ul>
-  <table class="stack">
-    <tr><th>Set</th><th>Biome(s)</th><th>2 pieces</th><th>4 pieces</th><th>6 pieces</th></tr>
-    <tr><td>Watcher</td><td data-label="Biome(s)">Crypts of Vael (1–10)</td><td data-label="2 pieces">+10 ATK, +30 HP</td><td data-label="4 pieces">+20 ATK, +60 HP</td><td data-label="6 pieces">+30 ATK, +90 HP</td></tr>
-    <tr><td>Frame</td><td data-label="Biome(s)">Crypts (1–10), Catacombs (11–20)</td><td data-label="2 pieces">+6 ATK, +25 HP</td><td data-label="4 pieces">+12 ATK, +50 HP</td><td data-label="6 pieces">+18 ATK, +75 HP</td></tr>
-    <tr><td>Web</td><td data-label="Biome(s)">Catacombs (11–20)</td><td data-label="2 pieces">+3% SPD, +2% crit</td><td data-label="4 pieces">+6% SPD, +4% crit</td><td data-label="6 pieces">+9% SPD, +6% crit</td></tr>
-    <tr><td>Ember</td><td data-label="Biome(s)">Ash Caverns (21–30)</td><td data-label="2 pieces">+3% crit, +5% lifesteal</td><td data-label="4 pieces">+6% crit, +10% lifesteal</td><td data-label="6 pieces">+9% crit, +15% lifesteal</td></tr>
-    <tr><td>Ash</td><td data-label="Biome(s)">Ash Caverns (21–30)</td><td data-label="2 pieces">+8 ATK</td><td data-label="4 pieces">+16 ATK, +3% crit</td><td data-label="6 pieces">+24 ATK, +6% crit</td></tr>
-    <tr><td>Forge</td><td data-label="Biome(s)">Drowned Forge (31–40)</td><td data-label="2 pieces">+35 HP</td><td data-label="4 pieces">+70 HP, −3% damage taken</td><td data-label="6 pieces">+105 HP, −6% damage taken</td></tr>
-    <tr><td>Frost</td><td data-label="Biome(s)">Peaks of the Oath (41–50)</td><td data-label="2 pieces">+5% SPD, +0.3 HP/s</td><td data-label="4 pieces">+10% SPD, +0.6 HP/s</td><td data-label="6 pieces">+15% SPD, +0.9 HP/s</td></tr>
-    <tr><td>Oath</td><td data-label="Biome(s)">Peaks of the Oath (41–50)</td><td data-label="2 pieces">+7 ATK</td><td data-label="4 pieces">+14 ATK, +8% guardian damage</td><td data-label="6 pieces">+21 ATK, +16% guardian damage</td></tr>
-    <tr><td>Wood</td><td data-label="Biome(s)">Wood of Souls (51–60)</td><td data-label="2 pieces">+4% SPD</td><td data-label="4 pieces">+8% SPD, +0.7 HP/s</td><td data-label="6 pieces">+12% SPD, +1.2 HP/s</td></tr>
-    <tr><td>Abyss</td><td data-label="Biome(s)">Organic Abyss (61–70)</td><td data-label="2 pieces">+20 HP, +4% lifesteal</td><td data-label="4 pieces">+40 HP, +8% lifesteal</td><td data-label="6 pieces">+60 HP, +12% lifesteal</td></tr>
-    <tr><td>Throne</td><td data-label="Biome(s)">Throne of Souls (71+)</td><td data-label="2 pieces">+10 ATK</td><td data-label="4 pieces">+20 ATK, +15% critical damage</td><td data-label="6 pieces">+30 ATK, +30% critical damage</td></tr>
-  </table>
-  <h3>Creature and guardian sheets</h3>
-  <div class="grid">
-    <figure class="shot">
-      <img src="images/codex_mob_detail.jpg" alt="Bat sheet with image, biome, zone, HP, ATK, rate, gold, XP, kills and biome rule">
-      <figcaption>Creature sheet: image, biome, spawn zone, stats, loot and biome rule.</figcaption>
-    </figure>
-    <figure class="shot">
-      <img src="images/codex_boss_detail.jpg" alt="Crypt King sheet with Soul drain ability, stats, biome rule and modifiers">
-      <figcaption>Guardian sheet: ability, stats, biome rule and random modifiers.</figcaption>
-    </figure>
-  </div>
-  <p>Tap a creature or guardian to open its sheet. It shows its image, biome and first-encounter floor, spawn zone, level, HP, ATK, rate, gold and XP given, kill count and biome rule. Stats are those of the first encounter. For a guardian, the ability and its effects are also detailed, along with the possible random modifiers. An undefeated creature stays locked until the first victory. Sheets follow the <strong>text size</strong> chosen in settings.</p>
+
+  <div class="note"><strong>Local data:</strong> the save, telemetry and journal stay on the device. No game data is sent to a publisher server.</div>
 </section>
 
-<section id="reglages">
-  <h2>16. Settings</h2>
+<section id="settings">
+  <h2>9. Settings, accessibility and troubleshooting</h2>
+  <h3>Essential settings</h3>
+  <ul>
+    <li><strong>Text:</strong> interface size.</li>
+    <li><strong>Reduced motion:</strong> limits animations and scenery scrolling.</li>
+    <li><strong>Sounds and music:</strong> separate volume and toggles.</li>
+    <li><strong>Vibrations and notifications:</strong> guardians, levels, oaths, chests and updates.</li>
+    <li><strong>Language:</strong> French or English; English is the fallback.</li>
+    <li><strong>Offline:</strong> percentage and cap for the absence simulation.</li>
+  </ul>
+
+  <h3>Updates</h3>
+  <p>The GitHub build checks releases and offers the signed APK. The Play build goes through the Play Store. When in doubt, check the version in settings and the SHA-256 fingerprint published with the release.</p>
+
+  <h3>Troubleshooting</h3>
+  <ul>
+    <li><strong>No steps arrive:</strong> check the source, the Garmin key, the Health Connect permission, then sync again.</li>
+    <li><strong>The game stopped walking:</strong> check the reserve and the pause state.</li>
+    <li><strong>A guardian is waiting:</strong> the absence summary stops at the gate; engage it, farm or camp.</li>
+    <li><strong>Changing phone:</strong> export the save first, then import it on the new device.</li>
+    <li><strong>Play Protect:</strong> the APK is signed; allow installation from the GitHub source.</li>
+  </ul>
+
   <figure class="shot">
-    <img src="images/settings.jpg" alt="Settings screen with text, notifications, sound, help and inventory">
-    <figcaption>Settings: readability, notifications, sounds, help, save.</figcaption>
+    <img src="images/settings.jpg" alt="Settings screen with the app sections">
+    <figcaption>Settings gather gameplay, comfort and save options.</figcaption>
   </figure>
-  <ul>
-    <li><strong>Text size:</strong> Normal, Large, Very large, Maximum.</li>
-    <li><strong>Notifications:</strong> on/off, with toggles for pending encounter, guardian, guardian waiting, level, oaths, chests, Garmin key.</li>
-    <li><strong>Quiet hours:</strong> 22:00–08:00, alerts without vibration.</li>
-    <li><strong>Reduced motion:</strong> removes bobbing, auras and floating numbers.</li>
-    <li><strong>Vibration:</strong> haptic feedback for alerts.</li>
-    <li><strong>8-bit sounds:</strong> on/off, volume 0–100%, Test sound button.</li>
-    <li><strong>Sell commons automatically:</strong> converts commons on pickup.</li>
-    <li><strong>Step source:</strong> Garmin or Health Connect, with permission, manual sync and sync log.</li>
-    <li><strong>Sync diagnostic:</strong> active source, day-by-day import window with each day's state, safeguards (7 days, 60,000 steps/day, 100,000 steps per import, 250 steps/min) and a sync button.</li>
-    <li><strong>Balance telemetry:</strong> normal fight wins and fights (farm excluded), guardian wins and attempts, attempts and wins for the floor, average fight duration, floors and enemies defeated, rations, shards and gold. Local data, no network.</li>
-    <li><strong>Save:</strong> export, import with preview, export the balance report (local telemetry), clear progress.</li>
-    <li><strong>Sync log:</strong> latest results of the active source, timestamped by day and time.</li>
-    <li><strong>Check for updates:</strong> dedicated card, with an optional daily automatic check.</li>
-    <li><strong>Game manual:</strong> opens this guide inside the app.</li>
-    <li><strong>Licences and privacy:</strong> links to the repository documents.</li>
-  </ul>
-  <h3>Ambient music</h3>
-  <figure class="shot">
-    <img src="images/music_settings.jpg" alt="Sound settings with the Ambient music toggle and music volume at 30%">
-    <figcaption>Ambient music: toggle and volume independent from sound effects.</figcaption>
-  </figure>
-  <ul>
-    <li><strong>16 original tracks</strong>: two 3-minute variants for each of the 8 biomes.</li>
-    <li><strong>Random start</strong>: the track begins at a random position, then loops.</li>
-    <li><strong>Biome change</strong>: short fade to the new atmosphere.</li>
-    <li><strong>Toggle:</strong> Ambient music ON/OFF, enabled by default.</li>
-    <li><strong>Volume:</strong> independent from sound effects, 30% by default.</li>
-    <li><strong>Background:</strong> music pauses when the app is not visible, then resumes.</li>
-    <li>Tracks are generated for the project and released under <strong>CC0</strong>.</li>
-  </ul>
-  <h3>Advanced settings</h3>
-  <p>At the bottom, the <strong>Advanced settings</strong> card is collapsed by default: it only opens on demand. It controls the offline progression budget, meaning the steps spent while the app is closed.</p>
-  <figure class="shot">
-    <img src="images/reglages_avances.jpg" alt="Expanded Advanced settings card: offline absence, Percentage mode, 30%, duration estimate, daily budget and Reset to 30% button">
-    <figcaption>Advanced settings: absence budget as a percentage or maximum steps.</figcaption>
-  </figure>
-  <ul>
-    <li><strong>Percentage:</strong> 0 to 30% of the day's steps, <strong>30% by default</strong>.</li>
-    <li><strong>Maximum steps:</strong> 0 to 5,000 steps, with shortcuts 300, 1,000 and 3,000.</li>
-    <li><strong>Daily budget:</strong> what has already been spent offline today is deducted; two closures share the same envelope.</li>
-    <li><strong>Duration:</strong> it follows the steps, about 1 second per 60 steps, up to twice as long if the reserve is nearly empty. The simulation may stop earlier on an event.</li>
-    <li><strong>0</strong> disables offline progression; <strong>RESET TO 30%</strong> returns to the recommended values.</li>
-    <li>These settings can only reduce offline progression.</li>
-  </ul>
-</section>
 
-<section id="mises-a-jour">
-  <h2>17. Updates</h2>
-  <p>The app updates directly from <strong>GitHub releases</strong>, without the Play Store.</p>
-  <ul>
-    <li><strong>Automatic check:</strong> enabled by default. It queries GitHub at most once every 24 h, at app launch.</li>
-    <li><strong>Manual check:</strong> <code>Settings → Updates → Check now</code>.</li>
-    <li>When a newer version exists, a dialog shows the available version and offers <strong>Install update</strong>.</li>
-    <li>The signed APK is downloaded from GitHub into the app cache, then <strong>verified by SHA-256</strong> when the fingerprint is published in the release notes.</li>
-    <li>Android always asks for your <strong>confirmation</strong> before installing the APK. The first time, allow “Install unknown apps” for The March of Souls.</li>
-    <li>An update installed with the same signature <strong>keeps progress, settings and the Garmin key</strong>.</li>
-    <li>After installation, the app offers to <strong>open the GitHub release page</strong> to read the changes. You can also choose “Later”.</li>
-  </ul>
-  <div class="warn"><strong>No silent updates.</strong> Nothing installs without your consent: the download only starts after the Install button, and Android shows its own confirmation screen.</div>
-  <div class="warn"><strong>Play Protect.</strong> Android may show a warning or block an app unknown to Google. If in-app installation is refused, open the GitHub release page and install the APK manually, or allow installation for this app in Android settings.</div>
-</section>
-
-<section id="garmin">
-  <h2>18. Garmin sync</h2>
-  <figure class="shot">
-    <img src="images/garmin.jpg" alt="Settings, Step source section with Garmin selected and the Connect Garmin button">
-    <figcaption>Settings → Step source with Garmin selected: connect a key to synchronise. The sync log and diagnostic sit just below.</figcaption>
-  </figure>
-  <h3>Token and key</h3>
-  <ul>
-    <li>The personal key is exchanged for a <strong>24 h OAuth2 token</strong>.</li>
-    <li>There is no refresh token: the app requests a new token with the key.</li>
-    <li>The key and token are encrypted in Android Keystore.</li>
-    <li>An expired or revoked key causes a 401 error: replace it in Garmin account.</li>
-  </ul>
-  <h3>Common errors</h3>
-  <table>
-    <tr><th>Code</th><th>Meaning</th><th>Action</th></tr>
-    <tr><td>401</td><td>Invalid, expired or revoked key</td><td>Create a new key and paste it.</td></tr>
-    <tr><td>403</td><td>Access denied</td><td>Check the Garmin key permissions.</td></tr>
-    <tr><td>429</td><td>Too many requests</td><td>Wait for the indicated delay, then retry.</td></tr>
-    <tr><td>5xx</td><td>Garmin unavailable</td><td>Try again later.</td></tr>
-  </table>
-  <div class="warn"><strong>The watch must have synced.</strong> If Garmin Connect has not received your steps, the API returns the old total. Open Garmin Connect, wait for the watch, then sync again.</div>
-</section>
-
-<section id="absence">
-  <h2>19. Absence summary</h2>
-  <figure class="shot">
-    <img src="images/absence_report.jpg" alt="Welcome back screen showing absence, steps used, metres, fights, gold, floors, guardians, levels, chests and remaining reserve">
-    <figcaption>The “Welcome back” screen summarises what happened while you were away.</figcaption>
-  </figure>
-  <p>When you close the app with a step reserve, that reserve keeps draining during your absence. On your return, the game shows a <strong>“WELCOME BACK”</strong> screen summarising the walk, fights and gains.</p>
-  <h3>When the calculation starts</h3>
-  <ul>
-    <li>The absence must last <strong>at least 2 minutes</strong>.</li>
-    <li>The simulation only spends the <strong>reserve present at closure</strong>: steps synced on launch are never swallowed by the absence.</li>
-    <li>The hero must not be at camp or on a special encounter.</li>
-    <li>Onboarding must be finished.</li>
-  </ul>
-  <p>The summary appears from 2 minutes of absence, <strong>even if the reserve was empty</strong>: it then states that nothing advanced. Step sync is downloaded in parallel but <strong>only applied when the summary is closed</strong>: the step counter and reserve only move after “RESUME THE WALK”, and the message “Garmin synced · +N steps” or “Health Connect synced · +N steps” arrives at that moment.</p>
-  <p>The summary also lists <strong>loot</strong>: items recovered during the absence, consumables, rations and shards.</p>
-  <h3>Reserve consumption</h3>
-  <p>The simulation uses the <strong>normal active rate</strong> (30 or 60 steps per second depending on reserve size), with a budget adjustable in <strong>Advanced settings</strong> and three safeguards:</p>
-  <div class="kpi">
-    <div><b>30%</b><span>of the day's steps by default (0–30%, or 0–5,000 steps)</span></div>
-    <div><b>4 min</b><span>maximum simulated time</span></div>
-    <div><b>100%</b><span>of the active rate</span></div>
-    <div><b>7 days</b><span>maximum counted absence</span></div>
-  </div>
-  <p>The first limit reached stops the simulation. The budget is <strong>daily</strong>: two absences on the same day share the same envelope. It also stops on an <strong>event</strong>: special encounter, new chest, camp visit or the <strong>guardian gate at 90 m</strong>. The guardian is never engaged automatically: the Engage / Farm / Camp choice waits for you on return. <strong>The remaining reserve is not destroyed</strong>: it waits for you and will be spent normally on your return.</p>
-  <div class="note"><strong>Floors and guardians:</strong> when the simulation stops at the gate, the summary shows <strong>GATE</strong> instead of “Floors / Guardians”. Those two counters can only be above zero if a guardian fight was <strong>already engaged</strong> when the app was closed; in that case the simulation finishes that fight, then stops at the next gate.</div>
-  <h3>Summary contents</h3>
-  <ul>
-    <li>duration of the absence;</li>
-    <li>steps used and metres travelled;</li>
-    <li>fights, floors cleared and guardians defeated;</li>
-    <li>gold gained, levels gained and chests opened;</li>
-    <li>remaining step reserve.</li>
-  </ul>
-  <p>Two buttons: <strong>RESUME THE WALK</strong> closes the summary, <strong>VIEW JOURNAL</strong> opens the event journal directly.</p>
-  <h3>Special encounter</h3>
-  <p>If the simulation hits a <strong>special encounter</strong>, it stops immediately. The summary says so (“An encounter awaits on the path”), then the encounter appears normally. The game never chooses for you.</p>
-  <h3>Defeat against a guardian</h3>
-  <p>If the hero is pushed back during the simulation, the summary says so and you find the corresponding farm zone. No fight is resolved automatically without your knowledge.</p>
-  <h3>Merged with step sync</h3>
-  <p>If a step sync (Garmin or Health Connect) and an absence happen at the same time, both reports are <strong>merged</strong> into a single screen: imported steps and reserve consumption appear together, with no double counting. The title then becomes “Absence and step catch-up”.</p>
-  <h3>Persistent report</h3>
-  <p>The summary stays available until you tap <strong>RESUME THE WALK</strong>. Leaving the app or changing screen does not mark it as read.</p>
-  <div class="warn"><strong>Changed clock.</strong> To prevent abuse, absence is bounded between 0 and 7 days. A time change or an advanced clock cannot trigger an excessive gain.</div>
-  <div class="note"><strong>Fervour.</strong> It decays with real time, not simulated time. The summary does not replace an active session to maintain fervour.</div>
-</section>
-
-<section id="faq">
-  <h2>20. Frequently asked questions</h2>
-  <details>
-    <summary>Why did the game advance while I was away?</summary>
-    <p>That is the absence summary: the step reserve drains while the app is closed, within the absence budget (30% of the day's steps by default, adjustable in Advanced settings) and 4 simulated minutes. The remaining reserve is kept. The simulation stops at the <strong>guardian gate at 90 m</strong>; the guardian is never engaged automatically. See <a href="#absence">Absence summary</a>.</p>
-  </details>
-  <details>
-    <summary>The hero is stuck and no longer advances.</summary>
-    <p>The step reserve is probably at zero. The hero sets off again at the next sync containing new steps. Check today's step count and the last sync.</p>
-  </details>
-  <details>
-    <summary>I am in front of the guardian door but there is no monster.</summary>
-    <p>The gate appears from 90 m. The guardian only appears after <strong>ENGAGE</strong>; the fight then takes place at 100 m. If a few metres are missing, that is 10 steps per metre. The "WAITING FOR STEPS" label shows when the reserve is empty.</p>
-  </details>
-  <details>
-    <summary>The chest is blocking me.</summary>
-    <p>A chest never blocks the walk. “Keep walking” closes its sheet. If you started “Commit my steps”, reopen the chest and choose “Stop forcing”: lock progress is kept.</p>
-  </details>
-  <details>
-    <summary>Sync always returns the same number of steps.</summary>
-    <p>Garmin has not yet received the watch's new steps (or the app feeding Health Connect has not written). Open Garmin Connect / the health app, let the watch sync, then tap Sync.</p>
-  </details>
-  <details>
-    <summary>I cannot see my rations.</summary>
-    <p>They are in the RESOURCES card of the Stats tab, in the header (meat icon) and in camp, on the healing actions.</p>
-  </details>
-  <details>
-    <summary>My notifications do not work.</summary>
-    <p>Check Settings → Notifications, then the Android permission. On Android 13+, the permission is requested on first launch. You can open it from the system settings.</p>
-  </details>
-  <details>
-    <summary>What happens when the inventory is full?</summary>
-    <p>The new item is compared with the worst unlocked item in the bag. If the new one is better, the old one goes to the camp stash and the new one stays in the bag; otherwise the new one goes to the stash. Locked items are protected. Unidentified items use a temporary rarity + level score.</p>
-  </details>
-  <details>
-    <summary>How do I back up or change phone?</summary>
-    <p>Settings → Save → Export. The JSON file contains progress, never the Garmin key. On the new phone, install the app, choose your step source, then Import the save and confirm the preview.</p>
-    <p>Progress is also saved automatically about every 30 seconds, on every floor or level change, and just before an app update.</p>
-  </details>
-  <details>
-    <summary>Can I disable sounds or change the volume?</summary>
-    <p>Yes: Settings → Sound. The setting concerns game effects, not Android notifications.</p>
-  </details>
-</section>
-
-<section id="donnees">
-  <h2>21. Data and privacy</h2>
-  <ul>
-    <li>Progress, preferences and the save stay on the device.</li>
-    <li>The Garmin key and token are encrypted in Android Keystore; they only go to Garmin.</li>
-    <li>With <strong>Health Connect</strong>, steps are read locally (permission <code>READ_STEPS</code>), never sent to the publisher.</li>
-    <li>The app only contacts Garmin (Garmin source) and GitHub (updates, GitHub version). No publisher server, no ads, no trackers.</li>
-    <li>“Revoke key” deletes the key and token; “Clear progress” resets the game.</li>
-    <li>Full policy: <a href="https://brunothesatellite.github.io/idle-step-rpg/privacy/">brunothesatellite.github.io/idle-step-rpg/privacy</a>.</li>
-  </ul>
-</section>
-
-<section id="credits">
-  <h2>22. Licences and credits</h2>
-  <ul>
-    <li><strong>Code and texts:</strong> MIT — brunothesatellite.</li>
-    <li><strong>Pixel art:</strong> Dungeon Crawl Stone Soup contributors, CC0 1.0.</li>
-    <li><strong>8-bit sounds:</strong> generated for this project, CC0 1.0.</li>
-    <li><strong>Fonts:</strong> Pixelify Sans and Press Start 2P, SIL Open Font License 1.1.</li>
-    <li>Details: <code>LICENSES.md</code>, <code>assets/CREDITS.md</code>, <code>assets/audio/LICENSE.txt</code>.</li>
-  </ul>
-  <p>Thank you for walking this far. Safe travels through the crypts.</p>
+  <div class="note"><strong>Privacy:</strong> data stays local. Full policy: <a href="../../privacy/">privacy policy</a>.</div>
+  <p><strong>Licences and credits:</strong> code and texts MIT; pixel art CC0; sounds generated for the project; fonts under SIL Open Font License. Details in <code>LICENSES.md</code> and <code>assets/CREDITS.md</code>.</p>
 </section>
 
 <footer>
-  The March of Souls · manual v0.25.3 · <a href="#top">Back to contents</a><br>
+  The March of Souls — player's manual v0.25.3 · <a href="#top">Back to contents</a><br>
   Garmin or Health Connect · no data sent to a publisher server.
 </footer>
-
 </div>
 </body>
 </html>
