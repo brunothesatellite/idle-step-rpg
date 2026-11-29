@@ -1039,6 +1039,8 @@
     <string name="codex_tier_mid">FLOOR MIDDLE</string>
     <string name="codex_tier_hard">FLOOR END</string>
     <string name="codex_unknown_region">UNKNOWN REGION</string>
+    <string name="codex_unknown_set">Unknown set</string>
+    <string name="codex_loading">OPENING THE CODEX…</string>
     <string name="codex_unknown_creature">Unknown creature</string>
     <string name="codex_biome_rule">BIOME RULE</string>
     <string name="codex_cadence">RATE</string>

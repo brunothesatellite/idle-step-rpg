@@ -1,5 +1,12 @@
 package com.brunothesatellite.idlesteprpg.ui
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -8,6 +15,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,23 +28,32 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -48,13 +65,13 @@ import androidx.compose.ui.window.DialogProperties
 import com.brunothesatellite.idlesteprpg.R
 import com.brunothesatellite.idlesteprpg.engine.BIOMES
 import com.brunothesatellite.idlesteprpg.engine.BIOME_POOLS
+import com.brunothesatellite.idlesteprpg.engine.BIOME_SETS
 import com.brunothesatellite.idlesteprpg.engine.BiomeRule
 import com.brunothesatellite.idlesteprpg.engine.BossTemplate
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
 import com.brunothesatellite.idlesteprpg.engine.GameState
 import com.brunothesatellite.idlesteprpg.engine.ITEM_SETS
 import com.brunothesatellite.idlesteprpg.engine.MobTemplate
-import com.brunothesatellite.idlesteprpg.engine.SPECIAL_BOSSES
 import com.brunothesatellite.idlesteprpg.engine.allBossTemplates
 import com.brunothesatellite.idlesteprpg.engine.allMobTemplates
 import com.brunothesatellite.idlesteprpg.engine.biomeKeyFor
@@ -69,7 +86,6 @@ import com.brunothesatellite.idlesteprpg.engine.setLabel
 import com.brunothesatellite.idlesteprpg.engine.isMobDiscovered
 import com.brunothesatellite.idlesteprpg.engine.mobKills
 import com.brunothesatellite.idlesteprpg.engine.mobLocation
-import com.brunothesatellite.idlesteprpg.engine.setSourceLabel
 import com.brunothesatellite.idlesteprpg.engine.slotLabel
 import com.brunothesatellite.idlesteprpg.engine.specialBossFloor
 import com.brunothesatellite.idlesteprpg.engine.statsOf
@@ -117,16 +133,83 @@ fun CodexOverlay(state: GameState, onClose: () -> Unit, onHunt: (MobTemplate) ->
             Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 12.dp, vertical = 6.dp)
         ) {
-            when (tab) {
-                "sets" -> SetsCodex(state)
-                "biomes" -> BiomesCodex(state)
-                else -> BestiaryCodex(state, onHunt)
+            var contentReady by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) {
+                // Laisse dessiner l'en-tête et l'indicateur avant de composer la liste.
+                withFrameNanos { }
+                contentReady = true
             }
-            Spacer(Modifier.height(24.dp))
+            if (!contentReady) {
+                CodexLoading()
+            } else {
+                when (tab) {
+                    "sets" -> SetsCodex(state)
+                    "biomes" -> BiomesCodex(state)
+                    else -> BestiaryCodex(state, onHunt)
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun CodexLoading() {
+    val transition = rememberInfiniteTransition(label = "codexLoading")
+    val spin by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(1600, easing = LinearEasing), RepeatMode.Restart),
+        label = "codexSpin"
+    )
+    val pulse by transition.animateFloat(
+        initialValue = 0.55f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(700, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "codexPulse"
+    )
+    Column(
+        Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Canvas(Modifier.size(46.dp)) {
+            val stroke = 1.6.dp.toPx()
+            drawCircle(
+                color = Gold.copy(alpha = 0.16f * pulse),
+                radius = size.minDimension / 2 - stroke,
+                style = Stroke(stroke)
+            )
+            drawArc(
+                brush = Brush.sweepGradient(
+                    listOf(GoldLight, Gold.copy(alpha = 0f))
+                ),
+                startAngle = spin,
+                sweepAngle = 110f,
+                useCenter = false,
+                topLeft = Offset(stroke / 2, stroke / 2),
+                size = Size(size.width - stroke, size.height - stroke),
+                style = Stroke(stroke, cap = StrokeCap.Round)
+            )
+            val r = size.minDimension * 0.15f * pulse
+            val c = center
+            val diamond = Path().apply {
+                moveTo(c.x, c.y - r)
+                lineTo(c.x + r, c.y)
+                lineTo(c.x, c.y + r)
+                lineTo(c.x - r, c.y)
+                close()
+            }
+            drawPath(diamond, GoldLight.copy(alpha = 0.9f))
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(
+            stringResource(R.string.codex_loading),
+            fontFamily = Press,
+            fontSize = 6.5.sp,
+            color = Muted,
+            letterSpacing = 1.sp
+        )
     }
 }
 
@@ -162,113 +245,127 @@ private fun CodexTab(
 private fun BestiaryCodex(state: GameState, onHunt: (MobTemplate) -> Unit = {}) {
     var selectedMob by remember { mutableStateOf<MobTemplate?>(null) }
     var selectedBoss by remember { mutableStateOf<BossTemplate?>(null) }
-    val mobs = allMobTemplates()
-    val bosses = allBossTemplates()
+    val mobs = remember { allMobTemplates() }
+    val bosses = remember { allBossTemplates() }
     val discoveredMobs = mobs.count { isMobDiscovered(state, it.id) }
     val discoveredBosses = bosses.count { (state.bossKills[it.id] ?: 0) > 0 }
-    PixelCard(Modifier.fillMaxWidth(), borderColor = Gold.copy(alpha = 0.3f)) {
-        SectionLabel(stringResource(R.string.codex_bestiary))
-        Text(
-            stringResource(
-                R.string.codex_count,
-                discoveredMobs,
-                mobs.size,
-                discoveredBosses,
-                bosses.size
-            ),
-            fontSize = 8.sp,
-            fontWeight = FontWeight.Bold,
-            color = GoldLight
-        )
-        Text(
-            stringResource(R.string.codex_intro1) + " " + stringResource(R.string.codex_intro2),
-            fontSize = 6.3.sp,
-            color = Muted,
-            lineHeight = 9.sp
-        )
+    val milestoneBosses = remember(bosses) {
+        bosses.filter { special ->
+            BIOME_POOLS.values.none { pool -> pool.bosses.any { it.name == special.name } }
+        }
     }
-    Spacer(Modifier.height(8.dp))
-    BIOME_POOLS.forEach { (key, pool) ->
-        val biome = BIOMES.firstOrNull { it.key == key } ?: return@forEach
-        val unlocked = state.floor >= biome.fromFloor
-        val biomeMobs = (pool.easy + pool.mid + pool.hard).distinctBy { it.name }
-        val biomeBosses = pool.bosses.distinctBy { it.name }
-        val foundMobs = biomeMobs.count { isMobDiscovered(state, it.id) }
-        val foundBosses = biomeBosses.count { (state.bossKills[it.id] ?: 0) > 0 }
-        PixelCard(
-            Modifier.fillMaxWidth(),
-            borderColor = if (unlocked) Line else Line2,
-            background = if (unlocked) Panel2 else Panel
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    SectionLabel(biomeLabelRes(biome.key))
-                    Text(
-                        stringResource(
-                            R.string.codex_count,
-                            foundMobs,
-                            biomeMobs.size,
-                            foundBosses,
-                            biomeBosses.size
-                        ),
-                        fontSize = 6.5.sp,
-                        color = Muted
-                    )
-                }
-                if (!unlocked) {
-                    Text(
-                        stringResource(R.string.codex_undiscovered),
-                        fontFamily = Press,
-                        fontSize = 5.sp,
-                        color = Muted2,
-                        letterSpacing = 0.4.sp
-                    )
-                } else if (biomeKeyFor(state.floor) == key) {
-                    Text(stringResource(R.string.codex_current), fontFamily = Press, fontSize = 5.5.sp, color = GoldLight)
-                }
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+    ) {
+        item {
+            PixelCard(Modifier.fillMaxWidth(), borderColor = Gold.copy(alpha = 0.3f)) {
+                SectionLabel(stringResource(R.string.codex_bestiary))
+                Text(
+                    stringResource(
+                        R.string.codex_count,
+                        discoveredMobs,
+                        mobs.size,
+                        discoveredBosses,
+                        bosses.size
+                    ),
+                    fontSize = 8.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = GoldLight
+                )
+                Text(
+                    stringResource(R.string.codex_intro1) + " " + stringResource(R.string.codex_intro2),
+                    fontSize = 6.3.sp,
+                    color = Muted,
+                    lineHeight = 9.sp
+                )
             }
-            Spacer(Modifier.height(6.dp))
-            biomeMobs.chunked(2).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    row.forEach { mob ->
-                        MobEntry(state, mob, Modifier.weight(1f)) { selectedMob = mob }
+            Spacer(Modifier.height(8.dp))
+        }
+        items(BIOME_POOLS.entries.toList(), key = { it.key }) { (key, pool) ->
+            val biome = BIOMES.firstOrNull { it.key == key } ?: return@items
+            val unlocked = state.floor >= biome.fromFloor
+            val biomeMobs = (pool.easy + pool.mid + pool.hard).distinctBy { it.name }
+            val biomeBosses = pool.bosses.distinctBy { it.name }
+            val foundMobs = biomeMobs.count { isMobDiscovered(state, it.id) }
+            val foundBosses = biomeBosses.count { (state.bossKills[it.id] ?: 0) > 0 }
+            PixelCard(
+                Modifier.fillMaxWidth(),
+                borderColor = if (unlocked) Line else Line2,
+                background = if (unlocked) Panel2 else Panel
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        SectionLabel(
+                            if (unlocked) biomeLabelRes(biome.key)
+                            else stringResource(R.string.codex_unknown_region)
+                        )
+                        Text(
+                            stringResource(
+                                R.string.codex_count,
+                                foundMobs,
+                                biomeMobs.size,
+                                foundBosses,
+                                biomeBosses.size
+                            ),
+                            fontSize = 6.5.sp,
+                            color = Muted
+                        )
                     }
-                    repeat(2 - row.size) { Spacer(Modifier.weight(1f)) }
+                    if (!unlocked) {
+                        Text(
+                            stringResource(R.string.codex_undiscovered),
+                            fontFamily = Press,
+                            fontSize = 5.sp,
+                            color = Muted2,
+                            letterSpacing = 0.4.sp
+                        )
+                    } else if (biomeKeyFor(state.floor) == key) {
+                        Text(stringResource(R.string.codex_current), fontFamily = Press, fontSize = 5.5.sp, color = GoldLight)
+                    }
                 }
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(6.dp))
+                biomeMobs.chunked(2).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        row.forEach { mob ->
+                            MobEntry(state, mob, Modifier.weight(1f)) { selectedMob = mob }
+                        }
+                        repeat(2 - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                }
+                if (biomeBosses.isNotEmpty()) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(stringResource(R.string.codex_guardians), fontSize = 5.5.sp, color = Blood, letterSpacing = 0.8.sp)
+                    biomeBosses.forEach { boss ->
+                        BossEntry(state, boss, biome.fromFloor) { selectedBoss = boss }
+                    }
+                }
             }
-            if (biomeBosses.isNotEmpty()) {
-                Spacer(Modifier.height(2.dp))
-                Text(stringResource(R.string.codex_guardians), fontSize = 5.5.sp, color = Blood, letterSpacing = 0.8.sp)
-                biomeBosses.forEach { boss ->
-                    BossEntry(state, boss, biome.fromFloor) { selectedBoss = boss }
+            Spacer(Modifier.height(7.dp))
+        }
+        if (milestoneBosses.isNotEmpty()) {
+            item {
+                PixelCard(
+                    Modifier.fillMaxWidth(),
+                    borderColor = Blood.copy(alpha = 0.35f),
+                    background = Color(0xFF20121B)
+                ) {
+                    SectionLabel(stringResource(R.string.codex_milestone_guardians))
+                    Text(
+                        stringResource(R.string.codex_milestone_note),
+                        fontSize = 6.2.sp,
+                        color = Muted,
+                        lineHeight = 9.sp
+                    )
+                    Spacer(Modifier.height(5.dp))
+                    milestoneBosses.forEach { boss ->
+                        BossEntry(state, boss, specialBossFloor(boss.name) ?: 1) { selectedBoss = boss }
+                    }
                 }
+                Spacer(Modifier.height(24.dp))
             }
         }
-        Spacer(Modifier.height(7.dp))
-    }
-    val milestoneBosses = SPECIAL_BOSSES.filter { special ->
-        BIOME_POOLS.values.none { pool -> pool.bosses.any { it.name == special.name } }
-    }
-    if (milestoneBosses.isNotEmpty()) {
-        PixelCard(
-            Modifier.fillMaxWidth(),
-            borderColor = Blood.copy(alpha = 0.35f),
-            background = Color(0xFF20121B)
-        ) {
-            SectionLabel(stringResource(R.string.codex_milestone_guardians))
-            Text(
-                stringResource(R.string.codex_milestone_note),
-                fontSize = 6.2.sp,
-                color = Muted,
-                lineHeight = 9.sp
-            )
-            Spacer(Modifier.height(5.dp))
-            milestoneBosses.forEach { boss ->
-                BossEntry(state, boss, specialBossFloor(boss.name) ?: 1) { selectedBoss = boss }
-            }
-        }
-        Spacer(Modifier.height(7.dp))
     }
     selectedMob?.let { mob ->
         MobDetailDialog(state, mob, onHunt) { selectedMob = null }
@@ -481,7 +578,8 @@ private fun MobDetailDialog(
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    localizedBiomeName(preview.biomeName),
+                    if (biomeUnlocked) localizedBiomeName(preview.biomeName)
+                    else stringResource(R.string.codex_unknown_region),
                     fontFamily = Press,
                     fontSize = 7.sp,
                     color = Gold,
@@ -682,6 +780,7 @@ private fun HuntConfirmDialog(
 
 private data class BossPreview(
     val biomeName: String,
+    val biomeUnlocked: Boolean,
     val rule: BiomeRule,
     val floor: Int,
     val level: Int,
@@ -713,6 +812,7 @@ private fun buildBossPreview(state: GameState, boss: BossTemplate): BossPreview 
     val reward = min(10.0, sqrt(depth))
     return BossPreview(
         biomeName = biome?.name ?: "RÉGION INCONNUE",
+        biomeUnlocked = biome == null || state.floor >= biome.fromFloor,
         rule = rule,
         floor = floor,
         level = level,
@@ -796,7 +896,8 @@ private fun BossDetailDialog(state: GameState, boss: BossTemplate, onDismiss: ()
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    localizedBiomeName(preview.biomeName),
+                    if (preview.biomeUnlocked) localizedBiomeName(preview.biomeName)
+                    else stringResource(R.string.codex_unknown_region),
                     fontFamily = Press,
                     fontSize = 7.sp,
                     color = Blood,
@@ -981,144 +1082,179 @@ private fun BossEntry(
 private fun SetsCodex(state: GameState) {
     val completed = ITEM_SETS.count { discoveredSetSlots(state, it).size >= 6 }
     val started = ITEM_SETS.count { discoveredSetSlots(state, it).isNotEmpty() }
-    PixelCard(Modifier.fillMaxWidth(), borderColor = Gold.copy(alpha = 0.3f)) {
-        SectionLabel(stringResource(R.string.codex_sets))
-        Text(
-            stringResource(R.string.codex_sets_count, completed, ITEM_SETS.size, started),
-            fontSize = 8.sp,
-            fontWeight = FontWeight.Bold,
-            color = GoldLight
-        )
-        Text(
-            stringResource(R.string.codex_set_note1) + " " +
-                stringResource(R.string.codex_set_note2),
-            fontSize = 6.3.sp,
-            color = Muted,
-            lineHeight = 9.sp
-        )
-    }
-    Spacer(Modifier.height(8.dp))
-    ITEM_SETS.forEach { set ->
-        val collected = discoveredSetSlots(state, set)
-        val equipped = equippedSetSlots(state, set)
-        val collectedCount = collected.size
-        val equippedCount = equipped.size
-        val next = when {
-            equippedCount < 2 -> 2
-            equippedCount < 4 -> 4
-            else -> 6
-        }
-        PixelCard(
-            Modifier.fillMaxWidth(),
-            borderColor = when {
-                equippedCount >= 2 -> Gold.copy(alpha = 0.45f)
-                collectedCount >= 2 -> Gold.copy(alpha = 0.22f)
-                else -> Line
-            }
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    SectionLabel(setLabelRes(set))
-                    Text(
-                        stringResource(R.string.codex_set_line, collectedCount, equippedCount),
-                        fontSize = 7.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (collectedCount >= 2) GoldLight else Muted
-                    )
-                }
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+    ) {
+        item {
+            PixelCard(Modifier.fillMaxWidth(), borderColor = Gold.copy(alpha = 0.3f)) {
+                SectionLabel(stringResource(R.string.codex_sets))
                 Text(
-                    when {
-                        equippedCount >= 2 -> stringResource(R.string.codex_set_active)
-                        collectedCount >= 2 -> stringResource(R.string.codex_set_equip)
-                        else -> stringResource(R.string.codex_set_collect)
-                    },
-                    fontFamily = Press,
-                    fontSize = 5.sp,
-                    color = when {
-                        equippedCount >= 2 -> Green
-                        collectedCount >= 2 -> Gold
-                        else -> Muted2
-                    }
+                    stringResource(R.string.codex_sets_count, completed, ITEM_SETS.size, started),
+                    fontSize = 8.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = GoldLight
+                )
+                Text(
+                    stringResource(R.string.codex_set_note1) + " " +
+                        stringResource(R.string.codex_set_note2),
+                    fontSize = 6.3.sp,
+                    color = Muted,
+                    lineHeight = 9.sp
                 )
             }
-            Spacer(Modifier.height(5.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                listOf("weapon", "head", "body", "hands", "feet", "talisman").forEach { slot ->
-                    val has = slot in collected
-                    val on = slot in equipped
-                    Box(
-                        Modifier
-                            .weight(1f)
-                            .heightIn(min = 28.dp)
-                            .clip(RoundedCornerShape(3.dp))
-                            .background(
-                                when {
-                                    on -> Gold.copy(alpha = 0.28f)
-                                    has -> Gold.copy(alpha = 0.10f)
-                                    else -> Panel3
-                                }
-                            )
-                            .border(
-                                1.dp,
-                                when {
-                                    on -> Gold
-                                    has -> Gold.copy(alpha = 0.45f)
-                                    else -> Line
-                                },
-                                RoundedCornerShape(3.dp)
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
+            Spacer(Modifier.height(8.dp))
+        }
+        items(ITEM_SETS, key = { it }) { set ->
+            val collected = discoveredSetSlots(state, set)
+            val equipped = equippedSetSlots(state, set)
+            val collectedCount = collected.size
+            val equippedCount = equipped.size
+            val next = when {
+                equippedCount < 2 -> 2
+                equippedCount < 4 -> 4
+                else -> 6
+            }
+            val revealed = isSetRevealed(state, set)
+            PixelCard(
+                Modifier.fillMaxWidth(),
+                borderColor = when {
+                    equippedCount >= 2 -> Gold.copy(alpha = 0.45f)
+                    collectedCount >= 2 -> Gold.copy(alpha = 0.22f)
+                    else -> Line
+                }
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        SectionLabel(
+                            if (revealed) setLabelRes(set)
+                            else stringResource(R.string.codex_unknown_set)
+                        )
                         Text(
-                            slotLabelRes(slot).take(4).uppercase(),
-                            fontSize = 4.5.sp,
-                            color = when {
-                                on -> GoldLight
-                                has -> Gold
-                                else -> Muted2
-                            },
-                            maxLines = 1
+                            stringResource(R.string.codex_set_line, collectedCount, equippedCount),
+                            fontSize = 7.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (collectedCount >= 2) GoldLight else Muted
                         )
                     }
+                    Text(
+                        when {
+                            equippedCount >= 2 -> stringResource(R.string.codex_set_active)
+                            collectedCount >= 2 -> stringResource(R.string.codex_set_equip)
+                            else -> stringResource(R.string.codex_set_collect)
+                        },
+                        fontFamily = Press,
+                        fontSize = 5.sp,
+                        color = when {
+                            equippedCount >= 2 -> Green
+                            collectedCount >= 2 -> Gold
+                            else -> Muted2
+                        }
+                    )
+                }
+                Spacer(Modifier.height(5.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    listOf("weapon", "head", "body", "hands", "feet", "talisman").forEach { slot ->
+                        val has = slot in collected
+                        val on = slot in equipped
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .heightIn(min = 28.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(
+                                    when {
+                                        on -> Gold.copy(alpha = 0.28f)
+                                        has -> Gold.copy(alpha = 0.10f)
+                                        else -> Panel3
+                                    }
+                                )
+                                .border(
+                                    1.dp,
+                                    when {
+                                        on -> Gold
+                                        has -> Gold.copy(alpha = 0.45f)
+                                        else -> Line
+                                    },
+                                    RoundedCornerShape(3.dp)
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                slotLabelRes(slot).take(4).uppercase(),
+                                fontSize = 4.5.sp,
+                                color = when {
+                                    on -> GoldLight
+                                    has -> Gold
+                                    else -> Muted2
+                                },
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+                if (collectedCount >= 1) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        if (equippedCount >= 2) localizedSetBonus(setBonusDescription(set, equippedCount))
+                        else stringResource(
+                            R.string.overlay_set_two,
+                            localizedSetBonus(setBonusDescription(set, 2))
+                        ),
+                        fontSize = 6.2.sp,
+                        color = if (equippedCount >= 2) Green else Muted
+                    )
+                }
+                if (equippedCount in 2..5) {
+                    Text(
+                        stringResource(
+                            R.string.codex_set_next,
+                            next,
+                            localizedSetBonus(setBonusDescription(set, next))
+                        ),
+                        fontSize = 5.6.sp,
+                        color = Muted,
+                        lineHeight = 8.sp
+                    )
+                } else if (equippedCount >= 6) {
+                    Text(stringResource(R.string.codex_set_max), fontSize = 5.6.sp, color = Green)
+                }
+                val sourceParts = mutableListOf<String>()
+                if (revealed) {
+                    for (key in setBiomeKeys(set)) {
+                        val biome = BIOMES.firstOrNull { it.key == key } ?: continue
+                        if (state.floor < biome.fromFloor) continue
+                        val nextBiome = BIOMES.firstOrNull { it.fromFloor > biome.fromFloor }
+                        val range = if (nextBiome == null) "${biome.fromFloor}+"
+                        else "${biome.fromFloor}-${nextBiome.fromFloor - 1}"
+                        sourceParts += biomeLabelRes(key) + " ($range)"
+                    }
+                }
+                if (sourceParts.isNotEmpty()) {
+                    Text(
+                        stringResource(R.string.codex_set_source, sourceParts.joinToString(" · ")),
+                        fontSize = 5.6.sp,
+                        color = Muted2,
+                        lineHeight = 8.sp
+                    )
                 }
             }
-            if (collectedCount >= 1) {
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    if (equippedCount >= 2) localizedSetBonus(setBonusDescription(set, equippedCount))
-                    else stringResource(
-                        R.string.overlay_set_two,
-                        localizedSetBonus(setBonusDescription(set, 2))
-                    ),
-                    fontSize = 6.2.sp,
-                    color = if (equippedCount >= 2) Green else Muted
-                )
-            }
-            if (equippedCount in 2..5) {
-                Text(
-                    stringResource(
-                        R.string.codex_set_next,
-                        next,
-                        localizedSetBonus(setBonusDescription(set, next))
-                    ),
-                    fontSize = 5.6.sp,
-                    color = Muted,
-                    lineHeight = 8.sp
-                )
-            } else if (equippedCount >= 6) {
-                Text(stringResource(R.string.codex_set_max), fontSize = 5.6.sp, color = Green)
-            }
-            val source = setSourceLabel(set)
-            if (source.isNotBlank()) {
-                Text(
-                    stringResource(R.string.codex_set_source, localizedBiomeText(setSourceLabel(set))),
-                    fontSize = 5.6.sp,
-                    color = Muted2,
-                    lineHeight = 8.sp
-                )
-            }
+            Spacer(Modifier.height(6.dp))
         }
-        Spacer(Modifier.height(6.dp))
+        item { Spacer(Modifier.height(18.dp)) }
+    }
+}
+
+private fun setBiomeKeys(setName: String): List<String> =
+    BIOME_SETS.filterValues { setName in it }.keys.toList()
+
+/** Un ensemble est révélé dès qu'un de ses biomes d'origine a été atteint. */
+private fun isSetRevealed(state: GameState, setName: String): Boolean {
+    val keys = setBiomeKeys(setName)
+    if (keys.isEmpty()) return true
+    return keys.any { key ->
+        val biome = BIOMES.firstOrNull { it.key == key }
+        biome == null || state.floor >= biome.fromFloor
     }
 }
 
@@ -1147,71 +1283,82 @@ private fun BiomeBanner(key: String, modifier: Modifier = Modifier) {
 @Composable
 private fun BiomesCodex(state: GameState) {
     val visited = BIOMES.count { state.floor >= it.fromFloor }
-    PixelCard(Modifier.fillMaxWidth(), borderColor = Green.copy(alpha = 0.3f)) {
-        SectionLabel(stringResource(R.string.codex_biomes))
-        Text(
-            stringResource(R.string.codex_biomes_count, visited, BIOMES.size),
-            fontSize = 8.sp,
-            fontWeight = FontWeight.Bold,
-            color = GoldLight
-        )
-        Text(
-            stringResource(R.string.codex_biomes_note),
-            fontSize = 6.3.sp,
-            color = Muted
-        )
-    }
-    Spacer(Modifier.height(8.dp))
-    BIOMES.forEach { biome ->
-        val known = state.floor >= biome.fromFloor
-        val pool = BIOME_POOLS[biome.key]
-        val mobs = pool?.let { (it.easy + it.mid + it.hard).distinctBy { mob -> mob.name } } ?: emptyList()
-        val bosses = pool?.bosses?.distinctBy { it.name } ?: emptyList()
-        val items = lootTemplatesFor(biome.fromFloor).distinctBy { it.name }
-        val foundMobs = mobs.count { isMobDiscovered(state, it.id) }
-        val foundBosses = bosses.count { (state.bossKills[it.id] ?: 0) > 0 }
-        val foundItems = items.count { it.name in discoveredItemNames(state) }
-        val rule = biomeRuleFor(biome.fromFloor)
-        PixelCard(
-            Modifier.fillMaxWidth(),
-            borderColor = if (known) Green.copy(alpha = 0.3f) else Line,
-            background = if (known) Panel2 else Panel
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    SectionLabel(biomeLabelRes(biome.key))
-                    Text(
-                        if (known) biomeRuleLabelRes(rule.id) else stringResource(R.string.codex_biome_locked, biome.fromFloor),
-                        fontSize = 7.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (known) Green else Muted2
-                    )
-                }
-                if (biomeKeyFor(state.floor) == biome.key) {
-                    Text(stringResource(R.string.codex_current), fontFamily = Press, fontSize = 5.5.sp, color = GoldLight)
-                }
-            }
-            if (known) {
-                Spacer(Modifier.height(5.dp))
-                BiomeBanner(biome.key)
-                Spacer(Modifier.height(5.dp))
-                Text(biomeRuleDescRes(rule.id), fontSize = 6.2.sp, color = Muted, lineHeight = 9.sp)
-                Spacer(Modifier.height(4.dp))
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+    ) {
+        item {
+            PixelCard(Modifier.fillMaxWidth(), borderColor = Green.copy(alpha = 0.3f)) {
+                SectionLabel(stringResource(R.string.codex_biomes))
                 Text(
-                    stringResource(
-                        R.string.codex_biome_counts,
-                        foundMobs,
-                        mobs.size,
-                        foundBosses,
-                        bosses.size,
-                        foundItems,
-                        items.size
-                    ),
-                    fontSize = 6.sp,
-                    color = Parchment
+                    stringResource(R.string.codex_biomes_count, visited, BIOMES.size),
+                    fontSize = 8.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = GoldLight
+                )
+                Text(
+                    stringResource(R.string.codex_biomes_note),
+                    fontSize = 6.3.sp,
+                    color = Muted
                 )
             }
+            Spacer(Modifier.height(8.dp))
         }
-        Spacer(Modifier.height(6.dp))
+        items(BIOMES, key = { it.key }) { biome ->
+            val known = state.floor >= biome.fromFloor
+            val pool = BIOME_POOLS[biome.key]
+            val mobs = pool?.let { (it.easy + it.mid + it.hard).distinctBy { mob -> mob.name } } ?: emptyList()
+            val bosses = pool?.bosses?.distinctBy { it.name } ?: emptyList()
+            val items = lootTemplatesFor(biome.fromFloor).distinctBy { it.name }
+            val foundMobs = mobs.count { isMobDiscovered(state, it.id) }
+            val foundBosses = bosses.count { (state.bossKills[it.id] ?: 0) > 0 }
+            val foundItems = items.count { it.name in discoveredItemNames(state) }
+            val rule = biomeRuleFor(biome.fromFloor)
+            PixelCard(
+                Modifier.fillMaxWidth(),
+                borderColor = if (known) Green.copy(alpha = 0.3f) else Line,
+                background = if (known) Panel2 else Panel
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        SectionLabel(
+                            if (known) biomeLabelRes(biome.key)
+                            else stringResource(R.string.codex_unknown_region)
+                        )
+                        Text(
+                            if (known) biomeRuleLabelRes(rule.id) else stringResource(R.string.codex_biome_locked, biome.fromFloor),
+                            fontSize = 7.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (known) Green else Muted2
+                        )
+                    }
+                    if (biomeKeyFor(state.floor) == biome.key) {
+                        Text(stringResource(R.string.codex_current), fontFamily = Press, fontSize = 5.5.sp, color = GoldLight)
+                    }
+                }
+                if (known) {
+                    Spacer(Modifier.height(5.dp))
+                    BiomeBanner(biome.key)
+                    Spacer(Modifier.height(5.dp))
+                    Text(biomeRuleDescRes(rule.id), fontSize = 6.2.sp, color = Muted, lineHeight = 9.sp)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        stringResource(
+                            R.string.codex_biome_counts,
+                            foundMobs,
+                            mobs.size,
+                            foundBosses,
+                            bosses.size,
+                            foundItems,
+                            items.size
+                        ),
+                        fontSize = 6.sp,
+                        color = Parchment
+                    )
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+        item { Spacer(Modifier.height(18.dp)) }
     }
 }

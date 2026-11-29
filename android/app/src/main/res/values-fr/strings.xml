@@ -1038,6 +1038,8 @@
     <string name="codex_tier_mid">MILIEU DE PALIER</string>
     <string name="codex_tier_hard">FIN DE PALIER</string>
     <string name="codex_unknown_region">RÉGION INCONNUE</string>
+    <string name="codex_unknown_set">Ensemble inconnu</string>
+    <string name="codex_loading">OUVERTURE DU CODEX…</string>
     <string name="codex_unknown_creature">Créature inconnue</string>
     <string name="codex_biome_rule">RÈGLE DE BIOME</string>
     <string name="codex_cadence">CADENCE</string>
