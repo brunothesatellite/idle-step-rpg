@@ -116,6 +116,7 @@ fun biomeRuleDescRes(id: String): String = when (id) {
     "woods" -> stringResource(R.string.dashboard_rule_woods_desc)
     "abyss" -> stringResource(R.string.dashboard_rule_abyss_desc)
     "trone_broken" -> stringResource(R.string.dashboard_rule_trone_broken_desc)
+    "extension" -> "La marche s'éloigne : PV et ATQ ennemis augmentent avec l'arc."
     else -> stringResource(R.string.dashboard_rule_throne_desc)
 }
 
