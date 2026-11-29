@@ -158,6 +158,7 @@ object GameEngine {
         // biomes non découverts reste actif à chaque chargement.
         if (state.version < 6) migrateMobRenames(state)
         if (state.version < 7) migrateMobIds(state)
+        if (state.version in 7..10) migrateGuardianVariants(state)
         cleanupUndiscoveredMobs(state)
         if (state.version < SAVE_VERSION) state.version = SAVE_VERSION
         // Collection permanente : recale les pièces déjà possédées (anciennes
@@ -225,7 +226,7 @@ object GameEngine {
     private fun migrateMobIds(state: GameState) {
         val mobs = allMobTemplates()
         val bosses = allBossTemplates()
-        val mobNames = mobs.associate { it.name to it.id }
+        val mobNames = LEGACY_MOB_IDS + mobs.associate { it.name to it.id }
         val bossNames = bosses.associate { it.name to it.id }
 
         fun convertCounts(
@@ -257,6 +258,52 @@ object GameEngine {
         state.bossKills = convertCounts(state.bossKills, bossNames)
         state.firstSeen = convertSeen(state.firstSeen, mobNames)
         state.bossFirstSeen = convertSeen(state.bossFirstSeen, bossNames)
+    }
+
+    /**
+     * v10 → v11 : les monstres qui partageaient leur créature avec un gardien
+     * reçoivent une variante distincte. On déplace leurs compteurs et leur
+     * première rencontre vers le nouvel identifiant.
+     */
+    private fun migrateGuardianVariants(state: GameState) {
+        if (GUARDIAN_VARIANT_IDS.isEmpty()) return
+        val bestiary = state.bestiary.toMutableMap()
+        val firstSeen = state.firstSeen.toMutableMap()
+        GUARDIAN_VARIANT_IDS.forEach { (oldId, newId) ->
+            val kills = bestiary.remove(oldId) ?: 0
+            if (kills > 0) {
+                bestiary[newId] = max(bestiary[newId] ?: 0, kills)
+            }
+            val seen = firstSeen.remove(oldId) ?: return@forEach
+            val current = firstSeen[newId]
+            if (current == null || seen.floor < current.floor) firstSeen[newId] = seen
+        }
+        state.bestiary = bestiary
+        state.firstSeen = firstSeen
+        migrateGuardianBossIds(state)
+    }
+
+    private fun migrateGuardianBossIds(state: GameState) {
+        if (GUARDIAN_BOSS_IDS.isEmpty()) return
+        val bestiary = state.bestiary.toMutableMap()
+        val bossKills = state.bossKills.toMutableMap()
+        val bossSeen = state.bossFirstSeen.toMutableMap()
+        GUARDIAN_BOSS_IDS.forEach { (oldId, newId) ->
+            val kills = bossKills.remove(oldId) ?: 0
+            if (kills > 0) bossKills[newId] = (bossKills[newId] ?: 0) + kills
+            // bestiary comptait à la fois les monstres et les gardiens de cet
+            // identifiant : on ne déplace que la part des gardiens.
+            val total = bestiary[oldId] ?: 0
+            val mobPart = (total - kills).coerceAtLeast(0)
+            if (mobPart > 0) bestiary[oldId] = mobPart else bestiary.remove(oldId)
+            if (kills > 0) bestiary[newId] = (bestiary[newId] ?: 0) + kills
+            val seen = bossSeen.remove(oldId) ?: return@forEach
+            val current = bossSeen[newId]
+            if (current == null || seen.floor < current.floor) bossSeen[newId] = seen
+        }
+        state.bestiary = bestiary
+        state.bossKills = bossKills
+        state.bossFirstSeen = bossSeen
     }
 
     /**

@@ -101,7 +101,7 @@ class HuntTest {
         val distanceBefore = state.distance
         val nextFightBefore = state.nextFight
 
-        assertTrue(GameEngine.startHunt(state, "bone_dragon"))
+        assertTrue(GameEngine.startHunt(state, "bone_dragon_ancient"))
         state.fight!!.enemyAtk = 1_000_000_000.0
         GameEngine.tick(state, 10_000.0)
 

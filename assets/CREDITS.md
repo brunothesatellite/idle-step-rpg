@@ -141,6 +141,22 @@ Dix-sept variantes recolorées à partir des sprites **CC0 1.0** du même export
 Ces recoloriages et duotones sont produits pour le projet et restent sous
 **CC0 1.0**, comme les sprites sources.
 
+## Extension v0.26.1 - variantes gardien / monstre
+
+Vingt-deux variantes supplémentaires, générées par `tools/recolor_variants.py`,
+pour qu'aucune créature ne soit à la fois monstre et gardien :
+
+- `bone_dragon_ancient`, `vampire_squire`, `crimson_imp_scarlet`,
+  `sun_demon_minor`, `brimstone_fiend_ash`, `hell_sentinel_ember`,
+  `crystal_guardian_cracked`, `spellforged_servitor_rusted`,
+  `iron_golem_chipped`, `storm_dragon_young`, `frost_giant_old`,
+  `shadow_dragon_crawling`, `treant_mossy`, `dryad_withered`,
+  `thorn_hunter_faded`, `vine_stalker_brush`, `death_ooze_putrid`,
+  `ancient_zyme_minor`, `great_orb_of_eyes_small`, `lurking_horror_hidden`,
+  `mermaid_abyss`, `balrug_pit`.
+
+Même licence **CC0 1.0** que les sprites sources (DCSS, export Nov-2015).
+
 ---
 
 ## Musiques d'ambiance (16 pistes, CC0 1.0)

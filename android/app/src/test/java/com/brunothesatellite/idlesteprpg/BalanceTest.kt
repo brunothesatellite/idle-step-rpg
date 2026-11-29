@@ -316,10 +316,12 @@ class BalanceTest {
     }
 
     @Test
-    fun bossKillUnlocksHomonymMobInCodex() {
+    fun bossKillDoesNotUnlockGuardianVariantMob() {
         val state = GameState().copy(bossKills = mapOf("bone_dragon" to 2))
         assertTrue(isMobDiscovered(state, "bone_dragon"))
         assertEquals(2, mobKills(state, "bone_dragon"))
+        assertFalse(isMobDiscovered(state, "bone_dragon_ancient"))
+        assertEquals(0, mobKills(state, "bone_dragon_ancient"))
         assertFalse(isMobDiscovered(state, "vampire"))
     }
 

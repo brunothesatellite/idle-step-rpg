@@ -394,4 +394,23 @@ class ModelTest {
         assertEquals("walk", state.mode)
     }
 
+
+    @Test
+    fun noCreatureIsBothMonsterAndGuardian() {
+        val mobs = allMobTemplates()
+        val bosses = allBossTemplates()
+        assertTrue(
+            "noms partagés",
+            mobs.map { it.name }.toSet().intersect(bosses.map { it.name }.toSet()).isEmpty()
+        )
+        assertTrue(
+            "sprites partagés",
+            mobs.map { it.icon }.toSet().intersect(bosses.map { it.icon }.toSet()).isEmpty()
+        )
+        assertTrue(
+            "identifiants partagés",
+            mobs.map { it.id }.toSet().intersect(bosses.map { it.id }.toSet()).isEmpty()
+        )
+    }
+
 }

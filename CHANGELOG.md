@@ -1,5 +1,12 @@
 # Journal des versions
 
+## v0.26.1
+- **Bestiaire sans doublons** : plus aucune créature n'est à la fois monstre et gardien. 22 monstres reçoivent une variante distincte (nom + sprite recoloré), par exemple **Balrug déchu** (`balrug_fallen`) face au gardien **Balrug**.
+- **Gardiens de jalon** : **Seigneur de la Forge** et **Mère des Abysses** ont leur propre illustration, ce qui supprime aussi deux identifiants partagés dans le Codex.
+- **Migration v11** : les compteurs et premières rencontres des anciens identifiants sont reportés sur les variantes.
+- **Test d'invariant** : aucun nom, sprite ni identifiant partagé entre monstres et gardiens (**198 / 198**).
+- **Codex** : défilement du bestiaire fluide (pause pendant la consultation, cache de sprites, items recyclés).
+
 ## v0.26.0
 - **Extension 500** : le donjon passe à **500 paliers** et **48 biomes** — 8 historiques (1-100) + 40 nouveaux (101-500), 430 créatures et 195 gardiens. Méga boss aux paliers 100/200/300/400, **L'Âme Première au 500** avec l'écran de fin.
 - **Courbe d'extension** : +35 % ATQ/PV et +5 % VIT par arc de 100 paliers, camp max 60, butin max 12, items max 40, XP 1,045 après le niveau 100. Les paliers 1-100 restent inchangés.

@@ -82,7 +82,7 @@ const val MAX_RATIONS = Balance.Target.RATIONS_CAP
 const val FERVEUR_GRACE_MS = 2L * 60L * 60L * 1000L
 const val FERVEUR_DECAY_STEP_MS = 180_000.0
 const val MAX_STEPS_PER_MINUTE = 250
-const val SAVE_VERSION = 10
+const val SAVE_VERSION = 11
 
 @Serializable
 data class Upgrades(
@@ -1010,7 +1010,7 @@ val EXTENSION_POOLS = mapOf(
         ),
         hard = listOf(
             MobTemplate("Jellyfish", "mon/jellyfish.png"),
-            MobTemplate("Sirène", "mon/mermaid.png")
+            MobTemplate("Sirène des abysses", "mon/mermaid_abyss.png")
         ),
         bosses = listOf(
             BossTemplate("Yak mort", "mon/death_yak.png"),
@@ -1846,9 +1846,9 @@ val CRYPT_POOL = MobPool(
     ),
     hard = listOf(
         MobTemplate("Vampire", "mon/vampire.png"),
-        MobTemplate("Chevalier vampire", "mon/vampire_knight.png"),
+        MobTemplate("Écuyer vampire", "mon/vampire_squire.png"),
         MobTemplate("Sigmund le reclus", "mon/sigmund.png"),
-        MobTemplate("Dragon d'os", "mon/bone_dragon.png")
+        MobTemplate("Dragon d'os ancien", "mon/bone_dragon_ancient.png")
     ),
     bosses = listOf(
         BossTemplate("Roi des Cryptes", "mon/lich.png"),
@@ -1893,7 +1893,7 @@ val CATACOMB_POOL = MobPool(
 
 val ASH_POOL = MobPool(
     easy = listOf(
-        MobTemplate("Diablotin", "mon/crimson_imp.png"),
+        MobTemplate("Diablotin écarlate", "mon/crimson_imp_scarlet.png"),
         MobTemplate("Limier des enfers", "mon/hell_hound.png"),
         MobTemplate("Chauve-souris de feu", "mon/fire_bat.png"),
         MobTemplate("Scorpion", "mon/scorpion.png")
@@ -1905,10 +1905,10 @@ val ASH_POOL = MobPool(
         MobTemplate("Légionnaire infernal", "mon/hellion.png")
     ),
     hard = listOf(
-        MobTemplate("Balrug", "mon/balrug.png"),
-        MobTemplate("Démon solaire", "mon/sun_demon.png"),
-        MobTemplate("Flagellant de soufre", "mon/brimstone_fiend.png"),
-        MobTemplate("Sentinelle des enfers", "mon/hell_sentinel.png")
+        MobTemplate("Balrug déchu", "mon/balrug_fallen.png"),
+        MobTemplate("Démon solaire mineur", "mon/sun_demon_minor.png"),
+        MobTemplate("Flagellant cendreux", "mon/brimstone_fiend_ash.png"),
+        MobTemplate("Sentinelle des braises", "mon/hell_sentinel_ember.png")
     ),
     bosses = listOf(
         BossTemplate("Balrug", "mon/balrug.png"),
@@ -1932,13 +1932,13 @@ val FORGE_POOL = MobPool(
         MobTemplate("Troll de fonte", "mon/iron_troll_molten.png")
     ),
     hard = listOf(
-        MobTemplate("Gardien de cristal", "mon/crystal_guardian.png"),
-        MobTemplate("Serviteur runique", "mon/spellforged_servitor.png"),
+        MobTemplate("Gardien de cristal fissuré", "mon/crystal_guardian_cracked.png"),
+        MobTemplate("Serviteur runique rouillé", "mon/spellforged_servitor_rusted.png"),
         MobTemplate("Troll de fer", "mon/iron_troll.png"),
-        MobTemplate("Golem de fer", "mon/iron_golem.png")
+        MobTemplate("Golem de fer ébréché", "mon/iron_golem_chipped.png")
     ),
     bosses = listOf(
-        BossTemplate("Seigneur de la Forge", "mon/iron_giant.png"),
+        BossTemplate("Seigneur de la Forge", "mon/iron_giant_lord.png"),
         BossTemplate("Gardien de cristal", "mon/crystal_guardian.png"),
         BossTemplate("Serviteur runique", "mon/spellforged_servitor.png"),
         BossTemplate("Golem de fer", "mon/iron_golem.png")
@@ -1960,10 +1960,10 @@ val PEAK_POOL = MobPool(
         MobTemplate("Wyverne", "mon/wyvern.png")
     ),
     hard = listOf(
-        MobTemplate("Géant de givre", "mon/frost_giant.png"),
+        MobTemplate("Géant de givre ancien", "mon/frost_giant_old.png"),
         MobTemplate("Démon blizzard", "mon/blizzard_demon.png"),
-        MobTemplate("Dragon d'orage", "mon/storm_dragon.png"),
-        MobTemplate("Dragon d'ombre", "mon/shadow_dragon.png"),
+        MobTemplate("Dragon d'orage juvénile", "mon/storm_dragon_young.png"),
+        MobTemplate("Dragon d'ombre rampant", "mon/shadow_dragon_crawling.png"),
         MobTemplate("Dragon de vif-argent", "mon/quicksilver_dragon.png")
     ),
     bosses = listOf(
@@ -1982,7 +1982,7 @@ val WOOD_POOL = MobPool(
         MobTemplate("Loup noir", "mon/wolf.png")
     ),
     mid = listOf(
-        MobTemplate("Dryade", "mon/dryad.png"),
+        MobTemplate("Dryade flétrie", "mon/dryad_withered.png"),
         MobTemplate("Harpie sylvestre", "mon/harpy_woods.png"),
         MobTemplate("Satyre", "mon/satyr.png"),
         MobTemplate("Reine des abeilles", "mon/queen_bee.png"),
@@ -1990,9 +1990,9 @@ val WOOD_POOL = MobPool(
         MobTemplate("Ours noir", "mon/black_bear.png")
     ),
     hard = listOf(
-        MobTemplate("Tréant", "mon/treant.png"),
-        MobTemplate("Chasseur d'épines", "mon/thorn_hunter.png"),
-        MobTemplate("Rôdeur des lianes", "mon/vine_stalker.png"),
+        MobTemplate("Tréant moussu", "mon/treant_mossy.png"),
+        MobTemplate("Chasseur d'épines fané", "mon/thorn_hunter_faded.png"),
+        MobTemplate("Rôdeur des broussailles", "mon/vine_stalker_brush.png"),
         MobTemplate("Griffon des bois", "mon/griffon_woods.png")
     ),
     bosses = listOf(
@@ -2012,16 +2012,16 @@ val ABYSS_POOL = MobPool(
         MobTemplate("Champignon errant", "mon/wandering_mushroom.png")
     ),
     mid = listOf(
-        MobTemplate("Vase mortelle", "mon/death_ooze.png"),
+        MobTemplate("Vase putride", "mon/death_ooze_putrid.png"),
         MobTemplate("Chapeau de mort", "mon/deathcap.png"),
         MobTemplate("Œil drainant", "mon/eye_of_draining.png"),
         MobTemplate("Rejeton étoilé", "mon/tentacled_starspawn.png")
     ),
     hard = listOf(
-        MobTemplate("Horreur rampante", "mon/lurking_horror.png"),
+        MobTemplate("Horreur tapie", "mon/lurking_horror_hidden.png"),
         MobTemplate("Masse stellaire", "mon/starcursed_mass.png"),
-        MobTemplate("Grand orbe d'yeux", "mon/great_orb_of_eyes.png"),
-        MobTemplate("Zyme ancienne", "mon/ancient_zyme.png")
+        MobTemplate("Orbe d'yeux", "mon/great_orb_of_eyes_small.png"),
+        MobTemplate("Zyme mineure", "mon/ancient_zyme_minor.png")
     ),
     bosses = listOf(
         BossTemplate("Vase mortelle", "mon/death_ooze.png"),
@@ -2042,7 +2042,7 @@ val THRONE_POOL = MobPool(
         MobTemplate("Légionnaire des abysses", "mon/hellion_abyss.png"),
         MobTemplate("Sentinelle du trône", "mon/hell_sentinel_throne.png"),
         MobTemplate("Diable de lave", "mon/ice_devil_lava.png"),
-        MobTemplate("Balrug déchu", "mon/balrug_fallen.png")
+        MobTemplate("Balrug de la fosse", "mon/balrug_pit.png")
     ),
     hard = listOf(
         MobTemplate("Bourreau", "mon/executioner.png"),
@@ -2072,7 +2072,7 @@ val BIOME_POOLS = mapOf(
 ) + EXTENSION_POOLS
 
 val SPECIAL_BOSSES = listOf(
-    BossTemplate("Mère des Abysses", "mon/jormungandr.png"),
+    BossTemplate("Mère des Abysses", "mon/jormungandr_mother.png"),
     BossTemplate("L'Âme Première", "mon/cerebov.png")
 )
 
@@ -2136,16 +2136,85 @@ val MOB_RENAMES: Map<String, List<String>> = mapOf(
     "Loup noir" to listOf("Loup noir", "Loup des neiges"),
     "Harpie" to listOf("Harpie", "Harpie sylvestre"),
     "Griffon" to listOf("Griffon", "Griffon des bois"),
-    "Diablotin" to listOf("Diablotin", "Diablotin de braise"),
+    "Diablotin" to listOf("Diablotin écarlate", "Diablotin de braise"),
     "Légionnaire infernal" to listOf("Légionnaire infernal", "Légionnaire des abysses"),
-    "Sentinelle des enfers" to listOf("Sentinelle des enfers", "Sentinelle du trône"),
-    "Balrug" to listOf("Balrug", "Balrug déchu"),
+    "Sentinelle des enfers" to listOf("Sentinelle des braises", "Sentinelle du trône"),
+    "Balrug" to listOf("Balrug déchu"),
     "Diable de glace" to listOf("Diable de glace", "Diable de lave"),
     "Troll des abîmes" to listOf("Troll des abîmes", "Troll des scories"),
-    "Golem de fer" to listOf("Golem de fer", "Golem d'atelier"),
+    "Golem de fer" to listOf("Golem de fer ébréché", "Golem d'atelier"),
     "Troll de fer" to listOf("Troll de fer", "Troll de fonte"),
-    "Rôdeur des lianes" to listOf("Rôdeur des lianes", "Rôdeur des racines"),
+    "Rôdeur des lianes" to listOf("Rôdeur des broussailles", "Rôdeur des racines"),
     "Manticore" to listOf("Manticore de cendre")
+)
+
+/**
+ * Anciens identifiants de monstres devenus des variantes distinctes pour ne
+ * plus partager leur créature avec un gardien. Migration des sauvegardes v10 -> v11.
+ */
+/**
+ * Anciens noms de monstres dont l'identifiant a changé avec les variantes.
+ * Sert à la migration des sauvegardes v6 (clés = noms) vers les ids stables.
+ */
+val LEGACY_MOB_IDS: Map<String, String> = mapOf(
+    "Dragon d'os" to "bone_dragon_ancient",
+    "Chevalier vampire" to "vampire_squire",
+    "Diablotin" to "crimson_imp_scarlet",
+    "Balrug" to "balrug_fallen",
+    "Démon solaire" to "sun_demon_minor",
+    "Flagellant de soufre" to "brimstone_fiend_ash",
+    "Sentinelle des enfers" to "hell_sentinel_ember",
+    "Gardien de cristal" to "crystal_guardian_cracked",
+    "Serviteur runique" to "spellforged_servitor_rusted",
+    "Golem de fer" to "iron_golem_chipped",
+    "Dragon d'orage" to "storm_dragon_young",
+    "Géant de givre" to "frost_giant_old",
+    "Dragon d'ombre" to "shadow_dragon_crawling",
+    "Tréant" to "treant_mossy",
+    "Dryade" to "dryad_withered",
+    "Chasseur d'épines" to "thorn_hunter_faded",
+    "Rôdeur des lianes" to "vine_stalker_brush",
+    "Vase mortelle" to "death_ooze_putrid",
+    "Zyme ancienne" to "ancient_zyme_minor",
+    "Grand orbe d'yeux" to "great_orb_of_eyes_small",
+    "Horreur rampante" to "lurking_horror_hidden",
+    "Sirène" to "mermaid_abyss",
+    "Balrug déchu" to "balrug_pit"
+)
+
+/**
+ * Variantes des gardiens de jalon qui partageaient leur sprite avec un monstre.
+ * Migration v10 -> v11.
+ */
+val GUARDIAN_BOSS_IDS: List<Pair<String, String>> = listOf(
+    "iron_giant" to "iron_giant_lord",
+    "jormungandr" to "jormungandr_mother"
+)
+
+val GUARDIAN_VARIANT_IDS: List<Pair<String, String>> = listOf(
+    "bone_dragon" to "bone_dragon_ancient",
+    "vampire_knight" to "vampire_squire",
+    "crimson_imp" to "crimson_imp_scarlet",
+    "balrug_fallen" to "balrug_pit",
+    "balrug" to "balrug_fallen",
+    "sun_demon" to "sun_demon_minor",
+    "brimstone_fiend" to "brimstone_fiend_ash",
+    "hell_sentinel" to "hell_sentinel_ember",
+    "crystal_guardian" to "crystal_guardian_cracked",
+    "spellforged_servitor" to "spellforged_servitor_rusted",
+    "iron_golem" to "iron_golem_chipped",
+    "storm_dragon" to "storm_dragon_young",
+    "frost_giant" to "frost_giant_old",
+    "shadow_dragon" to "shadow_dragon_crawling",
+    "treant" to "treant_mossy",
+    "dryad" to "dryad_withered",
+    "thorn_hunter" to "thorn_hunter_faded",
+    "vine_stalker" to "vine_stalker_brush",
+    "death_ooze" to "death_ooze_putrid",
+    "ancient_zyme" to "ancient_zyme_minor",
+    "great_orb_of_eyes" to "great_orb_of_eyes_small",
+    "lurking_horror" to "lurking_horror_hidden",
+    "mermaid" to "mermaid_abyss"
 )
 
 fun ownedItemNames(state: GameState): Set<String> =
@@ -2828,7 +2897,7 @@ fun bossFor(floor: Int): BossTemplate = when {
     floor == 300 -> BossTemplate("Tiamat, la Mère", "mon/tiamat.png")
     floor == 400 -> BossTemplate("Lom Lobon, le Vent", "mon/lom_lobon.png")
     floor % 50 == 0 -> BossTemplate("Dragon de givre", "mon/ice_dragon.png")
-    floor % 25 == 0 -> BossTemplate("Mère des Abysses", "mon/jormungandr.png")
+    floor % 25 == 0 -> BossTemplate("Mère des Abysses", "mon/jormungandr_mother.png")
     else -> biomeBossFor(floor)
 }
 
