@@ -12,6 +12,7 @@ import com.brunothesatellite.idlesteprpg.engine.GameState
 import com.brunothesatellite.idlesteprpg.engine.Item
 import com.brunothesatellite.idlesteprpg.engine.LOOT_TEMPLATES
 import com.brunothesatellite.idlesteprpg.engine.biomeKeyFor
+import com.brunothesatellite.idlesteprpg.engine.isMobDiscovered
 import com.brunothesatellite.idlesteprpg.engine.discoveredSetSlots
 import com.brunothesatellite.idlesteprpg.engine.lootTemplatesFor
 import com.brunothesatellite.idlesteprpg.engine.bossFor
@@ -376,6 +377,20 @@ class ModelTest {
         }
         assertTrue(key in state.annexCleared)
         assertEquals(null, state.annexActive)
+        assertEquals("walk", state.mode)
+    }
+
+
+    @Test
+    fun dailyPreyStartsAHuntAndFillsBestiary() {
+        val state = GameState(floor = 101, mode = "walk")
+        assertTrue(GameEngine.canHuntDailyPrey(state))
+        val prey = GameEngine.dailyPrey()
+        assertTrue(GameEngine.startHuntDailyPrey(state))
+        assertEquals("hunt", state.mode)
+        val fight = state.fight!!
+        GameEngine.victory(state, fight)
+        assertTrue(isMobDiscovered(state, prey.id))
         assertEquals("walk", state.mode)
     }
 

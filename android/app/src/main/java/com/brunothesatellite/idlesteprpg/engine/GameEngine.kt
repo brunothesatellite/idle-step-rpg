@@ -1434,6 +1434,43 @@ object GameEngine {
      * Quitte la Chasse en gardant les dégâts déjà subis. Aucun recul, aucune
      * ténacité, aucune XP : seule la position de marche est restaurée.
      */
+    fun dailyPrey(): MobTemplate =
+        HUNT_ONLY_MOBS[LocalDate.now().dayOfYear % HUNT_ONLY_MOBS.size]
+
+    fun canHuntDailyPrey(state: GameState): Boolean {
+        val mob = dailyPrey()
+        return state.mode == "walk" && state.fight == null && state.hunt == null &&
+            state.pendingBoss == null && state.annexActive == null &&
+            state.floor >= Balance.Target.EXTENSION_START_FLOOR &&
+            !isMobDiscovered(state, mob.id)
+    }
+
+    fun startHuntDailyPrey(state: GameState): Boolean {
+        if (!canHuntDailyPrey(state)) return false
+        val mob = dailyPrey()
+        val f = makeHunt(state, mob, MobLocation(biomeKeyFor(state.floor), "hard", 1))
+        f.startHp = state.hp
+        f.startFerveur = state.ferveur
+        f.tenacityStacks = state.tenacity.stacks
+        f.bossPity = state.bossPity
+        f.heroAtStart = reportStats(statsOf(state))
+        f.buffsAtStart = state.buffs
+            .filter { it.expiresAt > System.currentTimeMillis() }
+            .map { it.type }
+        state.fight = f
+        state.hunt = HuntState(
+            mobId = mob.id,
+            returnMode = "walk",
+            biomeKey = biomeKeyFor(state.floor),
+            tier = "hard"
+        )
+        state.mode = "hunt"
+        state.farmWaitMs = 0.0
+        state.huntResult = null
+        state.lastFightWon = null
+        return true
+    }
+
     fun annexByKey(key: String): AnnexDefinition? = ANNEXES.firstOrNull { it.key == key }
 
     fun annexUnlocked(state: GameState, annex: AnnexDefinition): Boolean =

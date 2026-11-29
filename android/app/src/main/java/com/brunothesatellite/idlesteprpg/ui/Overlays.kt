@@ -1645,6 +1645,7 @@ fun CampOverlay(
     onBuyConsumable: (String) -> Unit,
     onRespec: () -> Unit,
     onStartAnnex: (String) -> Unit,
+    onHuntPrey: () -> Unit,
     onResume: () -> Unit,
     reducedMotion: Boolean = false
 ) {
@@ -2009,6 +2010,14 @@ fun CampOverlay(
                 )
             }
             Spacer(Modifier.height(6.dp))
+            if (GameEngine.canHuntDailyPrey(state)) {
+                Spacer(Modifier.height(5.dp))
+                OverlayAction(
+                    "PROIE ERRANTE · " + GameEngine.dailyPrey().name,
+                    Modifier.fillMaxWidth(),
+                    onHuntPrey
+                )
+            }
             val unlockedAnnexes = ANNEXES.filter { state.floor >= it.milestone }
             if (unlockedAnnexes.isNotEmpty()) {
                 Spacer(Modifier.height(6.dp))

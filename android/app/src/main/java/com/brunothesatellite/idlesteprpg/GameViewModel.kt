@@ -681,6 +681,16 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
+    fun huntDailyPrey() {
+        viewModelScope.launch {
+            var started = false
+            container.gameRepository.mutate { state ->
+                started = GameEngine.startHuntDailyPrey(state)
+            }
+            if (started) closeCamp()
+        }
+    }
+
     fun startAnnex(key: String) {
         viewModelScope.launch {
             var started = false

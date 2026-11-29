@@ -26,3 +26,4 @@ __pycache__/
 *.jks
 *.keystore
 keystore.properties
+tools/equilibrage/progression_025_econ_full.json
