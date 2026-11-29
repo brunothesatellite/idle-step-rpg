@@ -70,7 +70,7 @@ Kaelen ne cherche pas la fin. Il sait qu'il n'y en a pas. Il cherche la prochain
 
 ### Biomes et contenu
 
-Le donjon traverse **8 biomes** de 10 paliers, chacun avec ses murs, sols, statues, props, portes et météo :
+Le donjon traverse **48 biomes** (8 historiques + 40 nouveaux de 101 à 500), chacun avec ses murs, sols, statues, props, portes et météo :
 
 | Paliers | Biome | Ambiance |
 |---|---|---|
@@ -600,7 +600,7 @@ Kaelen is not looking for the end. He knows there is none. He is looking for the
 
 ### Biomes and content
 
-The dungeon crosses **8 biomes** of 10 floors, each with its own walls, floors, statues, props, doors and weather:
+The dungeon crosses **48 biomes** (8 historical + 40 new from 101 to 500), each with its own walls, floors, statues, props, doors and weather:
 
 | Floors | Biome | Mood |
 |---|---|---|

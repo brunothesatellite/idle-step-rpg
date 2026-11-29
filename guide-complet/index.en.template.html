@@ -458,7 +458,7 @@
     <figcaption>The sixteen areas of the main screen, with the Stats tab open.</figcaption>
   </figure>
   <ol>
-    <li><strong>Floor</strong> — current level. One floor is 100 m; 8 biomes of 10 floors.</li>
+    <li><strong>Floor</strong> — current level. One floor is 100 m; 48 biomes, including 40 new 10-floor biomes.</li>
     <li><strong>Biome</strong> — name of the biome you are crossing, with its active rule below.</li>
     <li><strong>Gold</strong> — game currency (forge, camp, merchant).</li>
     <li><strong>Distance</strong> — progress within the floor (0 to 100 m). The guardian gate appears at 90 m; the fight starts at 100 m if you engage.</li>
@@ -816,7 +816,7 @@
     <li>After floor 10, a depth factor increases enemy HP and ATK.</li>
   </ul>
   <h3>Biomes</h3>
-  <p>The dungeon crosses <strong>8 biomes</strong>, each with its own walls, floors, statues, props, doors and weather. The change happens every 10 floors.</p>
+  <p>The dungeon crosses <strong>48 biomes</strong>: the 8 historical ones cover 1-100, then 40 new ones cover 101-500 in 10-floor blocks, each with its own walls, floors, statues, props, doors and weather.</p>
   <p>When entering a biome, a <strong>chapter card</strong> shows its name, a flavor line and its rule. Walking stays paused until you press <strong>BEGIN</strong> (first biome) or <strong>CONTINUE</strong>, or the Back button.</p>
   <table>
     <tr><th>Floors</th><th>Biome</th><th>Atmosphere</th></tr>
@@ -841,7 +841,7 @@
     <tr><td>Wood</td><td>Ancient sap</td><td>+0.5 HP/s · sturdy enemies.</td></tr>
     <tr><td>Abyss</td><td>Acidity</td><td>+12% ATK · −5% max HP · fragile but violent enemies.</td></tr>
     <tr><td>Throne</td><td>Soul pressure</td><td>+12% guardian damage · −8% max HP · empowered enemies.</td></tr>
-    <tr><td>Throne (81+)</td><td>Broken Throne</td><td>+15% to +35% enemy HP and ATK · reinforced guardians · final boss on floor 100.</td></tr>
+    <tr><td>Extension (101-500)</td><td>Far March</td><td>Rising enemy HP and ATK · reinforced guardians · final boss on floor 100.</td></tr>
   </table>
   <p><strong>Level gap:</strong> beyond <strong>4 levels ahead</strong> of the floor, enemies gain <strong>+2% HP and ATK per level of gap</strong>, capped at <strong>×1.25</strong>. At the floor's own level there is no penalty.</p>
   <p><strong>Early-game floor curve:</strong> enemy HP and ATK rise progressively up to <strong>×3.0 HP / ×2.5 ATK</strong> between floors 6 and 8, then return to normal by floor 20. The first guardian and the very start remain accessible; the mid game rewards better gear.</p>
@@ -863,7 +863,7 @@
     <li>The setting is kept in the save and survives a restart.</li>
   </ul>
   <h3>Estimated play time</h3>
-  <p>The dungeon continues <strong>endlessly</strong> after floor 100, but it now has an <strong>ending</strong>: floor 100 ends with a fight against <strong>The First Soul</strong>, then an ending screen appears once. The figures below come from the <strong>0.25.1 simulation</strong>: 5 profiles × 3 paces × 5 seeds, from floor 1 to floor 101, including loot, gear, chests, forging, camp, farming, tenacity, pity and the final guardian. Days are <strong>medians</strong> and include farming and retreats.</p>
+  <p>The dungeon now has an <strong>ending</strong>: floor 500 ends with a fight against <strong>The First Soul</strong>, then an ending screen appears once. The figures below are historical (1-100); see <code>docs/analyse-progression-500.md</code> for the 500-floor simulation. The figures below come from the <strong>0.25.1 simulation</strong>: 5 profiles × 3 paces × 5 seeds, from floor 1 to floor 101, including loot, gear, chests, forging, camp, farming, tenacity, pity and the final guardian. Days are <strong>medians</strong> and include farming and retreats.</p>
   <table class="stack">
     <tr><th>Profile</th><th>5,000 steps/day</th><th>8,000 steps/day</th><th>15,000 steps/day</th></tr>
     <tr><td><strong>Minimal passive</strong><br><small>auto-optimization off</small></td><td data-label="5,000 steps/day">Not finished<br><small>wall f.30</small></td><td data-label="8,000 steps/day">Not finished<br><small>wall f.30</small></td><td data-label="15,000 steps/day">Not finished<br><small>wall f.30</small></td></tr>
@@ -887,10 +887,10 @@
   <h3>End of the path · floor 100</h3>
   <p>From floor <strong>81</strong> to floor <strong>100</strong>, the <strong>Broken Throne</strong> rule replaces Soul pressure. Pressure rises gradually: <strong>+15%</strong> enemy HP and ATK on floor 81, <strong>+35%</strong> on floor 100, then caps. Throne guardians also get <strong>+10% HP</strong> and <strong>+5% ATK</strong>.</p>
   <ul>
-    <li><strong>Floor 100:</strong> <strong>The First Soul</strong> becomes a final boss whose HP adapts to the hero's DPS to target a <strong>20–30 s</strong> fight (base ×1.35, multiplier 0.75–3.5 depending on power), with base ATK ×0.80. Three phases: 100–66%, 66–33%, 33–0%; the ability speeds up and ATK rises by <strong>+8%</strong> then <strong>+12%</strong>. It casts <strong>THRONE RUPTURE</strong>: 230% of its ATK, −20 fervour and 3% HP restored.</li>
-    <li><strong>Victory:</strong> an ending screen appears <strong>once</strong>: hero stats, progression, telemetry, guardians 81-100, economy, worn equipment, collections and milestones. A button exports this report as HTML. A legend entry is added to the journal.</li>
-    <li><strong>CONTINUE ENDLESS:</strong> play resumes on floor 101. Difficulty stays capped; guardians and milestones continue (125, 150, 200…).</li>
-    <li><strong>At camp:</strong> the golden aura and the hero statue remain visible after floor 100.</li>
+    <li><strong>Floor 500:</strong> <strong>The First Soul</strong> becomes a final boss whose HP adapts to the hero's DPS to target a <strong>20–30 s</strong> fight (base ×1.35, multiplier 0.75–3.5 depending on power), with base ATK ×0.80. Three phases: 100–66%, 66–33%, 33–0%; the ability speeds up and ATK rises by <strong>+8%</strong> then <strong>+12%</strong>. It casts <strong>THRONE RUPTURE</strong>: 230% of its ATK, −20 fervour and 3% HP restored.</li>
+    <li><strong>Victory:</strong> an ending screen appears <strong>once</strong>: hero stats, progression, telemetry, guardians 481-500, economy, worn equipment, collections and milestones. A button exports this report as HTML. A legend entry is added to the journal.</li>
+    <li><strong>CONTINUE ENDLESS:</strong> play resumes on floor 501. Difficulty stays capped; guardians and milestones continue (125, 150, 200…).</li>
+    <li><strong>At camp:</strong> the golden aura and the hero statue remain visible after floor 500.</li>
   </ul>
   <h3>Biome gallery</h3>
   <p>Each biome has its decor, weather and creatures. The hero's paper doll reflects worn equipment.</p>
@@ -1048,7 +1048,7 @@
     <figcaption>Ambient music: toggle and volume independent from sound effects.</figcaption>
   </figure>
   <ul>
-    <li><strong>16 original tracks</strong>: two 3-minute variants for each of the 8 biomes.</li>
+    <li><strong>96 original tracks</strong>: two 3-minute variants for each of the 48 biomes.</li>
     <li><strong>Random start</strong>: the track begins at a random position, then loops.</li>
     <li><strong>Biome change</strong>: short fade to the new atmosphere.</li>
     <li><strong>Toggle:</strong> Ambient music ON/OFF, enabled by default.</li>

@@ -372,7 +372,7 @@
     <li><strong>Deux sources de pas au choix</strong> : Garmin (Personal API) ou Santé Connect — une seule active à la fois.</li>
     <li><strong>2FA dans le navigateur</strong> : l'application ne voit jamais votre mot de passe ni votre code Garmin.</li>
     <li><strong>Aucun serveur éditeur</strong> : la progression et la clé restent sur le téléphone.</li>
-    <li><strong>16 pistes d'ambiance 8 bits</strong> : deux variantes par biome, boucle longue et démarrage aléatoire.</li>
+    <li><strong>96 pistes d'ambiance 8 bits</strong> : deux variantes par biome, boucle longue et démarrage aléatoire.</li>
     <li><strong>Vous décidez</strong> : forcer un coffre, changer d'équipement, lancer une potion, choisir une rencontre.</li>
   </ul>
   <div class="note"><strong>Le héros avance seul, pas les grandes décisions :</strong> pour briser le Trône, il faudra parfois prendre les commandes — équiper, forger, camper, oser le gardien. Pas besoin d’optimiser chaque détail : la régularité compte plus que la perfection. Si vous préférez déléguer, l’auto-optimisation est disponible dans <strong>Réglages → Inventaire</strong>.</div>
@@ -458,7 +458,7 @@
     <figcaption>Les seize zones de l'écran principal, avec l'onglet Stats ouvert.</figcaption>
   </figure>
   <ol>
-    <li><strong>Palier</strong> — étage courant. Un palier fait 100 m ; 8 biomes de 10 paliers.</li>
+    <li><strong>Palier</strong> — étage courant. Un palier fait 100 m ; 48 biomes, dont 40 nouveaux de 10 paliers.</li>
     <li><strong>Biome</strong> — nom du biome traversé, avec sa règle active plus bas.</li>
     <li><strong>Or</strong> — monnaie du jeu (forge, camp, marchand).</li>
     <li><strong>Distance</strong> — progression dans le palier (0 à 100 m). Le portail du gardien apparaît à 90 m ; le combat se déclenche à 100 m si vous engagez.</li>
@@ -816,7 +816,7 @@
     <li>Après le palier 10, un facteur de profondeur augmente les PV et l'ATQ ennemis.</li>
   </ul>
   <h3>Biomes</h3>
-  <p>Le donjon traverse <strong>8 biomes</strong>, chacun avec ses murs, sols, statues, props, portes et météo. Le changement se fait tous les 10 paliers.</p>
+  <p>Le donjon traverse <strong>48 biomes</strong> : les 8 historiques occupent 1-100, puis 40 nouveaux couvrent 101-500 par tranches de 10 paliers, chacun avec ses murs, sols, statues, props, portes et météo.</p>
   <p>À l'entrée d'un biome, une <strong>carte de chapitre</strong> affiche son nom, une phrase d'ambiance et sa règle. La marche reste suspendue jusqu'à ce que vous appuyiez sur <strong>COMMENCER</strong> (premier biome) ou <strong>CONTINUER</strong>, ou le bouton Retour.</p>
   <table>
     <tr><th>Paliers</th><th>Biome</th><th>Ambiance</th></tr>
@@ -841,7 +841,7 @@
     <tr><td>Bois</td><td>Sève ancienne</td><td>+0,5 PV/s · ennemis coriaces.</td></tr>
     <tr><td>Abîme</td><td>Acidité</td><td>+12 % ATQ · −5 % PV max · ennemis fragiles mais violents.</td></tr>
     <tr><td>Trône</td><td>Pression des âmes</td><td>+12 % dégâts gardiens · −8 % PV max · ennemis renforcés.</td></tr>
-    <tr><td>Trône (81+)</td><td>Trône brisé</td><td>+15 à +35 % PV et ATQ ennemis · gardiens renforcés · boss final au palier 100.</td></tr>
+    <tr><td>Extension (101-500)</td><td>Marche lointaine</td><td>PV et ATQ ennemis croissants · méga boss aux paliers 100/200/300/400 · boss final au 500.</td></tr>
   </table>
   <p><strong>Écart de niveau :</strong> au-delà de <strong>4 niveaux d'avance</strong> sur le palier, les ennemis gagnent <strong>+2 % PV et ATQ par niveau d'écart</strong>, avec un plafond de <strong>×1,25</strong>. Au niveau du palier, aucun malus.</p>
   <p><strong>Courbe de palier early game :</strong> les ennemis voient leurs PV et leur ATQ augmenter progressivement jusqu’à <strong>×3,0 PV / ×2,5 ATQ</strong> entre les paliers 6 et 8, puis revenir à la normale au palier 20. Le premier gardien et le début de partie restent accessibles ; le milieu de partie demande d’améliorer l’équipement.</p>
@@ -863,7 +863,7 @@
     <li>Le réglage est conservé dans la sauvegarde et survit au redémarrage.</li>
   </ul>
   <h3>Durée de vie estimée</h3>
-  <p>Le donjon continue <strong>sans fin</strong> après le palier 100, mais il a désormais une <strong>fin</strong> : le palier 100 se termine par un combat contre <strong>L'Âme Première</strong>, puis un écran de fin s'affiche une seule fois. Les chiffres ci-dessous viennent de la <strong>simulation 0.25.1</strong> : 5 profils × 3 rythmes × 5 graines, du palier 1 au palier 101, avec butin, équipement, coffres, forge, camp, farm, ténacité, pitié et gardien final. Les jours sont des <strong>médianes</strong> et incluent le farm et les replis.</p>
+  <p>Le donjon a désormais une <strong>fin</strong> : le palier 500 se termine par un combat contre <strong>L'Âme Première</strong>, puis un écran de fin s'affiche une seule fois. Les chiffres ci-dessous sont historiques (1-100) ; voir <code>docs/analyse-progression-500.md</code> pour la simulation 500. Les chiffres ci-dessous viennent de la <strong>simulation 0.25.1</strong> : 5 profils × 3 rythmes × 5 graines, du palier 1 au palier 101, avec butin, équipement, coffres, forge, camp, farm, ténacité, pitié et gardien final. Les jours sont des <strong>médianes</strong> et incluent le farm et les replis.</p>
   <table class="stack">
     <tr><th>Profil</th><th>5 000 pas/jour</th><th>8 000 pas/jour</th><th>15 000 pas/jour</th></tr>
     <tr><td><strong>Passif minimal</strong><br><small>auto-optimisation off</small></td><td data-label="5 000 pas/jour">Non fini<br><small>mur p.30</small></td><td data-label="8 000 pas/jour">Non fini<br><small>mur p.30</small></td><td data-label="15 000 pas/jour">Non fini<br><small>mur p.30</small></td></tr>
@@ -885,12 +885,12 @@
   <p>En <strong>marche effective</strong> (≈ 100 pas/minute), 100 000 pas représentent environ <strong>17 h</strong>. Les jours ci-dessus incluent le farm, les combats et les replis : le reste du temps n'est pas de la marche.</p>
   <div class="note"><strong>Hypothèses :</strong> 5 graines par couple profil × rythme, médianes ; le passif minimal est le seul profil non finissable. Le Codex complet n'est pas inclus dans la simulation : comptez plusieurs mois supplémentaires après le palier 101, selon les pièces manquantes. Un tiret signifie qu'aucune simulation n'a gagné avec le build médian à l'arrivée, pas que le profil ne finit pas. Le test réel du gardien final sur appareil a duré 30,4 s.</div>
   <h3>Fin du sentier · palier 100</h3>
-  <p>Du palier <strong>81</strong> au palier <strong>100</strong>, la règle <strong>Trône brisé</strong> remplace Pression des âmes. La pression monte progressivement : <strong>+15 %</strong> de PV et ATQ ennemis au palier 81, <strong>+35 %</strong> au palier 100, puis plafond. Les gardiens du Trône reçoivent en plus <strong>+10 % PV</strong> et <strong>+5 % ATQ</strong>.</p>
+  <p>Les paliers 481-500 appliquent la règle <strong>Marche lointaine</strong> : PV et ATQ ennemis croissants, avec les gardiens renforcés. Les paliers 81-100 conservent la règle <strong>Trône brisé</strong>.</p>
   <ul>
-    <li><strong>Palier 100 :</strong> <strong>L'Âme Première</strong> devient un boss final dont les PV s'adaptent au DPS du héros pour viser <strong>20–30 s</strong> de combat (base ×1,35, multiplicateur 0,75–3,5 selon la puissance), avec une ATQ de base ×0,80. Trois phases : 100–66 %, 66–33 %, 33–0 % ; la capacité s'accélère et l'ATQ augmente de <strong>+8 %</strong> puis <strong>+12 %</strong>. Elle lance <strong>RUPTURE DU TRÔNE</strong> : 230 % de son ATQ, −20 ferveur et 3 % de PV rendus.</li>
-    <li><strong>Victoire :</strong> un écran de fin s'affiche <strong>une seule fois</strong> : statistiques du héros, progression, télémétrie, gardiens 81-100, économie, équipement porté, collections et jalons. Un bouton exporte ce rapport en HTML. Une entrée de légende est ajoutée au journal.</li>
-    <li><strong>CONTINUER SANS FIN :</strong> le jeu reprend au palier 101. La difficulté reste plafonnée, les gardiens et les jalons continuent (125, 150, 200…).</li>
-    <li><strong>Au camp :</strong> l'aura dorée et la statue du héros restent visibles après le palier 100.</li>
+    <li><strong>Palier 500 :</strong> <strong>L'Âme Première</strong> devient un boss final dont les PV s'adaptent au DPS du héros pour viser <strong>20–30 s</strong> de combat (base ×1,35, multiplicateur 0,75–3,5 selon la puissance), avec une ATQ de base ×0,80. Trois phases : 100–66 %, 66–33 %, 33–0 % ; la capacité s'accélère et l'ATQ augmente de <strong>+8 %</strong> puis <strong>+12 %</strong>. Elle lance <strong>RUPTURE DU TRÔNE</strong> : 230 % de son ATQ, −20 ferveur et 3 % de PV rendus.</li>
+    <li><strong>Victoire :</strong> un écran de fin s'affiche <strong>une seule fois</strong> : statistiques du héros, progression, télémétrie, gardiens 481-500, économie, équipement porté, collections et jalons. Un bouton exporte ce rapport en HTML. Une entrée de légende est ajoutée au journal.</li>
+    <li><strong>CONTINUER SANS FIN :</strong> le jeu reprend au palier 501. La difficulté reste plafonnée, les gardiens et les jalons continuent (125, 150, 200…).</li>
+    <li><strong>Au camp :</strong> l'aura dorée et la statue du héros restent visibles après le palier 500.</li>
   </ul>
   <h3>Galerie des biomes</h3>
   <p>Chaque biome possède son décor, sa météo et ses créatures. Le paper doll du héros reflète l'équipement porté.</p>
@@ -1048,7 +1048,7 @@
     <figcaption>Musique d'ambiance : activation et volume indépendant des effets sonores.</figcaption>
   </figure>
   <ul>
-    <li><strong>16 pistes originales</strong> : deux variantes de 3 minutes pour chacun des 8 biomes.</li>
+    <li><strong>96 pistes originales</strong> : deux variantes de 3 minutes pour chacun des 48 biomes.</li>
     <li><strong>Démarrage aléatoire</strong> : la piste commence à une position tirée au hasard, puis boucle.</li>
     <li><strong>Changement de biome</strong> : fondu court vers la nouvelle ambiance.</li>
     <li><strong>Activation :</strong> Musique d'ambiance ON/OFF, activée par défaut.</li>
