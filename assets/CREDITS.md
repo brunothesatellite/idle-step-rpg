@@ -157,6 +157,18 @@ pour qu'aucune créature ne soit à la fois monstre et gardien :
 
 Même licence **CC0 1.0** que les sprites sources (DCSS, export Nov-2015).
 
+## Extension v0.27.0 - boucliers
+
+Importés depuis `releases/Nov-2015` (CC0 1.0), par `tools/import_shields.py` :
+
+- `item/` : `buckler1-3`, `shield1-3`, `large_shield1-3`.
+- `hero/` : `buckler_round`, `buckler_rb`, `buckler_green`, `shield_kite1`,
+  `shield_kite4`, `lshield_long_red`, `lshield_quartered`, `lshield_gold`.
+- `shield_kite_abyss` : dérivé CC0 de `shield_kite2` (teinte violette).
+
+Les originaux viennent de `item/armour/shields/` et `player/hand2/` du dépôt
+<https://github.com/crawl/tiles>.
+
 ---
 
 ## Musiques d'ambiance (16 pistes, CC0 1.0)

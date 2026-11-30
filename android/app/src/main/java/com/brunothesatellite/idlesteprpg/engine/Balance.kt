@@ -10,7 +10,7 @@ package com.brunothesatellite.idlesteprpg.engine
  * et vérifiée par `tools/equilibrage/check_constants.py`.
  */
 object Balance {
-    const val VERSION = "0.26.1"
+    const val VERSION = "0.27.0"
 
     // --- Comportement courant (0.20.0) ---
     const val XP_BASE = 120.0
@@ -127,6 +127,7 @@ object Balance {
     const val LOOT_RARE_LEGENDARY_CHANCE = 0.03
     const val LOOT_EFFECT_CHANCE = 0.35
     const val LOOT_SET_CHANCE = 0.30
+    const val SHIELD_DROP_CHANCE = 0.10
     const val LOOT_UNIDENTIFIED_CHANCE = 0.10
 
     /** Décisions validées le 24/11/2026, à brancher dans les lots suivants. */

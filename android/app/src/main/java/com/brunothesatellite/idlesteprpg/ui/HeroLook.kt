@@ -3,6 +3,7 @@ package com.brunothesatellite.idlesteprpg.ui
 import com.brunothesatellite.idlesteprpg.engine.GameState
 import com.brunothesatellite.idlesteprpg.engine.Item
 import com.brunothesatellite.idlesteprpg.engine.equipped
+import com.brunothesatellite.idlesteprpg.engine.isShield
 
 internal fun heroBodyLayer(body: Item?): String? {
     if (body == null) return null
@@ -116,19 +117,37 @@ internal fun heroWeaponLayer(weapon: Item?): String? {
 }
 
 
+internal fun heroShieldLayer(hands: Item?): String? {
+    if (hands == null || !isShield(hands)) return null
+    val icon = hands.icon.substringAfterLast('/').lowercase()
+    return when {
+        icon.startsWith("buckler1") -> "hero/buckler_round.png"
+        icon.startsWith("buckler2") -> "hero/buckler_rb.png"
+        icon.startsWith("buckler3") -> "hero/buckler_green.png"
+        icon.startsWith("shield1") -> "hero/shield_kite1.png"
+        icon.startsWith("shield2") -> "hero/shield_kite4.png"
+        icon.startsWith("shield3") -> "hero/shield_kite_abyss.png"
+        icon.startsWith("large_shield1") -> "hero/lshield_long_red.png"
+        icon.startsWith("large_shield2") -> "hero/lshield_quartered.png"
+        icon.startsWith("large_shield3") -> "hero/lshield_gold.png"
+        else -> null
+    }
+}
+
 /** Couches du paper doll, dans l'ordre de dessin (fond puis premier plan). */
 internal fun heroLookLayers(state: GameState): List<String> {
     val weapon = equipped(state, "weapon")
     val body = equipped(state, "body")
     val head = equipped(state, "head")
     val feet = equipped(state, "feet")
+    val hands = equipped(state, "hands")
     return buildList {
         add("hero/human_m.png")
         heroBodyLayer(body)?.let(::add)
         heroLegsLayer(body)?.let(::add)
         heroBootsLayer(feet)?.let(::add)
         heroHeadLayer(head)?.let(::add)
+        heroShieldLayer(hands)?.let(::add)
         heroWeaponLayer(weapon)?.let(::add)
-        add("hero/buckler_round.png")
     }
 }

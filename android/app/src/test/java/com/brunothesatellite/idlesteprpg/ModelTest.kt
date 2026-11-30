@@ -10,6 +10,11 @@ import com.brunothesatellite.idlesteprpg.engine.CONSUMABLES
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
 import com.brunothesatellite.idlesteprpg.engine.GameState
 import com.brunothesatellite.idlesteprpg.engine.Item
+import com.brunothesatellite.idlesteprpg.engine.SHIELD_LOOT
+import com.brunothesatellite.idlesteprpg.engine.isShield
+import com.brunothesatellite.idlesteprpg.engine.shieldLootFor
+import com.brunothesatellite.idlesteprpg.ui.heroLookLayers
+import com.brunothesatellite.idlesteprpg.ui.heroShieldLayer
 import com.brunothesatellite.idlesteprpg.engine.LOOT_TEMPLATES
 import com.brunothesatellite.idlesteprpg.engine.biomeKeyFor
 import com.brunothesatellite.idlesteprpg.engine.isMobDiscovered
@@ -21,7 +26,9 @@ import com.brunothesatellite.idlesteprpg.engine.allMobTemplates
 import com.brunothesatellite.idlesteprpg.engine.mobPoolFor
 import com.brunothesatellite.idlesteprpg.engine.statsOf
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -295,6 +302,7 @@ class ModelTest {
             pool.bosses.forEach { paths += it.icon }
         }
         LOOT_TEMPLATES.forEach { paths += it.icon }
+        SHIELD_LOOT.forEach { paths += it.icon }
         CONSUMABLES.forEach { paths += it.icon }
         paths += listOf(
             "hero/human_m.png", "hero/pants_brown.png", "hero/buckler_round.png",
@@ -305,6 +313,9 @@ class ModelTest {
             "hero/weapon_axe.png", "hero/weapon_mace.png", "hero/weapon_staff.png",
             "hero/weapon_dagger.png", "hero/weapon_spear.png", "hero/weapon_whip.png",
             "hero/weapon_greatsword.png",
+            "hero/buckler_rb.png", "hero/buckler_green.png",
+            "hero/shield_kite1.png", "hero/shield_kite4.png", "hero/shield_kite_abyss.png",
+            "hero/lshield_long_red.png", "hero/lshield_quartered.png", "hero/lshield_gold.png",
             "hero/body_leather.png", "hero/body_mail.png", "hero/body_mail_gray.png",
             "hero/body_plate.png", "hero/body_coat.png", "hero/body_robe.png",
             "hero/body_mesh_black.png", "hero/body_metal_blue.png",
@@ -411,6 +422,69 @@ class ModelTest {
             "identifiants partagés",
             mobs.map { it.id }.toSet().intersect(bosses.map { it.id }.toSet()).isEmpty()
         )
+    }
+
+
+    @Test
+    fun shieldsAreHandsOnlyAndUnique() {
+        assertEquals(9, SHIELD_LOOT.size)
+        assertEquals(9, SHIELD_LOOT.distinctBy { it.id }.size)
+        assertEquals(9, SHIELD_LOOT.distinctBy { it.name }.size)
+        SHIELD_LOOT.forEach {
+            assertEquals("hands", it.slot)
+            assertEquals(0, it.atk)
+            assertTrue(isShield(it))
+        }
+        assertFalse(
+            isShield(Item("g", "Gants de braise", "hands", "uncommon", "item/glove1.png", 1))
+        )
+    }
+
+    @Test
+    fun shieldLootFollowsFloorBands() {
+        assertTrue(shieldLootFor(1).all { it.value <= 56 })
+        assertTrue(shieldLootFor(40).any { it.id == "shield_ember" })
+        assertTrue(shieldLootFor(61).any { it.id == "tower_iron" })
+        assertTrue(shieldLootFor(400).none { it.id == "shield_wood" })
+        assertTrue(shieldLootFor(400).any { it.id == "tower_scarlet" })
+    }
+
+    @Test
+    fun eachShieldHasItsDollLayer() {
+        val expected = mapOf(
+            "item/buckler1.png" to "hero/buckler_round.png",
+            "item/buckler2.png" to "hero/buckler_rb.png",
+            "item/buckler3.png" to "hero/buckler_green.png",
+            "item/shield1.png" to "hero/shield_kite1.png",
+            "item/shield2.png" to "hero/shield_kite4.png",
+            "item/shield3.png" to "hero/shield_kite_abyss.png",
+            "item/large_shield1.png" to "hero/lshield_long_red.png",
+            "item/large_shield2.png" to "hero/lshield_quartered.png",
+            "item/large_shield3.png" to "hero/lshield_gold.png"
+        )
+        expected.forEach { (icon, layer) ->
+            assertEquals(layer, heroShieldLayer(Item("s", "Bouclier", "hands", "rare", icon, 1)))
+        }
+        assertNull(heroShieldLayer(Item("g", "Gantelets", "hands", "rare", "item/glove2.png", 1)))
+        assertNull(heroShieldLayer(null))
+    }
+
+    @Test
+    fun glovesDoNotDrawAShieldOnTheDoll() {
+        val gloves = Item("g", "Gants de braise", "hands", "uncommon", "item/glove1.png", 1)
+        val state = GameState().copy(equipment = listOf(gloves))
+        val layers = heroLookLayers(state)
+        assertTrue(layers.none { it.contains("buckler") || it.contains("shield") || it.contains("lshield") })
+    }
+
+    @Test
+    fun equippedShieldDrawsExactlyOneShieldLayer() {
+        val shield = SHIELD_LOOT.first { it.id == "shield_wood" }
+        val state = GameState().copy(equipment = listOf(shield))
+        val shields = heroLookLayers(state).filter {
+            it.contains("buckler") || it.contains("shield") || it.contains("lshield")
+        }
+        assertEquals(listOf("hero/buckler_round.png"), shields)
     }
 
 }

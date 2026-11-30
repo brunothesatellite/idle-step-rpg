@@ -1,5 +1,14 @@
 # Journal des versions
 
+## v0.27.0
+- **9 boucliers** ajoutés au slot Mains : 3 rondaches, 3 boucliers et 3 pavois, avec icônes et couches de paper doll DCSS.
+- **Paper doll corrigé** : plus de bouclier dessiné avec des gants ; la couche dépend du bouclier réellement équipé (scène, widget et sauvegarde).
+- **Butin** : boucliers dédiés, 10 % des drops, par bandes de paliers ; ils peuvent porter un ensemble et des effets.
+- **Auto-optimisation** : les boucliers sont ignorés et un bouclier équipé manuellement est conservé.
+- **Fusion** : impossible de mélanger gants et boucliers.
+- **Guide** : paper doll et tables de butin mis à jour (FR/EN).
+- **Tests** : **206 / 206**, lint OK.
+
 ## v0.26.1
 - **Bestiaire sans doublons** : plus aucune créature n'est à la fois monstre et gardien. 22 monstres reçoivent une variante distincte (nom + sprite recoloré), par exemple **Balrug déchu** (`balrug_fallen`) face au gardien **Balrug**.
 - **Gardiens de jalon** : **Seigneur de la Forge** et **Mère des Abysses** ont leur propre illustration, ce qui supprime aussi deux identifiants partagés dans le Codex.

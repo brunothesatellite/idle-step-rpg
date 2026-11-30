@@ -1911,10 +1911,12 @@ private fun HeroUnit(
     val body = equipped(state, "body")
     val head = equipped(state, "head")
     val feet = equipped(state, "feet")
+    val hands = equipped(state, "hands")
     val bodyLayer = heroBodyLayer(body)
     val headLayer = heroHeadLayer(head)
     val bootsLayer = heroBootsLayer(feet)
     val legsLayer = heroLegsLayer(body)
+    val shieldLayer = heroShieldLayer(hands)
     val weaponLayer = heroWeaponLayer(weapon)
     val context = LocalContext.current
     val floats = remember { mutableStateListOf<FloatFx>() }
@@ -2021,8 +2023,8 @@ private fun HeroUnit(
                 legsLayer?.let { AssetImage(it, Modifier.fillMaxSize()) }
                 bootsLayer?.let { AssetImage(it, Modifier.fillMaxSize()) }
                 headLayer?.let { AssetImage(it, Modifier.fillMaxSize()) }
+                shieldLayer?.let { AssetImage(it, Modifier.fillMaxSize()) }
                 weaponLayer?.let { AssetImage(it, Modifier.fillMaxSize()) }
-                AssetImage("hero/buckler_round.png", Modifier.fillMaxSize())
             }
             floats.forEach { fx ->
                 key(fx.id) {

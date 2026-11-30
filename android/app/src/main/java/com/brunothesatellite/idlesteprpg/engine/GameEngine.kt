@@ -2738,8 +2738,14 @@ object GameEngine {
         var changes = 0
         listOf("weapon", "head", "body", "hands", "feet", "talisman").forEach { slot ->
             val current = state.equipment.firstOrNull { it.slot == slot }
+            // Les boucliers sont un choix manuel : l'auto-optimisation ne les
+            // équipe pas et ne remplace pas un bouclier déjà porté.
+            if (slot == "hands" && current != null && isShield(current)) return@forEach
             val best = state.inventory
-                .filter { it.slot == slot && it.identified && !it.locked }
+                .filter {
+                    it.slot == slot && it.identified && !it.locked &&
+                        (slot != "hands" || !isShield(it))
+                }
                 .maxByOrNull { itemScore(it) }
                 ?: return@forEach
             if (current == null || itemScore(best) > itemScore(current)) {
@@ -3118,7 +3124,8 @@ object GameEngine {
     /** Objets éligibles à la fusion : même emplacement, même rareté, non verrouillés et identifiés. */
     fun fusionGroup(state: GameState, item: Item): List<Item> =
         state.inventory.filter {
-            it.slot == item.slot && it.rarity == item.rarity && !it.locked && it.identified
+            it.slot == item.slot && it.rarity == item.rarity && !it.locked && it.identified &&
+                (it.slot != "hands" || isShield(it) == isShield(item))
         }
 
     /** Vrai si le bouton « Fusionner » doit être actif pour cet objet. */
@@ -3289,7 +3296,10 @@ object GameEngine {
             finalRarity = "legendary"
         }
         val templates = lootTemplatesFor(floor)
-        val base = templates[rnd.nextInt(templates.size)]
+        var base = templates[rnd.nextInt(templates.size)]
+        if (rnd.nextDouble() < Balance.SHIELD_DROP_CHANCE) {
+            base = shieldLootFor(floor).random(rnd)
+        }
         val mult = rarityMultiplier(finalRarity)
         val lootFloor = lootFloorFor(floor, state.level)
         val floorScale = lootFloorScale(lootFloor)

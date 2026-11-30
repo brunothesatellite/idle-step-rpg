@@ -16,6 +16,7 @@ import com.brunothesatellite.idlesteprpg.engine.OfflineReport
 import com.brunothesatellite.idlesteprpg.engine.OfflineMode
 import com.brunothesatellite.idlesteprpg.engine.OfflinePolicy
 import com.brunothesatellite.idlesteprpg.engine.SAVE_VERSION
+import com.brunothesatellite.idlesteprpg.engine.SHIELD_LOOT
 import com.brunothesatellite.idlesteprpg.engine.SpecialData
 import com.brunothesatellite.idlesteprpg.engine.TenacityState
 import com.brunothesatellite.idlesteprpg.engine.Upgrades
@@ -2262,5 +2263,40 @@ class GameEngineTest {
         assertEquals(4.0, statsOf(state).vit, 0.0001)
         assertEquals(180.0, GameEngine.heroIntervalMs(state), 0.5)
     }
-}
 
+    @Test
+    fun equipBestIgnoresShieldsAndKeepsGloves() {
+        val shield = SHIELD_LOOT.first { it.id == "tower_scarlet" }
+        val state = GameState().copy(inventory = listOf(shield))
+        GameEngine.equipBest(state)
+        assertEquals("eq_hands", state.equipment.first { it.slot == "hands" }.id)
+        assertTrue(state.inventory.any { it.id == shield.id })
+    }
+
+    @Test
+    fun equipBestKeepsAManuallyEquippedShield() {
+        val shield = SHIELD_LOOT.first { it.id == "shield_wood" }
+        val gloves = Item("test_gloves", "Gants de test", "hands", "legendary", "item/glove1.png", 1, atk = 99)
+        val state = GameState().copy(
+            equipment = listOf(shield),
+            inventory = listOf(gloves)
+        )
+        GameEngine.equipBest(state)
+        assertEquals(shield.id, state.equipment.first { it.slot == "hands" }.id)
+    }
+
+    @Test
+    fun fusionNeverMixesGlovesAndShields() {
+        val shield = SHIELD_LOOT.first { it.id == "tower_steel" }.copy(rarity = "rare")
+        val gloveA = Item("g1", "Gants A", "hands", "rare", "item/glove1.png", 1)
+        val gloveB = Item("g2", "Gants B", "hands", "rare", "item/glove2.png", 1)
+        val state = GameState().copy(inventory = listOf(shield, gloveA, gloveB))
+        assertEquals(listOf(shield.id), GameEngine.fusionGroup(state, shield).map { it.id })
+
+        val shieldB = SHIELD_LOOT.first { it.id == "shield_ember" }.copy(rarity = "rare")
+        val shieldC = SHIELD_LOOT.first { it.id == "shield_peaks" }.copy(rarity = "rare")
+        val shields = GameState().copy(inventory = listOf(shield, shieldB, shieldC))
+        assertEquals(3, GameEngine.fusionGroup(shields, shield).size)
+    }
+
+}

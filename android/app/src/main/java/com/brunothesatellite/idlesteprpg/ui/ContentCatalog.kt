@@ -696,6 +696,15 @@ fun itemBaseName(res: Resources, value: String): String = when (value) {
     "Masse runique" -> res.getString(R.string.content_item_masse_runique)
     "Heaume elfique" -> res.getString(R.string.content_item_heaume_elfique)
     "Amulette d'âme" -> res.getString(R.string.content_item_amulette_dame)
+    "Rondache de bois" -> res.getString(R.string.content_item_rondache_de_bois)
+    "Rondache ferrée" -> res.getString(R.string.content_item_rondache_ferree)
+    "Rondache du guet" -> res.getString(R.string.content_item_rondache_du_guet)
+    "Bouclier de braise" -> res.getString(R.string.content_item_bouclier_de_braise)
+    "Bouclier des cimes" -> res.getString(R.string.content_item_bouclier_des_cimes)
+    "Bouclier d'abîme" -> res.getString(R.string.content_item_bouclier_d_abime)
+    "Pavois de fer" -> res.getString(R.string.content_item_pavois_de_fer)
+    "Pavois d'acier" -> res.getString(R.string.content_item_pavois_d_acier)
+    "Pavois écarlate" -> res.getString(R.string.content_item_pavois_ecarlate)
     else -> value
 }
 

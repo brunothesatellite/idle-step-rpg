@@ -96,6 +96,7 @@ import com.brunothesatellite.idlesteprpg.engine.ITEM_EFFECTS
 import com.brunothesatellite.idlesteprpg.engine.INVENTORY_CAP
 import com.brunothesatellite.idlesteprpg.engine.MAX_SHARDS
 import com.brunothesatellite.idlesteprpg.engine.Item
+import com.brunothesatellite.idlesteprpg.engine.isShield
 import com.brunothesatellite.idlesteprpg.engine.JournalEntry
 import com.brunothesatellite.idlesteprpg.engine.OfflineReport
 import com.brunothesatellite.idlesteprpg.engine.SpecialData
@@ -245,6 +246,14 @@ fun ItemDialog(
                             fontSize = 7.sp,
                             color = if (item.locked) Ember else Muted
                         )
+                        if (item.identified && isShield(item)) {
+                            Text(
+                                stringResource(R.string.item_shield_tag),
+                                fontSize = 6.sp,
+                                letterSpacing = 1.sp,
+                                color = Gold
+                            )
+                        }
                         if (item.identified && item.effect.isNotBlank()) {
                             Text(effectLabelRes(item.effect), fontSize = 6.sp, color = Legendary)
                         }
@@ -629,6 +638,14 @@ fun StashItemDialog(
                             fontSize = 7.sp,
                             color = if (item.locked) Ember else Muted
                         )
+                        if (item.identified && isShield(item)) {
+                            Text(
+                                stringResource(R.string.item_shield_tag),
+                                fontSize = 6.sp,
+                                letterSpacing = 1.sp,
+                                color = Gold
+                            )
+                        }
                         Text(
                             stringResource(R.string.overlay_gold_value, formatCompact(item.value)),
                             fontSize = 6.5.sp,

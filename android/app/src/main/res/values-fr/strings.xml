@@ -610,6 +610,16 @@
     <string name="content_item_plate_du_gardien">Plate du gardien</string>
     <string name="content_item_heaume_grave">Heaume gravé</string>
     <string name="content_item_gants_de_braise">Gants de braise</string>
+    <string name="content_item_rondache_de_bois">Rondache de bois</string>
+    <string name="content_item_rondache_ferree">Rondache ferrée</string>
+    <string name="content_item_rondache_du_guet">Rondache du guet</string>
+    <string name="content_item_bouclier_de_braise">Bouclier de braise</string>
+    <string name="content_item_bouclier_des_cimes">Bouclier des cimes</string>
+    <string name="content_item_bouclier_d_abime">Bouclier d\'abîme</string>
+    <string name="content_item_pavois_de_fer">Pavois de fer</string>
+    <string name="content_item_pavois_d_acier">Pavois d\'acier</string>
+    <string name="content_item_pavois_ecarlate">Pavois écarlate</string>
+    <string name="item_shield_tag">BOUCLIER</string>
     <string name="content_item_bottes_de_mousse">Bottes de mousse</string>
     <string name="content_item_anneau_dame">Anneau d\'âme</string>
     <string name="content_item_idole_doree">Idole dorée</string>

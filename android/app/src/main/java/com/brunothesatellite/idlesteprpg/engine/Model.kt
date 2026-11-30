@@ -2284,6 +2284,44 @@ val GENERIC_LOOT = listOf(
     Item("loot_lantern", "Lanterne des âmes", "talisman", "epic", "item/misc_lantern.png", 1, atk = 6, regen = 0.4, value = 145)
 )
 
+/**
+ * Boucliers : même emplacement que les gants, aucun ATQ, PV/VIT/critique.
+ * Le paper doll n'affiche la couche que si l'objet équipé en mains en est un.
+ */
+val SHIELD_LOOT = listOf(
+    Item("shield_wood", "Rondache de bois", "hands", "common", "item/buckler1.png", 1, hp = 12, vitPct = 2, value = 30),
+    Item("shield_studded", "Rondache ferrée", "hands", "uncommon", "item/buckler2.png", 1, hp = 14, vitPct = 1, critPct = 1, value = 52),
+    Item("shield_watch", "Rondache du guet", "hands", "uncommon", "item/buckler3.png", 1, hp = 16, vitPct = 1, critPct = 1, value = 56),
+    Item("shield_ember", "Bouclier de braise", "hands", "rare", "item/shield2.png", 1, hp = 22, critPct = 2, value = 88),
+    Item("shield_peaks", "Bouclier des cimes", "hands", "rare", "item/shield1.png", 1, hp = 24, vitPct = 1, critPct = 1, value = 86),
+    Item("shield_abyss", "Bouclier d'abîme", "hands", "epic", "item/shield3.png", 1, hp = 28, vitPct = 1, critPct = 1, value = 140),
+    Item("tower_iron", "Pavois de fer", "hands", "rare", "item/large_shield2.png", 1, hp = 32, critPct = 1, value = 98),
+    Item("tower_steel", "Pavois d'acier", "hands", "epic", "item/large_shield3.png", 1, hp = 38, critPct = 1, value = 150),
+    Item("tower_scarlet", "Pavois écarlate", "hands", "legendary", "item/large_shield1.png", 1, hp = 44, critPct = 1, value = 230)
+)
+
+private val SHIELD_BUCKLERS = SHIELD_LOOT.take(3)
+private val SHIELD_KITES = SHIELD_LOOT.drop(3).take(3)
+private val SHIELD_TOWERS = SHIELD_LOOT.drop(6)
+
+/** Bouclier disponible pour un butin à ce palier. */
+fun shieldLootFor(floor: Int): List<Item> = when {
+    floor <= 30 -> SHIELD_BUCKLERS
+    floor <= 60 -> SHIELD_BUCKLERS + SHIELD_KITES
+    else -> SHIELD_KITES + SHIELD_TOWERS
+}
+
+/** Vrai si l'objet de mains est un bouclier (icône ou nom connu). */
+fun isShield(item: Item): Boolean {
+    val icon = item.icon.substringAfterLast('/').lowercase()
+    if (icon.startsWith("buckler") || icon.startsWith("shield") || icon.startsWith("large_shield")) {
+        return true
+    }
+    val name = item.name.lowercase()
+    return name.contains("rondache") || name.contains("bouclier") || name.contains("pavois")
+}
+
+
 val CRYPT_LOOT = listOf(
     Item("crypt_blade", "Lame d'ossuaire", "weapon", "uncommon", "item/short_sword1.png", 1, atk = 11, critPct = 1, value = 58),
     Item("crypt_shroud", "Suaire du veilleur", "body", "rare", "item/leather_armour1.png", 1, hp = 30, vitPct = 2, value = 72),

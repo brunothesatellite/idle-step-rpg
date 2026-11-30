@@ -611,6 +611,16 @@
     <string name="content_item_plate_du_gardien">Guardian Plate</string>
     <string name="content_item_heaume_grave">Engraved Helm</string>
     <string name="content_item_gants_de_braise">Ember Gloves</string>
+    <string name="content_item_rondache_de_bois">Wooden Buckler</string>
+    <string name="content_item_rondache_ferree">Studded Buckler</string>
+    <string name="content_item_rondache_du_guet">Watch Buckler</string>
+    <string name="content_item_bouclier_de_braise">Ember Kite Shield</string>
+    <string name="content_item_bouclier_des_cimes">Peaks Kite Shield</string>
+    <string name="content_item_bouclier_d_abime">Abyssal Kite Shield</string>
+    <string name="content_item_pavois_de_fer">Iron Tower Shield</string>
+    <string name="content_item_pavois_d_acier">Steel Tower Shield</string>
+    <string name="content_item_pavois_ecarlate">Scarlet Tower Shield</string>
+    <string name="item_shield_tag">SHIELD</string>
     <string name="content_item_bottes_de_mousse">Moss Boots</string>
     <string name="content_item_anneau_dame">Soul Ring</string>
     <string name="content_item_idole_doree">Golden Idol</string>
