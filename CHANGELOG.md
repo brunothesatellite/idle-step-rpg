@@ -1,5 +1,11 @@
 # Journal des versions
 
+## v0.27.3
+- **Garmin** : les réponses illisibles indiquent désormais HTTP, type de contenu, taille, forme JSON/HTML et début du corps ; les erreurs réseau distinguent DNS, timeout, TLS et connexion refusée.
+- **Garmin** : backoff réseau progressif (60 s → 15 min) et échecs de reprise désormais journalisés.
+- **Fusion automatique** : les pièces d'ensemble ne bloquent plus les triplés non-set ; gants et boucliers ne sont jamais mélangés ; la fusion passe avant l'auto-vente ; limite portée à 8 fusions par passage.
+- **Tests** : **211 / 211**, lint OK.
+
 ## v0.27.2
 - **Portail du gardien** : portrait du gardien ajouté à l'écran d'engagement.
 - **Atelier d'amélioration** : espace réservé au résultat ; la table et les boutons ne descendent plus après une amélioration.

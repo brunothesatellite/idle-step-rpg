@@ -1209,6 +1209,7 @@
     <string name="msg_garmin_catchup">Rattrapage Garmin · %1$d jour(s), %2$d pas</string>
     <string name="msg_garmin_synced">Garmin synchronisé · +%1$d pas</string>
     <string name="msg_garmin_rate">Limite Garmin atteinte. Nouvel essai à %1$s.</string>
+    <string name="msg_garmin_retry">Nouvel essai à %1$s.</string>
     <string name="msg_garmin_network">Réseau indisponible. Dernière synchronisation conservée.</string>
     <string name="msg_garmin_unreachable">Impossible de joindre Garmin : %1$s</string>
     <string name="msg_sync_impossible">Synchronisation impossible : %1$s</string>

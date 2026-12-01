@@ -28,7 +28,8 @@ data class GarminSteps(val date: String, val steps: Int)
 class GarminException(
     val code: Int,
     override val message: String,
-    val retryAfterSeconds: Long = 0L
+    val retryAfterSeconds: Long = 0L,
+    val detail: String = ""
 ) : Exception(message)
 
 class GarminClient(
@@ -72,7 +73,7 @@ class GarminClient(
         val request = Request.Builder()
             .url(url)
             .header("Authorization", "Bearer $token")
-            .header("Accept", "*/*")
+            .header("Accept", "application/json")
             .get()
             .build()
 
@@ -83,17 +84,54 @@ class GarminClient(
                 throw GarminException(
                     response.code,
                     friendlyError(response.code, body),
-                    response.header("Retry-After")?.toLongOrNull() ?: 0L
+                    response.header("Retry-After")?.toLongOrNull() ?: 0L,
+                    httpDetail(response, body)
                 )
             }
             if (body.isBlank()) return@use emptyList()
             runCatching {
                 json.decodeFromString<List<GarminStepsDto>>(body)
                     .map { GarminSteps(it.calendarDate, it.totalSteps) }
-            }.getOrElse {
-                throw GarminException(0, "Réponse Garmin illisible.")
+            }.getOrElse { error ->
+                throw GarminException(
+                    0,
+                    "Réponse Garmin illisible.",
+                    detail = parseDetail(response, body, error)
+                )
             }
         }
+    }
+
+    private fun httpDetail(response: okhttp3.Response, body: String): String =
+        "HTTP ${response.code} · ${contentType(response)} · ${body.length} octets" +
+            bodyPreview(body)
+
+    private fun parseDetail(
+        response: okhttp3.Response,
+        body: String,
+        error: Throwable
+    ): String {
+        val trimmed = body.trimStart()
+        val shape = when {
+            trimmed.startsWith("[") -> "tableau JSON reçu"
+            trimmed.startsWith("{") -> "objet JSON reçu au lieu d'une liste"
+            trimmed.startsWith("<") -> "page HTML reçue au lieu de JSON"
+            else -> "texte non JSON reçu"
+        }
+        val errorText = buildString {
+            append(error.javaClass.simpleName)
+            error.message?.takeIf { it.isNotBlank() }?.let { append(" : ").append(it.take(120)) }
+        }
+        return "HTTP ${response.code} · ${contentType(response)} · ${body.length} octets · " +
+            "$shape · $errorText" + bodyPreview(body)
+    }
+
+    private fun contentType(response: okhttp3.Response): String =
+        response.header("Content-Type")?.takeIf { it.isNotBlank() } ?: "type inconnu"
+
+    private fun bodyPreview(body: String): String {
+        val preview = body.replace(Regex("\\s+"), " ").trim().take(80)
+        return if (preview.isBlank()) " · corps vide" else " · début: $preview"
     }
 
     private fun jwtExpiry(token: String): Long {

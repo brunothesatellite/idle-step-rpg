@@ -1210,6 +1210,7 @@
     <string name="msg_garmin_catchup">Garmin catch-up · %1$d day(s), %2$d steps</string>
     <string name="msg_garmin_synced">Garmin synced · +%1$d steps</string>
     <string name="msg_garmin_rate">Garmin limit reached. Retry at %1$s.</string>
+    <string name="msg_garmin_retry">Next attempt at %1$s.</string>
     <string name="msg_garmin_network">Network unavailable. Last sync kept.</string>
     <string name="msg_garmin_unreachable">Unable to reach Garmin: %1$s</string>
     <string name="msg_sync_impossible">Sync failed: %1$s</string>

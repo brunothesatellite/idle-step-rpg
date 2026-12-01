@@ -2319,4 +2319,74 @@ class GameEngineTest {
         assertTrue(state.journal.first().text.contains("aucun gain"))
     }
 
+
+    @Test
+    fun autoFusionIgnoresSetPiecesAndFusesNonSetTriple() {
+        val items = listOf(
+            Item("a1", "A1", "weapon", "rare", "x", 1, atk = 1),
+            Item("a2", "A2", "weapon", "rare", "x", 1, atk = 1),
+            Item("a3", "A3", "weapon", "rare", "x", 1, atk = 1),
+            Item("set_keep", "Set keep", "weapon", "rare", "x", 1, atk = 1, setName = "veilleur")
+        )
+        val state = GameState().copy(inventory = items, floor = 30)
+        val result = GameEngine.autoOptimize(
+            state,
+            AutoOptimizePolicy(
+                openChests = false,
+                reserveGold = 0,
+                reserveShards = 0,
+                maxFusions = 1,
+                maxUpgrades = 0,
+                maxCampBuys = 0
+            )
+        )
+        assertEquals(1, result.fusions)
+        assertTrue(state.inventory.any { it.id == "set_keep" })
+        assertTrue(state.inventory.count { it.id in setOf("a1", "a2", "a3") } <= 1)
+    }
+
+    @Test
+    fun autoFusionKeepsShieldsAndGlovesSeparate() {
+        val twoEach = listOf(
+            Item("g1", "G1", "hands", "rare", "item/glove1.png", 1, atk = 1),
+            Item("g2", "G2", "hands", "rare", "item/glove1.png", 1, atk = 1),
+            Item("s1", "S1", "hands", "rare", "item/shield1.png", 1, hp = 1),
+            Item("s2", "S2", "hands", "rare", "item/shield1.png", 1, hp = 1)
+        )
+        val state = GameState().copy(inventory = twoEach, floor = 30)
+        val noFusion = GameEngine.autoOptimize(
+            state,
+            AutoOptimizePolicy(
+                openChests = false,
+                reserveGold = 0,
+                reserveShards = 0,
+                maxFusions = 4,
+                maxUpgrades = 0,
+                maxCampBuys = 0
+            )
+        )
+        assertEquals(0, noFusion.fusions)
+
+        val withTriple = listOf(
+            Item("g1", "G1", "hands", "rare", "item/glove1.png", 1, atk = 1),
+            Item("s1", "S1", "hands", "rare", "item/shield1.png", 1, hp = 1),
+            Item("s2", "S2", "hands", "rare", "item/shield1.png", 1, hp = 1),
+            Item("s3", "S3", "hands", "rare", "item/shield1.png", 1, hp = 1)
+        )
+        val fusedState = GameState().copy(inventory = withTriple, floor = 30)
+        val fused = GameEngine.autoOptimize(
+            fusedState,
+            AutoOptimizePolicy(
+                openChests = false,
+                reserveGold = 0,
+                reserveShards = 0,
+                maxFusions = 4,
+                maxUpgrades = 0,
+                maxCampBuys = 0
+            )
+        )
+        assertTrue(fused.fusions >= 1)
+        assertTrue(fusedState.inventory.any { it.id == "g1" })
+    }
+
 }

@@ -2798,20 +2798,19 @@ object GameEngine {
         while (fusions < policy.maxFusions && guard < 20) {
             val fusable = state.inventory
                 .filter {
-                    it.identified && !it.locked &&
+                    it.identified && !it.locked && it.setName.isBlank() &&
                         it.rarity in setOf("common", "uncommon", "rare", "epic")
                 }
             val group = fusable
-                .groupBy { it.slot to it.rarity }
-                .entries
-                .firstOrNull { (key, items) ->
-                    items.size >= 3 && state.inventory
-                        .filter {
-                            it.slot == key.first && it.rarity == key.second &&
-                                it.identified && !it.locked
-                        }
-                        .all { it.setName.isBlank() }
+                .groupBy {
+                    Triple(
+                        it.slot,
+                        it.rarity,
+                        it.slot == "hands" && isShield(it)
+                    )
                 }
+                .entries
+                .firstOrNull { (_, items) -> items.size >= 3 }
                 ?: break
             val chosen = group.value.maxByOrNull { itemScore(it) } ?: break
             val before = state.inventory.size

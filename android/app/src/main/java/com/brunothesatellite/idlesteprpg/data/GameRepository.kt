@@ -401,24 +401,26 @@ class GameRepository(
             .getBoolean("auto_sell_commons", false)
 
     private fun applyAutomation(state: GameState, force: Boolean = false) {
-        applyAutoSell(state)
-        if (!settings.autoOptimize) return
-        if (state.mode == "fight" || state.mode == "boss" ||
-            state.mode == "farmWait" || state.mode == "chest" || state.mode == "special"
+        if (settings.autoOptimize &&
+            state.mode != "fight" && state.mode != "boss" &&
+            state.mode != "farmWait" && state.mode != "chest" && state.mode != "special"
         ) {
-            return
+            val now = System.currentTimeMillis()
+            if (force || now - lastAutoOptimizeAt >= 1_500L) {
+                lastAutoOptimizeAt = now
+                GameEngine.autoOptimize(
+                    state,
+                    AutoOptimizePolicy(
+                        enabled = true,
+                        openChests = settings.autoOpenChests,
+                        autoHeal = settings.autoHeal
+                    )
+                )
+            }
         }
-        val now = System.currentTimeMillis()
-        if (!force && now - lastAutoOptimizeAt < 1_500L) return
-        lastAutoOptimizeAt = now
-        GameEngine.autoOptimize(
-            state,
-            AutoOptimizePolicy(
-                enabled = true,
-                openChests = settings.autoOpenChests,
-                autoHeal = settings.autoHeal
-            )
-        )
+        // La vente passe après la fusion : sinon les communs fusionnables
+        // disparaissent avant que l'auto-optimisation puisse les utiliser.
+        applyAutoSell(state)
     }
 
     private fun applyAutoSell(state: GameState) {

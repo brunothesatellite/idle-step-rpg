@@ -105,7 +105,7 @@ data class AutoOptimizePolicy(
     val autoHeal: Boolean = true,
     val reserveShards: Int = 6,
     val reserveGold: Int = 200,
-    val maxFusions: Int = 4,
+    val maxFusions: Int = 8,
     val maxUpgrades: Int = 3,
     val maxCampBuys: Int = 2
 )

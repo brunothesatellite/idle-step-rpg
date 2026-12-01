@@ -9,12 +9,16 @@ import com.brunothesatellite.idlesteprpg.notify.GameNotifications
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.net.ConnectException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import java.text.SimpleDateFormat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.util.Date
 import java.util.Locale
+import javax.net.ssl.SSLException
 
 data class SyncResult(
     val ok: Boolean,
@@ -126,7 +130,9 @@ class GarminRepository(
     }
 
     suspend fun fetchSteps(): GarminFetch? = withContext(Dispatchers.IO) {
-        runCatching {
+        val retryAt = prefs.getLong(KEY_RETRY_AT, 0L)
+        if (retryAt > System.currentTimeMillis()) return@withContext null
+        try {
             val key = secrets.key() ?: return@withContext null
             var token = secrets.token()
             val expiry = secrets.tokenExpiresAt()
@@ -154,7 +160,26 @@ class GarminRepository(
                 ledger = days.filter { it.date.isNotBlank() }.associate { it.date to it.steps },
                 today = today
             )
-        }.getOrNull()
+        } catch (e: GarminException) {
+            recordFailure(e.message, e.detail)
+            if (e.code == 429) {
+                scheduleRetry(e.retryAfterSeconds.takeIf { it > 0 } ?: 900L, network = false)
+            }
+            null
+        } catch (e: Exception) {
+            val message = if (e is IOException) {
+                appContext.getString(R.string.msg_garmin_network)
+            } else {
+                appContext.getString(
+                    R.string.msg_sync_impossible,
+                    e.message ?: appContext.getString(R.string.msg_unknown_error)
+                )
+            }
+            val detail = ioDetail(e)
+            recordFailure(message, detail)
+            if (e is IOException) scheduleRetry(60L, network = true)
+            null
+        }
     }
 
     /** Applique des pas déjà téléchargés (reprise, ou import tardif après un résumé). */
@@ -172,6 +197,8 @@ class GarminRepository(
             prefs.edit()
                 .putLong(KEY_LAST_SYNC, System.currentTimeMillis())
                 .putString(KEY_LAST_ERROR, "")
+                .putBoolean(KEY_RETRY_NETWORK, false)
+                .putInt(KEY_NETWORK_FAILURES, 0)
                 .remove(KEY_RETRY_AT)
                 .apply()
             val message = when {
@@ -190,10 +217,15 @@ class GarminRepository(
         }
         val retryAt = prefs.getLong(KEY_RETRY_AT, 0L)
         if (retryAt > System.currentTimeMillis()) {
+            val label = if (prefs.getBoolean(KEY_RETRY_NETWORK, false)) {
+                R.string.msg_garmin_retry
+            } else {
+                R.string.msg_garmin_rate
+            }
             return@withContext SyncResult(
                 false,
                 appContext.getString(
-                    R.string.msg_garmin_rate,
+                    label,
                     SimpleDateFormat(
                         if (AppLocale.current.language == "fr") "HH:mm" else "h:mm a",
                         AppLocale.current
@@ -238,6 +270,8 @@ class GarminRepository(
             prefs.edit()
                 .putLong(KEY_LAST_SYNC, System.currentTimeMillis())
                 .putString(KEY_LAST_ERROR, "")
+                .putBoolean(KEY_RETRY_NETWORK, false)
+                .putInt(KEY_NETWORK_FAILURES, 0)
                 .remove(KEY_RETRY_AT)
                 .apply()
             val message = when {
@@ -249,10 +283,7 @@ class GarminRepository(
             SyncResult(true, message, total = total, added = added)
         } catch (e: GarminException) {
             val retry = if (e.code == 429) {
-                val delay = (e.retryAfterSeconds.takeIf { it > 0 } ?: 900L) * 1000L
-                val at = System.currentTimeMillis() + delay
-                prefs.edit().putLong(KEY_RETRY_AT, at).apply()
-                at
+                scheduleRetry(e.retryAfterSeconds.takeIf { it > 0 } ?: 900L, network = false)
             } else {
                 0L
             }
@@ -267,11 +298,13 @@ class GarminRepository(
             } else {
                 e.message
             }
-            logSync(appContext.getString(R.string.sync_log_garmin_error, e.code, message))
-            prefs.edit().putString(KEY_LAST_ERROR, message).apply()
+            val detail = if (e.detail.isBlank()) "" else " · ${e.detail}"
+            logSync(appContext.getString(R.string.sync_log_garmin_error, e.code, message + detail))
+            prefs.edit().putString(KEY_LAST_ERROR, message + detail).apply()
             SyncResult(false, message, needsKey = e.code == 401, retryAt = retry)
         } catch (e: Exception) {
-            val message = if (e is IOException) {
+            val isNetwork = e is IOException
+            val message = if (isNetwork) {
                 appContext.getString(R.string.msg_garmin_network)
             } else {
                 appContext.getString(
@@ -279,9 +312,53 @@ class GarminRepository(
                     e.message ?: appContext.getString(R.string.msg_unknown_error)
                 )
             }
-            logSync(appContext.getString(R.string.sync_log_garmin_error_generic, message))
-            prefs.edit().putString(KEY_LAST_ERROR, message).apply()
-            SyncResult(false, message)
+            val detail = ioDetail(e)
+            val full = if (detail.isBlank()) message else "$message · $detail"
+            val retry = if (isNetwork) scheduleRetry(60L, network = true) else 0L
+            logSync(appContext.getString(R.string.sync_log_garmin_error_generic, full))
+            prefs.edit().putString(KEY_LAST_ERROR, full).apply()
+            SyncResult(false, message, retryAt = retry)
+        }
+    }
+
+    private fun scheduleRetry(seconds: Long, network: Boolean): Long {
+        val failures = if (network) {
+            (prefs.getInt(KEY_NETWORK_FAILURES, 0) + 1).coerceAtMost(6)
+        } else {
+            0
+        }
+        val delay = if (network) {
+            (60L shl (failures - 1)).coerceAtMost(900L)
+        } else {
+            seconds.coerceAtLeast(1L)
+        }
+        val at = System.currentTimeMillis() + delay * 1000L
+        prefs.edit()
+            .putLong(KEY_RETRY_AT, at)
+            .putBoolean(KEY_RETRY_NETWORK, network)
+            .putInt(KEY_NETWORK_FAILURES, failures)
+            .apply()
+        return at
+    }
+
+    private fun recordFailure(message: String, detail: String) {
+        val full = if (detail.isBlank()) message else "$message · $detail"
+        prefs.edit().putString(KEY_LAST_ERROR, full).apply()
+        logSync(appContext.getString(R.string.sync_log_garmin_error_generic, full))
+    }
+
+    private fun ioDetail(error: Exception): String = when (error) {
+        is UnknownHostException -> "DNS · hôte Garmin introuvable"
+        is SocketTimeoutException -> "RÉSEAU · délai dépassé (lecture 25 s)"
+        is ConnectException -> "RÉSEAU · connexion refusée"
+        is SSLException -> "TLS · certificat ou proxy refusé"
+        is IOException -> buildString {
+            append("RÉSEAU · ").append(error.javaClass.simpleName)
+            error.message?.takeIf { it.isNotBlank() }?.let { append(" : ").append(it.take(120)) }
+        }
+        else -> buildString {
+            append(error.javaClass.simpleName)
+            error.message?.takeIf { it.isNotBlank() }?.let { append(" : ").append(it.take(120)) }
         }
     }
 
@@ -293,6 +370,8 @@ class GarminRepository(
             .remove(KEY_LAST_ERROR)
             .remove(KEY_NOTICES)
             .remove(KEY_RETRY_AT)
+            .remove(KEY_RETRY_NETWORK)
+            .remove(KEY_NETWORK_FAILURES)
             .apply()
     }
 
@@ -303,6 +382,8 @@ class GarminRepository(
         private const val KEY_NOTICES = "key_notices"
         private const val KEY_SYNC_LOG = "sync_log"
         private const val KEY_RETRY_AT = "retry_at"
+        private const val KEY_RETRY_NETWORK = "retry_network"
+        private const val KEY_NETWORK_FAILURES = "network_failures"
     }
 }
 

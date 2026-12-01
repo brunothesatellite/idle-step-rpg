@@ -97,11 +97,32 @@ class GarminClientTest {
     }
 
     @Test
-    fun malformedResponseIsRejected() = runBlocking {
+    fun malformedResponseIsRejectedWithDiagnosticDetail() = runBlocking {
         server.enqueue(MockResponse().setBody("not json"))
         val error = runCatching {
             client().steps("token", LocalDate.now(), LocalDate.now())
         }.exceptionOrNull()
         assertTrue(error is GarminException)
+        val garmin = error as GarminException
+        assertEquals(0, garmin.code)
+        assertTrue(garmin.detail.contains("HTTP 200"))
+        assertTrue(garmin.detail.contains("octets"))
+        assertTrue(garmin.detail.contains("not json"))
+    }
+
+    @Test
+    fun htmlResponseIsIdentifiedAsSuch() = runBlocking {
+        server.enqueue(
+            MockResponse()
+                .setHeader("Content-Type", "text/html")
+                .setBody("<!DOCTYPE html><html>proxy</html>")
+        )
+        val error = runCatching {
+            client().steps("token", LocalDate.now(), LocalDate.now())
+        }.exceptionOrNull()
+        assertTrue(error is GarminException)
+        val garmin = error as GarminException
+        assertTrue(garmin.detail.contains("text/html"))
+        assertTrue(garmin.detail.contains("HTML"))
     }
 }
