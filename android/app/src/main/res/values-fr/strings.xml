@@ -839,6 +839,10 @@
     <string name="overlay_lock">VERROUILLER</string>
     <string name="overlay_fuse">FUSIONNER</string>
     <string name="overlay_salvage">DÉMONTER</string>
+    <string name="overlay_shards_max_hint">Éclats au maximum (%1$d/%2$d) : démonter ne rapporte rien. Vendez l\'objet ou dépensez des éclats.</string>
+    <string name="overlay_dismantle_max">DÉMONTER · MAX</string>
+    <string name="overlay_confirm_salvage_cap_text">Démonter %1$s ? Vos éclats sont au maximum (%2$d/%3$d) : aucun gain. L\'objet sera définitivement perdu.</string>
+    <string name="toast_shards_max">Éclats au maximum : démontage sans gain.</string>
     <string name="overlay_confirm_sell_title">Vendre cet objet ?</string>
     <string name="overlay_confirm_sell_text">Vendre %1$s pour %2$s or ? L’objet sera définitivement perdu.</string>
     <string name="overlay_confirm_sell">VENDRE</string>

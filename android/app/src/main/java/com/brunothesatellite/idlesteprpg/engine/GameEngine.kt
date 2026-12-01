@@ -3096,7 +3096,8 @@ object GameEngine {
         state.inventory = state.inventory.filter { it.id != itemId }
         state.shards = min(MAX_SHARDS, state.shards + shards)
         val gained = state.shards - before
-        state.journal = addJournal(state, "${item.name} démonté · +$gained éclat(s)", "neutral")
+        val detail = if (gained > 0) "+$gained éclat(s)" else "aucun gain (éclats au maximum)"
+        state.journal = addJournal(state, "${item.name} démonté · $detail", "neutral")
         return gained
     }
 
@@ -3108,7 +3109,8 @@ object GameEngine {
         state.stash = state.stash.filter { it.id != itemId }
         state.shards = min(MAX_SHARDS, state.shards + shards)
         val gained = state.shards - before
-        state.journal = addJournal(state, "${item.name} démonté du coffre · +$gained éclat(s)", "neutral")
+        val detail = if (gained > 0) "+$gained éclat(s)" else "aucun gain (éclats au maximum)"
+        state.journal = addJournal(state, "${item.name} démonté du coffre · $detail", "neutral")
         return gained
     }
 

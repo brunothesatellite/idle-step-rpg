@@ -840,6 +840,10 @@
     <string name="overlay_lock">LOCK</string>
     <string name="overlay_fuse">FUSE</string>
     <string name="overlay_salvage">SALVAGE</string>
+    <string name="overlay_shards_max_hint">Shards are maxed (%1$d/%2$d): dismantling gives nothing. Sell the item or spend shards.</string>
+    <string name="overlay_dismantle_max">DISMANTLE · MAX</string>
+    <string name="overlay_confirm_salvage_cap_text">Dismantle %1$s? Your shards are maxed (%2$d/%3$d): no gain. The item will be permanently lost.</string>
+    <string name="toast_shards_max">Shards are maxed: dismantling gives nothing.</string>
     <string name="overlay_confirm_sell_title">Sell this item?</string>
     <string name="overlay_confirm_sell_text">Sell %1$s for %2$s gold? The item will be permanently lost.</string>
     <string name="overlay_confirm_sell">SELL</string>

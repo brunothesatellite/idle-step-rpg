@@ -11,6 +11,7 @@ import com.brunothesatellite.idlesteprpg.engine.FirstSeen
 import com.brunothesatellite.idlesteprpg.engine.ForgeOutcome
 import com.brunothesatellite.idlesteprpg.engine.INVENTORY_CAP
 import com.brunothesatellite.idlesteprpg.engine.Item
+import com.brunothesatellite.idlesteprpg.engine.MAX_SHARDS
 import com.brunothesatellite.idlesteprpg.engine.MAX_STEPS_PER_DAY
 import com.brunothesatellite.idlesteprpg.engine.OfflineReport
 import com.brunothesatellite.idlesteprpg.engine.OfflineMode
@@ -2297,6 +2298,25 @@ class GameEngineTest {
         val shieldC = SHIELD_LOOT.first { it.id == "shield_peaks" }.copy(rarity = "rare")
         val shields = GameState().copy(inventory = listOf(shield, shieldB, shieldC))
         assertEquals(3, GameEngine.fusionGroup(shields, shield).size)
+    }
+
+
+    @Test
+    fun dismantleAtShardCapRemovesItemAndExplainsNoGain() {
+        val item = Item("cap_item", "Relique de test", "talisman", "rare", "item/misc_box.png", 1)
+        val state = GameState().copy(shards = MAX_SHARDS, inventory = listOf(item))
+        assertEquals(0, GameEngine.dismantleItem(state, item.id))
+        assertTrue(state.inventory.none { it.id == item.id })
+        assertTrue(state.journal.first().text.contains("aucun gain"))
+    }
+
+    @Test
+    fun dismantleStashAtShardCapRemovesItemAndExplainsNoGain() {
+        val item = Item("cap_stash", "Relique de test", "talisman", "rare", "item/misc_box.png", 1)
+        val state = GameState().copy(shards = MAX_SHARDS, stash = listOf(item))
+        assertEquals(0, GameEngine.dismantleStashItem(state, item.id))
+        assertTrue(state.stash.none { it.id == item.id })
+        assertTrue(state.journal.first().text.contains("aucun gain"))
     }
 
 }

@@ -460,6 +460,19 @@ fun ItemDialog(
                                 enabled = !item.locked && !equippedHere
                             )
                         }
+                        if (item.identified && salvageGain == 0 && !item.locked && !equippedHere) {
+                            Text(
+                                stringResource(
+                                    R.string.overlay_shards_max_hint,
+                                    state.shards,
+                                    MAX_SHARDS
+                                ),
+                                fontSize = 6.sp,
+                                color = Ember,
+                                lineHeight = 9.sp,
+                                modifier = Modifier.padding(top = 3.dp)
+                            )
+                        }
                         Text(
                             upgradeHint,
                             fontSize = 6.sp,
@@ -525,11 +538,20 @@ fun ItemDialog(
                                 itemName,
                                 formatCompact(item.value)
                             )
-                            ItemConfirm.SALVAGE -> stringResource(
-                                R.string.overlay_confirm_salvage_text,
-                                itemName,
-                                salvageGain
-                            )
+                            ItemConfirm.SALVAGE -> if (salvageGain > 0) {
+                                stringResource(
+                                    R.string.overlay_confirm_salvage_text,
+                                    itemName,
+                                    salvageGain
+                                )
+                            } else {
+                                stringResource(
+                                    R.string.overlay_confirm_salvage_cap_text,
+                                    itemName,
+                                    state.shards,
+                                    MAX_SHARDS
+                                )
+                            }
                             ItemConfirm.REFORGE -> stringResource(
                                 R.string.overlay_confirm_reforge_text,
                                 itemName
@@ -738,12 +760,26 @@ fun StashItemDialog(
                 if (item.identified) {
                     Spacer(Modifier.height(5.dp))
                     OverlayAction(
-                        stringResource(R.string.overlay_dismantle_gain, salvageGain),
+                        if (salvageGain > 0) stringResource(R.string.overlay_dismantle_gain, salvageGain)
+                        else stringResource(R.string.overlay_dismantle_max),
                         Modifier.fillMaxWidth(),
                         { confirmAction = StashConfirm.DISMANTLE },
                         danger = true,
                         enabled = !item.locked
                     )
+                    if (salvageGain == 0 && !item.locked) {
+                        Text(
+                            stringResource(
+                                R.string.overlay_shards_max_hint,
+                                state.shards,
+                                MAX_SHARDS
+                            ),
+                            fontSize = 6.sp,
+                            color = Ember,
+                            lineHeight = 9.sp,
+                            modifier = Modifier.padding(top = 3.dp)
+                        )
+                    }
                 }
             }
         }
@@ -775,11 +811,20 @@ fun StashItemDialog(
                                 localizedItem(item),
                                 formatCompact(item.value)
                             )
-                            StashConfirm.DISMANTLE -> stringResource(
-                                R.string.overlay_confirm_salvage_text,
-                                localizedItem(item),
-                                salvageGain
-                            )
+                            StashConfirm.DISMANTLE -> if (salvageGain > 0) {
+                                stringResource(
+                                    R.string.overlay_confirm_salvage_text,
+                                    localizedItem(item),
+                                    salvageGain
+                                )
+                            } else {
+                                stringResource(
+                                    R.string.overlay_confirm_salvage_cap_text,
+                                    localizedItem(item),
+                                    state.shards,
+                                    MAX_SHARDS
+                                )
+                            }
                         },
                         fontSize = 9.sp
                     )
@@ -1247,7 +1292,7 @@ private fun ReforgePanel(
     Text(
         stringResource(
             R.string.overlay_effect_arrow,
-            current,
+            if (result == null) current else result,
             if (result == null) stringResource(R.string.overlay_random) else current
         ),
         fontFamily = Press,

@@ -10,7 +10,7 @@ package com.brunothesatellite.idlesteprpg.engine
  * et vérifiée par `tools/equilibrage/check_constants.py`.
  */
 object Balance {
-    const val VERSION = "0.27.0"
+    const val VERSION = "0.27.1"
 
     // --- Comportement courant (0.20.0) ---
     const val XP_BASE = 120.0

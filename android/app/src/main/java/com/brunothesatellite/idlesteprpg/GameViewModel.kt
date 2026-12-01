@@ -14,6 +14,7 @@ import com.brunothesatellite.idlesteprpg.data.SaveSummary
 import com.brunothesatellite.idlesteprpg.engine.ForgeOutcome
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
 import com.brunothesatellite.idlesteprpg.engine.Item
+import com.brunothesatellite.idlesteprpg.engine.MAX_SHARDS
 import com.brunothesatellite.idlesteprpg.engine.SpecialOutcome
 import com.brunothesatellite.idlesteprpg.engine.Upgrades
 import com.brunothesatellite.idlesteprpg.engine.biomeKeyFor
@@ -1261,10 +1262,20 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     fun dismantleStashItem(item: Item) {
         viewModelScope.launch {
             var shards = 0
-            container.gameRepository.mutate { shards = GameEngine.dismantleStashItem(it, item.id) }
-            if (shards > 0) _ui.update { it.copy(selectedStashItem = null) }
+            var removed = false
+            container.gameRepository.mutate {
+                shards = GameEngine.dismantleStashItem(it, item.id)
+                removed = it.stash.none { entry -> entry.id == item.id }
+            }
+            if (removed) _ui.update { it.copy(selectedStashItem = null) }
             _toasts.emit(
-                if (shards > 0) tr(R.string.toast_dismantled, shards) else tr(R.string.toast_locked)
+                when {
+                    shards > 0 -> tr(R.string.toast_dismantled, shards)
+                    item.locked -> tr(R.string.toast_locked)
+                    container.gameRepository.state.value.shards >= MAX_SHARDS ->
+                        tr(R.string.toast_shards_max)
+                    else -> tr(R.string.toast_locked)
+                }
             )
         }
     }
@@ -1328,10 +1339,20 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     fun dismantleItem(item: Item) {
         viewModelScope.launch {
             var shards = 0
-            container.gameRepository.mutate { shards = GameEngine.dismantleItem(it, item.id) }
-            _ui.update { it.copy(selectedItem = null, selectedStashItem = null) }
+            var removed = false
+            container.gameRepository.mutate {
+                shards = GameEngine.dismantleItem(it, item.id)
+                removed = it.inventory.none { entry -> entry.id == item.id }
+            }
+            if (removed) _ui.update { it.copy(selectedItem = null, selectedStashItem = null) }
             _toasts.emit(
-                if (shards > 0) tr(R.string.toast_dismantled, shards) else tr(R.string.toast_locked)
+                when {
+                    shards > 0 -> tr(R.string.toast_dismantled, shards)
+                    item.locked -> tr(R.string.toast_locked)
+                    container.gameRepository.state.value.shards >= MAX_SHARDS ->
+                        tr(R.string.toast_shards_max)
+                    else -> tr(R.string.toast_locked)
+                }
             )
         }
     }

@@ -1,5 +1,11 @@
 # Journal des versions
 
+## v0.27.1
+- **Reforge** : la flèche affiche désormais l'ancien effet puis le nouveau, au lieu de répéter le nouvel effet.
+- **Démontage** : message explicite quand les éclats sont au maximum ; le toast ne dit plus « objet verrouillé » et le dialogue du coffre se ferme correctement.
+- **Talismans** : icônes de bijoux et potions recentrées dans leur tuile (objets décalés dans un quadrant DCSS).
+- **Tests** : **208 / 208**, lint OK.
+
 ## v0.27.0
 - **9 boucliers** ajoutés au slot Mains : 3 rondaches, 3 boucliers et 3 pavois, avec icônes et couches de paper doll DCSS.
 - **Paper doll corrigé** : plus de bouclier dessiné avec des gants ; la couche dépend du bouclier réellement équipé (scène, widget et sauvegarde).
