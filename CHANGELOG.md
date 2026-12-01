@@ -3,7 +3,7 @@
 ## v0.27.2
 - **Portail du gardien** : portrait du gardien ajouté à l'écran d'engagement.
 - **Atelier d'amélioration** : espace réservé au résultat ; la table et les boutons ne descendent plus après une amélioration.
-- **Touche Back** : l'écran de reprise peut être passé, et le portail du gardien ouvre le camp au lieu de laisser l'application sans réponse.
+- **Touche Back** : l'écran de reprise peut être passé, et le portail du gardien affiche un rappel des choix au lieu de laisser l'application sans réponse.
 - **Tests** : **208 / 208**, lint OK.
 
 ## v0.27.1

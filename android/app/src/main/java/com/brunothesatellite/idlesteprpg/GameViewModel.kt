@@ -713,6 +713,10 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         _ui.update { it.copy(endingPreview = true) }
     }
 
+    fun gateBackHint() {
+        _toasts.tryEmit(tr(R.string.gate_hint))
+    }
+
     fun closeEndingPreview() {
         _ui.update { it.copy(endingPreview = false) }
     }

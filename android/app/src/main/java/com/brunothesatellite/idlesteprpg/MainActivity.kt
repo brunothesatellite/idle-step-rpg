@@ -212,7 +212,7 @@ private fun GameRoot(vm: GameViewModel) {
             ui.settingsOpen -> vm.closeSettings()
             ui.prefsOpen -> vm.closePreferences()
             ui.campOpen -> vm.closeCamp()
-            state.mode == "gate" -> vm.openCamp()
+            state.mode == "gate" -> vm.gateBackHint()
         }
     }
 
