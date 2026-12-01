@@ -190,10 +190,11 @@ private fun GameRoot(vm: GameViewModel) {
             state.offlineReport?.acknowledgedAt == 0L || state.special != null ||
             ui.pendingImport != null || !ui.onboardingDone || ui.specialOutcome != null ||
             ui.consumablesOpen || ui.availableUpdate != null || ui.postUpdateTag != null ||
-            ui.codexOpen || state.mode == "hunt" || ui.biomeSplash != null
+            ui.codexOpen || state.mode == "hunt" || ui.biomeSplash != null ||
+            state.mode == "gate"
     ) {
         when {
-            ui.resume != null -> Unit
+            ui.resume != null -> vm.skipResumeWait()
             !ui.onboardingDone -> vm.completeOnboarding()
             ui.availableUpdate != null -> vm.dismissUpdate()
             ui.postUpdateTag != null -> vm.dismissPostUpdate()
@@ -211,6 +212,7 @@ private fun GameRoot(vm: GameViewModel) {
             ui.settingsOpen -> vm.closeSettings()
             ui.prefsOpen -> vm.closePreferences()
             ui.campOpen -> vm.closeCamp()
+            state.mode == "gate" -> vm.openCamp()
         }
     }
 

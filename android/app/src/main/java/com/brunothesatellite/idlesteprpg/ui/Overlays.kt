@@ -951,29 +951,42 @@ private fun UpgradePanel(
     )
     Spacer(Modifier.height(5.dp))
 
-    if (result != null) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(4.dp))
-                .background(Green.copy(alpha = 0.08f))
-                .border(1.dp, Green.copy(alpha = 0.35f), RoundedCornerShape(4.dp))
-                .padding(6.dp)
-        ) {
-            Text(
-                stringResource(R.string.overlay_upgrade_applied, result.fromLevel, result.toLevel),
-                fontSize = 6.6.sp,
-                fontWeight = FontWeight.Bold,
-                color = Green
-            )
-            Text(
-                stringResource(R.string.overlay_upgrade_stats, result.fromAtk, result.toAtk, result.fromHp, result.toHp),
-                fontSize = 6.2.sp,
-                color = Parchment.copy(alpha = 0.85f)
-            )
+    // Hauteur réservée : l'apparition du résultat ne doit pas décaler la table
+    // de comparaison ni les boutons de l'atelier.
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(42.dp),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        if (result != null) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(Green.copy(alpha = 0.08f))
+                    .border(1.dp, Green.copy(alpha = 0.35f), RoundedCornerShape(4.dp))
+                    .padding(horizontal = 6.dp, vertical = 5.dp)
+            ) {
+                Text(
+                    stringResource(R.string.overlay_upgrade_applied, result.fromLevel, result.toLevel),
+                    fontSize = 6.6.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Green,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    stringResource(R.string.overlay_upgrade_stats, result.fromAtk, result.toAtk, result.fromHp, result.toHp),
+                    fontSize = 6.2.sp,
+                    color = Parchment.copy(alpha = 0.85f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
-        Spacer(Modifier.height(6.dp))
     }
+    Spacer(Modifier.height(6.dp))
 
     if (equippedHere) {
         UpgradeTable(reference = null, current = item, next = next)
@@ -1429,6 +1442,23 @@ fun GuardianGateDialog(
             Modifier.fillMaxWidth().padding(horizontal = 18.dp),
             borderColor = Gold.copy(alpha = 0.55f)
         ) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 6.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    Modifier
+                        .size(68.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(Panel2)
+                        .border(1.dp, Blood.copy(alpha = 0.55f), RoundedCornerShape(6.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    AssetImage(boss.enemyIcon, Modifier.size(60.dp))
+                }
+            }
             SectionLabel(stringResource(R.string.gate_title), color = Gold)
             Spacer(Modifier.height(5.dp))
             Text(
