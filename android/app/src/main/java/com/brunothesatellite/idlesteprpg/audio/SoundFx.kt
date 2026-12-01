@@ -9,7 +9,8 @@ object SoundFx {
 
     private val NAMES = listOf(
         "ui_tap", "hit", "crit", "hurt", "level", "boss",
-        "chest", "consume", "victory", "defeat", "upgrade"
+        "chest", "consume", "victory", "defeat", "upgrade",
+        "spell_ice", "spell_fire", "spell_bell"
     )
 
     private var pool: SoundPool? = null

@@ -29,6 +29,7 @@ import com.brunothesatellite.idlesteprpg.engine.statsOf
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -2387,6 +2388,85 @@ class GameEngineTest {
         )
         assertTrue(fused.fusions >= 1)
         assertTrue(fusedState.inventory.any { it.id == "g1" })
+    }
+
+
+    @Test
+    fun guardianSpellsHaveExpectedCosts() {
+        assertEquals(300, GameEngine.spellCost("ice", 100))
+        assertEquals(550, GameEngine.spellCost("fire", 100))
+        assertEquals(3_500, GameEngine.spellCost("smite", 100))
+    }
+
+    @Test
+    fun iceFreezesTheGuardianAndConsumesStepsOnce() {
+        val fight = FightData(
+            enemyName = "Gardien test",
+            enemyIcon = "mon/sun_demon.png",
+            enemyLevel = 31,
+            enemyHp = 1_000.0,
+            enemyMaxHp = 1_000.0,
+            enemyAtk = 10.0,
+            enemyIntervalMs = 1_250,
+            gold = 1,
+            xp = 1,
+            isBoss = true
+        )
+        val state = GameState().copy(floor = 31, mode = "boss", fight = fight, stepBank = 10_000.0)
+        val cost = GameEngine.spellCost("ice", 31) // 162
+        assertTrue(GameEngine.castSpell(state, "ice"))
+        assertEquals(4_000.0, state.fight!!.freezeMs, 0.001)
+        assertEquals(10_000.0 - cost, state.stepBank, 0.001)
+        assertFalse(GameEngine.castSpell(state, "ice"))
+    }
+
+    @Test
+    fun fireRemovesTwentyPercentAndCannotRepeat() {
+        val fight = FightData(
+            enemyName = "Gardien test",
+            enemyIcon = "mon/sun_demon.png",
+            enemyLevel = 31,
+            enemyHp = 1_000.0,
+            enemyMaxHp = 1_000.0,
+            enemyAtk = 10.0,
+            enemyIntervalMs = 1_250,
+            gold = 1,
+            xp = 1,
+            isBoss = true
+        )
+        val state = GameState().copy(floor = 31, mode = "boss", fight = fight, stepBank = 10_000.0)
+        assertTrue(GameEngine.castSpell(state, "fire"))
+        assertEquals(800.0, state.fight!!.enemyHp, 0.001)
+        assertTrue(state.fight!!.fireUsed)
+        assertFalse(GameEngine.castSpell(state, "fire"))
+    }
+
+    @Test
+    fun smiteIsBlockedOnMilestonesAndLimitedPerDay() {
+        fun boss(floor: Int): GameState {
+            val fight = FightData(
+                enemyName = "Gardien test",
+                enemyIcon = "mon/sun_demon.png",
+                enemyLevel = floor,
+                enemyHp = 1_000.0,
+                enemyMaxHp = 1_000.0,
+                enemyAtk = 10.0,
+                enemyIntervalMs = 1_250,
+                gold = 1,
+                xp = 1,
+                isBoss = true
+            )
+            return GameState().copy(floor = floor, mode = "boss", fight = fight, stepBank = 20_000.0)
+        }
+
+        val milestone = boss(30)
+        assertFalse(GameEngine.spellAvailable(milestone, "smite"))
+        val allowed = boss(31)
+        assertTrue(GameEngine.spellAvailable(allowed, "smite"))
+        assertTrue(GameEngine.castSpell(allowed, "smite"))
+        assertEquals(1, allowed.smitesToday)
+        assertTrue(allowed.fight!!.smiteWin)
+        assertFalse(GameEngine.spellAvailable(allowed, "smite"))
     }
 
 }

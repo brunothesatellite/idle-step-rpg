@@ -10,7 +10,7 @@ package com.brunothesatellite.idlesteprpg.engine
  * et vérifiée par `tools/equilibrage/check_constants.py`.
  */
 object Balance {
-    const val VERSION = "0.27.3"
+    const val VERSION = "0.28.0"
 
     // --- Comportement courant (0.20.0) ---
     const val XP_BASE = 120.0
@@ -128,6 +128,16 @@ object Balance {
     const val LOOT_EFFECT_CHANCE = 0.35
     const val LOOT_SET_CHANCE = 0.30
     const val SHIELD_DROP_CHANCE = 0.10
+
+    // Sorts de gardien (P3). Coût = base + multiplicateur × palier.
+    const val SPELL_ICE_BASE_COST = 100
+    const val SPELL_ICE_FLOOR_COST = 2
+    const val SPELL_FIRE_BASE_COST = 250
+    const val SPELL_FIRE_FLOOR_COST = 3
+    const val SPELL_SMITE_BASE_COST = 2500
+    const val SPELL_SMITE_FLOOR_COST = 10
+    const val SPELL_FREEZE_MS = 4000.0
+    const val SPELL_FIRE_HP_PCT = 0.20
     const val LOOT_UNIDENTIFIED_CHANCE = 0.10
 
     /** Décisions validées le 24/11/2026, à brancher dans les lots suivants. */

@@ -15,6 +15,9 @@ import com.brunothesatellite.idlesteprpg.engine.ForgeOutcome
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
 import com.brunothesatellite.idlesteprpg.engine.Item
 import com.brunothesatellite.idlesteprpg.engine.MAX_SHARDS
+import android.annotation.SuppressLint
+import android.os.VibrationEffect
+import android.os.Vibrator
 import com.brunothesatellite.idlesteprpg.engine.SpecialOutcome
 import com.brunothesatellite.idlesteprpg.engine.Upgrades
 import com.brunothesatellite.idlesteprpg.engine.biomeKeyFor
@@ -628,6 +631,34 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
             outcome?.let {
                 if (it.good) SoundFx.play(container.context, "consume", 1f)
                 _toasts.emit(translateText(container.context.resources, it.text))
+            }
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    fun castSpell(kind: String) {
+        viewModelScope.launch {
+            var cast = false
+            container.gameRepository.mutate { cast = GameEngine.castSpell(it, kind) }
+            if (!cast) {
+                _toasts.tryEmit(tr(R.string.spell_unavailable))
+                return@launch
+            }
+            val sound = when (kind) {
+                "ice" -> "spell_ice"
+                "fire" -> "spell_fire"
+                else -> "spell_bell"
+            }
+            SoundFx.play(container.context, sound, 1f)
+            if (kind == "smite" && container.settings.vibrations) {
+                runCatching {
+                    val vibrator = container.context.getSystemService(Vibrator::class.java)
+                    if (vibrator?.hasVibrator() == true) {
+                        vibrator.vibrate(
+                            VibrationEffect.createWaveform(longArrayOf(0, 80, 40, 120), -1)
+                        )
+                    }
+                }
             }
         }
     }

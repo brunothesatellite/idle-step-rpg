@@ -402,6 +402,7 @@ object GameEngine {
             state.genShards = 0
             state.lastAdded = 0
             state.bossesToday = 0
+            state.smitesToday = 0
         state.farmBossesToday = 0
             state.chestsToday = 0
             state.oaths = oathsFor(date)
@@ -1518,6 +1519,92 @@ object GameEngine {
         return true
     }
 
+    /** Coût en pas d'un sort pour le palier courant. */
+    fun spellCost(kind: String, floor: Int): Int = when (kind) {
+        "ice" -> Balance.SPELL_ICE_BASE_COST + Balance.SPELL_ICE_FLOOR_COST * floor
+        "fire" -> Balance.SPELL_FIRE_BASE_COST + Balance.SPELL_FIRE_FLOOR_COST * floor
+        "smite" -> Balance.SPELL_SMITE_BASE_COST + Balance.SPELL_SMITE_FLOOR_COST * floor
+        else -> Int.MAX_VALUE
+    }
+
+    fun spellUsed(fight: FightData?, kind: String): Boolean = when (kind) {
+        "ice" -> fight?.iceUsed == true
+        "fire" -> fight?.fireUsed == true
+        "smite" -> fight?.smiteUsed == true
+        else -> true
+    }
+
+    /** Le Châtiment est interdit sur les jalons et sur le boss final. */
+    fun spellAllowedHere(state: GameState, kind: String): Boolean =
+        kind != "smite" || (
+            state.floor % 10 != 0 &&
+                state.floor != 25 &&
+                state.floor != Balance.Target.ENDGAME_FINAL_FLOOR
+            )
+
+    fun spellAvailable(state: GameState, kind: String): Boolean {
+        val fight = state.fight ?: return false
+        if (state.mode != "boss" || !fight.isBoss || fight.hunt || fight.farm) return false
+        if (!spellAllowedHere(state, kind)) return false
+        if (spellUsed(fight, kind)) return false
+        if (kind == "smite" && state.smitesToday >= 1) return false
+        return state.stepBank >= spellCost(kind, state.floor)
+    }
+
+    /**
+     * Dépense les pas et applique le sort. Le Châtiment laisse le combat
+     * afficher son effet avant de conclure la victoire.
+     */
+    fun castSpell(state: GameState, kind: String): Boolean {
+        if (!spellAvailable(state, kind)) return false
+        val fight = state.fight ?: return false
+        val cost = spellCost(kind, state.floor)
+        state.stepBank = (state.stepBank - cost).coerceAtLeast(0.0)
+        when (kind) {
+            "ice" -> {
+                fight.iceUsed = true
+                fight.freezeMs = Balance.SPELL_FREEZE_MS
+                fight.spellEffect = "ice"
+                fight.spellEffectMs = 1_000.0
+                state.journal = addJournal(
+                    state,
+                    "Givre · ${fight.enemyName} immobilisé 4 s · -$cost pas",
+                    "good"
+                )
+            }
+            "fire" -> {
+                fight.fireUsed = true
+                val damage = fight.enemyMaxHp * Balance.SPELL_FIRE_HP_PCT
+                fight.enemyHp = (fight.enemyHp - damage).coerceAtLeast(0.0)
+                recordHit(state, damage.roundToInt().coerceAtLeast(1), crit = false, onEnemy = true)
+                fight.spellEffect = "fire"
+                fight.spellEffectMs = 900.0
+                state.journal = addJournal(
+                    state,
+                    "Brasier · ${damage.roundToInt()} dégâts · -$cost pas",
+                    "good"
+                )
+                if (fight.enemyHp <= 0.0) victory(state, fight)
+            }
+            "smite" -> {
+                fight.smiteUsed = true
+                state.smitesToday++
+                fight.smiteWin = true
+                fight.enemyHp = 0.0
+                fight.spellEffect = "smite"
+                fight.spellEffectMs = 1_200.0
+                fight.smiteMs = 1_200.0
+                state.journal = addJournal(
+                    state,
+                    "Châtiment · ${fight.enemyName} foudroyé · -$cost pas",
+                    "good"
+                )
+            }
+            else -> return false
+        }
+        return true
+    }
+
     fun annexByKey(key: String): AnnexDefinition? = ANNEXES.firstOrNull { it.key == key }
 
     fun annexUnlocked(state: GameState, annex: AnnexDefinition): Boolean =
@@ -2069,12 +2156,28 @@ object GameEngine {
             lifestealCap,
             f.lifestealBudget + lifestealCap * dtMs / 1000.0
         )
+        if (f.spellEffectMs > 0.0) {
+            f.spellEffectMs = (f.spellEffectMs - dtMs).coerceAtLeast(0.0)
+        }
+        if (f.smiteMs > 0.0) {
+            f.smiteMs = (f.smiteMs - dtMs).coerceAtLeast(0.0)
+            if (f.smiteMs <= 0.0) {
+                victory(state, f)
+            }
+            return
+        }
+        val frozen = f.freezeMs > 0.0
+        if (frozen) {
+            f.freezeMs = (f.freezeMs - dtMs).coerceAtLeast(0.0)
+        }
         f.heroTimerMs -= dtMs
-        f.enemyTimerMs -= dtMs
+        if (!frozen) {
+            f.enemyTimerMs -= dtMs
+            f.specialMs -= dtMs
+            f.shieldMs = (f.shieldMs - dtMs).coerceAtLeast(0.0)
+        }
         f.elapsedMs += dtMs
-        f.specialMs -= dtMs
         f.abilityFlashMs = (f.abilityFlashMs - dtMs).coerceAtLeast(0.0)
-        f.shieldMs = (f.shieldMs - dtMs).coerceAtLeast(0.0)
 
         if (f.isBoss && !f.phase2 &&
             state.floor < Balance.Target.ENDGAME_FINAL_FLOOR &&
@@ -2112,7 +2215,7 @@ object GameEngine {
                 f.enemyHp + f.enemyMaxHp * Balance.BOSS_REGEN_RATE * dtMs / 1000.0
             )
         }
-        if (f.isBoss && f.specialMs <= 0.0) {
+        if (f.isBoss && !frozen && f.specialMs <= 0.0) {
             triggerBossAbility(state, f)
             if (state.fight == null) return
             f.specialMs = if (f.ability == "shield") {
@@ -2129,7 +2232,7 @@ object GameEngine {
             if (state.fight == null) return
             f.heroTimerMs = heroIntervalMs(state)
         }
-        if (f.enemyTimerMs <= 0) {
+        if (!frozen && f.enemyTimerMs <= 0) {
             enemyAttack(state, f)
             if (state.fight == null) return
             f.enemyTimerMs = f.enemyIntervalMs.toDouble()
@@ -2374,12 +2477,23 @@ object GameEngine {
                     "good"
                 )
             } else {
-                state.shards = min(MAX_SHARDS, state.shards + Balance.BOSS_SHARDS)
-                state.rations = min(MAX_RATIONS, state.rations + Balance.Target.BOSS_RATIONS)
+                val noLoot = f.smiteWin
+                if (!noLoot) {
+                    state.shards = min(MAX_SHARDS, state.shards + Balance.BOSS_SHARDS)
+                    state.rations = min(MAX_RATIONS, state.rations + Balance.Target.BOSS_RATIONS)
+                }
                 state.floor++
-                grantBossLoot(state, state.floor)
-                dropConsumables(state, "boss")
-                state.journal = addJournal(state, "${f.enemyName} vaincu — palier ${state.floor}", "good")
+                if (!noLoot) {
+                    grantBossLoot(state, state.floor)
+                    dropConsumables(state, "boss")
+                    state.journal = addJournal(state, "${f.enemyName} vaincu — palier ${state.floor}", "good")
+                } else {
+                    state.journal = addJournal(
+                        state,
+                        "${f.enemyName} foudroyé — palier ${state.floor} · aucun butin (Châtiment)",
+                        "good"
+                    )
+                }
                 if (clearedFloor == Balance.Target.ENDGAME_FINAL_FLOOR && !state.endingSeen) {
                     state.endingSeen = true
                     state.endingPending = true
@@ -2390,7 +2504,7 @@ object GameEngine {
                         "good"
                     )
                 }
-                if (clearedFloor % 10 == 0) {
+                if (clearedFloor % 10 == 0 && !noLoot) {
                     state.shards = min(MAX_SHARDS, state.shards + Balance.MILESTONE_SHARDS)
                     addLegend(state, "Jalon · palier $clearedFloor — ${titleFor(state.floor)}")
                     state.journal = addJournal(

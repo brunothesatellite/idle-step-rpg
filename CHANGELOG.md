@@ -1,5 +1,15 @@
 # Journal des versions
 
+## v0.28.0
+- **SORTS DE GARDIEN** : Givre, Brasier et Châtiment, disponibles uniquement pendant un combat de gardien.
+- **Givre** : gèle 4 s, badge et compteur sur le gardien, son de glace.
+- **Brasier** : 20 % des PV max, flash/braises et son de feu.
+- **Châtiment** : mort instantanée, éclair, crâne, tremblement et vibration, son de glas ; interdit sur les paliers jalons et le boss final.
+- **Bouton SORTS flottant** : un seul bouton compact pendant les combats de gardien, au-dessus du HUD, sans déplacer les unités ni le HUD ; il ouvre un panneau de trois icônes.
+- **Châtiment sans butin** : progression conservée, mais aucun objet, éclat ou ration de gardien.
+- **Sauvegarde v12**.
+- **Tests** : **215 / 215**, lint OK.
+
 ## v0.27.3
 - **Garmin** : les réponses illisibles indiquent désormais HTTP, type de contenu, taille, forme JSON/HTML et début du corps ; les erreurs réseau distinguent DNS, timeout, TLS et connexion refusée.
 - **Garmin** : backoff réseau progressif (60 s → 15 min) et échecs de reprise désormais journalisés.

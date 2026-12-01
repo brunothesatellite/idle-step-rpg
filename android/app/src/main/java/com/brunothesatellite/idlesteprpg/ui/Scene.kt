@@ -1,5 +1,6 @@
 package com.brunothesatellite.idlesteprpg.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -103,9 +104,11 @@ import com.brunothesatellite.idlesteprpg.engine.tierName
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.cos
 import kotlin.math.floor
 import com.brunothesatellite.idlesteprpg.engine.Balance
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 internal data class BiomePalette(
     val top: Color,
@@ -935,6 +938,7 @@ fun Scene(
     onCamp: () -> Unit,
     onChest: () -> Unit,
     onConsumables: () -> Unit,
+    onCastSpell: (String) -> Unit = {},
     onSync: () -> Unit = {},
     onTogglePause: () -> Unit = {},
     connected: Boolean = false,
@@ -1015,8 +1019,21 @@ fun Scene(
         }
     }
     val animateDecor = !reducedMotion && !decorationsFrozen && !paused
+    val smiteRemaining = state.fight?.takeIf { it.spellEffect == "smite" }?.spellEffectMs ?: 0.0
+    val smiteShake = if (!reducedMotion && smiteRemaining > 0.0) {
+        (smiteRemaining / 1_200.0).coerceIn(0.0, 1.0).toFloat()
+    } else {
+        0f
+    }
+    val shakeX = if (smiteShake > 0f) (sin(smiteRemaining * 0.075) * 7.0 * smiteShake).toFloat() else 0f
+    val shakeY = if (smiteShake > 0f) (cos(smiteRemaining * 0.11) * 5.0 * smiteShake).toFloat() else 0f
 
-    BoxWithConstraints(modifier.fillMaxSize().background(Ink)) {
+    BoxWithConstraints(
+        modifier.fillMaxSize().background(Ink).graphicsLayer {
+            translationX = shakeX
+            translationY = shakeY
+        }
+    ) {
         val sceneWidth = maxWidth
         val sceneHeight = maxHeight
 
@@ -1026,6 +1043,7 @@ fun Scene(
         SceneBackground(state, density.density, animateDecor, corridorScroll)
 
         val bossFight = state.fight?.isBoss == true
+        val unitBottom = 58.dp
         if (state.distance >= 85 && (state.fight == null || bossFight)) {
             GateView(
                 state = state,
@@ -1033,7 +1051,7 @@ fun Scene(
                 showGuardian = !bossFight,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = 0.dp, bottom = 58.dp)
+                    .padding(end = 0.dp, bottom = unitBottom)
                     .width(160.dp)
                     .height(170.dp)
             )
@@ -1073,7 +1091,7 @@ fun Scene(
             walking,
             reducedMotion,
             animateDecor,
-            Modifier.align(Alignment.BottomStart).padding(start = 18.dp, bottom = 58.dp)
+            Modifier.align(Alignment.BottomStart).padding(start = 18.dp, bottom = unitBottom)
         )
 
         displayedFight?.let { fight ->
@@ -1082,7 +1100,7 @@ fun Scene(
                     fight = fight,
                     reducedMotion = reducedMotion,
                     hits = state.recentHits,
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 58.dp)
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = unitBottom)
                 )
             }
         }
@@ -1092,7 +1110,7 @@ fun Scene(
             WaitingMob(
                 state,
                 animateDecor,
-                Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 58.dp)
+                Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = unitBottom)
             )
         }
 
@@ -1160,6 +1178,23 @@ fun Scene(
         }
 
         BottomHud(state, Modifier.align(Alignment.BottomCenter))
+
+        if (bossFight && state.fight?.hunt != true && state.fight?.farm != true) {
+            SpellDock(
+                state = state,
+                onCast = onCastSpell,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 80.dp)
+            )
+        }
+
+        state.fight?.takeIf { it.spellEffect == "smite" && it.spellEffectMs > 0.0 }?.let { fight ->
+            SmiteSpellFx(fight, Modifier.fillMaxSize())
+        }
+        state.fight?.takeIf { it.spellEffect == "fire" && it.spellEffectMs > 0.0 }?.let { fight ->
+            FireSpellFx(fight, Modifier.fillMaxSize())
+        }
     }
 }
 
@@ -2109,9 +2144,15 @@ private fun EnemyUnit(
             fight.enemyMaxHp.roundToInt(),
             enemy = true,
             width = plateWidth,
-            subtitle = if (fight.isBoss && fight.abilityLabel.isNotBlank()) {
-                stringResource(R.string.codex_ability_line, abilityLabelRes(fight.ability))
-            } else null
+            subtitle = when {
+                fight.freezeMs > 0.0 -> stringResource(
+                    R.string.spell_frozen,
+                    ((fight.freezeMs / 1000.0) * 10).roundToInt() / 10.0
+                )
+                fight.isBoss && fight.abilityLabel.isNotBlank() ->
+                    stringResource(R.string.codex_ability_line, abilityLabelRes(fight.ability))
+                else -> null
+            }
         )
         Spacer(Modifier.height(4.dp))
         Box(
@@ -2148,6 +2189,52 @@ private fun EnemyUnit(
                     .background(Color.Black.copy(alpha = 0.5f))
             )
             AssetImage(fight.enemyIcon, Modifier.size(spriteSize))
+            if (fight.freezeMs > 0.0) {
+                Box(
+                    Modifier
+                        .size(spriteSize)
+                        .align(Alignment.BottomCenter)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(Color(0x336FB7D9))
+                        .border(2.dp, Color(0xFF6FB7D9), RoundedCornerShape(8.dp))
+                )
+                Row(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(Ink.copy(alpha = 0.92f))
+                        .border(1.dp, Color(0xFF6FB7D9).copy(alpha = 0.7f), RoundedCornerShape(4.dp))
+                        .padding(horizontal = 4.dp, vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    AssetImage("mon/orb_of_ice.png", Modifier.size(14.dp))
+                    Spacer(Modifier.width(2.dp))
+                    Text(
+                        "${((fight.freezeMs / 1000.0) * 10).roundToInt() / 10.0} s",
+                        fontFamily = Press,
+                        fontSize = 5.sp,
+                        color = Color(0xFFBFEFFF)
+                    )
+                }
+            }
+            if (fight.spellEffect == "fire" && fight.spellEffectMs > 0.0) {
+                val alpha = (fight.spellEffectMs / 900.0).toFloat().coerceIn(0f, 0.65f)
+                Box(
+                    Modifier
+                        .size(spriteSize)
+                        .align(Alignment.BottomCenter)
+                        .background(
+                            Brush.radialGradient(
+                                listOf(
+                                    Color(0xFFFFB15C).copy(alpha = alpha),
+                                    Color(0x66E06A3A).copy(alpha = alpha * 0.6f),
+                                    Color.Transparent
+                                )
+                            ),
+                            CircleShape
+                        )
+                )
+            }
             Box(
                 Modifier
                     .size(spriteSize)
@@ -2695,7 +2782,10 @@ private fun ChestButton(state: GameState, onChest: () -> Unit, modifier: Modifie
 }
 
 @Composable
-private fun BottomHud(state: GameState, modifier: Modifier = Modifier) {
+private fun BottomHud(
+    state: GameState,
+    modifier: Modifier = Modifier
+) {
     Column(modifier.fillMaxWidth()) {
         BuffStrip(state, Modifier.fillMaxWidth().padding(horizontal = 10.dp))
         Row(
@@ -2771,12 +2861,296 @@ private fun BottomHud(state: GameState, modifier: Modifier = Modifier) {
 }
 
 @Composable
+private fun SpellDock(
+    state: GameState,
+    onCast: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var expanded by remember { mutableStateOf(false) }
+    var confirmSmite by remember { mutableStateOf(false) }
+    val fight = state.fight ?: return
+    BackHandler(enabled = expanded || confirmSmite) {
+        if (confirmSmite) confirmSmite = false else expanded = false
+    }
+    val ready = listOf("ice", "fire", "smite").count { GameEngine.spellAvailable(state, it) }
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        if (expanded) {
+            Row(
+                Modifier
+                    .clip(RoundedCornerShape(7.dp))
+                    .background(Ink.copy(alpha = 0.94f))
+                    .border(1.dp, Gold.copy(alpha = 0.35f), RoundedCornerShape(7.dp))
+                    .padding(horizontal = 5.dp, vertical = 3.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                SpellButton(state, fight, "ice", R.string.spell_ice, Color(0xFF6FB7D9)) {
+                    expanded = false
+                    onCast("ice")
+                }
+                SpellButton(state, fight, "fire", R.string.spell_fire, Color(0xFFE06A3A)) {
+                    expanded = false
+                    onCast("fire")
+                }
+                SpellButton(state, fight, "smite", R.string.spell_smite, Color(0xFFE8C766)) {
+                    confirmSmite = true
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+        }
+        Row(
+            Modifier
+                .clip(RoundedCornerShape(20.dp))
+                .background(Ink.copy(alpha = 0.90f))
+                .border(1.dp, Gold.copy(alpha = 0.45f), RoundedCornerShape(20.dp))
+                .clickable { expanded = !expanded }
+                .padding(horizontal = 12.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                stringResource(R.string.spell_title),
+                fontFamily = Press,
+                fontSize = 5.5.sp,
+                color = Gold,
+                letterSpacing = 0.5.sp
+            )
+            Spacer(Modifier.width(5.dp))
+            Text(
+                "$ready/3",
+                fontFamily = Press,
+                fontSize = 5.sp,
+                color = if (ready > 0) GoldLight else Muted2
+            )
+        }
+    }
+
+    if (confirmSmite) {
+        AppDialog(onDismissRequest = { confirmSmite = false }) {
+            Box(
+                Modifier.fillMaxWidth().padding(24.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(Color(0xFF251A31), Color(0xFF130E1C))
+                            )
+                        )
+                        .border(1.dp, Gold.copy(alpha = 0.7f), RoundedCornerShape(12.dp))
+                        .padding(18.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        stringResource(R.string.spell_smite_title),
+                        fontFamily = Press,
+                        fontSize = 12.sp,
+                        color = GoldLight
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        stringResource(
+                            R.string.spell_smite_text,
+                            formatCompact(GameEngine.spellCost("smite", state.floor)),
+                            localizedCreature(fight.enemyName)
+                        ),
+                        fontSize = 7.sp,
+                        color = Parchment,
+                        textAlign = TextAlign.Center,
+                        lineHeight = 10.sp
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    GoldButton(
+                        stringResource(R.string.spell_smite_confirm),
+                        Modifier.fillMaxWidth()
+                    ) {
+                        confirmSmite = false
+                        expanded = false
+                        onCast("smite")
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    OverlayAction(
+                        stringResource(R.string.spell_cancel),
+                        Modifier.fillMaxWidth(),
+                        onClick = { confirmSmite = false }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SpellButton(
+    state: GameState,
+    fight: FightData,
+    kind: String,
+    nameRes: Int,
+    accent: Color,
+    onClick: () -> Unit
+) {
+    val cost = GameEngine.spellCost(kind, state.floor)
+    val used = GameEngine.spellUsed(fight, kind)
+    val forbidden = !GameEngine.spellAllowedHere(state, kind)
+    val enough = state.stepBank >= cost
+    val enabled = GameEngine.spellAvailable(state, kind)
+    val unavailable = used || forbidden || !enough
+    val status = when {
+        used -> stringResource(R.string.spell_used)
+        forbidden -> stringResource(R.string.spell_forbidden)
+        !enough -> stringResource(R.string.spell_insufficient)
+        else -> ""
+    }
+    val icon = when (kind) {
+        "ice" -> "mon/orb_of_ice.png"
+        "fire" -> "mon/orb_of_fire.png"
+        else -> "mon/spell_smite.png"
+    }
+    val label = stringResource(nameRes)
+    Column(
+        Modifier
+            .width(46.dp)
+            .height(46.dp)
+            .clip(RoundedCornerShape(5.dp))
+            .background(if (unavailable) Panel.copy(alpha = 0.5f) else Panel2)
+            .border(
+                1.dp,
+                if (unavailable) Line2 else accent.copy(alpha = 0.75f),
+                RoundedCornerShape(5.dp)
+            )
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(vertical = 2.dp)
+            .semantics { contentDescription = label },
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            Modifier
+                .size(24.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .background(Panel3),
+            contentAlignment = Alignment.Center
+        ) {
+            AssetImage(
+                icon,
+                Modifier.size(21.dp).alpha(if (unavailable) 0.3f else 1f)
+            )
+        }
+        Spacer(Modifier.height(1.dp))
+        Text(
+            formatCompact(cost),
+            fontFamily = Press,
+            fontSize = 4.2.sp,
+            color = if (used) Muted2 else if (!enough) Blood else accent,
+            maxLines = 1
+        )
+        Text(
+            status,
+            fontFamily = Press,
+            fontSize = 3.0.sp,
+            color = if (used) Muted2 else Blood,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+private fun FireSpellFx(fight: FightData, modifier: Modifier = Modifier) {
+    val alpha = (fight.spellEffectMs / 900.0).toFloat().coerceIn(0f, 1f)
+    Canvas(modifier) {
+        val center = Offset(size.width * 0.78f, size.height * 0.48f)
+        drawRect(Color(0xFFFF7A2E).copy(alpha = 0.10f * alpha))
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(
+                    Color(0xFFFFD08A).copy(alpha = 0.70f * alpha),
+                    Color(0xFFFF6A24).copy(alpha = 0.35f * alpha),
+                    Color.Transparent
+                ),
+                center = center,
+                radius = size.minDimension * 0.30f
+            ),
+            radius = size.minDimension * 0.30f,
+            center = center
+        )
+        repeat(12) { index ->
+            val angle = index * 0.73f
+            val radius = size.minDimension * (0.10f + 0.012f * index)
+            val x = center.x + cos(angle) * radius
+            val y = center.y - (1f - alpha) * size.minDimension * 0.16f - sin(angle) * radius * 0.45f
+            drawCircle(
+                Color(0xFFFFB35C).copy(alpha = alpha * (0.35f + 0.04f * index)),
+                radius = (2.5f + (index % 3).toFloat()).dp.toPx(),
+                center = Offset(x, y)
+            )
+        }
+    }
+}
+
+@Composable
+private fun SmiteSpellFx(fight: FightData, modifier: Modifier = Modifier) {
+    val alpha = (fight.spellEffectMs / 1_200.0).toFloat().coerceIn(0f, 1f)
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            drawRect(Color.Black.copy(alpha = 0.28f * alpha))
+            val top = size.width * 0.54f
+            val targetX = size.width * 0.78f
+            val targetY = size.height * 0.60f
+            var previousX = top
+            var previousY = 0f
+            val segments = 7
+            repeat(segments) { index ->
+                val ratio = (index + 1f) / segments
+                val jitter = if (index == segments - 1) 0f else {
+                    if (index % 2 == 0) -1f else 1f
+                } * size.width * 0.035f
+                val x = top + (targetX - top) * ratio + jitter
+                val y = targetY * ratio
+                drawLine(
+                    Color(0xFFFFF3B0).copy(alpha = alpha),
+                    Offset(previousX, previousY),
+                    Offset(x, y),
+                    strokeWidth = 5.dp.toPx()
+                )
+                drawLine(
+                    Color.White.copy(alpha = alpha * 0.9f),
+                    Offset(previousX, previousY),
+                    Offset(x, y),
+                    strokeWidth = 2.dp.toPx()
+                )
+                previousX = x
+                previousY = y
+            }
+            drawCircle(
+                Color(0xFFFFE38A).copy(alpha = 0.35f * alpha),
+                radius = 44.dp.toPx(),
+                center = Offset(targetX, targetY)
+            )
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            AssetImage(
+                "mon/curse_skull.png",
+                Modifier.size(72.dp).alpha(alpha)
+            )
+            Text(
+                stringResource(R.string.spell_smite_stamp),
+                fontFamily = Press,
+                fontSize = 20.sp,
+                color = Color(0xFFFFE38A).copy(alpha = alpha),
+                letterSpacing = 3.sp
+            )
+        }
+    }
+}
+
+@Composable
 private fun BossBanner(state: GameState) {
     val fight = state.fight ?: return
     Box(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 26.dp)
+            .padding(start = 56.dp, end = 26.dp)
             .padding(top = 122.dp)
             .clip(RoundedCornerShape(4.dp))
             .background(Ink.copy(alpha = 0.95f))

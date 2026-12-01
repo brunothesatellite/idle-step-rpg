@@ -82,7 +82,7 @@ const val MAX_RATIONS = Balance.Target.RATIONS_CAP
 const val FERVEUR_GRACE_MS = 2L * 60L * 60L * 1000L
 const val FERVEUR_DECAY_STEP_MS = 180_000.0
 const val MAX_STEPS_PER_MINUTE = 250
-const val SAVE_VERSION = 11
+const val SAVE_VERSION = 12
 
 @Serializable
 data class Upgrades(
@@ -352,6 +352,15 @@ data class FightData(
     var phase2: Boolean = false,
     /** Phase scriptée du gardien final (0 = normale, 1 = 66 %, 2 = 33 %). */
     var finalPhase: Int = 0,
+    /** Sorts de gardien : gel, utilisations et effets visuels. */
+    var freezeMs: Double = 0.0,
+    var iceUsed: Boolean = false,
+    var fireUsed: Boolean = false,
+    var smiteUsed: Boolean = false,
+    var spellEffect: String = "",
+    var spellEffectMs: Double = 0.0,
+    var smiteMs: Double = 0.0,
+    var smiteWin: Boolean = false,
     var startHp: Double = 0.0,
     var startFerveur: Int = 0,
     var tenacityStacks: Int = 0,
@@ -653,6 +662,7 @@ data class GameState(
     var stepLedger: Map<String, Int> = emptyMap(),
     var offlineReport: OfflineReport? = null,
     var bossesToday: Int = 0,
+    var smitesToday: Int = 0,
     var farmBossesToday: Int = 0,
     var chestsToday: Int = 0,
     var oaths: OathsState = OathsState(),
