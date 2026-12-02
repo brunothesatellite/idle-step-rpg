@@ -7,7 +7,7 @@ Chaque pas fait dans la journée devient la distance parcourue par Kaelen, un p�
 Vous ne pilotez pas Kaelen : il marche, combat et tombe seul. Vous choisissez ce qui compte — l'équipement à garder, les améliorations à payer, le moment de vous reposer au camp, la source de pas à connecter.
 
 CE QUI VOUS ATTEND
-• 8 biomes en pixel art, des Cryptes de Vael au Trône des Âmes.
+• 48 biomes en pixel art, des Cryptes de Vael au Trône des Âmes.
 • Un gardien à chaque palier, avec ses attaques et ses faiblesses.
 • Des combats automatiques, une ferveur qui monte avec vos pas, des coffres à forcer.
 • De l'équipement à comparer, des sets à compléter, des objets à fusionner.

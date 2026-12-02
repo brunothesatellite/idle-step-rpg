@@ -1,9 +1,66 @@
 # Historique des releases GitHub
 
-> Archive créée le 26/11/2026 avant le ménage des releases GitHub, mise à jour le 29/11/2026.
-> Les releases **v0.25.3** (dernière) et **v0.25.2** (précédente) restent en ligne.
+> Archive créée le 26/11/2026 avant le ménage des releases GitHub, mise à jour le 02/12/2026.
+> Les releases **v0.28.1** (dernière) et **v0.28.0** (précédente) restent en ligne.
 > Les **tags Git** de toutes les versions sont conservés : le code reste accessible.
 > Les binaires des releases ci-dessous ne sont plus disponibles sur GitHub.
+
+## v0.27.0 - 2026-11-30
+
+**Titre :** DungeonStep - La Marche des Ames v0.27.0
+**Assets :** `La-Marche-des-Ames-v0.27.0.aab` (103.5 Mo, 1 téléchargement(s)), `La-Marche-des-Ames-v0.27.0.apk` (124.3 Mo, 3 téléchargement(s))
+
+# DungeonStep - La Marche des ├émes v0.27.0
+
+> Neuf boucliers rejoignent le slot Mains, avec un paper doll qui affiche enfin le vrai ├®quipement.
+
+## Boucliers
+
+- **9 boucliers** : 3 rondaches, 3 boucliers et 3 pavois, du commun au l├®gendaire.
+- **Aucune ATQ** : PV, VIT et critique en ├®change du slot occup├® par les gants.
+- **Butin d├®di├®** : 10 % des drops deviennent un bouclier, par bandes de paliers (rondaches 1-30, boucliers 31-60, pavois 61+).
+- Les boucliers peuvent porter un **nom d'ensemble** et des effets, comme les autres objets.
+
+## Paper doll
+
+- Le bouclier n'est plus dessin├® en permanence : la couche d├®pend du bouclier r├®ellement ├®quip├®.
+- Avec des **gants**, aucun bouclier n'est affich├®.
+- Chaque bouclier a sa propre couche : rondache, kite ou pavois, avec recoloration violette pour le bouclier d'ab├«me.
+- Correction appliqu├®e ├á la **sc├¿ne**, au **widget** et ├á la sauvegarde `hero_layers`.
+
+## ├ëquilibrage
+
+- **Auto-optimisation** : les boucliers sont ignor├®s ; un bouclier ├®quip├® manuellement est conserv├®.
+- **Fusion** : impossible de m├®langer gants et boucliers.
+- Simulation 500 paliers : temps de clear stable (├®cart inf├®rieur ├á 1 % sur les profils test├®s).
+
+## Contenu et licence
+
+- Ic├┤nes et couches import├®es de l'export DCSS **Nov-2015**, licence **CC0 1.0**, via `tools/import_shields.py`.
+- Noms FR/EN, chip **BOUCLIER** dans la fiche d'objet, guide complet mis ├á jour.
+- **206 tests** unitaires, lint Android OK.
+
+## Installation
+
+- **APK** : `La-Marche-des-Ames-v0.27.0.apk` (Android 14+).
+- **AAB** : `La-Marche-des-Ames-v0.27.0.aab` pour la distribution Play.
+- **SHA-256 APK** : `3ebf265482be9ffef754072b0ac80bf2ec71e19cd4149668f0f8305dad3ff276`
+- **SHA-256 AAB** : `7db7809058618a77149f2182426488f79dbd07076b32d6e471027842f78b0aad`
+- Application sideload├®e, sans publicit├®, sans achat int├®gr├®, sans serveur ├®diteur.
+- Manuel du joueur : [FR](https://brunothesatellite.github.io/idle-step-rpg/manuel/) ┬À [EN](https://brunothesatellite.github.io/idle-step-rpg/manuel/en/)
+
+## Guide complet (spoilers)
+
+- [Guide complet FR](https://brunothesatellite.github.io/idle-step-rpg/guide-complet/)
+- [Complete guide EN](https://brunothesatellite.github.io/idle-step-rpg/guide-complet/en/)
+
+## English summary
+
+v0.27.0 adds **nine shields** to the hands slot (three bucklers, three kite shields, three tower shields) with a dedicated 10% loot roll and floor bands. The paper doll now draws the equipped shield only, and shows no shield with gloves. Auto-optimization ignores shields, fusion no longer mixes gloves and shields, and shield set pieces are supported. 206 unit tests, green lint. SHA-256 APK: `3ebf265482be9ffef754072b0ac80bf2ec71e19cd4149668f0f8305dad3ff276`.
+
+---
+
+Journal complet : [`CHANGELOG.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/main/CHANGELOG.md).
 
 ## v0.25.1 - 2026-11-28
 

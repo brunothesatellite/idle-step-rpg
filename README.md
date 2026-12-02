@@ -11,8 +11,9 @@
 - **Hors ligne** — la progression continue avec les pas déjà récupérés.
 - **Français et anglais** — interface, journal, Codex, manuel et captures dans les deux langues.
 
-**Version :** 0.28.0 · **Android :** 14+ · `com.brunothesatellite.idlesteprpg`
+**Version :** 0.28.1 · **Android :** 14+ · `com.brunothesatellite.idlesteprpg`
 
+[Google Play](https://play.google.com/store/apps/details?id=com.brunothesatellite.idlesteprpg) ·
 [APK Android](https://github.com/brunothesatellite/idle-step-rpg/releases/latest) ·
 [Manuel du joueur](https://brunothesatellite.github.io/idle-step-rpg/manuel/) ·
 [Online player's manual](https://brunothesatellite.github.io/idle-step-rpg/manuel/en/) ·
@@ -123,6 +124,11 @@ L'ancien manuel complet reste disponible comme **guide avancé**, pour les joueu
 
 ## Installation Android
 
+### Depuis Google Play
+
+1. Ouvrez la fiche Google Play : [La Marche des Âmes](https://play.google.com/store/apps/details?id=com.brunothesatellite.idlesteprpg).
+2. Installez ou mettez à jour l'application.
+
 ### Depuis GitHub Releases
 
 1. Téléchargez le dernier APK : [releases/latest](https://github.com/brunothesatellite/idle-step-rpg/releases/latest).
@@ -137,13 +143,13 @@ Les releases GitHub ne conservent que la **dernière** version et la **précéde
 adb install -r La-Marche-des-Ames-v0.21.2.apk
 ```
 
-Les mises à jour installées avec la même signature conservent les données. L’application est sideloadée, pas publiée sur le Play Store.
+Les mises à jour installées avec la même signature conservent les données. L'application est disponible sur Google Play et en APK signé sur GitHub Releases.
 
 ---
 
 ## Mises à jour de l’application
 
-L’application vérifie les **releases GitHub** et peut installer l’APK signé sans Play Store.
+La version Google Play est mise à jour par le Play Store. La version GitHub vérifie les **releases GitHub** et peut installer l'APK signé sans Play Store.
 
 - **Vérification automatique** : active par défaut, au plus une fois toutes les 24 h au lancement.
 - **Vérification manuelle** : `Réglages → Mises à jour → Vérifier maintenant`.
@@ -541,8 +547,9 @@ Détails : [`LICENSES.md`](LICENSES.md), [`assets/CREDITS.md`](assets/CREDITS.md
 - **Offline** — progress continues with the steps already fetched.
 - **French and English** — interface, journal, Codex, manual and screenshots in both languages.
 
-**Version:** 0.28.0 · **Android:** 14+ · `com.brunothesatellite.idlesteprpg`
+**Version:** 0.28.1 · **Android:** 14+ · `com.brunothesatellite.idlesteprpg`
 
+[Google Play](https://play.google.com/store/apps/details?id=com.brunothesatellite.idlesteprpg) ·
 [Android APK](https://github.com/brunothesatellite/idle-step-rpg/releases/latest) ·
 [Manual online](https://brunothesatellite.github.io/idle-step-rpg/manuel/) ·
 [Online player's manual](https://brunothesatellite.github.io/idle-step-rpg/manuel/en/) ·
@@ -653,6 +660,11 @@ The former full manual remains available as an **advanced guide** for players wh
 
 ## Android installation
 
+### From Google Play
+
+1. Open the Google Play page: [The March of Souls](https://play.google.com/store/apps/details?id=com.brunothesatellite.idlesteprpg).
+2. Install or update the app.
+
 ### From GitHub Releases
 
 1. Download the latest APK: [releases/latest](https://github.com/brunothesatellite/idle-step-rpg/releases/latest).
@@ -667,13 +679,13 @@ GitHub releases keep only the **latest** and **previous** versions. Notes for ol
 adb install -r La-Marche-des-Ames-v0.21.2.apk
 ```
 
-Updates installed with the same signature keep your data. The app is sideloaded, not published on the Play Store.
+Updates installed with the same signature keep your data. The app is available on Google Play and as a signed APK on GitHub Releases.
 
 ---
 
 ## App updates
 
-The app checks **GitHub releases** and can install the signed APK without the Play Store.
+The Google Play version is updated by the Play Store. The GitHub version checks **GitHub releases** and can install the signed APK without the Play Store.
 
 - **Automatic check**: on by default, at most once every 24 h at launch.
 - **Manual check**: `Settings → Updates → Check now`.

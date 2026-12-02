@@ -7,7 +7,7 @@ Every step you take during the day becomes the distance travelled by Kaelen, a p
 You do not control Kaelen: he walks, fights and falls on his own. You choose what matters - the gear to keep, the upgrades to pay for, when to rest at camp, which step source to connect.
 
 WHAT AWAITS YOU
- 8 pixel-art biomes, from the Crypts of Vael to the Throne of Souls.
+ 48 pixel-art biomes, from the Crypts of Vael to the Throne of Souls.
  A guardian on every floor, with its attacks and weaknesses.
  Automatic combat, fervour that rises with your steps, chests to force open.
  Gear to compare, sets to complete, items to fuse.
