@@ -1151,6 +1151,7 @@
     <string name="gate_reroll">REROLL MODIFIER · %1$d GOLD</string>
     <string name="gate_hero_stats">Hero · HP %1$s / %2$s · ATK %3$s</string>
     <string name="gate_hint">Your choice: engage, farm or camp before the guardian.</string>
+    <string name="gate_no_regen">The guardian is watching: HP does not regenerate here.</string>
     <string name="gate_back_exit_hint">Guardian gate — press Back again to exit.</string>
     <string name="scene_chest_force">FORCING CHEST</string>
     <string name="scene_elite">ELITE</string>

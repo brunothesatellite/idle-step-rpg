@@ -1560,6 +1560,13 @@ fun GuardianGateDialog(
                 color = Muted2,
                 lineHeight = 9.sp
             )
+            Spacer(Modifier.height(3.dp))
+            Text(
+                stringResource(R.string.gate_no_regen),
+                fontSize = 6.sp,
+                color = Ember,
+                lineHeight = 9.sp
+            )
         }
     }
 }

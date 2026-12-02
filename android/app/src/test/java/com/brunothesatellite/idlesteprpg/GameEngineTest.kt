@@ -1449,6 +1449,38 @@ class GameEngineTest {
     }
 
     @Test
+    fun guardianGateDoesNotRegenerateHp() {
+        val state = GameState().apply {
+            floor = 5
+            level = 10
+            distance = GATE_METERS
+            nextFight = GATE_METERS.toInt()
+            stepBank = 500.0
+            mode = "gate"
+            day = java.time.LocalDate.now().toString()
+            hp = 100.0
+        }
+        repeat(20) { GameEngine.tick(state, 500.0) }
+        assertEquals(100.0, state.hp, 0.01)
+    }
+
+    @Test
+    fun walkingStillRegeneratesHpWhenNoStepsAreAvailable() {
+        val state = GameState().apply {
+            floor = 5
+            level = 10
+            distance = 10.0
+            nextFight = 50
+            stepBank = 0.0
+            mode = "walk"
+            day = java.time.LocalDate.now().toString()
+            hp = 100.0
+        }
+        GameEngine.tick(state, 1_000.0)
+        assertTrue(state.hp > 100.0)
+    }
+
+    @Test
     fun healingConsumableRestoresHpAndIsConsumed() {
         val state = GameState()
         state.hp = 10.0

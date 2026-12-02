@@ -832,9 +832,14 @@ object GameEngine {
         state.hp = state.hp.coerceIn(0.0, s.maxHp.toDouble())
 
         val fighting = state.mode == "fight" || state.mode == "boss" || state.mode == "hunt"
+        // Le portail ne consomme aucun pas : sans ce garde-fou, attendre devant
+        // le gardien soignait gratuitement le héros jusqu'à ses PV maximum.
+        val regenBlocked = state.mode == "gate"
         val bonusRegen = (s.regen - 0.6).coerceAtLeast(0.0)
-        val regen = (s.maxHp * 0.006 * (1.0 + 0.008 * state.ferveur) + bonusRegen) / 1000.0 *
-            (if (fighting) 1.0 / 3.0 else 1.0)
+        val regen = if (regenBlocked) 0.0 else {
+            (s.maxHp * 0.006 * (1.0 + 0.008 * state.ferveur) + bonusRegen) / 1000.0 *
+                (if (fighting) 1.0 / 3.0 else 1.0)
+        }
         val hpBeforeRegen = state.hp
         state.hp = min(s.maxHp.toDouble(), state.hp + regen * dtMs)
         if (fighting) {
