@@ -1,5 +1,12 @@
 # Journal des versions
 
+## v0.28.2
+- **Portail du gardien** : la régénération des PV est coupée tant que le portail est ouvert ; attendre devant le gardien ne soigne plus. Le camp, les rations et les potions restent les moyens de récupérer.
+- **Fusions** : le nom des objets fusionnés affiche désormais un rang (`Fusion I`, `Fusion II`, `Fusion III`…) au lieu d'empiler « fusionné ». Au-delà de X, le rang s'affiche `Fusion ×N`.
+- **Anciennes sauvegardes** : les noms `X fusionné fusionné…` sont normalisés au chargement ; le Codex ne conserve plus ces suffixes.
+- **Manuel** : fusion et portail précisés en FR/EN.
+- **Tests** : **244 / 244**, lint OK.
+
 ## v0.28.1
 - **Touche Retour** : nouvelle pile de navigation `Route`/`NavState` ; Retour ferme toujours l'écran visible, sans rouvrir d'ancien écran ni boucler entre le portail et le camp.
 - **Réglages et Garmin** : Retour depuis Garmin ferme aussi les réglages ; le portail du gardien demande une confirmation avant de quitter.
