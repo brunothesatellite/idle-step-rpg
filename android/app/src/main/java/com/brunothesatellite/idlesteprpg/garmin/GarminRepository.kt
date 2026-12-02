@@ -69,24 +69,14 @@ class GarminRepository(
 
     fun lastError(): String = prefs.getString(KEY_LAST_ERROR, "").orEmpty()
 
-    fun syncLog(): List<String> {
-        val raw = prefs.getString(KEY_SYNC_LOG, "").orEmpty()
-        if (raw.isBlank()) return emptyList()
-        // Une entrée peut désormais contenir plusieurs lignes ; l'ancien
-        // format utilisait un simple saut de ligne comme séparateur.
-        val entries = if (raw.contains(ENTRY_SEPARATOR)) {
-            raw.split(ENTRY_SEPARATOR)
-        } else {
-            raw.split("\n")
-        }
-        return entries.map { it.trim() }.filter { it.isNotBlank() }.take(20)
-    }
+    fun syncLog(): List<String> =
+        SyncLogFormat.decode(prefs.getString(KEY_SYNC_LOG, "").orEmpty())
 
     private fun logSync(text: String) {
         val stamp = LocalDateTime.now().format(LOG_TIME)
         val updated = (listOf("$stamp\n$text") + syncLog()).take(20)
         prefs.edit()
-            .putString(KEY_SYNC_LOG, updated.joinToString(ENTRY_SEPARATOR.toString()))
+            .putString(KEY_SYNC_LOG, SyncLogFormat.encode(updated))
             .apply()
     }
 
@@ -407,8 +397,6 @@ class GarminRepository(
         private const val KEY_RETRY_AT = "retry_at"
         private const val KEY_RETRY_NETWORK = "retry_network"
         private const val KEY_NETWORK_FAILURES = "network_failures"
-        /** Séparateur d'entrées : autorise plusieurs lignes par entrée. */
-        private const val ENTRY_SEPARATOR = '\u001F'
         private val LOG_TIME: DateTimeFormatter =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.ROOT)
     }
