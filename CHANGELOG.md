@@ -1,5 +1,13 @@
 # Journal des versions
 
+## v0.28.1
+- **Touche Retour** : nouvelle pile de navigation `Route`/`NavState` ; Retour ferme toujours l'écran visible, sans rouvrir d'ancien écran ni boucler entre le portail et le camp.
+- **Réglages et Garmin** : Retour depuis Garmin ferme aussi les réglages ; le portail du gardien demande une confirmation avant de quitter.
+- **Garmin** : `totalSteps: null` accepté ; un jour incomplet n'invalide plus les autres jours, et le décodage se fait jour par jour.
+- **Journal de synchro** : horodatage ISO et détail HTTP multiligne ; le premier journal multiligne n'est plus découpé à tort.
+- **Outillage** : agent et commande `/release` documentés dans `.opencode/`.
+- **Tests** : **239 / 239**, lint OK.
+
 ## v0.28.0
 - **SORTS DE GARDIEN** : Givre, Brasier et Châtiment, disponibles uniquement pendant un combat de gardien.
 - **Givre** : gèle 4 s, badge et compteur sur le gardien, son de glace.
