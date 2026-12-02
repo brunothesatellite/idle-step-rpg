@@ -785,6 +785,7 @@
     <string name="journal_forge_level">Forge · %1$s niveau %2$d</string>
     <string name="journal_dismantled">%1$s démonté · +%2$d éclat(s)</string>
     <string name="journal_fused">Fusion · %1$s (%2$s)</string>
+    <string name="item_fusion_rank">Fusion %1$s</string>
     <string name="journal_stash_kept">Inventaire plein · %1$s au coffre, %2$s conservé</string>
     <string name="journal_stash_full">Inventaire plein · %1$s au coffre</string>
     <string name="journal_stash_taken">%1$d objet(s) repris au coffre de camp</string>

@@ -825,7 +825,7 @@ private fun EndEquipmentCard(state: GameState) {
                             color = Muted2
                         )
                         Text(
-                            itemName(res, item.name, item.effect),
+                            itemName(res, item),
                             fontFamily = Pixel,
                             fontSize = 7.2.sp,
                             color = Parchment,
@@ -1018,7 +1018,7 @@ internal fun endingReportHtml(context: Context, state: GameState): String {
 
     val gearRows = state.equipment.joinToString("") { item ->
         "<tr><td>${escapeHtml(slotLabelRes(res, item.slot))}</td>" +
-            "<td>${escapeHtml(itemName(res, item.name, item.effect))}</td>" +
+            "<td>${escapeHtml(itemName(res, item))}</td>" +
             "<td>${escapeHtml(rarityLabelRes(res, item.rarity))}</td>" +
             "<td>${escapeHtml(statLineRes(res, item))}</td></tr>"
     }

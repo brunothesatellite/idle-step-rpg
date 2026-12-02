@@ -174,7 +174,28 @@ object GameEngine {
                 }
             }
         }
+        normalizeFusedItems(state)
         return state
+    }
+
+    /**
+     * Normalise les anciens noms fusionnés empilés ("X fusionné fusionné")
+     * vers un nom de base et un compteur de fusion. Idempotent : les objets
+     * déjà propres ne sont pas recopiés.
+     */
+    private fun normalizeFusedItems(state: GameState) {
+        fun normalize(item: Item): Item {
+            val (base, legacy) = splitFusedName(item.name)
+            val level = maxOf(item.fusionLevel, legacy)
+            if (base == item.name && level == item.fusionLevel) return item
+            return item.copy(name = base, fusionLevel = level)
+        }
+        state.inventory = state.inventory.map(::normalize)
+        state.stash = state.stash.map(::normalize)
+        state.equipment = state.equipment.map(::normalize)
+        state.discoveredItems = state.discoveredItems
+            .map { splitFusedName(it).first }
+            .distinct()
     }
 
     /**
@@ -3275,9 +3296,12 @@ object GameEngine {
         val vit = (chosen.sumOf { it.vitPct } * Balance.Target.FUSION_RATIO).roundToInt()
         val crit = (chosen.sumOf { it.critPct } * Balance.Target.FUSION_RATIO).roundToInt()
         val level = chosen.maxOf { it.level }
+        val baseName = splitFusedName(item.name).first
+        val nextFusionLevel = chosen.maxOf { fusionLevelOf(it) } + 1
         val fused = item.copy(
             id = "fused_${System.nanoTime()}",
-            name = "${item.name} fusionné",
+            name = baseName,
+            fusionLevel = nextFusionLevel,
             rarity = next,
             level = level,
             atk = atk,
@@ -3304,7 +3328,7 @@ object GameEngine {
         // La collection d'ensembles est permanente : on l'enregistre au ramassage,
         // avant de savoir si l'objet finit au sac ou au coffre.
         recordSetPiece(state, item)
-        val baseName = item.name.substringBefore(" · ")
+        val baseName = splitFusedName(item.name).first.substringBefore(" · ")
         if (baseName.isNotBlank() && baseName !in state.discoveredItems) {
             state.discoveredItems = state.discoveredItems + baseName
         }

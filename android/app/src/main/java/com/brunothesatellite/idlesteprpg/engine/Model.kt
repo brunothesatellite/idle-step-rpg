@@ -147,8 +147,36 @@ data class Item(
     val baseAtk: Int = 0,
     val baseHp: Int = 0,
     val baseVitPct: Int = 0,
-    val baseCritPct: Int = 0
+    val baseCritPct: Int = 0,
+    /** Nombre de fusions successives ; 0 = objet non fusionné. */
+    val fusionLevel: Int = 0
 )
+
+const val FUSED_SUFFIX = " fusionné"
+
+/** Sépare un nom d'objet de ses suffixes de fusion successifs. */
+fun splitFusedName(value: String): Pair<String, Int> {
+    var base = value
+    var fused = 0
+    while (base.endsWith(FUSED_SUFFIX, ignoreCase = true)) {
+        base = base.dropLast(FUSED_SUFFIX.length)
+        fused++
+    }
+    return base to fused
+}
+
+/** Niveau de fusion effectif, y compris les anciens noms à suffixes empilés. */
+fun fusionLevelOf(item: Item): Int =
+    maxOf(item.fusionLevel, splitFusedName(item.name).second)
+
+/** Rang affiché : I à X, puis ×N au-delà. */
+fun fusionRankLabel(level: Int): String = when {
+    level <= 0 -> ""
+    level <= 10 -> listOf(
+        "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"
+    )[level - 1]
+    else -> "×$level"
+}
 
 @Serializable
 data class JournalEntry(

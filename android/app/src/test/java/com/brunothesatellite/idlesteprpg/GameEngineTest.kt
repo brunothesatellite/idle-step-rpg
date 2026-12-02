@@ -22,6 +22,7 @@ import com.brunothesatellite.idlesteprpg.engine.SpecialData
 import com.brunothesatellite.idlesteprpg.engine.TenacityState
 import com.brunothesatellite.idlesteprpg.engine.Upgrades
 import com.brunothesatellite.idlesteprpg.engine.fireTier
+import com.brunothesatellite.idlesteprpg.engine.fusionRankLabel
 import com.brunothesatellite.idlesteprpg.engine.bossFor
 import com.brunothesatellite.idlesteprpg.engine.lootFloorFor
 import com.brunothesatellite.idlesteprpg.engine.oathsFor
@@ -991,6 +992,52 @@ class GameEngineTest {
         assertEquals("epic", fused!!.rarity)
         assertTrue(state.inventory.none { it.id == "rare_1" })
         assertEquals(2, state.inventory.size)
+    }
+
+    @Test
+    fun fusionStoresBaseNameAndRank() {
+        val state = GameState()
+        state.inventory = (1..3).map {
+            Item("rare_$it", "Lame runique", "weapon", "rare", "item/mace2.png", 3, atk = 10, value = 50)
+        }
+        val once = GameEngine.fuseItem(state, "rare_1")
+        assertNotNull(once)
+        assertEquals("Lame runique", once!!.name)
+        assertEquals(1, once.fusionLevel)
+        assertEquals("I", fusionRankLabel(once.fusionLevel))
+        assertTrue("Lame runique" in state.discoveredItems)
+        assertTrue(state.discoveredItems.none { it.contains("fusionné") })
+
+        state.inventory = state.inventory + listOf(
+            Item("epic_2", "Lame runique", "weapon", "epic", "item/mace2.png", 3, atk = 10, value = 50),
+            Item("epic_3", "Lame runique", "weapon", "epic", "item/mace2.png", 3, atk = 10, value = 50)
+        )
+        val twice = GameEngine.fuseItem(state, once.id)
+        assertNotNull(twice)
+        assertEquals("Lame runique", twice!!.name)
+        assertEquals(2, twice.fusionLevel)
+        assertEquals("II", fusionRankLabel(twice.fusionLevel))
+    }
+
+    @Test
+    fun migrateNormalizesLegacyFusedNames() {
+        val state = GameState()
+        state.inventory = listOf(
+            Item(
+                "legacy",
+                "Lame runique fusionné fusionné",
+                "weapon",
+                "rare",
+                "item/mace2.png",
+                3
+            )
+        )
+        state.discoveredItems = listOf("Lame runique fusionné fusionné")
+        GameEngine.migrate(state)
+        val item = state.inventory.first()
+        assertEquals("Lame runique", item.name)
+        assertEquals(2, item.fusionLevel)
+        assertEquals(listOf("Lame runique"), state.discoveredItems)
     }
 
     @Test

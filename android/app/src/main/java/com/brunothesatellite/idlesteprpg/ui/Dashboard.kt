@@ -1106,7 +1106,7 @@ private fun InventoryTab(
                         Spacer(Modifier.width(5.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
-                                if (item.identified) item.name else stringResource(R.string.dashboard_mysterious_item),
+                                if (item.identified) localizedItem(item) else stringResource(R.string.dashboard_mysterious_item),
                                 fontSize = 6.5.sp,
                                 color = Parchment,
                                 maxLines = 1,

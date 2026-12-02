@@ -6,6 +6,8 @@ import androidx.compose.ui.platform.LocalContext
 import com.brunothesatellite.idlesteprpg.R
 import com.brunothesatellite.idlesteprpg.engine.CONSUMABLES
 import com.brunothesatellite.idlesteprpg.engine.Item
+import com.brunothesatellite.idlesteprpg.engine.fusionRankLabel
+import com.brunothesatellite.idlesteprpg.engine.splitFusedName
 
 /* Traduction d'affichage du contenu dynamique. Les sauvegardes conservent les
  * textes français (objets, journal, rencontres) ; ces fonctions les traduisent
@@ -148,41 +150,31 @@ fun creatureDisplay(res: Resources, raw: String): String {
     return out.toString()
 }
 
-private const val FUSED_SUFFIX = " fusionné"
-
-/** Sépare un nom d'objet de ses suffixes de fusion successifs. */
-internal fun splitFusedName(value: String): Pair<String, Int> {
-    var base = value
-    var fused = 0
-    while (base.endsWith(FUSED_SUFFIX, ignoreCase = true)) {
-        base = base.dropLast(FUSED_SUFFIX.length)
-        fused++
-    }
-    return base to fused
+private fun fusedItemName(res: Resources, base: String, level: Int): String {
+    if (level <= 0) return base
+    return base + " · " + res.getString(R.string.item_fusion_rank, fusionRankLabel(level))
 }
 
-private fun localizedItemBase(res: Resources, raw: String): String {
-    val (base, fused) = splitFusedName(raw)
-    val localized = itemBaseName(res, base)
-    if (fused == 0) return localized
-    return localized + if (fused > 1) " (fused ×$fused)" else " (fused)"
-}
-
-fun itemNameFrom(res: Resources, raw: String): String {
-    if (isFrench(res)) return raw
-    val base = raw.substringBefore(" · ")
-    val suffix = raw.substringAfter(" · ", "")
-    val localizedBase = localizedItemBase(res, base)
+fun itemNameFrom(res: Resources, raw: String, fusionLevel: Int = 0): String {
+    val (clean, legacy) = splitFusedName(raw)
+    val level = maxOf(fusionLevel, legacy)
+    val base = clean.substringBefore(" · ")
+    val suffix = clean.substringAfter(" · ", "")
+    val localizedBase = fusedItemName(res, itemBaseName(res, base), level)
     if (suffix.isBlank()) return localizedBase
     val effect = FRENCH_EFFECTS[suffix]
     return localizedBase + " · " + (effect?.let { effectLabel(res, it) } ?: suffix)
 }
 
-fun itemName(res: Resources, name: String, effect: String): String {
-    if (isFrench(res)) return name
-    val localizedBase = localizedItemBase(res, name.substringBefore(" · "))
+fun itemName(res: Resources, name: String, effect: String, fusionLevel: Int = 0): String {
+    val (clean, legacy) = splitFusedName(name)
+    val level = maxOf(fusionLevel, legacy)
+    val localizedBase = fusedItemName(res, itemBaseName(res, clean.substringBefore(" · ")), level)
     return if (effect.isBlank()) localizedBase else localizedBase + " · " + effectLabel(res, effect)
 }
+
+fun itemName(res: Resources, item: Item): String =
+    itemName(res, item.name, item.effect, item.fusionLevel)
 
 private val FRENCH_TIERS = mapOf(
     "DÉBUT DE PALIER" to R.string.codex_tier_easy,
@@ -612,7 +604,7 @@ fun statLineRes(item: Item): String = statLineRes(LocalContext.current.resources
 
 @Composable
 fun localizedItem(item: Item): String =
-    itemName(LocalContext.current.resources, item.name, item.effect)
+    itemName(LocalContext.current.resources, item.name, item.effect, item.fusionLevel)
 
 @Composable
 fun localizedItemName(raw: String): String =
