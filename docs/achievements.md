@@ -2,6 +2,7 @@
 
 > Document de conception. Aucun code n'est modifié par ce document.
 > Version de référence : 0.28.2.
+> **Décisions validées le 02/12/2026 : 120 exploits, 24 serments, récompenses cosmétiques, backfill des anciens exploits, sauvegarde v13.**
 
 ## 1. Objectif
 
@@ -42,7 +43,7 @@ Deux évolutions :
 
 ## 3. Proposition — Exploits
 
-### 3.1 Nombre total recommandé
+### 3.1 Nombre total retenu
 
 **120 exploits.**
 
@@ -190,15 +191,11 @@ Douze exploits doivent servir de grands objectifs de complétion :
 
 ### 3.7 Récompenses
 
-Recommandation : **aucune puissance permanente** liée aux exploits, pour ne pas casser l'équilibrage.
-
-- Option A : pure collection, avec titre cosmétique et compteur.
-- Option B : petites récompenses d'or/éclats, plafonnées, sans statistiques.
-- Éviter les objets ou buffs permanents qui rendraient les exploits obligatoires.
+**Décision : purement cosmétique.** Aucune puissance permanente, aucun objet, aucun or lié aux exploits. Le compteur, les titres et la collection suffisent ; l'équilibrage reste intact.
 
 ## 4. Proposition — Serments du jour
 
-### 4.1 Nombre total recommandé
+### 4.1 Nombre total retenu
 
 **24 serments dans le pool, 3 tirés par jour.**
 
@@ -271,7 +268,7 @@ Le joueur demande de la variété, pas une obligation de nouveauté.
   - liste des 3 serments sélectionnés ;
   - pour chacun : cible figée, progression, état réclamé ;
   - éventuellement les identifiants de la veille pour l'anti-répétition.
-- Migration : reprendre les trois anciens serments du jour comme sélection initiale, puis basculer sur le nouveau modèle. Un bump de sauvegarde v13 est recommandé pour cette partie, mutualisé avec le champ des exploits.
+- Migration : reprendre les trois anciens serments du jour comme sélection initiale, puis basculer sur le nouveau modèle. Un bump de sauvegarde **v13** est retenu pour cette partie, mutualisé avec le champ des exploits.
 
 ## 6. Plan d'implémentation
 
@@ -316,14 +313,14 @@ Le joueur demande de la variété, pas une obligation de nouveauté.
 - Simulation de 60 jours : distribution des serments, aucun jour impossible, courbe de complétion des exploits.
 - Mise à jour du manuel et du guide si les écrans changent.
 
-## 7. Décisions à valider
+## 7. Décisions validées
 
-1. **120 exploits** (recommandé) ou 100 / 150 ?
-2. **24 serments** (recommandé) ou 18 / 30 ?
-3. Exploits **purement cosmétiques** (recommandé) ou petites récompenses d'or/éclats ?
-4. Backfill des exploits pour les sauvegardes existantes : oui, avec date « acquis avant le suivi » ?
-5. Bump de sauvegarde **v13** pour les serments, ou conservation de l'ancien format avec champs additionnels ?
-6. Le méta-exploit « 100 % des exploits » doit-il exister, ou est-ce trop frustrant ?
+1. **120 exploits.**
+2. **24 serments** dans le pool, 3 tirés par jour.
+3. Exploits **purement cosmétiques** : aucun bonus de puissance, aucun objet, aucun or. Le compteur, les titres et la collection suffisent.
+4. **Backfill des exploits** pour les sauvegardes existantes : oui. Les exploits déjà remplis sont débloqués silencieusement avec la mention « acquis avant le suivi » ; les nouveaux reçoivent une date réelle.
+5. **Sauvegarde v13** : oui, pour les serments en liste et le suivi des exploits.
+6. **Méta-exploit « 100 % des exploits »** : inclus par défaut comme capstone caché. Il peut être retiré si la frustration des derniers exploits manquants est jugée trop forte.
 
 ## 8. Critères de réussite
 
