@@ -31,8 +31,8 @@
 
 - **APK** : `La-Marche-des-Ames-v0.28.1.apk` (Android 14+).
 - **AAB** : `La-Marche-des-Ames-v0.28.1.aab` pour la distribution Play.
-- **SHA-256 APK** : `5458fd192c3296ee0386ece8fb5556f9bb71123fbe87d978e7c3a85d33a778f0`
-- **SHA-256 AAB** : `14d0b03bee48ebaa8b996add6c9b4a277f397ef9f88fcd06c4ff68f3664af2bf`
+- SHA-256 APK : 5458fd192c3296ee0386ece8fb5556f9bb71123fbe87d978e7c3a85d33a778f0
+- SHA-256 AAB : 14d0b03bee48ebaa8b996add6c9b4a277f397ef9f88fcd06c4ff68f3664af2bf
 - Application sideloadée, sans publicité, sans achat intégré, sans serveur éditeur.
 - Manuel du joueur : [FR](https://brunothesatellite.github.io/idle-step-rpg/manuel/) · [EN](https://brunothesatellite.github.io/idle-step-rpg/manuel/en/)
 
@@ -43,7 +43,7 @@
 
 ## English summary
 
-v0.28.1 fixes Back navigation with a real screen stack, so Back always closes the visible screen and never reopens a hidden one. Settings and the Garmin screen close together, the guardian gate asks for confirmation before exiting, and camps, journals, consumables, chests, item sheets, the Codex and encounters close in the right order. Garmin now accepts a day with `totalSteps: null` without losing the other days, decodes day by day, and keeps today's steps when a new source is first imported. The sync log uses readable ISO timestamps and multi-line HTTP details. Save v12, 239 unit tests, green lint. SHA-256 APK: `5458fd192c3296ee0386ece8fb5556f9bb71123fbe87d978e7c3a85d33a778f0`.
+v0.28.1 fixes Back navigation with a real screen stack, so Back always closes the visible screen and never reopens a hidden one. Settings and the Garmin screen close together, the guardian gate asks for confirmation before exiting, and camps, journals, consumables, chests, item sheets, the Codex and encounters close in the right order. Garmin now accepts a day with `totalSteps: null` without losing the other days, decodes day by day, and keeps today's steps when a new source is first imported. The sync log uses readable ISO timestamps and multi-line HTTP details. Save v12, 239 unit tests, green lint. SHA-256 APK : 5458fd192c3296ee0386ece8fb5556f9bb71123fbe87d978e7c3a85d33a778f0.
 
 ---
 

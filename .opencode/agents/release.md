@@ -169,8 +169,8 @@ Crée `docs/release-notes-vX.Y.Z.md` sur le modèle des notes existantes :
 
 - **APK** : `La-Marche-des-Ames-vX.Y.Z.apk` (Android 14+).
 - **AAB** : `La-Marche-des-Ames-vX.Y.Z.aab` pour Play.
-- **SHA-256 APK** : `PLACEHOLDER_APK`
-- **SHA-256 AAB** : `PLACEHOLDER_AAB`
+- SHA-256 APK : PLACEHOLDER_APK
+- SHA-256 AAB : PLACEHOLDER_AAB
 - Application sideloadée, sans publicité, sans achat intégré, sans serveur éditeur.
 - Manuel du joueur : [FR](https://brunothesatellite.github.io/idle-step-rpg/manuel/) · [EN](https://brunothesatellite.github.io/idle-step-rpg/manuel/en/)
 
@@ -181,7 +181,7 @@ Crée `docs/release-notes-vX.Y.Z.md` sur le modèle des notes existantes :
 
 ## English summary
 
-Résumé en anglais. SHA-256 APK: `PLACEHOLDER_APK`.
+Résumé en anglais. SHA-256 APK : PLACEHOLDER_APK.
 
 ---
 
@@ -189,7 +189,8 @@ Journal complet : [`CHANGELOG.md`](https://github.com/brunothesatellite/idle-ste
 ```
 
 Remplace les placeholders après le build (phase 4). La ligne
-`SHA-256 APK : ...` doit rester exactement au format attendu par l'updater.
+`SHA-256 APK : <hash>` doit rester du **texte brut** : pas de gras, pas de
+backticks, pas de markdown entre `APK` et `:`, sinon l'updater ne la lit pas.
 
 Ajoute aussi la nouvelle section en haut de `CHANGELOG.md`, avec le nombre de
 tests et le résultat du lint.
