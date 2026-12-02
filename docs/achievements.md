@@ -305,12 +305,71 @@ Le joueur demande de la variété, pas une obligation de nouveauté.
 - Afficher famille, cible, progression et récompense.
 - Vérifier les jours où le pool éligible est réduit.
 
-### Phase 6 — Migration et tests
+### Phase 6 — Écran de fin (palier 500)
+
+**Objectif** : intégrer les exploits au bilan final, à côté des statistiques de fin de jeu, sans dupliquer la logique de déblocage.
+
+**Données**
+
+- Étendre `EndingSummary` avec :
+  - total d'exploits débloqués et total disponible (120) ;
+  - pourcentage de complétion ;
+  - compteurs par catégorie (`x / y`) ;
+  - liste des exploits débloqués avec leur date, ou la mention « acquis avant le suivi » pour les backfills ;
+  - liste des 12 capstones et de leur état.
+- Réutiliser les définitions et l'état persisté des exploits ; l'écran de fin ne recalcule pas les critères à sa façon.
+- Les statistiques existantes restent la base du bilan : jours, pas, paliers, ennemis, gardiens, or, éclats, rations, sets, créatures et gardiens découverts.
+
+**Écran de fin**
+
+- Ajouter une carte **EXPLOITS** après les collections et les jalons, comme dernier chapitre du bilan.
+- En-tête : `x / 120`, pourcentage et barre de progression globale.
+- Répartition par catégorie : nom, `x / y`, mini-barre.
+- Capstones : les 12 grands objectifs, avec coche ou cadenas.
+- Liste des exploits **débloqués**, groupés par catégorie, en lignes compactes : icône, titre, date ou « acquis avant le suivi ».
+- Les exploits non débloqués ne sont pas listés en entier sur l'écran final : un compteur par catégorie suffit. Un bouton **« Voir tous les exploits »** ouvre la popup complète avec critères et progression.
+- Si aucun exploit n'est débloqué : « Aucun exploit pour l'instant ».
+- Garder le scroll vertical existant ; ne pas imbriquer une seconde liste scrollable dans l'écran.
+- Les secrets non débloqués restent `???` sur l'écran final.
+
+**Export HTML**
+
+- Ajouter une section **Exploits** au rapport HTML exporté :
+  - résumé `x / 120` et pourcentage ;
+  - tableau par catégorie ;
+  - liste complète des exploits, débloqués avec date et non débloqués avec critère ;
+  - capstones ;
+  - secrets non débloqués masqués en `???`.
+- L'export est le document complet : il peut contenir les 120 lignes, contrairement à l'écran qui reste synthétique.
+- Vérifier l'échappement HTML des titres, critères et dates.
+- Conserver les statistiques de fin de jeu existantes dans le même rapport.
+
+**Cas limites**
+
+- Écran de fin rouvert depuis le journal ou après une fin de partie : les dates et le total restent stables.
+- Backfill : les anciens exploits ne doivent pas être présentés comme débloqués le jour de la mise à jour.
+- 0 / 120 et 120 / 120 doivent avoir un rendu propre.
+- Noms longs FR/EN : retour à la ligne sans casser les lignes de statistiques.
+- Les 120 lignes de l'export HTML doivent rester lisibles à l'impression.
+
+**Tests**
+
+- `EndingSummary` : total, pourcentage, somme des catégories = 120.
+- Rapport HTML : présence du total, des titres débloqués, des critères verrouillés, des dates et des capstones.
+- Échappement HTML et caractères accentués.
+- FR/EN.
+- Backfill affiché « acquis avant le suivi ».
+- Secrets masqués sur l'écran et dans l'export.
+- Cas 0 / 120 et 120 / 120.
+- Vérification visuelle de la carte sur un écran de téléphone.
+
+### Phase 7 — Migration et tests
 
 - Migration des anciens serments et backfill des exploits.
 - Tests unitaires : déblocage unique, dates, backfill, secrets, progression.
 - Tests des serments : 3 distincts, diversité, déterminisme, anti-répétition, éligibilité.
 - Simulation de 60 jours : distribution des serments, aucun jour impossible, courbe de complétion des exploits.
+- Tests de l'écran de fin et de l'export HTML.
 - Mise à jour du manuel et du guide si les écrans changent.
 
 ## 7. Décisions validées
@@ -328,4 +387,6 @@ Le joueur demande de la variété, pas une obligation de nouveauté.
 - La popup permet de comprendre un exploit non réalisé et sa progression.
 - Un exploit ne se débloque qu'une fois et sa date reste stable.
 - Les 3 serments du jour sont variés, distincts, réalisables et ne se rerollent pas.
+- L'écran de fin du palier 500 affiche le total, la répartition par catégorie et les exploits acquis à côté des statistiques de fin de jeu.
+- L'export HTML contient la liste complète des exploits, y compris les critères des non débloqués, avec les dates fiables.
 - Un joueur qui joue 2 mois rencontre une bonne partie des serments et progresse vers 120 exploits sans que la liste devienne un mur de grind.
