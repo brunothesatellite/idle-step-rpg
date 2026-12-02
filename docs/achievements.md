@@ -274,9 +274,15 @@ Le joueur demande de la variété, pas une obligation de nouveauté.
 
 ### Phase 1 — Spécification et définitions
 
-- Écrire la liste des 120 exploits avec identifiants, catégories, critères et cibles.
-- Écrire la liste des 24 serments avec familles, cibles de base et règles d'échelle.
-- Valider les textes FR/EN et les icônes.
+**État : terminée.** La spécification détaillée est dans [`docs/achievements-spec.md`](achievements-spec.md).
+
+- [x] Liste des 120 exploits : identifiants, catégories, titres FR/EN, conditions, cibles.
+- [x] Liste des 24 serments : familles, cibles, échelle, éligibilité, récompenses.
+- [x] Règles de tirage quotidien et de diversité.
+- [x] Compteurs et drapeaux à ajouter.
+- [x] 7 clés d'icônes proposées (`ach/floor`, `ach/combat`, `ach/loot`, `ach/explore`, `ach/oath`, `ach/secret`, `ach/capstone`).
+- [ ] Validation éditoriale finale des textes FR/EN.
+- [ ] Production des icônes finales (Phase 3).
 
 ### Phase 2 — Moteur des exploits
 
