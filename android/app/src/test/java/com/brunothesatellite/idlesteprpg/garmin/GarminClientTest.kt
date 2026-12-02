@@ -74,6 +74,52 @@ class GarminClientTest {
     }
 
     @Test
+    fun stepsWithNullTotalAreSkippedWithoutLosingOtherDays() = runBlocking {
+        server.enqueue(
+            MockResponse().setBody(
+                """
+                [
+                  {"calendarDate":"2026-11-14","totalSteps":4100,"totalDistance":3000.0},
+                  {"calendarDate":"2026-11-15","totalSteps":null,"totalDistance":null},
+                  {"calendarDate":"2026-11-16","totalSteps":5000,"totalDistance":4200.0}
+                ]
+                """.trimIndent()
+            )
+        )
+        val days = client().steps(
+            "token",
+            LocalDate.of(2026, 11, 14),
+            LocalDate.of(2026, 11, 16)
+        )
+        assertEquals(2, days.size)
+        assertEquals(listOf("2026-11-14", "2026-11-16"), days.map { it.date })
+        assertEquals(listOf(4100, 5000), days.map { it.steps })
+    }
+
+    @Test
+    fun invalidElementDoesNotFailTheWholeBatch() = runBlocking {
+        server.enqueue(
+            MockResponse().setBody(
+                """
+                [
+                  {"calendarDate":"2026-11-14","totalSteps":4100},
+                  {"calendarDate":"pas-une-date","totalSteps":12},
+                  {"calendarDate":"2026-11-16","totalSteps":"oops"},
+                  {"calendarDate":"2026-11-17","totalSteps":5200}
+                ]
+                """.trimIndent()
+            )
+        )
+        val days = client().steps(
+            "token",
+            LocalDate.of(2026, 11, 14),
+            LocalDate.of(2026, 11, 17)
+        )
+        assertEquals(listOf("2026-11-14", "2026-11-17"), days.map { it.date })
+        assertEquals(listOf(4100, 5200), days.map { it.steps })
+    }
+
+    @Test
     fun emptyStepsReturnEmptyList() = runBlocking {
         server.enqueue(MockResponse().setResponseCode(204))
         val days = client().steps("token", LocalDate.now(), LocalDate.now())

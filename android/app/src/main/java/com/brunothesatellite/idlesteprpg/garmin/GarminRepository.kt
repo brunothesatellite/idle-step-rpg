@@ -15,6 +15,8 @@ import java.net.UnknownHostException
 import java.text.SimpleDateFormat
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Date
 import java.util.Locale
@@ -67,16 +69,37 @@ class GarminRepository(
 
     fun lastError(): String = prefs.getString(KEY_LAST_ERROR, "").orEmpty()
 
-    fun syncLog(): List<String> = prefs.getString(KEY_SYNC_LOG, "").orEmpty()
-        .split("\n")
-        .filter { it.isNotBlank() }
-        .take(20)
+    fun syncLog(): List<String> {
+        val raw = prefs.getString(KEY_SYNC_LOG, "").orEmpty()
+        if (raw.isBlank()) return emptyList()
+        // Une entrée peut désormais contenir plusieurs lignes ; l'ancien
+        // format utilisait un simple saut de ligne comme séparateur.
+        val entries = if (raw.contains(ENTRY_SEPARATOR)) {
+            raw.split(ENTRY_SEPARATOR)
+        } else {
+            raw.split("\n")
+        }
+        return entries.map { it.trim() }.filter { it.isNotBlank() }.take(20)
+    }
 
     private fun logSync(text: String) {
-        val pattern = if (AppLocale.current.language == "fr") "dd/MM HH:mm" else "MM/dd h:mm a"
-        val stamp = SimpleDateFormat(pattern, AppLocale.current).format(Date())
-        val updated = (listOf("$stamp · $text") + syncLog()).take(20)
-        prefs.edit().putString(KEY_SYNC_LOG, updated.joinToString("\n")).apply()
+        val stamp = LocalDateTime.now().format(LOG_TIME)
+        val updated = (listOf("$stamp\n$text") + syncLog()).take(20)
+        prefs.edit()
+            .putString(KEY_SYNC_LOG, updated.joinToString(ENTRY_SEPARATOR.toString()))
+            .apply()
+    }
+
+    /** Découpe le détail en lignes courtes pour garder un journal lisible. */
+    private fun logFailure(headline: String, detail: String = "") {
+        val lines = buildList {
+            add(headline)
+            detail.split(" · ")
+                .map { it.trim() }
+                .filter { it.isNotBlank() }
+                .forEach(::add)
+        }
+        logSync(lines.joinToString("\n"))
     }
 
     fun checkKeyExpiryNotice() {
@@ -299,7 +322,7 @@ class GarminRepository(
                 e.message
             }
             val detail = if (e.detail.isBlank()) "" else " · ${e.detail}"
-            logSync(appContext.getString(R.string.sync_log_garmin_error, e.code, message + detail))
+            logFailure(appContext.getString(R.string.sync_log_garmin_error, e.code, message), e.detail)
             prefs.edit().putString(KEY_LAST_ERROR, message + detail).apply()
             SyncResult(false, message, needsKey = e.code == 401, retryAt = retry)
         } catch (e: Exception) {
@@ -315,7 +338,7 @@ class GarminRepository(
             val detail = ioDetail(e)
             val full = if (detail.isBlank()) message else "$message · $detail"
             val retry = if (isNetwork) scheduleRetry(60L, network = true) else 0L
-            logSync(appContext.getString(R.string.sync_log_garmin_error_generic, full))
+            logFailure(appContext.getString(R.string.sync_log_garmin_error_generic, message), detail)
             prefs.edit().putString(KEY_LAST_ERROR, full).apply()
             SyncResult(false, message, retryAt = retry)
         }
@@ -344,7 +367,7 @@ class GarminRepository(
     private fun recordFailure(message: String, detail: String) {
         val full = if (detail.isBlank()) message else "$message · $detail"
         prefs.edit().putString(KEY_LAST_ERROR, full).apply()
-        logSync(appContext.getString(R.string.sync_log_garmin_error_generic, full))
+        logFailure(appContext.getString(R.string.sync_log_garmin_error_generic, message), detail)
     }
 
     private fun ioDetail(error: Exception): String = when (error) {
@@ -384,6 +407,10 @@ class GarminRepository(
         private const val KEY_RETRY_AT = "retry_at"
         private const val KEY_RETRY_NETWORK = "retry_network"
         private const val KEY_NETWORK_FAILURES = "network_failures"
+        /** Séparateur d'entrées : autorise plusieurs lignes par entrée. */
+        private const val ENTRY_SEPARATOR = '\u001F'
+        private val LOG_TIME: DateTimeFormatter =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.ROOT)
     }
 }
 

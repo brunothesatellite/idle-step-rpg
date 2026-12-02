@@ -5,6 +5,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -14,11 +15,16 @@ import java.time.LocalDate
 import java.util.Base64
 import java.util.concurrent.TimeUnit
 
+/**
+ * Garmin renvoie parfois `"totalSteps": null` pour le jour en cours. Les
+ * champs sont nullables pour qu'un seul jour incomplet n'invalide pas les
+ * six autres.
+ */
 @Serializable
 private data class GarminStepsDto(
-    val calendarDate: String = "",
-    val totalSteps: Int = 0,
-    val totalDistance: Double = 0.0
+    val calendarDate: String? = null,
+    val totalSteps: Int? = null,
+    val totalDistance: Double? = null
 )
 
 data class GarminToken(val value: String, val expiresAtEpochSeconds: Long)
@@ -90,8 +96,7 @@ class GarminClient(
             }
             if (body.isBlank()) return@use emptyList()
             runCatching {
-                json.decodeFromString<List<GarminStepsDto>>(body)
-                    .map { GarminSteps(it.calendarDate, it.totalSteps) }
+                decodeSteps(body)
             }.getOrElse { error ->
                 throw GarminException(
                     0,
@@ -99,6 +104,25 @@ class GarminClient(
                     detail = parseDetail(response, body, error)
                 )
             }
+        }
+    }
+
+    /**
+     * Décode le tableau Garmin élément par élément : une entrée sans date ou
+     * sans `totalSteps` (jour en cours) est ignorée sans perdre les autres.
+     */
+    private fun decodeSteps(body: String): List<GarminSteps> {
+        val root = json.parseToJsonElement(body)
+        require(root is JsonArray) { "objet JSON reçu au lieu d'une liste" }
+        return root.mapNotNull { element ->
+            val dto = runCatching {
+                json.decodeFromString<GarminStepsDto>(element.toString())
+            }.getOrNull() ?: return@mapNotNull null
+            val date = dto.calendarDate
+                ?.let { runCatching { LocalDate.parse(it.trim()) }.getOrNull() }
+                ?: return@mapNotNull null
+            val steps = dto.totalSteps?.takeIf { it >= 0 } ?: return@mapNotNull null
+            GarminSteps(date.toString(), steps)
         }
     }
 
@@ -120,7 +144,7 @@ class GarminClient(
         }
         val errorText = buildString {
             append(error.javaClass.simpleName)
-            error.message?.takeIf { it.isNotBlank() }?.let { append(" : ").append(it.take(120)) }
+            error.message?.takeIf { it.isNotBlank() }?.let { append(" : ").append(it.take(200)) }
         }
         return "HTTP ${response.code} · ${contentType(response)} · ${body.length} octets · " +
             "$shape · $errorText" + bodyPreview(body)
@@ -130,7 +154,7 @@ class GarminClient(
         response.header("Content-Type")?.takeIf { it.isNotBlank() } ?: "type inconnu"
 
     private fun bodyPreview(body: String): String {
-        val preview = body.replace(Regex("\\s+"), " ").trim().take(80)
+        val preview = body.replace(Regex("\\s+"), " ").trim().take(240)
         return if (preview.isBlank()) " · corps vide" else " · début: $preview"
     }
 
