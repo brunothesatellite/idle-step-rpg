@@ -1,9 +1,54 @@
 # Historique des releases GitHub
 
 > Archive créée le 26/11/2026 avant le ménage des releases GitHub, mise à jour le 02/12/2026.
-> Les releases **v0.28.1** (dernière) et **v0.28.0** (précédente) restent en ligne.
+> Les releases **v0.28.2** (dernière) et **v0.28.1** (précédente) restent en ligne.
 > Les **tags Git** de toutes les versions sont conservés : le code reste accessible.
 > Les binaires des releases ci-dessous ne sont plus disponibles sur GitHub.
+
+## v0.28.0 - 2026-11-30
+
+**Titre :** DungeonStep - La Marche des Ames v0.28.0
+**Assets :** `La-Marche-des-Ames-v0.28.0.aab` (103.8 Mo, 1 téléchargement(s)), `La-Marche-des-Ames-v0.28.0.apk` (124.8 Mo, 1 téléchargement(s))
+
+# DungeonStep - La Marche des Âmes v0.28.0
+
+> Trois sorts de gardien, et une interface qui ne bouge plus.
+
+## Sorts de gardien
+
+- **Givre** : gèle le gardien pendant 4 s, avec badge, compteur et son de glace.
+- **Brasier** : retire 20 % des PV maximum du gardien, avec flash, braises et son de feu.
+- **Châtiment** : foudroie le gardien (éclair, crâne, secousse et vibration, son de glas). Une fois par jour, interdit sur les paliers jalons, au palier 25 et au palier 500.
+- **Une utilisation par combat** : Givre et Brasier ne peuvent être lancés qu'une fois chacun par affrontement. Seul Châtiment demande une confirmation.
+- **Prix en pas** : le coût augmente avec le palier et reste affiché sur chaque sort. Un sort est grisé si la réserve est insuffisante, s'il a déjà servi ou s'il est interdit ici.
+- **Châtiment sans butin** : aucun objet, éclat ou ration de gardien ; la progression, l'or et l'XP restent acquis.
+- **Bouton SORTS compact** : un seul bouton flottant pendant les combats de gardien, au-dessus du HUD, sans déplacer les unités, les plaques de vie ni le HUD. Il ouvre un panneau de trois icônes.
+- **Interface** : le bouton pause, les plaques de Kaelen et du gardien et le bouton SAC ne sont plus recouverts.
+- **Manuel** : nouvelle section « Les sorts de gardien » (FR/EN) avec une capture du panneau.
+- **Sauvegarde v12**, migration automatique depuis la v11.
+- **215 tests** unitaires, lint Android OK.
+
+## Installation
+
+- **APK** : `La-Marche-des-Ames-v0.28.0.apk` (Android 14+).
+- **AAB** : `La-Marche-des-Ames-v0.28.0.aab` pour la distribution Play.
+- **SHA-256 APK** : `93383826d9243f74ca51ef10cc4a2549a9c50fd379b0003330a9bd2573ed6838`
+- **SHA-256 AAB** : `21ac86d6697e89e5a63b25faf3cc75b952f60b3e9f2e26c6e0c11545c457a42c`
+- Application sideloadée, sans publicité, sans achat intégré, sans serveur éditeur.
+- Manuel du joueur : [FR](https://brunothesatellite.github.io/idle-step-rpg/manuel/) · [EN](https://brunothesatellite.github.io/idle-step-rpg/manuel/en/)
+
+## Guide complet (spoilers)
+
+- [Guide complet FR](https://brunothesatellite.github.io/idle-step-rpg/guide-complet/)
+- [Complete guide EN](https://brunothesatellite.github.io/idle-step-rpg/guide-complet/en/)
+
+## English summary
+
+v0.28.0 adds **three guardian spells**. **Frost** freezes the guardian for 4 s, **Blaze** removes 20% of its maximum HP, and **Smite** kills it instantly once per day, except on milestone floors, floor 25 and floor 500. Frost and Blaze are usable once per fight; only Smite asks for confirmation. Smite grants no loot, but progression, gold and XP are kept. A compact floating **SPELLS** button opens the three-spell panel without moving the HUD, the health plates or the pause button. The manual has a new guardian-spells section (FR/EN). Save v12, 215 unit tests, green lint. SHA-256 APK: `93383826d9243f74ca51ef10cc4a2549a9c50fd379b0003330a9bd2573ed6838`.
+
+---
+
+Journal complet : [`CHANGELOG.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/main/CHANGELOG.md).
 
 ## v0.27.0 - 2026-11-30
 
