@@ -1,0 +1,273 @@
+package com.brunothesatellite.idlesteprpg
+
+import com.brunothesatellite.idlesteprpg.engine.GameState
+import com.brunothesatellite.idlesteprpg.engine.OfflineReport
+import com.brunothesatellite.idlesteprpg.engine.SpecialOutcome
+import com.brunothesatellite.idlesteprpg.engine.defaultInventory
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class NavigationTest {
+
+    private val item = defaultInventory().first()
+
+    @Test
+    fun defaultStateHasNoLayer() {
+        val ui = UiState()
+        assertTrue(ui.navigationLayers(GameState()).isEmpty())
+        assertEquals(BackAction.None, ui.backAction(GameState()))
+    }
+
+    @Test
+    fun preferencesReplaceCampAndCloseDetails() {
+        val ui = UiState()
+            .withCampOpen()
+            .withSelectedItem(item)
+            .withPreferencesOpen()
+
+        assertTrue(ui.prefsOpen)
+        assertFalse(ui.campOpen)
+        assertNull(ui.selectedItem)
+        assertEquals(
+            listOf(RouteKind.Preferences),
+            ui.navigationLayers(GameState()).map { it.kind }
+        )
+        assertEquals(BackAction.Preferences, ui.backAction(GameState()))
+    }
+
+    @Test
+    fun garminKeepsPreferencesUnderneathAndBackClosesBoth() {
+        val ui = UiState().withPreferencesOpen().withGarminOpen()
+
+        assertTrue(ui.prefsOpen)
+        assertTrue(ui.settingsOpen)
+        assertEquals(
+            listOf(RouteKind.Preferences, RouteKind.Garmin),
+            ui.navigationLayers(GameState()).map { it.kind }
+        )
+        assertEquals(BackAction.Garmin, ui.backAction(GameState()))
+
+        val closed = ui.closeGarminAndPreferences()
+        assertFalse(closed.prefsOpen)
+        assertFalse(closed.settingsOpen)
+        assertTrue(closed.navigationLayers(GameState()).isEmpty())
+    }
+
+    @Test
+    fun primaryScreensAreMutuallyExclusive() {
+        var ui = UiState().withCampOpen()
+        assertEquals(listOf(RouteKind.Camp), ui.navigationLayers(GameState()).map { it.kind })
+
+        ui = ui.withJournalOpen()
+        assertEquals(listOf(RouteKind.Journal), ui.navigationLayers(GameState()).map { it.kind })
+
+        ui = ui.withConsumablesOpen()
+        assertEquals(listOf(RouteKind.Consumables), ui.navigationLayers(GameState()).map { it.kind })
+
+        ui = ui.withChestOpen()
+        assertEquals(listOf(RouteKind.Chest), ui.navigationLayers(GameState()).map { it.kind })
+
+        ui = ui.withCodexOpen()
+        assertEquals(listOf(RouteKind.Codex), ui.navigationLayers(GameState()).map { it.kind })
+    }
+
+    @Test
+    fun dialogsStayAboveAPrimaryScreen() {
+        val outcome = SpecialOutcome("Offrande acceptée", true)
+        val withOutcome = UiState().withPreferencesOpen().let {
+            it.copy(nav = it.nav.push(Route.SpecialResult(outcome)))
+        }
+        val ui = withOutcome.withCampOpen()
+
+        assertFalse(ui.prefsOpen)
+        assertTrue(ui.campOpen)
+        assertEquals(
+            listOf(RouteKind.Camp, RouteKind.SpecialResult),
+            ui.navigationLayers(GameState()).map { it.kind }
+        )
+        assertEquals(BackAction.SpecialOutcome, ui.backAction(GameState()))
+    }
+
+    @Test
+    fun itemAndStashDetailsAreUpdatedInPlace() {
+        val other = defaultInventory().last()
+        val ui = UiState().withSelectedItem(item).withSelectedItem(other)
+
+        assertEquals(other, ui.selectedItem)
+        assertEquals(
+            listOf(RouteKind.ItemDetail),
+            ui.navigationLayers(GameState()).map { it.kind }
+        )
+        assertEquals(BackAction.ItemDetail, ui.backAction(GameState()))
+
+        val stash = UiState().withSelectedStashItem(item)
+        assertEquals(BackAction.StashItemDetail, stash.backAction(GameState()))
+    }
+
+    @Test
+    fun gateIsHiddenByScreensButAloneAtTheGate() {
+        val gate = GameState().copy(mode = "gate")
+        val alone = UiState()
+        assertEquals(
+            listOf(RouteKind.Gate),
+            alone.navigationLayers(gate).map { it.kind }
+        )
+        assertEquals(BackAction.Gate, alone.backAction(gate))
+
+        val covered = alone.withPreferencesOpen()
+        assertFalse(covered.navigationLayers(gate).any { it.kind == RouteKind.Gate })
+    }
+
+    @Test
+    fun huntUsesTheAbandonConfirmation() {
+        val hunt = GameState().copy(mode = "hunt")
+        val ui = UiState()
+        assertEquals(
+            listOf(RouteKind.HuntBanner),
+            ui.navigationLayers(hunt).map { it.kind }
+        )
+        assertEquals(BackAction.Hunt, ui.backAction(hunt))
+    }
+
+    @Test
+    fun huntWaitsUntilOpenScreensAreClosed() {
+        val hunt = GameState().copy(mode = "hunt")
+        val inSettings = UiState().withPreferencesOpen()
+        assertEquals(BackAction.Preferences, inSettings.backAction(hunt))
+
+        val withUpdate = UiState().copy(
+            nav = NavState().push(
+                Route.Update(
+                    com.brunothesatellite.idlesteprpg.update.UpdateInfo(
+                        tag = "v1",
+                        version = "1.0",
+                        releaseUrl = "https://example.test",
+                        apkUrl = "https://example.test/app.apk",
+                        sha256 = null
+                    )
+                )
+            )
+        )
+        assertEquals(BackAction.Update, withUpdate.backAction(hunt))
+    }
+
+    @Test
+    fun endingPreviewReplacesPendingEnding() {
+        val ending = GameState().copy(endingPending = true)
+        val pending = UiState()
+        assertEquals(
+            listOf(RouteKind.Ending),
+            pending.navigationLayers(ending).map { it.kind }
+        )
+        assertEquals(BackAction.Ending, pending.backAction(ending))
+
+        val preview = pending.copy(nav = pending.nav.push(Route.EndingPreview))
+        assertEquals(
+            listOf(RouteKind.EndingPreview),
+            preview.navigationLayers(ending).map { it.kind }
+        )
+        assertEquals(BackAction.EndingPreview, preview.backAction(ending))
+    }
+
+    @Test
+    fun resumeHidesTheOfflineReport() {
+        val report = OfflineReport(days = 1, steps = 120, distanceMeters = 84)
+        val offline = GameState().copy(offlineReport = report)
+        val ui = UiState()
+        assertEquals(
+            listOf(RouteKind.OfflineReport),
+            ui.navigationLayers(offline).map { it.kind }
+        )
+        assertEquals(BackAction.OfflineReport, ui.backAction(offline))
+
+        val resume = ui.copy(
+            nav = ui.nav.push(
+                Route.Resume(ResumeUi(0L, ResumePhase.SIMULATING, "Garmin"))
+            )
+        )
+        assertFalse(resume.navigationLayers(offline).any { it.kind == RouteKind.OfflineReport })
+        assertEquals(BackAction.Resume, resume.backAction(offline))
+    }
+
+    @Test
+    fun biomeSplashIsTheTopMostLayer() {
+        val withPrefs = UiState().withPreferencesOpen()
+        val ui = withPrefs.copy(
+            nav = withPrefs.nav.push(Route.BiomeSplash(BiomeSplashUi("forge")))
+        )
+
+        assertEquals(BackAction.BiomeSplash, ui.backAction(GameState()))
+    }
+
+    @Test
+    fun onboardingSitsAboveScreens() {
+        val ui = UiState(onboardingDone = false).withPreferencesOpen()
+
+        assertEquals(
+            listOf(RouteKind.Preferences, RouteKind.Onboarding),
+            ui.navigationLayers(GameState()).map { it.kind }
+        )
+        assertEquals(BackAction.Onboarding, ui.backAction(GameState()))
+        assertTrue(ui.hasBlockingOverlay())
+    }
+
+    @Test
+    fun gameScreensMatchTheTickGuard() {
+        assertFalse(UiState().nav.hasGameScreens())
+        assertTrue(UiState().withPreferencesOpen().nav.hasGameScreens())
+        assertTrue(UiState().withCampOpen().nav.hasGameScreens())
+        assertFalse(UiState().withSelectedItem(item).nav.hasGameScreens())
+    }
+
+    @Test
+    fun blockingOverlayCoversDialogsButNotTheMainScreen() {
+        assertFalse(UiState().hasBlockingOverlay())
+        assertTrue(UiState().withSelectedItem(item).hasBlockingOverlay())
+        assertTrue(
+            UiState().copy(
+                nav = NavState().push(Route.ImportPreview(
+                    com.brunothesatellite.idlesteprpg.data.SaveSummary(
+                        level = 1, floor = 1, gold = 0, day = "2026-12-02", items = 0, version = 12
+                    )
+                ))
+            ).hasBlockingOverlay()
+        )
+    }
+
+    @Test
+    fun layerOrderIsTheRenderingOrder() {
+        assertEquals(
+            listOf(
+                "DayBanner",
+                "Preferences",
+                "Garmin",
+                "Codex",
+                "Camp",
+                "Gate",
+                "Ending",
+                "EndingPreview",
+                "Chest",
+                "ItemDetail",
+                "StashItemDetail",
+                "Journal",
+                "Consumables",
+                "Special",
+                "SpecialResult",
+                "OfflineReport",
+                "ImportPreview",
+                "Update",
+                "PostUpdate",
+                "Onboarding",
+                "Resume",
+                "HuntBanner",
+                "HuntAbandonConfirm",
+                "HuntResult",
+                "BiomeSplash"
+            ),
+            RouteKind.entries.map { it.name }
+        )
+    }
+}

@@ -1,0 +1,365 @@
+package com.brunothesatellite.idlesteprpg
+
+import com.brunothesatellite.idlesteprpg.data.SaveSummary
+import com.brunothesatellite.idlesteprpg.engine.GameState
+import com.brunothesatellite.idlesteprpg.engine.Item
+import com.brunothesatellite.idlesteprpg.engine.SpecialOutcome
+import com.brunothesatellite.idlesteprpg.update.UpdateInfo
+
+/**
+ * Ordre d'affichage des couches, du fond vers le premier plan.
+ *
+ * Une seule liste fait foi : l'écran est composé dans cet ordre et la touche
+ * Retour ferme toujours la dernière couche bloquante. Pour ajouter un écran,
+ * il faut donc l'insérer ici au bon endroit, pas dans un `if` séparé.
+ */
+enum class RouteKind(val blocking: Boolean = true) {
+    DayBanner(false),
+    Preferences,
+    Garmin,
+    Codex,
+    Camp,
+    Gate,
+    Ending,
+    EndingPreview,
+    Chest,
+    ItemDetail,
+    StashItemDetail,
+    Journal,
+    Consumables,
+    Special,
+    SpecialResult,
+    OfflineReport,
+    ImportPreview,
+    Update,
+    PostUpdate,
+    Onboarding,
+    Resume,
+    HuntBanner(false),
+    HuntAbandonConfirm,
+    HuntResult,
+    BiomeSplash
+}
+
+/**
+ * Couche navigable. Les écrans pilotés par l'UI portent leurs données ; les
+ * couches pilotées par la partie (gardien, rencontre, fin, chasse) sont des
+ * marqueurs projetés depuis [GameState] par [navigationLayers].
+ */
+sealed interface Route {
+    val kind: RouteKind
+    val blocking: Boolean get() = kind.blocking
+
+    data object DayBanner : Route {
+        override val kind = RouteKind.DayBanner
+    }
+
+    data object Preferences : Route {
+        override val kind = RouteKind.Preferences
+    }
+
+    data object Garmin : Route {
+        override val kind = RouteKind.Garmin
+    }
+
+    data object Codex : Route {
+        override val kind = RouteKind.Codex
+    }
+
+    data object Camp : Route {
+        override val kind = RouteKind.Camp
+    }
+
+    data object Gate : Route {
+        override val kind = RouteKind.Gate
+    }
+
+    data object Ending : Route {
+        override val kind = RouteKind.Ending
+    }
+
+    data object EndingPreview : Route {
+        override val kind = RouteKind.EndingPreview
+    }
+
+    data object Chest : Route {
+        override val kind = RouteKind.Chest
+    }
+
+    data class ItemDetail(val item: Item) : Route {
+        override val kind = RouteKind.ItemDetail
+    }
+
+    data class StashItemDetail(val item: Item) : Route {
+        override val kind = RouteKind.StashItemDetail
+    }
+
+    data object Journal : Route {
+        override val kind = RouteKind.Journal
+    }
+
+    data object Consumables : Route {
+        override val kind = RouteKind.Consumables
+    }
+
+    data object Special : Route {
+        override val kind = RouteKind.Special
+    }
+
+    data class SpecialResult(val outcome: SpecialOutcome) : Route {
+        override val kind = RouteKind.SpecialResult
+    }
+
+    data object OfflineReport : Route {
+        override val kind = RouteKind.OfflineReport
+    }
+
+    data class ImportPreview(val summary: SaveSummary) : Route {
+        override val kind = RouteKind.ImportPreview
+    }
+
+    data class Update(val info: UpdateInfo) : Route {
+        override val kind = RouteKind.Update
+    }
+
+    data class PostUpdate(val tag: String, val url: String?) : Route {
+        override val kind = RouteKind.PostUpdate
+    }
+
+    data object Onboarding : Route {
+        override val kind = RouteKind.Onboarding
+    }
+
+    data class Resume(val ui: ResumeUi) : Route {
+        override val kind = RouteKind.Resume
+    }
+
+    data object HuntBanner : Route {
+        override val kind = RouteKind.HuntBanner
+    }
+
+    data object HuntAbandonConfirm : Route {
+        override val kind = RouteKind.HuntAbandonConfirm
+    }
+
+    data object HuntResult : Route {
+        override val kind = RouteKind.HuntResult
+    }
+
+    data class BiomeSplash(val splash: BiomeSplashUi) : Route {
+        override val kind = RouteKind.BiomeSplash
+    }
+}
+
+/**
+ * Pile des écrans ouverts par l'UI.
+ *
+ * L'ordre effectif n'est pas l'ordre d'insertion : il est donné par
+ * [RouteKind]. La pile sert à savoir ce qui est ouvert, pas à empiler des
+ * doublons ; ouvrir un écran de premier niveau remplace les autres écrans.
+ */
+data class NavState(val routes: List<Route> = emptyList()) {
+
+    fun has(kind: RouteKind): Boolean = routes.any { it.kind == kind }
+
+    inline fun <reified R : Route> find(): R? = routes.filterIsInstance<R>().lastOrNull()
+
+    /** Ajoute ou remplace une couche (même type = même emplacement). */
+    fun push(route: Route): NavState =
+        NavState(routes.filterNot { it.kind == route.kind } + route)
+
+    fun remove(kind: RouteKind): NavState =
+        NavState(routes.filterNot { it.kind == kind })
+
+    fun remove(kinds: Set<RouteKind>): NavState =
+        NavState(routes.filterNot { it.kind in kinds })
+
+    /**
+     * Ouvre un écran de premier niveau : les autres écrans et fiches sont
+     * refermés, mais les dialogues déjà ouverts au-dessus (résultat spécial,
+     * mise à jour, reprise…) sont conservés.
+     */
+    fun openPrimary(route: Route, keep: Set<RouteKind> = emptySet()): NavState {
+        val kept = routes
+            .filter { it.kind !in CLEARED_ON_PRIMARY || it.kind in keep }
+            .filterNot { it.kind == route.kind }
+        return NavState(kept + route)
+    }
+
+    /** Écrans qui suspendent la marche et la synchronisation de fond. */
+    fun hasGameScreens(): Boolean = routes.any { it.kind in GAME_SCREENS }
+
+    companion object {
+        private val CLEARED_ON_PRIMARY = setOf(
+            RouteKind.Preferences,
+            RouteKind.Garmin,
+            RouteKind.Camp,
+            RouteKind.Codex,
+            RouteKind.Journal,
+            RouteKind.Consumables,
+            RouteKind.Chest,
+            RouteKind.ItemDetail,
+            RouteKind.StashItemDetail,
+            RouteKind.EndingPreview
+        )
+
+        private val GAME_SCREENS = setOf(
+            RouteKind.Preferences,
+            RouteKind.Garmin,
+            RouteKind.Camp,
+            RouteKind.Codex,
+            RouteKind.Journal,
+            RouteKind.Consumables,
+            RouteKind.EndingPreview
+        )
+    }
+}
+
+/** Couches réellement visibles, de la plus basse à la plus haute. */
+fun UiState.navigationLayers(state: GameState): List<Route> {
+    val present = buildList {
+        addAll(nav.routes)
+        if (!onboardingDone) add(Route.Onboarding)
+        state.special?.let { add(Route.Special) }
+        if (state.offlineReport?.acknowledgedAt == 0L && !nav.has(RouteKind.Resume)) {
+            add(Route.OfflineReport)
+        }
+        state.huntResult?.let { add(Route.HuntResult) }
+        if (state.endingPending && !nav.has(RouteKind.EndingPreview)) add(Route.Ending)
+        if (state.mode == "hunt") add(Route.HuntBanner)
+        if (state.mode == "gate") add(Route.Gate)
+        dayBanner?.let { add(Route.DayBanner) }
+    }.distinctBy { it.kind }
+
+    // Le portail est un dialogue fenêtré : il doit disparaître dès qu'un
+    // écran ou une fiche le recouvre, sinon il resterait visible au-dessus.
+    val gateBlocked = present.any { layer ->
+        when (layer.kind) {
+            RouteKind.Chest -> state.chest != null
+            RouteKind.Gate,
+            RouteKind.DayBanner,
+            RouteKind.HuntBanner,
+            RouteKind.Special,
+            RouteKind.SpecialResult,
+            RouteKind.OfflineReport,
+            RouteKind.ImportPreview,
+            RouteKind.Update,
+            RouteKind.PostUpdate,
+            RouteKind.Onboarding,
+            RouteKind.Resume,
+            RouteKind.HuntAbandonConfirm,
+            RouteKind.HuntResult,
+            RouteKind.BiomeSplash -> false
+            else -> true
+        }
+    }
+
+    return present
+        .filterNot { it.kind == RouteKind.Gate && gateBlocked }
+        .sortedBy { it.kind.ordinal }
+}
+
+/** Action exacte de la touche Retour pour l'état courant. */
+enum class BackAction {
+    BiomeSplash,
+    HuntResult,
+    HuntAbandon,
+    Resume,
+    Onboarding,
+    PostUpdate,
+    Update,
+    ImportPreview,
+    OfflineReport,
+    SpecialOutcome,
+    Special,
+    Consumables,
+    Journal,
+    StashItemDetail,
+    ItemDetail,
+    Chest,
+    EndingPreview,
+    Ending,
+    Hunt,
+    Camp,
+    Codex,
+    Garmin,
+    Preferences,
+    Gate,
+    None
+}
+
+fun UiState.backAction(state: GameState): BackAction {
+    val top = navigationLayers(state).lastOrNull { it.blocking }
+    return when (top) {
+        is Route.BiomeSplash -> BackAction.BiomeSplash
+        Route.HuntResult -> BackAction.HuntResult
+        Route.HuntAbandonConfirm -> BackAction.HuntAbandon
+        is Route.Resume -> BackAction.Resume
+        Route.Onboarding -> BackAction.Onboarding
+        is Route.PostUpdate -> BackAction.PostUpdate
+        is Route.Update -> BackAction.Update
+        is Route.ImportPreview -> BackAction.ImportPreview
+        Route.OfflineReport -> BackAction.OfflineReport
+        is Route.SpecialResult -> BackAction.SpecialOutcome
+        Route.Special -> BackAction.Special
+        Route.Consumables -> BackAction.Consumables
+        Route.Journal -> BackAction.Journal
+        is Route.StashItemDetail -> BackAction.StashItemDetail
+        is Route.ItemDetail -> BackAction.ItemDetail
+        Route.Chest -> BackAction.Chest
+        Route.EndingPreview -> BackAction.EndingPreview
+        Route.Ending -> BackAction.Ending
+        Route.HuntBanner -> BackAction.Hunt
+        Route.Camp -> BackAction.Camp
+        Route.Codex -> BackAction.Codex
+        Route.Garmin -> BackAction.Garmin
+        Route.Preferences -> BackAction.Preferences
+        Route.Gate -> BackAction.Gate
+        Route.DayBanner -> BackAction.None
+        null -> when (state.mode) {
+            "hunt" -> BackAction.Hunt
+            "gate" -> BackAction.Gate
+            else -> BackAction.None
+        }
+    }
+}
+
+internal fun UiState.withPreferencesOpen(): UiState =
+    copy(nav = nav.openPrimary(Route.Preferences))
+
+internal fun UiState.withGarminOpen(): UiState =
+    copy(nav = nav.openPrimary(Route.Garmin, keep = setOf(RouteKind.Preferences)))
+
+internal fun UiState.closeGarminAndPreferences(): UiState =
+    copy(nav = nav.remove(setOf(RouteKind.Garmin, RouteKind.Preferences)))
+
+internal fun UiState.withCampOpen(): UiState =
+    copy(nav = nav.openPrimary(Route.Camp))
+
+internal fun UiState.withJournalOpen(): UiState =
+    copy(nav = nav.openPrimary(Route.Journal))
+
+internal fun UiState.withConsumablesOpen(): UiState =
+    copy(nav = nav.openPrimary(Route.Consumables))
+
+internal fun UiState.withCodexOpen(): UiState =
+    copy(nav = nav.openPrimary(Route.Codex))
+
+internal fun UiState.withChestOpen(): UiState =
+    copy(nav = nav.openPrimary(Route.Chest))
+
+/** Ouvre, met à jour ou ferme la fiche d'un objet de l'inventaire. */
+internal fun UiState.withSelectedItem(item: Item?): UiState =
+    if (item == null) copy(nav = nav.remove(RouteKind.ItemDetail))
+    else copy(nav = nav.push(Route.ItemDetail(item)))
+
+/** Ouvre, met à jour ou ferme la fiche d'un objet du dépôt. */
+internal fun UiState.withSelectedStashItem(item: Item?): UiState =
+    if (item == null) copy(nav = nav.remove(RouteKind.StashItemDetail))
+    else copy(nav = nav.push(Route.StashItemDetail(item)))
+
+internal fun UiState.dismissItemDetails(): UiState =
+    copy(nav = nav.remove(setOf(RouteKind.ItemDetail, RouteKind.StashItemDetail)))
+
+internal fun UiState.hasBlockingOverlay(): Boolean =
+    nav.routes.any { it.blocking } || !onboardingDone

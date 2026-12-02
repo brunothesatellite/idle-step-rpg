@@ -75,16 +75,9 @@ data class BiomeSplashUi(
 )
 
 data class UiState(
-    val campOpen: Boolean = false,
+    /** Pile des écrans et dialogues ouverts par l'UI. */
+    val nav: NavState = NavState(),
     val paused: Boolean = false,
-    val settingsOpen: Boolean = false,
-    val prefsOpen: Boolean = false,
-    val journalOpen: Boolean = false,
-    val codexOpen: Boolean = false,
-    val endingPreview: Boolean = false,
-    val selectedItem: Item? = null,
-    val selectedStashItem: Item? = null,
-    val chestOpen: Boolean = false,
     val syncing: Boolean = false,
     val connected: Boolean = false,
     val keyExpiry: LocalDate? = null,
@@ -122,131 +115,37 @@ data class UiState(
     val musicEnabled: Boolean = true,
     val musicVolume: Float = 0.30f,
     val syncLog: List<String> = emptyList(),
-    val pendingImport: SaveSummary? = null,
     val dayBanner: String? = null,
-    /** Splash de biome en cours ; il suspend la marche. */
-    val biomeSplash: BiomeSplashUi? = null,
     val autoUpdateCheck: Boolean = true,
     val lastUpdateCheckAt: Long = 0L,
     val updateChecking: Boolean = false,
-    val availableUpdate: UpdateInfo? = null,
     val updateDownloading: Boolean = false,
     val updateProgress: Float = 0f,
     val updateError: String? = null,
-    val postUpdateTag: String? = null,
-    val postUpdateUrl: String? = null,
-    val specialOutcome: SpecialOutcome? = null,
-    val consumablesOpen: Boolean = false,
-    /** Écran de reprise (simulation + synchro) ; null quand il est fermé. */
-    val resume: ResumeUi? = null,
-    /** Un import est encore attendu après la fermeture de l'écran de reprise. */
     val resumePendingFetch: Boolean = false
-)
+) {
 
-/**
- * Ouvre un écran de premier niveau en fermant les autres. Le hotfix évite
- * qu'un écran caché (réglages, camp, codex…) reste vrai derrière l'écran
- * visible et réapparaisse à chaque appui sur Retour.
- */
-internal fun UiState.withPreferencesOpen(): UiState = copy(
-    prefsOpen = true,
-    settingsOpen = false,
-    campOpen = false,
-    codexOpen = false,
-    journalOpen = false,
-    consumablesOpen = false,
-    chestOpen = false,
-    selectedItem = null,
-    selectedStashItem = null,
-    endingPreview = false
-)
+    // Vues compatibles sur la pile : les écrans lisent `ui.prefsOpen` sans
+    // connaître le détail de l'implémentation de [NavState].
+    val prefsOpen: Boolean get() = nav.has(RouteKind.Preferences)
+    val settingsOpen: Boolean get() = nav.has(RouteKind.Garmin)
+    val campOpen: Boolean get() = nav.has(RouteKind.Camp)
+    val codexOpen: Boolean get() = nav.has(RouteKind.Codex)
+    val journalOpen: Boolean get() = nav.has(RouteKind.Journal)
+    val consumablesOpen: Boolean get() = nav.has(RouteKind.Consumables)
+    val chestOpen: Boolean get() = nav.has(RouteKind.Chest)
+    val endingPreview: Boolean get() = nav.has(RouteKind.EndingPreview)
 
-internal fun UiState.withGarminOpen(): UiState = copy(
-    settingsOpen = true,
-    campOpen = false,
-    codexOpen = false,
-    journalOpen = false,
-    consumablesOpen = false,
-    chestOpen = false,
-    selectedItem = null,
-    selectedStashItem = null,
-    endingPreview = false
-)
-
-internal fun UiState.closeGarminAndPreferences(): UiState =
-    copy(settingsOpen = false, prefsOpen = false)
-
-internal fun UiState.withCampOpen(): UiState = copy(
-    campOpen = true,
-    settingsOpen = false,
-    prefsOpen = false,
-    codexOpen = false,
-    journalOpen = false,
-    consumablesOpen = false,
-    chestOpen = false,
-    selectedItem = null,
-    selectedStashItem = null,
-    endingPreview = false
-)
-
-internal fun UiState.withJournalOpen(): UiState = copy(
-    journalOpen = true,
-    campOpen = false,
-    settingsOpen = false,
-    prefsOpen = false,
-    codexOpen = false,
-    consumablesOpen = false,
-    chestOpen = false,
-    selectedItem = null,
-    selectedStashItem = null,
-    endingPreview = false
-)
-
-internal fun UiState.withConsumablesOpen(): UiState = copy(
-    consumablesOpen = true,
-    settingsOpen = false,
-    prefsOpen = false,
-    codexOpen = false,
-    journalOpen = false,
-    chestOpen = false,
-    selectedItem = null,
-    selectedStashItem = null,
-    endingPreview = false
-)
-
-internal fun UiState.withCodexOpen(): UiState = copy(
-    codexOpen = true,
-    settingsOpen = false,
-    prefsOpen = false,
-    campOpen = false,
-    journalOpen = false,
-    consumablesOpen = false,
-    chestOpen = false,
-    selectedItem = null,
-    selectedStashItem = null,
-    endingPreview = false
-)
-
-internal fun UiState.withChestOpen(): UiState = copy(
-    chestOpen = true,
-    settingsOpen = false,
-    prefsOpen = false,
-    campOpen = false,
-    codexOpen = false,
-    journalOpen = false,
-    consumablesOpen = false,
-    selectedItem = null,
-    selectedStashItem = null,
-    endingPreview = false
-)
-
-internal fun UiState.hasBlockingOverlay(): Boolean =
-    campOpen || settingsOpen || prefsOpen || codexOpen || journalOpen ||
-        consumablesOpen || chestOpen || selectedItem != null ||
-        selectedStashItem != null || endingPreview || resume != null ||
-        pendingImport != null || specialOutcome != null ||
-        availableUpdate != null || postUpdateTag != null ||
-        biomeSplash != null || !onboardingDone
+    val selectedItem: Item? get() = nav.find<Route.ItemDetail>()?.item
+    val selectedStashItem: Item? get() = nav.find<Route.StashItemDetail>()?.item
+    val pendingImport: SaveSummary? get() = nav.find<Route.ImportPreview>()?.summary
+    val specialOutcome: SpecialOutcome? get() = nav.find<Route.SpecialResult>()?.outcome
+    val availableUpdate: UpdateInfo? get() = nav.find<Route.Update>()?.info
+    val postUpdateTag: String? get() = nav.find<Route.PostUpdate>()?.tag
+    val postUpdateUrl: String? get() = nav.find<Route.PostUpdate>()?.url
+    val biomeSplash: BiomeSplashUi? get() = nav.find<Route.BiomeSplash>()?.splash
+    val resume: ResumeUi? get() = nav.find<Route.Resume>()?.ui
+}
 
 class GameViewModel(private val container: AppContainer) : ViewModel() {
 
@@ -317,12 +216,9 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
             while (isActive) {
                 val reportOpen = game.value.offlineReport?.let { it.acknowledgedAt == 0L } == true
                 var stepMs = 500L
-                if (visible && !resuming && !_ui.value.paused && _ui.value.biomeSplash == null &&
-                    !_ui.value.campOpen &&
-                    !_ui.value.codexOpen &&
-                    !_ui.value.settingsOpen &&
-                    !_ui.value.prefsOpen && !_ui.value.journalOpen && !reportOpen &&
-                    !_ui.value.consumablesOpen && !_ui.value.endingPreview &&
+                val uiNow = _ui.value
+                if (visible && !resuming && !uiNow.paused && uiNow.biomeSplash == null &&
+                    !uiNow.nav.hasGameScreens() && !reportOpen &&
                     !game.value.endingPending
                 ) {
                     val snapshot = game.value
@@ -427,7 +323,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
             try {
                 resumeSession(elapsed, canSimulate, canSync)
             } finally {
-                _ui.update { it.copy(resume = null, syncing = false) }
+                _ui.update { it.copy(nav = it.nav.remove(RouteKind.Resume), syncing = false) }
                 resuming = false
                 resumeActive = false
                 container.gameRepository.markActive()
@@ -452,10 +348,14 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         if (canSimulate || canSync) {
             _ui.update {
                 it.copy(
-                    resume = ResumeUi(
-                        startedAt = startedAt,
-                        phase = if (canSimulate) ResumePhase.SIMULATING else ResumePhase.SYNCING,
-                        sourceLabel = sourceLabel
+                    nav = it.nav.push(
+                        Route.Resume(
+                            ResumeUi(
+                                startedAt = startedAt,
+                                phase = if (canSimulate) ResumePhase.SIMULATING else ResumePhase.SYNCING,
+                                sourceLabel = sourceLabel
+                            )
+                        )
                     ),
                     resumePendingFetch = false
                 )
@@ -481,7 +381,12 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
             // de reprise reste au-dessus : un seul résumé sera montré.
             container.gameRepository.simulateAbsence(elapsed)
             if (canSync) {
-                _ui.update { it.copy(resume = it.resume?.copy(phase = ResumePhase.SYNCING)) }
+                _ui.update { ui ->
+                    val current = ui.resume ?: return@update ui
+                    ui.copy(
+                        nav = ui.nav.push(Route.Resume(current.copy(phase = ResumePhase.SYNCING)))
+                    )
+                }
             }
         }
 
@@ -557,7 +462,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     fun onAppPause() {
         visible = false
         biomeSplashJob?.cancel()
-        _ui.update { it.copy(biomeSplash = null) }
+        _ui.update { it.copy(nav = it.nav.remove(RouteKind.BiomeSplash)) }
         container.ambientMusic.onPause()
         viewModelScope.launch {
             // Une Chasse ne survit pas à l'arrière-plan : on rend le sentier en
@@ -577,7 +482,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     /** Ferme le splash de biome et rend la marche. */
     fun dismissBiomeSplash() {
         biomeSplashJob?.cancel()
-        _ui.update { it.copy(biomeSplash = null) }
+        _ui.update { it.copy(nav = it.nav.remove(RouteKind.BiomeSplash)) }
     }
 
     /** Affiche le splash après un court délai (pour laisser mourir le gardien). */
@@ -586,7 +491,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         biomeSplashJob = viewModelScope.launch {
             if (delayMs > 0L) delay(delayMs)
             if (!visible) return@launch
-            _ui.update { it.copy(biomeSplash = BiomeSplashUi(biomeKey)) }
+            _ui.update { it.copy(nav = it.nav.push(Route.BiomeSplash(BiomeSplashUi(biomeKey)))) }
         }
     }
 
@@ -596,7 +501,9 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         container.ambientMusic.setBiome(biomeKey)
         biomeSplashJob?.cancel()
         if (!visible) return
-        _ui.update { it.copy(biomeSplash = BiomeSplashUi(biomeKey, first = first)) }
+        _ui.update {
+            it.copy(nav = it.nav.push(Route.BiomeSplash(BiomeSplashUi(biomeKey, first = first))))
+        }
     }
 
     fun refreshGarmin() {
@@ -729,23 +636,23 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
             _ui.update { it.withCampOpen() }
         }
     }
-    fun closeCamp() { _ui.update { it.copy(campOpen = false) } }
+    fun closeCamp() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Camp)) } }
     fun openSettings() {
         _ui.update { it.withGarminOpen() }
     }
-    fun closeSettings() { _ui.update { it.copy(settingsOpen = false) } }
+    fun closeSettings() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Garmin)) } }
     /** Retour système : ferme Garmin et l'écran de réglages qui le porte. */
     fun backFromSettings() { _ui.update { it.closeGarminAndPreferences() } }
     fun openJournal() {
         _ui.update { it.withJournalOpen() }
     }
-    fun closeJournal() { _ui.update { it.copy(journalOpen = false) } }
+    fun closeJournal() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Journal)) } }
 
     fun openConsumables() {
         _ui.update { it.withConsumablesOpen() }
     }
 
-    fun closeConsumables() { _ui.update { it.copy(consumablesOpen = false) } }
+    fun closeConsumables() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Consumables)) } }
 
     fun useConsumable(id: String) {
         viewModelScope.launch {
@@ -796,7 +703,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         when (screen) {
             "garmin" -> openSettings()
             "chest" -> if (game.value.chest != null) {
-                _ui.update { it.copy(chestOpen = true, selectedItem = null, selectedStashItem = null) }
+                _ui.update { it.withChestOpen() }
             }
             "camp" -> openCamp()
             "journal" -> openJournal()
@@ -804,22 +711,31 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun closePreferences() { _ui.update { it.copy(prefsOpen = false) } }
+    fun closePreferences() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Preferences)) } }
 
     fun openCodex() { _ui.update { it.withCodexOpen() } }
 
-    fun closeCodex() { _ui.update { it.copy(codexOpen = false) } }
+    fun closeCodex() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Codex)) } }
 
     /** Lance une Chasse depuis le Codex et referme l'overlay si elle démarre. */
     fun startHunt(mobId: String) {
         viewModelScope.launch {
             var started = false
             container.gameRepository.mutate { started = GameEngine.startHunt(it, mobId) }
-            if (started) _ui.update { it.copy(codexOpen = false) }
+            if (started) _ui.update { it.copy(nav = it.nav.remove(RouteKind.Codex)) }
         }
     }
 
+    fun requestHuntAbandon() {
+        _ui.update { it.copy(nav = it.nav.push(Route.HuntAbandonConfirm)) }
+    }
+
+    fun cancelHuntAbandon() {
+        _ui.update { it.copy(nav = it.nav.remove(RouteKind.HuntAbandonConfirm)) }
+    }
+
     fun abandonHunt() {
+        _ui.update { it.copy(nav = it.nav.remove(RouteKind.HuntAbandonConfirm)) }
         viewModelScope.launch {
             container.gameRepository.mutate { GameEngine.abandonHunt(it) }
         }
@@ -858,7 +774,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun openEndingPreview() {
-        _ui.update { it.copy(endingPreview = true) }
+        _ui.update { it.copy(nav = it.nav.push(Route.EndingPreview)) }
     }
 
     fun gateBackHint() {
@@ -866,7 +782,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun closeEndingPreview() {
-        _ui.update { it.copy(endingPreview = false) }
+        _ui.update { it.copy(nav = it.nav.remove(RouteKind.EndingPreview)) }
     }
 
     fun setHoldFloor(value: Boolean) {
@@ -1031,7 +947,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     fun restartOnboarding() {
         container.settings.onboardingDone = false
         container.ambientMusic.onPause()
-        _ui.update { it.copy(onboardingDone = false, prefsOpen = false) }
+        _ui.update { it.copy(onboardingDone = false, nav = it.nav.remove(RouteKind.Preferences)) }
     }
 
     fun dismissOfflineReport() {
@@ -1045,7 +961,17 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     fun clearProgress() {
         viewModelScope.launch {
             container.gameRepository.reset()
-            _ui.update { it.copy(selectedItem = null, selectedStashItem = null, chestOpen = false) }
+            _ui.update {
+                it.copy(
+                    nav = it.nav.remove(
+                        setOf(
+                            RouteKind.ItemDetail,
+                            RouteKind.StashItemDetail,
+                            RouteKind.Chest
+                        )
+                    )
+                )
+            }
             _toasts.emit(tr(R.string.toast_progress_cleared))
         }
     }
@@ -1094,11 +1020,11 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
             val summary = text?.let { container.gameRepository.inspectJson(it) }
             if (text == null || summary == null) {
                 pendingImportText = null
-                _ui.update { it.copy(pendingImport = null) }
+                _ui.update { it.copy(nav = it.nav.remove(RouteKind.ImportPreview)) }
                 _toasts.emit(tr(R.string.toast_import_invalid))
             } else {
                 pendingImportText = text
-                _ui.update { it.copy(pendingImport = summary) }
+                _ui.update { it.copy(nav = it.nav.push(Route.ImportPreview(summary))) }
             }
         }
     }
@@ -1111,17 +1037,23 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
             if (ok) {
                 _ui.update {
                     it.copy(
-                        pendingImport = null,
-                        selectedItem = null, selectedStashItem = null,
-                        chestOpen = false,
-                        campOpen = false,
-                        prefsOpen = false
+                        nav = it.nav
+                            .remove(RouteKind.ImportPreview)
+                            .remove(
+                                setOf(
+                                    RouteKind.ItemDetail,
+                                    RouteKind.StashItemDetail,
+                                    RouteKind.Chest,
+                                    RouteKind.Camp,
+                                    RouteKind.Preferences
+                                )
+                            )
                     )
                 }
                 _toasts.emit(tr(R.string.toast_import_ok))
                 showBiomeSplashNow(biomeKeyFor(game.value.floor))
             } else {
-                _ui.update { it.copy(pendingImport = null) }
+                _ui.update { it.copy(nav = it.nav.remove(RouteKind.ImportPreview)) }
                 _toasts.emit(tr(R.string.toast_import_fail))
             }
         }
@@ -1129,7 +1061,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
 
     fun cancelImport() {
         pendingImportText = null
-        _ui.update { it.copy(pendingImport = null) }
+        _ui.update { it.copy(nav = it.nav.remove(RouteKind.ImportPreview)) }
     }
 
     fun checkForUpdate(manual: Boolean = false) {
@@ -1149,7 +1081,8 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                     it.copy(
                         updateChecking = false,
                         lastUpdateCheckAt = now,
-                        availableUpdate = if (show) info else null
+                        nav = if (show) it.nav.push(Route.Update(info))
+                        else it.nav.remove(RouteKind.Update)
                     )
                 }
                 if (manual) _toasts.emit(tr(R.string.toast_update_available, info.tag))
@@ -1158,7 +1091,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                     it.copy(
                         updateChecking = false,
                         lastUpdateCheckAt = now,
-                        availableUpdate = null
+                        nav = it.nav.remove(RouteKind.Update)
                     )
                 }
                 if (manual) {
@@ -1194,7 +1127,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         _ui.value.availableUpdate?.let {
             container.settings.dismissedUpdateTag = it.tag
         }
-        _ui.update { it.copy(availableUpdate = null, updateError = null) }
+        _ui.update { it.copy(nav = it.nav.remove(RouteKind.Update), updateError = null) }
     }
 
     fun openRelease(url: String) {
@@ -1214,11 +1147,11 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         if (UpdateChecker.isNewer(BuildConfig.VERSION_NAME, tag.removePrefix("v"))) return
         container.settings.pendingReleaseTag = ""
         container.settings.pendingReleaseUrl = ""
-        _ui.update { it.copy(postUpdateTag = tag, postUpdateUrl = url) }
+        _ui.update { it.copy(nav = it.nav.push(Route.PostUpdate(tag, url))) }
     }
 
     fun dismissPostUpdate() {
-        _ui.update { it.copy(postUpdateTag = null, postUpdateUrl = null) }
+        _ui.update { it.copy(nav = it.nav.remove(RouteKind.PostUpdate)) }
     }
 
     fun openPostUpdateRelease() {
@@ -1330,7 +1263,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             container.gameRepository.mutate { GameEngine.toggleLock(it, item.id) }
             val updated = GameEngine.findItem(container.gameRepository.state.value, item.id)
-            _ui.update { it.copy(selectedItem = updated) }
+            _ui.update { it.withSelectedItem(updated) }
         }
     }
 
@@ -1338,7 +1271,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             var fused: Item? = null
             container.gameRepository.mutate { fused = GameEngine.fuseItem(it, item.id) }
-            _ui.update { it.copy(selectedItem = null, selectedStashItem = null) }
+            _ui.update { it.dismissItemDetails() }
             _toasts.emit(
                 if (fused != null) tr(R.string.toast_fused)
                 else tr(R.string.toast_fuse_requirements)
@@ -1365,7 +1298,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             var ok = false
             container.gameRepository.mutate { ok = GameEngine.withdrawStashItem(it, item.id) }
-            if (ok) _ui.update { it.copy(selectedStashItem = null) }
+            if (ok) _ui.update { it.withSelectedStashItem(null) }
             _toasts.emit(
                 if (ok) tr(
                     R.string.toast_item_taken,
@@ -1376,18 +1309,18 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun selectStashItem(item: Item) {
-        _ui.update { it.copy(selectedStashItem = item, selectedItem = null) }
+        _ui.update { it.copy(nav = it.nav.remove(RouteKind.ItemDetail).push(Route.StashItemDetail(item))) }
     }
 
     fun dismissStashItem() {
-        _ui.update { it.copy(selectedStashItem = null) }
+        _ui.update { it.copy(nav = it.nav.remove(RouteKind.StashItemDetail)) }
     }
 
     fun sendToStash(item: Item) {
         viewModelScope.launch {
             var ok = false
             container.gameRepository.mutate { ok = GameEngine.sendToStash(it, item.id) }
-            if (ok) _ui.update { it.copy(selectedItem = null) }
+            if (ok) _ui.update { it.withSelectedItem(null) }
             _toasts.emit(
                 if (ok) tr(
                     R.string.toast_sent_to_stash,
@@ -1401,7 +1334,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             var ok = false
             container.gameRepository.mutate { ok = GameEngine.sellStashItem(it, item.id) }
-            if (ok) _ui.update { it.copy(selectedStashItem = null) }
+            if (ok) _ui.update { it.withSelectedStashItem(null) }
             _toasts.emit(
                 if (ok) tr(
                     R.string.toast_sold,
@@ -1419,7 +1352,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                 shards = GameEngine.dismantleStashItem(it, item.id)
                 removed = it.stash.none { entry -> entry.id == item.id }
             }
-            if (removed) _ui.update { it.copy(selectedStashItem = null) }
+            if (removed) _ui.update { it.withSelectedStashItem(null) }
             _toasts.emit(
                 when {
                     shards > 0 -> tr(R.string.toast_dismantled, shards)
@@ -1434,7 +1367,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
 
     private fun refreshSelected(itemId: String) {
         val state = container.gameRepository.state.value
-        _ui.update { it.copy(selectedItem = GameEngine.findItem(state, itemId)) }
+        _ui.update { it.withSelectedItem(GameEngine.findItem(state, itemId)) }
     }
 
     fun identifyItem(item: Item) {
@@ -1496,7 +1429,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                 shards = GameEngine.dismantleItem(it, item.id)
                 removed = it.inventory.none { entry -> entry.id == item.id }
             }
-            if (removed) _ui.update { it.copy(selectedItem = null, selectedStashItem = null) }
+            if (removed) _ui.update { it.dismissItemDetails() }
             _toasts.emit(
                 when {
                     shards > 0 -> tr(R.string.toast_dismantled, shards)
@@ -1521,29 +1454,37 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             var outcome: SpecialOutcome? = null
             container.gameRepository.mutate { outcome = GameEngine.resolveSpecial(it, accept) }
-            outcome?.let {
+            val result = outcome
+            result?.let {
                 SoundFx.play(
                     container.context,
                     if (it.good) "chest" else "ui_tap",
                     if (it.good) 0.9f else 0.7f
                 )
             }
-            _ui.update { it.copy(specialOutcome = outcome) }
+            _ui.update { ui ->
+                val nav = if (result != null) {
+                    ui.nav.push(Route.SpecialResult(result))
+                } else {
+                    ui.nav.remove(RouteKind.SpecialResult)
+                }
+                ui.copy(nav = nav)
+            }
         }
     }
 
     fun dismissSpecialOutcome() {
-        _ui.update { it.copy(specialOutcome = null) }
+        _ui.update { it.copy(nav = it.nav.remove(RouteKind.SpecialResult)) }
     }
 
-    fun selectItem(item: Item) { _ui.update { it.copy(selectedItem = item) } }
-    fun dismissItem() { _ui.update { it.copy(selectedItem = null, selectedStashItem = null) } }
+    fun selectItem(item: Item) { _ui.update { it.withSelectedItem(item) } }
+    fun dismissItem() { _ui.update { it.dismissItemDetails() } }
 
     fun openChest() {
         if (game.value.chest != null) _ui.update { it.withChestOpen() }
     }
 
-    fun closeChest() { _ui.update { it.copy(chestOpen = false) } }
+    fun closeChest() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Chest)) } }
 
     fun buyUpgrade(key: String) {
         viewModelScope.launch {
@@ -1584,7 +1525,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             var ok = false
             container.gameRepository.mutate { ok = GameEngine.equipItem(it, item.id) }
-            _ui.update { it.copy(selectedItem = null, selectedStashItem = null) }
+            _ui.update { it.dismissItemDetails() }
             if (ok) _toasts.tryEmit(
                 tr(R.string.toast_equipped, itemName(container.context.resources, item.name, item.effect))
             )
@@ -1595,7 +1536,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             var ok = false
             container.gameRepository.mutate { ok = GameEngine.sellItem(it, item.id) }
-            _ui.update { it.copy(selectedItem = null, selectedStashItem = null) }
+            _ui.update { it.dismissItemDetails() }
             if (ok) _toasts.tryEmit(
                 tr(R.string.toast_sold, itemName(container.context.resources, item.name, item.effect))
             )

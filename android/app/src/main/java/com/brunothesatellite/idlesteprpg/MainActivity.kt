@@ -31,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -125,10 +126,11 @@ class MainActivity : ComponentActivity() {
 private fun GameRoot(vm: GameViewModel) {
     val state by vm.game.collectAsStateWithLifecycle()
     val ui by vm.ui.collectAsStateWithLifecycle()
+    val layers = ui.navigationLayers(state)
+    val backAction = ui.backAction(state)
     val context = LocalContext.current
     val activity = context as? Activity
     var activeTab by rememberSaveable { mutableStateOf("stats") }
-    var huntAbandonConfirm by remember { mutableStateOf(false) }
     var gateBackAt by remember { mutableStateOf(0L) }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -188,43 +190,34 @@ private fun GameRoot(vm: GameViewModel) {
         if (state.chest == null && ui.chestOpen) vm.closeChest()
     }
 
-    BackHandler(
-        enabled = ui.resume != null || ui.campOpen || ui.settingsOpen || ui.prefsOpen ||
-            ui.selectedItem != null || ui.chestOpen || ui.journalOpen ||
-            state.offlineReport?.acknowledgedAt == 0L || state.special != null ||
-            ui.pendingImport != null || !ui.onboardingDone || ui.specialOutcome != null ||
-            ui.consumablesOpen || ui.availableUpdate != null || ui.postUpdateTag != null ||
-            ui.codexOpen || state.mode == "hunt" || ui.biomeSplash != null ||
-            state.mode == "gate" || state.huntResult != null || huntAbandonConfirm ||
-            ui.selectedStashItem != null || ui.endingPreview || state.endingPending
-    ) {
-        when {
-            // Ordre inverse de l'ordre d'affichage : le back ferme toujours
-            // l'écran visible au-dessus, pas un écran caché en dessous.
-            ui.biomeSplash != null -> vm.dismissBiomeSplash()
-            state.huntResult != null -> vm.dismissHuntResult()
-            huntAbandonConfirm -> huntAbandonConfirm = false
-            ui.resume != null -> vm.skipResumeWait()
-            !ui.onboardingDone -> vm.completeOnboarding()
-            ui.postUpdateTag != null -> vm.dismissPostUpdate()
-            ui.availableUpdate != null -> vm.dismissUpdate()
-            ui.pendingImport != null -> vm.cancelImport()
-            state.offlineReport?.acknowledgedAt == 0L -> vm.dismissOfflineReport()
-            ui.specialOutcome != null -> vm.dismissSpecialOutcome()
-            state.special != null -> vm.resolveSpecial(false)
-            ui.consumablesOpen -> vm.closeConsumables()
-            ui.journalOpen -> vm.closeJournal()
-            ui.selectedStashItem != null -> vm.dismissStashItem()
-            ui.selectedItem != null -> vm.dismissItem()
-            ui.chestOpen -> vm.closeChest()
-            state.endingPending -> vm.dismissEnding()
-            ui.endingPreview -> vm.closeEndingPreview()
-            state.mode == "hunt" -> huntAbandonConfirm = true
-            ui.campOpen -> vm.closeCamp()
-            ui.codexOpen -> vm.closeCodex()
-            ui.settingsOpen -> vm.backFromSettings()
-            ui.prefsOpen -> vm.closePreferences()
-            state.mode == "gate" -> {
+    BackHandler(enabled = backAction != BackAction.None) {
+        when (backAction) {
+            // Une seule source d'ordre : la dernière couche bloquante de la
+            // pile. Plus de `when` qui peut diverger de l'ordre d'affichage.
+            BackAction.BiomeSplash -> vm.dismissBiomeSplash()
+            BackAction.HuntResult -> vm.dismissHuntResult()
+            BackAction.HuntAbandon -> vm.cancelHuntAbandon()
+            BackAction.Resume -> vm.skipResumeWait()
+            BackAction.Onboarding -> vm.completeOnboarding()
+            BackAction.PostUpdate -> vm.dismissPostUpdate()
+            BackAction.Update -> vm.dismissUpdate()
+            BackAction.ImportPreview -> vm.cancelImport()
+            BackAction.OfflineReport -> vm.dismissOfflineReport()
+            BackAction.SpecialOutcome -> vm.dismissSpecialOutcome()
+            BackAction.Special -> vm.resolveSpecial(false)
+            BackAction.Consumables -> vm.closeConsumables()
+            BackAction.Journal -> vm.closeJournal()
+            BackAction.StashItemDetail -> vm.dismissStashItem()
+            BackAction.ItemDetail -> vm.dismissItem()
+            BackAction.Chest -> vm.closeChest()
+            BackAction.EndingPreview -> vm.closeEndingPreview()
+            BackAction.Ending -> vm.dismissEnding()
+            BackAction.Hunt -> vm.requestHuntAbandon()
+            BackAction.Camp -> vm.closeCamp()
+            BackAction.Codex -> vm.closeCodex()
+            BackAction.Garmin -> vm.backFromSettings()
+            BackAction.Preferences -> vm.closePreferences()
+            BackAction.Gate -> {
                 val now = System.currentTimeMillis()
                 if (now - gateBackAt in 0L..2_000L) {
                     gateBackAt = 0L
@@ -234,6 +227,7 @@ private fun GameRoot(vm: GameViewModel) {
                     vm.gateBackHint()
                 }
             }
+            BackAction.None -> Unit
         }
     }
 
@@ -338,263 +332,267 @@ private fun GameRoot(vm: GameViewModel) {
                 }
             }
 
-            ui.dayBanner?.let { banner ->
-                DayBanner(
-                    text = banner,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .statusBarsPadding()
-                        .padding(top = 10.dp)
-                )
-            }
+            layers.forEach { route ->
+                key(route.kind) {
+                    when (route) {
+                        Route.DayBanner -> ui.dayBanner?.let { banner ->
+                            DayBanner(
+                                text = banner,
+                                modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .statusBarsPadding()
+                                    .padding(top = 10.dp)
+                            )
+                        }
 
-            if (ui.prefsOpen) {
-                SettingsOverlay(vm = vm, ui = ui, state = state, onClose = vm::closePreferences)
-            }
-            // GarminScreen est dessiné après les réglages pour s'empiler par-dessus
-            // (on y accède depuis la section « Compte Garmin »).
-            if (ui.settingsOpen) {
-                GarminScreen(vm = vm, ui = ui, onClose = vm::closeSettings)
-            }
-            if (ui.codexOpen) {
-                CodexOverlay(
-                    state = state,
-                    onClose = vm::closeCodex,
-                    onHunt = { mob -> vm.startHunt(mob.id) }
-                )
-            }
-            if (ui.campOpen) {
-                CampOverlay(
-                    state = state,
-                    onRest = vm::rest,
-                    onShard = vm::shardHeal,
-                    onFreeRest = vm::freeRest,
-                    onWithdrawStash = vm::withdrawStash,
-                    onOpenJournal = vm::openJournal,
-                    onOpenInventory = {
-                        vm.closeCamp()
-                        activeTab = "inventory"
-                    },
-                    onOpenConsumables = vm::openConsumables,
-                    onBuyConsumable = vm::buyCampConsumable,
-                    onRespec = vm::respecCamp,
-                    onStartAnnex = vm::startAnnex,
-                    onHuntPrey = vm::huntDailyPrey,
-                    onResume = vm::closeCamp,
-                    reducedMotion = ui.reducedMotion
-                )
-            }
-            if (state.mode == "gate" && state.pendingBoss != null &&
-                !ui.campOpen && !ui.settingsOpen && !ui.prefsOpen &&
-                !ui.codexOpen && !ui.journalOpen && !(ui.chestOpen && state.chest != null) &&
-                ui.selectedItem == null && ui.selectedStashItem == null && !state.endingPending && !ui.endingPreview
-            ) {
-                GuardianGateDialog(
-                    state = state,
-                    onEngage = vm::engageBoss,
-                    onFarm = vm::farmFromGate,
-                    onCamp = vm::openCamp,
-                    onReroll = vm::rerollBossModifier
-                )
-            }
-            if (state.endingPending || ui.endingPreview) {
-                EndingOverlay(
-                    state = if (ui.endingPreview) endingPreviewState(state) else state,
-                    onContinue = {
-                        if (ui.endingPreview) vm.closeEndingPreview() else vm.dismissEnding()
-                    },
-                    reducedMotion = ui.reducedMotion
-                )
-            }
-            if (ui.chestOpen && state.chest != null) {
-                ChestDialog(
-                    chest = state.chest!!,
-                    state = state,
-                    onForce = vm::forceChest,
-                    onStop = vm::stopForcing,
-                    onDismiss = vm::closeChest
-                )
-            }
-            ui.selectedItem?.let { item ->
-                ItemDialog(
-                    item = item,
-                    state = state,
-                    onDismiss = vm::dismissItem,
-                    onEquip = { vm.equip(item) },
-                    onSell = { vm.sell(item) },
-                    onToggleLock = { vm.toggleLock(item) },
-                    onFuse = { vm.fuse(item) },
-                    onIdentify = { vm.identifyItem(item) },
-                    onReroll = { vm.rerollEffect(item) },
-                    onUpgrade = { vm.upgradeItem(item) },
-                    onDismantle = { vm.dismantleItem(item) },
-                    onSendToStash = { vm.sendToStash(item) }
-                )
-            }
-            ui.selectedStashItem?.let { item ->
-                StashItemDialog(
-                    item = item,
-                    state = state,
-                    onDismiss = vm::dismissStashItem,
-                    onTake = { vm.withdrawStashItem(item) },
-                    onSell = { vm.sellStashItem(item) },
-                    onDismantle = { vm.dismantleStashItem(item) }
-                )
-            }
-            if (ui.journalOpen) {
-                JournalOverlay(
-                    journal = state.journal,
-                    legend = state.legend,
-                    bestiary = state.bestiary,
-                    onClose = vm::closeJournal
-                )
-            }
-            if (ui.consumablesOpen) {
-                ConsumablesOverlay(
-                    state = state,
-                    onUse = vm::useConsumable,
-                    onClose = vm::closeConsumables
-                )
-            }
-            state.special?.let { special ->
-                SpecialDialog(
-                    special = special,
-                    state = state,
-                    onAccept = { vm.resolveSpecial(true) },
-                    onDecline = { vm.resolveSpecial(false) }
-                )
-            }
-            ui.specialOutcome?.let { outcome ->
-                SpecialResultDialog(
-                    outcome = outcome,
-                    onDismiss = vm::dismissSpecialOutcome
-                )
-            }
-            if (ui.resume == null) {
-                state.offlineReport?.takeIf { it.acknowledgedAt == 0L }?.let { report ->
-                    OfflineOverlay(
-                        report = report,
-                        pendingSync = ui.resumePendingFetch,
-                        onDismiss = vm::dismissOfflineReport,
-                        onOpenJournal = {
-                            vm.dismissOfflineReport()
-                            vm.openJournal()
+                        Route.Preferences -> SettingsOverlay(
+                            vm = vm,
+                            ui = ui,
+                            state = state,
+                            onClose = vm::closePreferences
+                        )
+
+                        Route.Garmin -> GarminScreen(
+                            vm = vm,
+                            ui = ui,
+                            onClose = vm::closeSettings
+                        )
+
+                        Route.Codex -> CodexOverlay(
+                            state = state,
+                            onClose = vm::closeCodex,
+                            onHunt = { mob -> vm.startHunt(mob.id) }
+                        )
+
+                        Route.Camp -> CampOverlay(
+                            state = state,
+                            onRest = vm::rest,
+                            onShard = vm::shardHeal,
+                            onFreeRest = vm::freeRest,
+                            onWithdrawStash = vm::withdrawStash,
+                            onOpenJournal = vm::openJournal,
+                            onOpenInventory = {
+                                vm.closeCamp()
+                                activeTab = "inventory"
+                            },
+                            onOpenConsumables = vm::openConsumables,
+                            onBuyConsumable = vm::buyCampConsumable,
+                            onRespec = vm::respecCamp,
+                            onStartAnnex = vm::startAnnex,
+                            onHuntPrey = vm::huntDailyPrey,
+                            onResume = vm::closeCamp,
+                            reducedMotion = ui.reducedMotion
+                        )
+
+                        Route.Gate -> if (state.pendingBoss != null) {
+                            GuardianGateDialog(
+                                state = state,
+                                onEngage = vm::engageBoss,
+                                onFarm = vm::farmFromGate,
+                                onCamp = vm::openCamp,
+                                onReroll = vm::rerollBossModifier
+                            )
                         }
-                    )
-                }
-            }
-            ui.pendingImport?.let { summary ->
-                ImportPreviewDialog(
-                    summary = summary,
-                    onConfirm = vm::confirmImport,
-                    onCancel = vm::cancelImport
-                )
-            }
-            if (!BuildConfig.PLAY_DISTRIBUTION) {
-            ui.availableUpdate?.let { info ->
-                UpdateDialog(
-                    info = info,
-                    currentVersion = BuildConfig.VERSION_NAME,
-                    downloading = ui.updateDownloading,
-                    progress = ui.updateProgress,
-                    error = ui.updateError,
-                    onInstall = vm::installUpdate,
-                    onLater = vm::dismissUpdate,
-                    onRelease = { vm.openRelease(info.releaseUrl) }
-                )
-            }
-            if (ui.postUpdateTag != null) {
-                PostUpdateDialog(
-                    tag = ui.postUpdateTag!!,
-                    onOpenRelease = vm::openPostUpdateRelease,
-                    onDismiss = vm::dismissPostUpdate
-                )
-            }
-            }
-            if (!ui.onboardingDone) {
-                OnboardingOverlay(
-                    onFinish = { vm.completeOnboarding() },
-                    onConnect = {
-                        vm.completeOnboarding(showSplash = false)
-                        vm.openSettings()
-                    },
-                    onHealth = {
-                        vm.completeOnboarding(showSplash = false)
-                        vm.setStepSource("health")
-                        vm.openPreferences()
-                    }
-                )
-            }
-            ui.resume?.let { resume ->
-                ResumeOverlay(
-                    resume = resume,
-                    reducedMotion = ui.reducedMotion,
-                    onSkip = vm::skipResumeWait
-                )
-            }
-            if (state.mode == "hunt" && state.fight != null) {
-                HuntBanner(
-                    mobName = state.fight!!.enemyName,
-                    onAbandon = { huntAbandonConfirm = true },
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .fillMaxWidth()
-                        .statusBarsPadding()
-                        .padding(horizontal = 12.dp, vertical = 8.dp)
-                )
-            }
-            if (huntAbandonConfirm) {
-                AppDialog(onDismissRequest = { huntAbandonConfirm = false }) {
-                    Column(
-                        Modifier.padding(20.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            stringResource(R.string.codex_hunt_abandon_title),
-                            fontWeight = FontWeight.Bold,
-                            color = GoldLight
+
+                        Route.Ending -> EndingOverlay(
+                            state = state,
+                            onContinue = vm::dismissEnding,
+                            reducedMotion = ui.reducedMotion
                         )
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            stringResource(R.string.codex_hunt_abandon_text),
-                            color = Parchment
+
+                        Route.EndingPreview -> EndingOverlay(
+                            state = endingPreviewState(state),
+                            onContinue = vm::closeEndingPreview,
+                            reducedMotion = ui.reducedMotion
                         )
-                        Spacer(Modifier.height(14.dp))
-                        GoldButton(
-                            stringResource(R.string.codex_hunt_abandon_yes),
-                            Modifier.fillMaxWidth()
+
+                        Route.Chest -> state.chest?.let { chest ->
+                            ChestDialog(
+                                chest = chest,
+                                state = state,
+                                onForce = vm::forceChest,
+                                onStop = vm::stopForcing,
+                                onDismiss = vm::closeChest
+                            )
+                        }
+
+                        is Route.ItemDetail -> ItemDialog(
+                            item = route.item,
+                            state = state,
+                            onDismiss = vm::dismissItem,
+                            onEquip = { vm.equip(route.item) },
+                            onSell = { vm.sell(route.item) },
+                            onToggleLock = { vm.toggleLock(route.item) },
+                            onFuse = { vm.fuse(route.item) },
+                            onIdentify = { vm.identifyItem(route.item) },
+                            onReroll = { vm.rerollEffect(route.item) },
+                            onUpgrade = { vm.upgradeItem(route.item) },
+                            onDismantle = { vm.dismantleItem(route.item) },
+                            onSendToStash = { vm.sendToStash(route.item) }
+                        )
+
+                        is Route.StashItemDetail -> StashItemDialog(
+                            item = route.item,
+                            state = state,
+                            onDismiss = vm::dismissStashItem,
+                            onTake = { vm.withdrawStashItem(route.item) },
+                            onSell = { vm.sellStashItem(route.item) },
+                            onDismantle = { vm.dismantleStashItem(route.item) }
+                        )
+
+                        Route.Journal -> JournalOverlay(
+                            journal = state.journal,
+                            legend = state.legend,
+                            bestiary = state.bestiary,
+                            onClose = vm::closeJournal
+                        )
+
+                        Route.Consumables -> ConsumablesOverlay(
+                            state = state,
+                            onUse = vm::useConsumable,
+                            onClose = vm::closeConsumables
+                        )
+
+                        Route.Special -> state.special?.let { special ->
+                            SpecialDialog(
+                                special = special,
+                                state = state,
+                                onAccept = { vm.resolveSpecial(true) },
+                                onDecline = { vm.resolveSpecial(false) }
+                            )
+                        }
+
+                        is Route.SpecialResult -> SpecialResultDialog(
+                            outcome = route.outcome,
+                            onDismiss = vm::dismissSpecialOutcome
+                        )
+
+                        Route.OfflineReport -> state.offlineReport
+                            ?.takeIf { it.acknowledgedAt == 0L }
+                            ?.let { report ->
+                                OfflineOverlay(
+                                    report = report,
+                                    pendingSync = ui.resumePendingFetch,
+                                    onDismiss = vm::dismissOfflineReport,
+                                    onOpenJournal = {
+                                        vm.dismissOfflineReport()
+                                        vm.openJournal()
+                                    }
+                                )
+                            }
+
+                        is Route.ImportPreview -> ImportPreviewDialog(
+                            summary = route.summary,
+                            onConfirm = vm::confirmImport,
+                            onCancel = vm::cancelImport
+                        )
+
+                        is Route.Update -> if (!BuildConfig.PLAY_DISTRIBUTION) {
+                            UpdateDialog(
+                                info = route.info,
+                                currentVersion = BuildConfig.VERSION_NAME,
+                                downloading = ui.updateDownloading,
+                                progress = ui.updateProgress,
+                                error = ui.updateError,
+                                onInstall = vm::installUpdate,
+                                onLater = vm::dismissUpdate,
+                                onRelease = { vm.openRelease(route.info.releaseUrl) }
+                            )
+                        }
+
+                        is Route.PostUpdate -> if (!BuildConfig.PLAY_DISTRIBUTION) {
+                            PostUpdateDialog(
+                                tag = route.tag,
+                                onOpenRelease = vm::openPostUpdateRelease,
+                                onDismiss = vm::dismissPostUpdate
+                            )
+                        }
+
+                        Route.Onboarding -> OnboardingOverlay(
+                            onFinish = { vm.completeOnboarding() },
+                            onConnect = {
+                                vm.completeOnboarding(showSplash = false)
+                                vm.openSettings()
+                            },
+                            onHealth = {
+                                vm.completeOnboarding(showSplash = false)
+                                vm.setStepSource("health")
+                                vm.openPreferences()
+                            }
+                        )
+
+                        is Route.Resume -> ResumeOverlay(
+                            resume = route.ui,
+                            reducedMotion = ui.reducedMotion,
+                            onSkip = vm::skipResumeWait
+                        )
+
+                        Route.HuntBanner -> if (state.fight != null) {
+                            HuntBanner(
+                                mobName = state.fight!!.enemyName,
+                                onAbandon = vm::requestHuntAbandon,
+                                modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .fillMaxWidth()
+                                    .statusBarsPadding()
+                                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                            )
+                        }
+
+                        Route.HuntAbandonConfirm -> AppDialog(
+                            onDismissRequest = vm::cancelHuntAbandon
                         ) {
-                            huntAbandonConfirm = false
-                            vm.abandonHunt()
+                            Column(
+                                Modifier.padding(20.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    stringResource(R.string.codex_hunt_abandon_title),
+                                    fontWeight = FontWeight.Bold,
+                                    color = GoldLight
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                Text(
+                                    stringResource(R.string.codex_hunt_abandon_text),
+                                    color = Parchment
+                                )
+                                Spacer(Modifier.height(14.dp))
+                                GoldButton(
+                                    stringResource(R.string.codex_hunt_abandon_yes),
+                                    Modifier.fillMaxWidth()
+                                ) {
+                                    vm.abandonHunt()
+                                }
+                                Spacer(Modifier.height(6.dp))
+                                GoldButton(
+                                    stringResource(R.string.codex_hunt_abandon_no),
+                                    Modifier.fillMaxWidth()
+                                ) { vm.cancelHuntAbandon() }
+                            }
                         }
-                        Spacer(Modifier.height(6.dp))
-                        GoldButton(
-                            stringResource(R.string.codex_hunt_abandon_no),
-                            Modifier.fillMaxWidth()
-                        ) { huntAbandonConfirm = false }
+
+                        Route.HuntResult -> state.huntResult?.let { result ->
+                            HuntResultDialog(
+                                result = result,
+                                onContinue = vm::dismissHuntResult,
+                                onOpenCodex = {
+                                    vm.dismissHuntResult()
+                                    vm.openCodex()
+                                },
+                                onHeal = {
+                                    vm.dismissHuntResult()
+                                    vm.openConsumables()
+                                }
+                            )
+                        }
+
+                        is Route.BiomeSplash -> BiomeSplashOverlay(
+                            splash = route.splash,
+                            reducedMotion = ui.reducedMotion,
+                            onDone = vm::dismissBiomeSplash
+                        )
                     }
                 }
-            }
-            state.huntResult?.let { result ->
-                HuntResultDialog(
-                    result = result,
-                    onContinue = vm::dismissHuntResult,
-                    onOpenCodex = {
-                        vm.dismissHuntResult()
-                        vm.openCodex()
-                    },
-                    onHeal = {
-                        vm.dismissHuntResult()
-                        vm.openConsumables()
-                    }
-                )
-            }
-            ui.biomeSplash?.let { splash ->
-                BiomeSplashOverlay(
-                    splash = splash,
-                    reducedMotion = ui.reducedMotion,
-                    onDone = vm::dismissBiomeSplash
-                )
             }
         }
     }
