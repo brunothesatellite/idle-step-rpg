@@ -1,6 +1,7 @@
 package com.brunothesatellite.idlesteprpg
 
 import android.Manifest
+import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -125,8 +126,10 @@ private fun GameRoot(vm: GameViewModel) {
     val state by vm.game.collectAsStateWithLifecycle()
     val ui by vm.ui.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val activity = context as? Activity
     var activeTab by rememberSaveable { mutableStateOf("stats") }
     var huntAbandonConfirm by remember { mutableStateOf(false) }
+    var gateBackAt by remember { mutableStateOf(0L) }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { }
@@ -174,6 +177,7 @@ private fun GameRoot(vm: GameViewModel) {
         if (state.mode == "farmWait" && previousMode != "farmWait") {
             SoundFx.play(context, "defeat", 0.85f)
         }
+        if (state.mode != "gate") gateBackAt = 0L
         previousMode = state.mode
     }
 
@@ -191,28 +195,45 @@ private fun GameRoot(vm: GameViewModel) {
             ui.pendingImport != null || !ui.onboardingDone || ui.specialOutcome != null ||
             ui.consumablesOpen || ui.availableUpdate != null || ui.postUpdateTag != null ||
             ui.codexOpen || state.mode == "hunt" || ui.biomeSplash != null ||
-            state.mode == "gate"
+            state.mode == "gate" || state.huntResult != null || huntAbandonConfirm ||
+            ui.selectedStashItem != null || ui.endingPreview || state.endingPending
     ) {
         when {
+            // Ordre inverse de l'ordre d'affichage : le back ferme toujours
+            // l'écran visible au-dessus, pas un écran caché en dessous.
+            ui.biomeSplash != null -> vm.dismissBiomeSplash()
+            state.huntResult != null -> vm.dismissHuntResult()
+            huntAbandonConfirm -> huntAbandonConfirm = false
             ui.resume != null -> vm.skipResumeWait()
             !ui.onboardingDone -> vm.completeOnboarding()
-            ui.availableUpdate != null -> vm.dismissUpdate()
             ui.postUpdateTag != null -> vm.dismissPostUpdate()
-            ui.biomeSplash != null -> vm.dismissBiomeSplash()
-            state.mode == "hunt" -> huntAbandonConfirm = true
-            ui.codexOpen -> vm.closeCodex()
+            ui.availableUpdate != null -> vm.dismissUpdate()
             ui.pendingImport != null -> vm.cancelImport()
-            ui.specialOutcome != null -> vm.dismissSpecialOutcome()
-            ui.consumablesOpen -> vm.closeConsumables()
-            state.special != null -> vm.resolveSpecial(false)
             state.offlineReport?.acknowledgedAt == 0L -> vm.dismissOfflineReport()
+            ui.specialOutcome != null -> vm.dismissSpecialOutcome()
+            state.special != null -> vm.resolveSpecial(false)
+            ui.consumablesOpen -> vm.closeConsumables()
+            ui.journalOpen -> vm.closeJournal()
+            ui.selectedStashItem != null -> vm.dismissStashItem()
             ui.selectedItem != null -> vm.dismissItem()
             ui.chestOpen -> vm.closeChest()
-            ui.journalOpen -> vm.closeJournal()
-            ui.settingsOpen -> vm.closeSettings()
-            ui.prefsOpen -> vm.closePreferences()
+            state.endingPending -> vm.dismissEnding()
+            ui.endingPreview -> vm.closeEndingPreview()
+            state.mode == "hunt" -> huntAbandonConfirm = true
             ui.campOpen -> vm.closeCamp()
-            state.mode == "gate" -> vm.gateBackHint()
+            ui.codexOpen -> vm.closeCodex()
+            ui.settingsOpen -> vm.backFromSettings()
+            ui.prefsOpen -> vm.closePreferences()
+            state.mode == "gate" -> {
+                val now = System.currentTimeMillis()
+                if (now - gateBackAt in 0L..2_000L) {
+                    gateBackAt = 0L
+                    activity?.finish()
+                } else {
+                    gateBackAt = now
+                    vm.gateBackHint()
+                }
+            }
         }
     }
 

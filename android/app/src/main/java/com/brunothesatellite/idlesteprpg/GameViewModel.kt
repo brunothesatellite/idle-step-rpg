@@ -143,6 +143,111 @@ data class UiState(
     val resumePendingFetch: Boolean = false
 )
 
+/**
+ * Ouvre un écran de premier niveau en fermant les autres. Le hotfix évite
+ * qu'un écran caché (réglages, camp, codex…) reste vrai derrière l'écran
+ * visible et réapparaisse à chaque appui sur Retour.
+ */
+internal fun UiState.withPreferencesOpen(): UiState = copy(
+    prefsOpen = true,
+    settingsOpen = false,
+    campOpen = false,
+    codexOpen = false,
+    journalOpen = false,
+    consumablesOpen = false,
+    chestOpen = false,
+    selectedItem = null,
+    selectedStashItem = null,
+    endingPreview = false
+)
+
+internal fun UiState.withGarminOpen(): UiState = copy(
+    settingsOpen = true,
+    campOpen = false,
+    codexOpen = false,
+    journalOpen = false,
+    consumablesOpen = false,
+    chestOpen = false,
+    selectedItem = null,
+    selectedStashItem = null,
+    endingPreview = false
+)
+
+internal fun UiState.closeGarminAndPreferences(): UiState =
+    copy(settingsOpen = false, prefsOpen = false)
+
+internal fun UiState.withCampOpen(): UiState = copy(
+    campOpen = true,
+    settingsOpen = false,
+    prefsOpen = false,
+    codexOpen = false,
+    journalOpen = false,
+    consumablesOpen = false,
+    chestOpen = false,
+    selectedItem = null,
+    selectedStashItem = null,
+    endingPreview = false
+)
+
+internal fun UiState.withJournalOpen(): UiState = copy(
+    journalOpen = true,
+    campOpen = false,
+    settingsOpen = false,
+    prefsOpen = false,
+    codexOpen = false,
+    consumablesOpen = false,
+    chestOpen = false,
+    selectedItem = null,
+    selectedStashItem = null,
+    endingPreview = false
+)
+
+internal fun UiState.withConsumablesOpen(): UiState = copy(
+    consumablesOpen = true,
+    settingsOpen = false,
+    prefsOpen = false,
+    codexOpen = false,
+    journalOpen = false,
+    chestOpen = false,
+    selectedItem = null,
+    selectedStashItem = null,
+    endingPreview = false
+)
+
+internal fun UiState.withCodexOpen(): UiState = copy(
+    codexOpen = true,
+    settingsOpen = false,
+    prefsOpen = false,
+    campOpen = false,
+    journalOpen = false,
+    consumablesOpen = false,
+    chestOpen = false,
+    selectedItem = null,
+    selectedStashItem = null,
+    endingPreview = false
+)
+
+internal fun UiState.withChestOpen(): UiState = copy(
+    chestOpen = true,
+    settingsOpen = false,
+    prefsOpen = false,
+    campOpen = false,
+    codexOpen = false,
+    journalOpen = false,
+    consumablesOpen = false,
+    selectedItem = null,
+    selectedStashItem = null,
+    endingPreview = false
+)
+
+internal fun UiState.hasBlockingOverlay(): Boolean =
+    campOpen || settingsOpen || prefsOpen || codexOpen || journalOpen ||
+        consumablesOpen || chestOpen || selectedItem != null ||
+        selectedStashItem != null || endingPreview || resume != null ||
+        pendingImport != null || specialOutcome != null ||
+        availableUpdate != null || postUpdateTag != null ||
+        biomeSplash != null || !onboardingDone
+
 class GameViewModel(private val container: AppContainer) : ViewModel() {
 
     val game = container.gameRepository.state
@@ -541,11 +646,29 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
 
     fun syncNow(silent: Boolean = false) {
         if (_ui.value.syncing) return
+        val source = container.stepRepository.current()
         if (!container.stepRepository.canSync()) {
+            // Ne jamais empiler un écran de réglages par-dessus un écran déjà
+            // ouvert : c'est ce qui faisait réapparaître des réglages anciens
+            // au Retour.
+            if (_ui.value.hasBlockingOverlay() || game.value.mode == "gate") {
+                _toasts.tryEmit(
+                    tr(
+                        if (source == com.brunothesatellite.idlesteprpg.steps.StepSourceType.GARMIN) {
+                            R.string.msg_garmin_no_key
+                        } else {
+                            R.string.sync_health_denied
+                        }
+                    )
+                )
+                return
+            }
             _ui.update {
-                if (container.stepRepository.current() ==
-                    com.brunothesatellite.idlesteprpg.steps.StepSourceType.GARMIN
-                ) it.copy(settingsOpen = true) else it.copy(prefsOpen = true)
+                if (source == com.brunothesatellite.idlesteprpg.steps.StepSourceType.GARMIN) {
+                    it.withGarminOpen()
+                } else {
+                    it.withPreferencesOpen()
+                }
             }
             return
         }
@@ -603,23 +726,23 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     fun openCamp() {
         viewModelScope.launch {
             container.gameRepository.mutate { GameEngine.prepareCamp(it) }
-            _ui.update {
-                it.copy(campOpen = true, selectedItem = null, selectedStashItem = null, chestOpen = false, journalOpen = false)
-            }
+            _ui.update { it.withCampOpen() }
         }
     }
     fun closeCamp() { _ui.update { it.copy(campOpen = false) } }
     fun openSettings() {
-        _ui.update { it.copy(settingsOpen = true, selectedItem = null, selectedStashItem = null, chestOpen = false) }
+        _ui.update { it.withGarminOpen() }
     }
     fun closeSettings() { _ui.update { it.copy(settingsOpen = false) } }
+    /** Retour système : ferme Garmin et l'écran de réglages qui le porte. */
+    fun backFromSettings() { _ui.update { it.closeGarminAndPreferences() } }
     fun openJournal() {
-        _ui.update { it.copy(journalOpen = true, selectedItem = null, selectedStashItem = null, campOpen = false) }
+        _ui.update { it.withJournalOpen() }
     }
     fun closeJournal() { _ui.update { it.copy(journalOpen = false) } }
 
     fun openConsumables() {
-        _ui.update { it.copy(consumablesOpen = true, selectedItem = null, selectedStashItem = null) }
+        _ui.update { it.withConsumablesOpen() }
     }
 
     fun closeConsumables() { _ui.update { it.copy(consumablesOpen = false) } }
@@ -665,13 +788,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
 
     fun openPreferences() {
         _ui.update {
-            it.copy(
-                prefsOpen = true,
-                selectedItem = null, selectedStashItem = null,
-                chestOpen = false,
-                campOpen = false,
-                syncLog = container.stepRepository.syncLog()
-            )
+            it.withPreferencesOpen().copy(syncLog = container.stepRepository.syncLog())
         }
     }
 
@@ -689,7 +806,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
 
     fun closePreferences() { _ui.update { it.copy(prefsOpen = false) } }
 
-    fun openCodex() { _ui.update { it.copy(codexOpen = true) } }
+    fun openCodex() { _ui.update { it.withCodexOpen() } }
 
     fun closeCodex() { _ui.update { it.copy(codexOpen = false) } }
 
@@ -745,7 +862,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun gateBackHint() {
-        _toasts.tryEmit(tr(R.string.gate_hint))
+        _toasts.tryEmit(tr(R.string.gate_back_exit_hint))
     }
 
     fun closeEndingPreview() {
@@ -1423,7 +1540,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     fun dismissItem() { _ui.update { it.copy(selectedItem = null, selectedStashItem = null) } }
 
     fun openChest() {
-        if (game.value.chest != null) _ui.update { it.copy(chestOpen = true) }
+        if (game.value.chest != null) _ui.update { it.withChestOpen() }
     }
 
     fun closeChest() { _ui.update { it.copy(chestOpen = false) } }
