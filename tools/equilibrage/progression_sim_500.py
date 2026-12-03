@@ -54,6 +54,9 @@ STEPS_PER_METER = 10.0
 FLOOR_METERS = 100.0
 GATE_METERS = 90.0
 GEAR_SCALING = False
+# Modèle de récompenses futures : or/XP/objets scalés, plafonds d'éclats et de
+# rations inchangés (24 / 30).
+FUTURE_REWARDS = False
 MAX_STEPS_PER_DAY = 60_000
 MAX_RATIONS = int(TARGET["RATIONS_CAP"])
 MAX_SHARDS = int(CURRENT["SHARDS_CAP"])
@@ -572,6 +575,27 @@ def boss_xp(level: int, floor: int, hero_level: int) -> int:
 
 def milestone_mult(floor: int) -> float:
     return 1.0 + CURRENT["GOLD_MILESTONE_BONUS"] * (floor // 10)
+
+
+def reward_scale(floor: int) -> float:
+    """Facteur des récompenses plates proposé pour la version future.
+
+    Sous le palier 50, on conserve le facteur milestone actuel pour ne pas
+    modifier la courbe early game. Au-delà, la récompense plate progresse de
+    3 % par palier, plafonnée à ×12.
+    """
+    current = 1.0 + CURRENT["GOLD_MILESTONE_BONUS"] * (floor // 10)
+    future = 1.0 + 0.03 * max(0, floor - 50)
+    return min(12.0, max(current, future))
+
+
+def altar_xp(floor: int) -> int:
+    """XP de l'offrande de 2 éclats, indexée sur la courbe d'XP.
+
+    L'early game reste à 180 XP ; la récompense monte ensuite de 12 % par
+    palier, plafonnée à ×60.
+    """
+    return round(180 * min(60.0, 1.0 + 0.12 * max(0, floor - 50)))
 
 
 def mob_gold(level: int, floor: int, elite: bool) -> int:
@@ -1265,7 +1289,10 @@ class Progression:
         else:
             gold = self.rng.randint(380, 550)
             rarity = "epic"
-        gold = round(gold * milestone_mult(self.floor))
+        if FUTURE_REWARDS:
+            gold = round(gold * reward_scale(self.floor))
+        else:
+            gold = round(gold * milestone_mult(self.floor))
         self.hero.gold += gold
         self.result.gold_earned += gold
         self.hero.rations = min(MAX_RATIONS, self.hero.rations + 3)
@@ -1299,30 +1326,38 @@ class Progression:
         if kind == "autel":
             if self.hero.shards >= 2:
                 self.hero.shards -= 2
-                self.xp_gain(180)
+                self.xp_gain(altar_xp(self.floor) if FUTURE_REWARDS else 180)
         elif kind == "source":
             if self.hero.rations >= 1 and self.hero.hp < 0.7 * s.max_hp:
                 self.hero.rations -= 1
                 self.hero.hp = s.max_hp
         elif kind == "marchand":
             item = loot_item(self.floor, "epic" if self.rng.random() < 0.3 else "rare", self.rng, self.hero.level)
-            cost = max(60, item.value * 2)
+            cost = (
+                max(60 + 10 * self.floor, round(item.value * 1.5))
+                if FUTURE_REWARDS
+                else max(60, item.value * 2)
+            )
             if self.hero.gold >= cost and item.score() > item_score(self.hero.equipment.get(item.slot, item)) * 0.9:
                 self.hero.gold -= cost
                 self.result.gold_spent += cost
                 self.add_loot(item)
         elif kind == "risque":
-            if self.hero.gold >= 100 and self.profile.specials == "smart":
-                self.hero.gold -= 100
-                self.result.gold_spent += 100
+            stake = round(100 * reward_scale(self.floor)) if FUTURE_REWARDS else 100
+            if self.hero.gold >= stake and self.profile.specials == "smart":
+                self.hero.gold -= stake
+                self.result.gold_spent += stake
                 if self.rng.random() < 0.45:
-                    self.hero.gold += 300
-                    self.result.gold_earned += 200
+                    self.hero.gold += 3 * stake
+                    self.result.gold_earned += 2 * stake
         elif kind == "statue":
-            if self.hero.gold >= 300 and self.profile.specials == "smart":
-                self.hero.gold -= 100
-                self.result.gold_spent += 100
+            cost = round(100 * reward_scale(self.floor)) if FUTURE_REWARDS else 100
+            if self.hero.gold >= cost + 200 and self.profile.specials == "smart":
+                self.hero.gold -= cost
+                self.result.gold_spent += cost
                 self.hero.shards = min(MAX_SHARDS, self.hero.shards + 1)
+                if FUTURE_REWARDS:
+                    self.xp_gain(round(50 * reward_scale(self.floor)))
 
     def heal_before_boss(self) -> None:
         if not self.profile.preheal:
@@ -1728,9 +1763,11 @@ def main() -> None:
     parser.add_argument("--pity-cap", type=float, default=None)
     parser.add_argument("--boss-ttk", type=float, default=None)
     parser.add_argument("--gear-scaling", action="store_true")
+    parser.add_argument("--future-rewards", action="store_true")
     args = parser.parse_args()
-    global GEAR_SCALING
+    global GEAR_SCALING, FUTURE_REWARDS
     GEAR_SCALING = args.gear_scaling
+    FUTURE_REWARDS = args.future_rewards
     if args.early_hp is not None:
         TARGET["EARLY_HP_MAX"] = args.early_hp
     if args.early_atk is not None:
