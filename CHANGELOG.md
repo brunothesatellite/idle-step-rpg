@@ -1,5 +1,15 @@
 # Journal des versions
 
+## v0.29.0
+- **Exploits** : 120 hauts faits cosmétiques, 6 catégories, 12 grands objectifs et 6 secrets ; carte « derniers exploits », popup filtrable avec critères, progression et dates, toast et journal.
+- **Backfill** : les exploits déjà remplis sur une sauvegarde existante sont débloqués avec la mention « acquis avant le suivi ».
+- **Serments du jour** : 24 définitions dans 8 familles, 3 serments tirés par jour, familles distinctes, anti-répétition, cibles adaptées au palier et rencontre garantie.
+- **Écran de fin** : carte EXPLOITS avec total, catégories, capstones et liste des exploits débloqués ; export HTML complet.
+- **Performance** : pause du jeu et instantané figé dans la popup des exploits ; journal optimisé.
+- **Interface** : icônes pixel-art des catégories, manuel FR/EN et spécifications mis à jour.
+- **Sauvegarde v13** : migration automatique depuis la v12, y compris les serments du jour en cours.
+- **Tests** : **277 / 277**, lint OK.
+
 ## v0.28.2
 - **Portail du gardien** : la régénération des PV est coupée tant que le portail est ouvert ; attendre devant le gardien ne soigne plus. Le camp, les rations et les potions restent les moyens de récupérer.
 - **Fusions** : le nom des objets fusionnés affiche désormais un rang (`Fusion I`, `Fusion II`, `Fusion III`…) au lieu d'empiler « fusionné ». Au-delà de X, le rang s'affiche `Fusion ×N`.
