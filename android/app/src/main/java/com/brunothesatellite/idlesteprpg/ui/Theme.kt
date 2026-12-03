@@ -53,7 +53,7 @@ const val MAX_FONT_SCALE = 2.2f
  * réappliquer le réglage.
  */
 object AppTypography {
-    var fontScale by mutableStateOf(1.35f)
+    var fontScale by mutableStateOf(1.6f)
         internal set
 }
 
@@ -88,7 +88,7 @@ private val typography = Typography(
 )
 
 @Composable
-fun MarcheTheme(fontScale: Float = 1.35f, content: @Composable () -> Unit) {
+fun MarcheTheme(fontScale: Float = 1.6f, content: @Composable () -> Unit) {
     val density = LocalDensity.current
     SideEffect { AppTypography.fontScale = fontScale }
     // Le facteur Android de l'utilisateur se cumule au nôtre : on plafonne pour

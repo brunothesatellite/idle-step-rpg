@@ -7,6 +7,7 @@
 - **Écran de fin** : carte EXPLOITS avec total, catégories, capstones et liste des exploits débloqués ; export HTML complet.
 - **Performance** : pause du jeu et instantané figé dans la popup des exploits ; journal optimisé.
 - **Interface** : icônes pixel-art des catégories, manuel FR/EN et spécifications mis à jour.
+- **Taille du texte** : « Très grand » par défaut sur une nouvelle installation ; les réglages existants sont conservés.
 - **Sauvegarde v13** : migration automatique depuis la v12, y compris les serments du jour en cours.
 - **Tests** : **277 / 277**, lint OK.
 

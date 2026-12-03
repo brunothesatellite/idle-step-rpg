@@ -32,6 +32,7 @@
 - La popup des exploits met le jeu en pause et utilise un instantané figé : plus de saccades au défilement.
 - Le journal met en cache les noms de créatures et le filtre courant.
 - Nouvelles **icônes pixel-art** pour les catégories d'exploits.
+- Nouvelle installation : la taille du texte est réglée par défaut sur **« Très grand »**. Les joueurs existants conservent leur réglage.
 
 ## Données et compatibilité
 
@@ -44,8 +45,8 @@
 
 - **APK** : `La-Marche-des-Ames-v0.29.0.apk` (Android 14+).
 - **AAB** : `La-Marche-des-Ames-v0.29.0.aab` pour la distribution Play.
-- SHA-256 APK : 1568d092ed2c1b4f70dd10a6b3849f76543fda8acd8d9d757222184d1acde50f
-- SHA-256 AAB : 9af2c1668426d8357f67e65a8ec447d5d645d0cc5875be9bb50168467fe1c6a4
+- SHA-256 APK : PLACEHOLDER_APK
+- SHA-256 AAB : PLACEHOLDER_AAB
 - Application sideloadée, sans publicité, sans achat intégré, sans serveur éditeur.
 - Manuel du joueur : [FR](https://brunothesatellite.github.io/idle-step-rpg/manuel/) · [EN](https://brunothesatellite.github.io/idle-step-rpg/manuel/en/)
 
@@ -56,7 +57,7 @@
 
 ## English summary
 
-v0.29.0 adds 120 cosmetic feats with a filterable popup, progress, criteria and dates, plus 12 capstones and hidden secrets. Existing saves are backfilled with an “earned before tracking” label. Daily oaths now draw 3 of 24 definitions from 8 families, with deterministic selection, anti-repeat, floor-scaled targets and a guaranteed encounter when the encounter oath is drawn. The floor 500 summary and the HTML report include the feat collection. Save v13 migrates automatically. 277 unit tests, green lint. SHA-256 APK : 1568d092ed2c1b4f70dd10a6b3849f76543fda8acd8d9d757222184d1acde50f.
+v0.29.0 adds 120 cosmetic feats with a filterable popup, progress, criteria and dates, plus 12 capstones and hidden secrets. Existing saves are backfilled with an “earned before tracking” label. Daily oaths now draw 3 of 24 definitions from 8 families, with deterministic selection, anti-repeat, floor-scaled targets and a guaranteed encounter when the encounter oath is drawn. The floor 500 summary and the HTML report include the feat collection. Save v13 migrates automatically. New installs default to the “Very large” text size; existing players keep their setting. 277 unit tests, green lint. SHA-256 APK : PLACEHOLDER_APK.
 
 ---
 

@@ -12,8 +12,28 @@ class SettingsStore(context: Context) {
 
     private val prefs = context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
 
+    /**
+     * Nouvelle installation : « Très grand » par défaut (1.6f).
+     * Une installation existante sans réglage explicite conserve l'ancien
+     * défaut (1.35f) pour ne pas agrandir brutalement son interface.
+     * La valeur est écrite dès la première lecture afin que le choix reste
+     * stable après l'onboarding.
+     */
+    private val initialTextScale: Float = run {
+        val stored = prefs.getFloat("text_scale", Float.NaN)
+        if (!stored.isNaN()) {
+            stored.coerceIn(1f, 2f)
+        } else {
+            val existingInstall = prefs.getBoolean("onboarding_done", false) ||
+                context.getFileStreamPath("game_state.json").exists()
+            val value = if (existingInstall) 1.35f else 1.6f
+            prefs.edit().putFloat("text_scale", value).apply()
+            value
+        }
+    }
+
     var textScale: Float
-        get() = prefs.getFloat("text_scale", 1.35f).coerceIn(1f, 2f)
+        get() = prefs.getFloat("text_scale", initialTextScale).coerceIn(1f, 2f)
         set(value) = prefs.edit().putFloat("text_scale", value.coerceIn(1f, 2f)).apply()
 
     var reducedMotion: Boolean

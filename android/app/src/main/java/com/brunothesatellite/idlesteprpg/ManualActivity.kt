@@ -22,7 +22,7 @@ class ManualActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val scale = getSharedPreferences("app_settings", MODE_PRIVATE)
-            .getFloat("text_scale", 1.35f)
+            .getFloat("text_scale", 1.6f)
             .coerceIn(1f, 1.7f)
 
         val root = LinearLayout(this).apply {

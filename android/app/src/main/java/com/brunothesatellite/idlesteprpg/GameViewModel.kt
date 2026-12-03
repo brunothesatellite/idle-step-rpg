@@ -92,7 +92,7 @@ data class UiState(
     val healthAvailable: Boolean = false,
     val healthPermission: Boolean = false,
     val stepStatus: String = "",
-    val textScale: Float = 1.35f,
+    val textScale: Float = 1.6f,
     val reducedMotion: Boolean = false,
     val vibrations: Boolean = true,
     val notificationsEnabled: Boolean = true,
