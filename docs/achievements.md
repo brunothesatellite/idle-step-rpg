@@ -3,6 +3,7 @@
 > Document de conception. Aucun code n'est modifié par ce document.
 > Version de référence : 0.28.2.
 > **Décisions validées le 02/12/2026 : 120 exploits, 24 serments, récompenses cosmétiques, backfill des anciens exploits, sauvegarde v13.**
+> **Finalisation du 03/12/2026 : définitions techniques, capstones et seuils des secrets validés dans [`docs/achievements-spec.md`](achievements-spec.md).**
 
 ## 1. Objectif
 
@@ -62,7 +63,7 @@ Variante : 100 si l'on veut un challenge plus léger, 150 si l'on accepte plus d
 |---|---:|---|
 | Marche et paliers | 24 | palier 10/50/100/250/500, 8/24/48 biomes, 100k/500k/1M pas |
 | Gardiens et combat | 20 | 1/25/100/195 gardiens, 100/1k/10k kills, 50 paliers sans défaite |
-| Butin et forge | 22 | premier épique, premier légendaire, 3/6/9 sets, 9 boucliers, Fusion II/III/V |
+| Butin et forge | 22 | premier épique, premier légendaire, 1/5/10 sets complets, 9 boucliers, Fusion II/III/V |
 | Exploration et Codex | 22 | 10/50/250 coffres, 8 annexes, 20 proies, 50/150/300/430 créatures |
 | Serments et quotidien | 14 | série 7/30/60 jours, 10/50/100/250 serments, journée parfaite |
 | Défis et secrets | 18 | finir le palier 500, gardien sous-level, victoire à 1 PV, secrets |
@@ -90,7 +91,7 @@ Variante : 100 si l'on veut un challenge plus léger, 150 si l'on accepte plus d
 
 - Premier objet inhabituel, rare, épique, légendaire.
 - 10 et 50 objets légendaires.
-- 3, 6 et 9 pièces de set.
+- 1, 5 et 10 sets complets.
 - 3 et 9 boucliers.
 - Première fusion, Fusion II, Fusion III, Fusion V.
 - Améliorer une pièce à son niveau maximum.
@@ -120,7 +121,7 @@ Variante : 100 si l'on veut un challenge plus léger, 150 si l'on accepte plus d
 - Vaincre un gardien avec un niveau inférieur de 5 au sien.
 - Gagner un combat à 1 PV.
 - Finir un palier sans utiliser de ration.
-- Secrets : 3 à 5 exploits cachés, affichés « ??? » avant déblocage.
+- Secrets : 6 exploits cachés, affichés « ??? » avant déblocage.
 
 ### 3.4 Capstones
 
@@ -128,7 +129,7 @@ Douze exploits doivent servir de grands objectifs de complétion :
 
 1. Palier 500.
 2. Les 48 biomes.
-3. Les 195 gardiens.
+3. Les 195 gardiens uniques (Codex).
 4. Les 430 créatures.
 5. Tous les sets.
 6. 1 000 000 de pas.
@@ -217,10 +218,11 @@ Justification :
 | Chasse et élites | réussir 1 Chasse, vaincre 3 / 5 élites |
 | Coffres | ouvrir 1 / 2 / 3 coffres |
 | Forge et butin | fusionner 1 / 2 objets, améliorer 1 pièce |
-| Camp et économie | se reposer 1 fois, dépenser 500 or, gagner 1 000 or |
+| Camp et économie | se reposer 1 fois, dépenser 300 → 750 or, gagner 500 → 1 250 or selon palier |
 | Rencontres et Codex | résoudre 1 rencontre, découvrir 1 créature, trouver 1 pièce de set |
 
-Les cibles exactes sont **scalées selon le palier et le niveau** et figées au moment du tirage.
+Les cibles exactes sont **scalées selon la bande de palier** (marche et or) ou
+fixes (autres familles), et figées au moment du tirage.
 
 ### 4.3 Règles de tirage
 
@@ -267,7 +269,8 @@ Le joueur demande de la variété, pas une obligation de nouveauté.
   - date du jour ;
   - liste des 3 serments sélectionnés ;
   - pour chacun : cible figée, progression, état réclamé ;
-  - éventuellement les identifiants de la veille pour l'anti-répétition.
+  - `previousOathIds` (3 identifiants de la veille) pour l'anti-répétition ;
+  - `perfectDayCounted` pour ne compter la journée parfaite qu'une fois.
 - Migration : reprendre les trois anciens serments du jour comme sélection initiale, puis basculer sur le nouveau modèle. Un bump de sauvegarde **v13** est retenu pour cette partie, mutualisé avec le champ des exploits.
 
 ## 6. Plan d'implémentation
@@ -281,7 +284,7 @@ Le joueur demande de la variété, pas une obligation de nouveauté.
 - [x] Règles de tirage quotidien et de diversité.
 - [x] Compteurs et drapeaux à ajouter.
 - [x] 7 clés d'icônes proposées (`ach/floor`, `ach/combat`, `ach/loot`, `ach/explore`, `ach/oath`, `ach/secret`, `ach/capstone`).
-- [ ] Validation éditoriale finale des textes FR/EN.
+- [x] Validation éditoriale finale des textes FR/EN.
 - [ ] Production des icônes finales (Phase 3).
 
 ### Phase 2 — Moteur des exploits

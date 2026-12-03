@@ -1,7 +1,7 @@
 # Phase 1 — Définitions des exploits et des serments
 
 > Spécification validée pour l'implémentation. Aucun code.
-> Référence : plan `docs/achievements.md`, décisions du 02/12/2026.
+> Référence : plan `docs/achievements.md`, décisions du 02/12/2026, finalisation du 03/12/2026.
 
 ## 1. Conventions
 
@@ -17,7 +17,7 @@
   - `ach/secret` — défis et secrets ;
   - `ach/capstone` — variante dorée pour les 12 capstones.
 - Les icônes finales seront produites en Phase 3 ; les clés ci-dessus sont le contrat.
-- **6 secrets** : `ach_secret_chests_1000`, `ach_secret_gold_1m`, `ach_secret_kills_25k`, `ach_secret_steps_1_5m`, `ach_secret_all_sets`, `ach_meta_100`. Ils s'affichent `???` avant déblocage.
+- **6 secrets** : `ach_secret_chests_750`, `ach_secret_gold_300k`, `ach_secret_kills_15k`, `ach_secret_steps_1_2m`, `ach_secret_all_sets`, `ach_meta_100`. Ils s'affichent `???` avant déblocage.
 - Les 12 capstones sont marqués **★** dans les tableaux.
 
 ## 2. Compteurs et drapeaux à ajouter
@@ -56,7 +56,12 @@
 
 Les compteurs journaliers nécessaires aux serments sont détaillés en section 9.
 
-Les valeurs `biomesFound`, `setsComplete`, `legendaryEquipped`, `campLevels`, `setsStarted`, `maxDailySteps`, `bestWeeklySteps` et `otherAchievementsUnlocked` sont calculées à partir de l'état existant ou des définitions, sans être forcément stockées.
+> `bestiary` peut contenir des gardiens dans les anciennes sauvegardes. Les
+> exploits de créatures utilisent donc `firstSeen.size`, et ceux du Codex des
+> gardiens `bossFirstSeen.size`. `bosses` reste le total des victoires et
+> `bossKills` le total des gardiens uniques tués.
+
+Les valeurs `biomesFound`, `setsComplete`, `legendaryEquipped`, `campLevels`, `setsStarted`, `maxDailySteps`, `bestWeeklySteps` et `otherAchievementsUnlocked` sont calculées à partir de l'état existant ou des définitions, sans être forcément stockées. Le détail des règles est en section 12.
 
 ## 3. Exploits — marche et paliers (24)
 
@@ -64,7 +69,7 @@ Icône de catégorie : `ach/floor`.
 
 | ID | Titre FR | Titre EN | Condition | Cible |
 |---|---|---|---|---|
-| `ach_floor_02` | Premier palier | First floor | `floor` | ≥ 2 |
+| `ach_floor_02` | Premier palier franchi | First floor cleared | `floor` | ≥ 2 |
 | `ach_floor_10` | Palier 10 | Floor 10 | `floor` | ≥ 10 |
 | `ach_floor_25` | Palier 25 | Floor 25 | `floor` | ≥ 25 |
 | `ach_floor_50` | Palier 50 | Floor 50 | `floor` | ≥ 50 |
@@ -95,13 +100,13 @@ Icône de catégorie : `ach/combat`.
 
 | ID | Titre FR | Titre EN | Condition | Cible |
 |---|---|---|---|---|
-| `ach_boss_01` | Premier gardien | First guardian | `bosses` | ≥ 1 |
-| `ach_boss_10` | Dix gardiens | Ten guardians | `bosses` | ≥ 10 |
-| `ach_boss_25` | Vingt-cinq gardiens | Twenty-five guardians | `bosses` | ≥ 25 |
-| `ach_boss_50` | Cinquante gardiens | Fifty guardians | `bosses` | ≥ 50 |
-| `ach_boss_100` | Cent gardiens | One hundred guardians | `bosses` | ≥ 100 |
-| `ach_boss_150` | Cent cinquante gardiens | One hundred fifty guardians | `bosses` | ≥ 150 |
-| `ach_boss_195` ★ | Tous les gardiens | All guardians | `bosses` | ≥ 195 |
+| `ach_boss_01` | Premier gardien vaincu | First guardian defeated | `bosses` | ≥ 1 |
+| `ach_boss_10` | Dix gardiens vaincus | Ten guardians defeated | `bosses` | ≥ 10 |
+| `ach_boss_25` | Vingt-cinq gardiens vaincus | Twenty-five guardians defeated | `bosses` | ≥ 25 |
+| `ach_boss_50` | Cinquante gardiens vaincus | Fifty guardians defeated | `bosses` | ≥ 50 |
+| `ach_boss_100` | Cent gardiens vaincus | One hundred guardians defeated | `bosses` | ≥ 100 |
+| `ach_boss_150` | Cent cinquante gardiens vaincus | One hundred fifty guardians defeated | `bosses` | ≥ 150 |
+| `ach_boss_195` | 195 gardiens vaincus | 195 guardians defeated | `bosses` | ≥ 195 |
 | `ach_kills_100` | Cent créatures | One hundred creatures | `kills` | ≥ 100 |
 | `ach_kills_1000` | Mille créatures | One thousand creatures | `kills` | ≥ 1 000 |
 | `ach_kills_5000` | Cinq mille créatures | Five thousand creatures | `kills` | ≥ 5 000 |
@@ -111,7 +116,7 @@ Icône de catégorie : `ach/combat`.
 | `ach_no_retreat_50` | Cinquante paliers sans repli | Fifty floors without retreat | `floorsSinceRetreat` | ≥ 50 |
 | `ach_boss_low_hp` | Dernier souffle | Last breath | `bossWinLowHp` | ≥ 1 |
 | `ach_boss_no_potion` | Sans potion | No potion | `bossWinNoPotion` | ≥ 1 |
-| `ach_boss_underlevel` | Défi du niveau | Level challenge | `bossWinUnderlevel` | ≥ 1 |
+| `ach_boss_underlevel` | Défi de niveau | Underleveled | `bossWinUnderlevel` | ≥ 1 |
 | `ach_tenacity_max` | Ténacité maximale | Max tenacity | `telemetry.tenacityMax` | ≥ 5 |
 | `ach_smite_10` | Dix châtiments | Ten smites | `totalSmites` | ≥ 10 |
 | `ach_boss_speed` | Exécution rapide | Quick kill | `bossWinUnder10s` | vrai |
@@ -142,7 +147,7 @@ Icône de catégorie : `ach/loot`.
 | `ach_gold_10k` | 10 000 or gagné | 10,000 gold earned | `goldEarned` | ≥ 10 000 |
 | `ach_gold_100k` ★ | 100 000 or gagné | 100,000 gold earned | `goldEarned` | ≥ 100 000 |
 | `ach_full_legendary` | Équipement légendaire complet | Full legendary gear | `legendaryEquipped` | = 6 |
-| `ach_camp_10` | Camp niveau 10 | Camp level 10 | `campLevels` | ≥ 10 |
+| `ach_camp_10` | Camp : 10 niveaux | Camp: 10 levels | `campLevels` | ≥ 10 |
 | `ach_sets_started_10` | Dix sets entamés | Ten sets started | `setsStarted` | ≥ 10 |
 
 ## 6. Exploits — exploration et Codex (22)
@@ -165,14 +170,14 @@ Icône de catégorie : `ach/explore`.
 | `ach_annex_1` | Première annexe | First annex | `annexCleared.size` | ≥ 1 |
 | `ach_annex_4` | Quatre annexes | Four annexes | `annexCleared.size` | ≥ 4 |
 | `ach_annex_8` ★ | Huit annexes | Eight annexes | `annexCleared.size` | ≥ 8 |
-| `ach_creatures_50` | 50 créatures | 50 creatures | `bestiary.size` | ≥ 50 |
-| `ach_creatures_150` | 150 créatures | 150 creatures | `bestiary.size` | ≥ 150 |
-| `ach_creatures_300` | 300 créatures | 300 creatures | `bestiary.size` | ≥ 300 |
-| `ach_creatures_430` ★ | Toutes les créatures | All creatures | `bestiary.size` | ≥ 430 |
-| `ach_codex_guardians_25` | 25 gardiens au Codex | 25 guardians in the Codex | `bossKills.size` | ≥ 25 |
-| `ach_codex_guardians_75` | 75 gardiens au Codex | 75 guardians in the Codex | `bossKills.size` | ≥ 75 |
-| `ach_codex_guardians_150` | 150 gardiens au Codex | 150 guardians in the Codex | `bossKills.size` | ≥ 150 |
-| `ach_codex_guardians_195` | 195 gardiens au Codex | 195 guardians in the Codex | `bossKills.size` | ≥ 195 |
+| `ach_creatures_50` | 50 créatures | 50 creatures | `firstSeen.size` | ≥ 50 |
+| `ach_creatures_150` | 150 créatures | 150 creatures | `firstSeen.size` | ≥ 150 |
+| `ach_creatures_300` | 300 créatures | 300 creatures | `firstSeen.size` | ≥ 300 |
+| `ach_creatures_430` ★ | Toutes les créatures | All creatures | `firstSeen.size` | ≥ 430 |
+| `ach_codex_guardians_25` | 25 gardiens au Codex | 25 guardians in the Codex | `bossFirstSeen.size` | ≥ 25 |
+| `ach_codex_guardians_75` | 75 gardiens au Codex | 75 guardians in the Codex | `bossFirstSeen.size` | ≥ 75 |
+| `ach_codex_guardians_150` | 150 gardiens au Codex | 150 guardians in the Codex | `bossFirstSeen.size` | ≥ 150 |
+| `ach_codex_guardians_195` ★ | Tous les gardiens | All guardians | `bossFirstSeen.size` | ≥ 195 |
 
 ## 7. Exploits — serments et quotidien (14)
 
@@ -204,19 +209,19 @@ Icône de catégorie : `ach/secret`.
 | `ach_story_end` ★ | La fin du chemin | The end of the road | `endingSeen` | vrai |
 | `ach_no_retreat_100` | Cent paliers sans repli | One hundred floors without retreat | `floorsSinceRetreat` | ≥ 100 |
 | `ach_no_retreat_200` | Deux cents paliers sans repli | Two hundred floors without retreat | `floorsSinceRetreat` | ≥ 200 |
-| `ach_one_hp_win` | Un souffle | One breath | `oneHpWin` | vrai |
+| `ach_one_hp_win` | À un souffle | One breath left | `oneHpWin` | vrai |
 | `ach_boss_no_ration` | Sans ration | No ration | `bossWinNoRation` | ≥ 1 |
 | `ach_boss_no_consumable_10` | Dix gardiens sans soin | Ten guardians without healing | `bossWinNoConsumable` | ≥ 10 |
-| `ach_boss_low_hp_10` | Dix derniers souffles | Ten last breaths | `bossWinLowHp` | ≥ 10 |
+| `ach_boss_low_hp_10` | Dix victoires à un souffle | Ten last-breath wins | `bossWinLowHp` | ≥ 10 |
 | `ach_no_potion_100` | Cent paliers sans potion | One hundred floors without potions | `floorsNoPotion` | ≥ 100 |
 | `ach_no_ration_100` | Cent paliers sans ration | One hundred floors without rations | `floorsNoRation` | ≥ 100 |
 | `ach_retreat_10` | Dix replis | Ten retreats | `retreats` | ≥ 10 |
-| `ach_special_types` | Toutes les rencontres | Every encounter | `specialTypesSeen` | = 5 |
+| `ach_special_types` | Les cinq rencontres | All five encounters | `specialTypesSeen` | = 5 |
 | `ach_boss_no_weapon` | Mains nues | Bare hands | `bossWinNoWeapon` | vrai |
-| `ach_secret_chests_1000` | ??? | ??? | `chestsOpened` | ≥ 1 000 |
-| `ach_secret_gold_1m` | ??? | ??? | `goldEarned` | ≥ 1 000 000 |
-| `ach_secret_kills_25k` | ??? | ??? | `kills` | ≥ 25 000 |
-| `ach_secret_steps_1_5m` | ??? | ??? | `totalSteps` | ≥ 1 500 000 |
+| `ach_secret_chests_750` | ??? | ??? | `chestsOpened` | ≥ 750 |
+| `ach_secret_gold_300k` | ??? | ??? | `goldEarned` | ≥ 300 000 |
+| `ach_secret_kills_15k` | ??? | ??? | `kills` | ≥ 15 000 |
+| `ach_secret_steps_1_2m` | ??? | ??? | `totalSteps` | ≥ 1 200 000 |
 | `ach_secret_all_sets` ★ | ??? | ??? | `setsComplete` | ≥ 21 |
 | `ach_meta_100` ★ | ??? | ??? | `otherAchievementsUnlocked` | ≥ 119 |
 
@@ -245,13 +250,13 @@ Icône de catégorie : `ach/secret`.
 | `oath_fusion_2` | Forge | Fusionner 2 objets | Fuse 2 items | 2 fusions | fixe |
 | `oath_upgrade_1` | Forge | Améliorer 1 pièce | Upgrade 1 item | 1 amélioration | fixe |
 | `oath_rest_1` | Camp | Se reposer 1 fois | Rest once | 1 repos | fixe |
-| `oath_gold_500` | Camp | Gagner 500 or | Earn 500 gold | 500 or | fixe |
-| `oath_gold_spend_300` | Camp | Dépenser 300 or | Spend 300 gold | 300 or | fixe |
+| `oath_gold_500` | Camp | Gagner 500 or | Earn 500 gold | 500 or | ×1,0 → ×2,5 selon palier |
+| `oath_gold_spend_300` | Camp | Dépenser 300 or | Spend 300 gold | 300 or | ×1,0 → ×2,5 selon palier |
 | `oath_special_1` | Rencontres | Résoudre 1 rencontre | Resolve 1 encounter | 1 rencontre | fixe |
 | `oath_creature_1` | Rencontres | Découvrir 1 créature | Discover 1 creature | 1 créature | fixe |
 | `oath_set_1` | Rencontres | Trouver 1 pièce de set | Find 1 set piece | 1 pièce | fixe |
 
-### 9.2 Échelle des serments de marche
+### 9.2 Échelle des serments de marche et d'or
 
 La cible est figée au tirage. Le facteur dépend de la bande de palier :
 
@@ -261,6 +266,19 @@ La cible est figée au tirage. Le facteur dépend de la bande de palier :
 | 50–199 | ×1,10 | 3 300 | 5 500 | 8 800 |
 | 200–399 | ×1,20 | 3 600 | 6 000 | 9 600 |
 | 400–500 | ×1,25 | 3 750 | 6 250 | 10 000 |
+
+Les serments d'or suivent la même logique, avec une échelle plus rapide que
+les pas (l'or gagné augmente fortement avec le palier) :
+
+| Bande | Facteur | Gagner 500 → | Dépenser 300 → |
+|---|---:|---:|---:|
+| 1–49 | ×1,00 | 500 | 300 |
+| 50–199 | ×1,50 | 750 | 450 |
+| 200–399 | ×2,00 | 1 000 | 600 |
+| 400–500 | ×2,50 | 1 250 | 750 |
+
+Les identifiants et les titres gardent la cible de base ; l'interface affiche
+la cible scalée du jour.
 
 Les autres familles ne sont pas scalées : leurs cibles restent fixes et l'éligibilité filtre les paliers où elles restent raisonnables.
 
@@ -272,12 +290,13 @@ Les autres familles ne sont pas scalées : leurs cibles restent fixes et l'élig
 | Chasse | Chasse débloquée |
 | Élites | Élites disponibles au palier courant |
 | Fusion | Au moins 3 objets fusionnables pour `oath_fusion_1`, 6 pour `oath_fusion_2` |
-| Amélioration | Or suffisant pour au moins une amélioration |
+| Amélioration | Or suffisant **et** au moins une pièce non maxée |
 | Repos | Repos gratuit disponible ou or suffisant pour un repos payant |
-| Dépense | `gold >= 300` |
-| Rencontre | Rencontres spéciales disponibles |
-| Créature | Bestiaire incomplet |
-| Pièce de set | Set incomplet |
+| Gain d'or | Toujours éligible (les combats, coffres et gardiens rapportent de l'or) |
+| Dépense | `gold >= cible` (300 → 750) **et** au moins un achat possible (camp, marchand, forge, relance, consommables) |
+| Rencontre | Rencontres spéciales disponibles ; si `oath_special_1` est tiré, une rencontre est garantie dans la journée |
+| Créature | Bestiaire incomplet **et** créature inconnue accessible (biome courant ou Chasse disponible) |
+| Pièce de set | Set incomplet avec une pièce disponible dans le biome courant ou le butin |
 | Marche, gardiens, coffres | Toujours éligibles |
 
 ### 9.4 Récompenses
@@ -299,8 +318,9 @@ Les récompenses restent dans l'économie existante ; aucun bonus de puissance p
 
 - Trois serments **distincts**, trois **familles différentes**.
 - Au moins un serment parmi **Marche** ou **Coffres**.
-- Aucune répétition du **trio exact** de la veille.
-- Tirage **déterministe** à partir de la date ; même trio après redémarrage.
+- Aucune répétition du **trio exact** de la veille ; le trio précédent est stocké dans `previousOathIds`.
+- Tirage **déterministe** à partir de la date et d'une version du pool ; même trio après redémarrage.
+- Si `oath_special_1` est tiré, une rencontre spéciale est **garantie** dans la journée.
 - Si moins de 3 serments éligibles : compléter avec les serments universels `oath_steps_3k`, `oath_chest_1`, `oath_boss_1`.
 - Cibles figées à la sélection ; progression et réclamation persistent toute la journée.
 - Les trois serments sont renouvelés par `ensureDay`, jamais par un simple redémarrage.
@@ -329,7 +349,18 @@ Les récompenses restent dans l'économie existante ; aucun bonus de puissance p
 | `maxDailySteps` | record journalier, pour les exploits |
 | `bestWeeklySteps` | record hebdomadaire, pour les exploits |
 
-Tous sont remis à zéro par `ensureDay`, sauf les totaux et les records.
+Tous sont remis à zéro par `ensureDay`, sauf les totaux et les records. Les
+records `maxDailySteps` et `bestWeeklySteps` sont mis à jour **avant** le reset
+du jour ou de la semaine.
+
+### 9.7 État persistant des serments
+
+- date du jour ;
+- `selected: List<OathProgress>` : identifiant, cible figée, progression, réclamé ;
+- `previousOathIds: List<String>` pour l'anti-répétition ;
+- `perfectDayCounted: Boolean` pour ne compter la journée parfaite qu'une fois ;
+- totaux `oathsCompleted` et `perfectDays` ;
+- records `maxDailySteps` et `bestWeeklySteps`.
 
 ## 10. Contrôles de cohérence
 
@@ -337,14 +368,89 @@ Tous sont remis à zéro par `ensureDay`, sauf les totaux et les records.
 - Total serments : 8 familles × 3 = **24**.
 - Aucun identifiant dupliqué.
 - Chaque condition utilise un compteur ou un drapeau listé en section 2.
-- Les 12 capstones sont présents : palier 500, 48 biomes, 195 gardiens, 10 000 créatures, 1 M de pas, 100 000 or, Fusion V, 8 annexes, 430 créatures, fin, tous les sets, méta 100 %.
-- Les 6 secrets sont marqués `???` avant déblocage.
+- Les 12 capstones sont présents : palier 500, 48 biomes, 195 gardiens au Codex (uniques), 10 000 créatures, 1 M de pas, 100 000 or, Fusion V, 8 annexes, 430 créatures, fin, tous les sets, méta 100 %.
+- Les 6 secrets : 750 coffres, 300 000 or, 15 000 kills, 1 200 000 pas, 21 sets, 119 exploits.
+- Vérifié dans le code et les données : 430 créatures, 195 gardiens, 48 biomes, 21 sets, 9 boucliers, 5 types de rencontres, ténacité max 5.
 - Les textes FR/EN sont fournis pour les 120 exploits et les 24 serments.
 
 ## 11. Validation avant Phase 2
 
-- Relire les 120 titres FR/EN (ton, longueur, cohérence).
-- Valider les 7 clés d'icônes et lancer la production des visuels en Phase 3.
-- Vérifier que chaque exploit est atteignable sans dépendre d'un événement aléatoire unique.
-- Vérifier qu'aucun serment n'est impossible au palier 1 ou au palier 500.
-- Confirmer les récompenses des serments.
+- [x] Relire les 120 titres FR/EN (ton, longueur, cohérence).
+- [x] Valider les 7 clés d'icônes ; production des visuels en Phase 3.
+- [x] Vérifier que chaque exploit est atteignable sans dépendre d'un événement aléatoire unique.
+- [x] Vérifier qu'aucun serment n'est impossible au palier 1 ou au palier 500.
+- [x] Confirmer les récompenses des serments.
+- [x] Trancher les points de la section 13.
+
+## 12. Définitions techniques validées
+
+### 12.1 Sources et calculs
+
+| Donnée | Règle |
+|---|---|
+| `setsStarted` | Nombre de sets avec au moins un slot dans `setPiecesDiscovered` (21 sets). |
+| `setsComplete` | Nombre de sets dont tous les slots sont dans `setPiecesDiscovered`. |
+| `campLevels` | `upgrades.blade + upgrades.breath + upgrades.swift`. |
+| `legendaryEquipped` | Nombre de slots d'équipement (6) contenant un objet légendaire. |
+| `maxFusionLevel` | Plus haut `fusionLevelOf(item)` jamais atteint ; ne redescend jamais. |
+| `itemMaxLevelReached` | Drapeau permanent dès qu'une amélioration atteint `isMaxLevel(item)`. |
+| `upgradesTotal` | Nombre cumulé d'améliorations d'objet réussies (manuelles ou auto). |
+| `raritiesSeen` | Ensemble des raretés obtenues ; `rarityRank` sert aux seuils. Une rareté supérieure satisfait les seuils inférieurs. |
+| `legendaryDrops` | Nombre cumulé d'objets légendaires obtenus (butin, coffre, achat, récompense). |
+| `shieldsFound` | Ensemble des IDs de boucliers obtenus (9 boucliers). |
+| `specialTypesSeen` | Ensemble des `SpecialData.type` résolus (5 types). |
+| `biomesFound` | `BIOMES.count { it.fromFloor <= floor }`. |
+| `otherAchievementsUnlocked` | Nombre d'exploits débloqués hors méta. |
+| `huntsCompleted` | Chasses gagnées uniquement. |
+| `specialsResolved` | Rencontres acceptées ou refusées. |
+| `oathsCompleted` | +1 par serment réclamé. |
+| `perfectDays` | +1 quand les 3 serments du jour sont réclamés, une fois par jour. |
+| `maxDailySteps` | Record de `stepsToday`, mis à jour en cours de journée et avant reset. |
+| `bestWeeklySteps` | Record de `weeklySteps`, mis à jour avant le reset hebdomadaire. |
+| `floorsSinceRetreat` | +1 par palier gagné ; 0 au moindre repli/défaite. |
+| `floorsNoPotion` / `floorsNoRation` | +1 par palier gagné ; 0 dès qu'une potion/ration est utilisée. |
+| `totalSmites` | Nombre cumulé de Châtiments lancés. |
+| `elitesKilled` | Nombre cumulé d'élites vaincues. |
+
+### 12.2 Seuils d'événements
+
+- `bossWinLowHp` : victoire avec **< 5 %** des PV max.
+- `oneHpWin` : victoire avec **≤ 1 PV**.
+- `bossWinUnderlevel` : héros **≤ niveau du gardien − 5**.
+- `bossWinUnder10s` : combat **< 10 s**.
+- `bossWinNoWeapon` : arme vide pendant tout le combat.
+- `bossWinNoPotion` / `NoRation` / `NoConsumable` : aucune utilisation correspondante **pendant le combat**.
+- `perfectDays` : 3 serments sur 3 réclamés.
+- `oath_special_1` : rencontre spéciale garantie si le serment est tiré.
+- `oath_creature_1` : éligible seulement si le bestiaire est incomplet et qu'une créature inconnue est accessible (biome courant ou Chasse).
+- `oath_set_1` : éligible seulement si un set incomplet a une pièce disponible dans le biome courant ou le butin.
+- `oath_gold_spend_300` : éligible seulement si `gold >= cible` et qu'au moins un achat est possible (camp, marchand, forge, relance, consommables).
+
+### 12.3 Backfill des sauvegardes existantes
+
+- Les exploits déclenchés par des compteurs existants sont débloqués silencieusement avec la date sentinelle `0` (affichée « acquis avant le suivi »).
+- Ordre : tous les exploits non-méta, puis `ach_meta_100`.
+- Les secrets ne sont débloqués que si leur condition est vraie ; sinon ils restent `???`.
+- Sources de backfill :
+  - `totalSteps`, `bosses`, `kills`, `chestsOpened`, `retreats`, `streak`, `goldEarned` : champs existants ;
+  - `firstSeen.size`, `bossFirstSeen.size` : collections existantes ;
+  - `setsStarted`, `setsComplete` : `setPiecesDiscovered` ;
+  - `legendaryEquipped` : équipement courant ;
+  - `campLevels` : somme des trois améliorations ;
+  - `maxFusionLevel` : max des objets possédés ;
+  - `itemMaxLevelReached` : un objet courant au maximum ;
+  - `huntsCompleted` : entrées `firstSeen` de source `hunt` ;
+  - `maxDailySteps` : `stepsToday` courant ;
+  - `bestWeeklySteps` : `weeklySteps` courant ;
+  - `raritiesSeen`, `legendaryDrops`, `shieldsFound` : `discoveredItems` + objets possédés + catalogue.
+- Les compteurs d'événements sans historique (`elitesKilled`, `bossWin*`, `oneHpWin`, `totalSmites`, `specialsResolved`, `specialTypesSeen`, `floors*`, `oathsCompleted`, `perfectDays`) démarrent à 0.
+- `upgradesTotal` démarre à 0 (pas d'historique fiable).
+
+## 13. Décisions finales du 03/12/2026
+
+1. `ach_boss_195` = total des victoires ; `ach_codex_guardians_195` = gardiens uniques et capstone « Tous les gardiens ».
+2. Les serments d'or sont scalés par bande de palier (500 → 1 250 / 300 → 750).
+3. Un serment garanti marche/coffres ; `oath_special_1` garantit une rencontre ; `oath_creature_1` et `oath_set_1` sont filtrés si la collection est complète ou inaccessible.
+4. `oath_gold_spend_300` exige un achat possible.
+5. Backfill : voir section 12.3.
+6. Seuils des secrets abaissés : 750 coffres, 300 000 or, 15 000 kills, 1 200 000 pas.
