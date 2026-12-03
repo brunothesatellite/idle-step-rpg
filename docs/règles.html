@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Règles de La Marche des Âmes</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0d0b10;
+  --bg2: #141019;
+  --panel: #1b1621;
+  --panel2: #221b29;
+  --ink: #eee6d7;
+  --muted: #aa9c8a;
+  --gold: #d9b76f;
+  --gold2: #f1d79a;
+  --line: #3b3142;
+  --accent: #85c2d1;
+  --danger: #d97a6a;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(900px 500px at 15% -10%, rgba(217,183,111,.12), transparent 65%),
+    radial-gradient(800px 500px at 100% 0%, rgba(133,194,209,.09), transparent 60%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg2) 55%, var(--bg) 100%);
+  color: var(--ink);
+  font: 16px/1.65 "Segoe UI", system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+main {
+  width: min(1120px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 56px 0 90px;
+}
+h1 {
+  margin: 0 0 10px;
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  line-height: 1.05;
+  letter-spacing: -.03em;
+  background: linear-gradient(100deg, var(--gold2), var(--gold) 55%, var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+h2 {
+  margin: 54px 0 14px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  font-size: clamp(1.35rem, 2.6vw, 1.8rem);
+  line-height: 1.2;
+  color: var(--gold2);
+  letter-spacing: -.01em;
+}
+h3 {
+  margin: 28px 0 8px;
+  font-size: 1.08rem;
+  color: var(--accent);
+  letter-spacing: .01em;
+}
+h4 { margin: 20px 0 6px; color: var(--ink); }
+p { margin: 10px 0; color: var(--ink); }
+a { color: var(--accent); }
+blockquote {
+  margin: 18px 0 8px;
+  padding: 16px 18px;
+  border-left: 3px solid var(--gold);
+  background: linear-gradient(90deg, rgba(217,183,111,.10), transparent);
+  color: var(--muted);
+  border-radius: 0 10px 10px 0;
+}
+blockquote p { margin: 0; color: var(--muted); }
+ul { margin: 10px 0 14px; padding-left: 1.35rem; }
+li { margin: 5px 0; }
+li::marker { color: var(--gold); }
+strong { color: var(--gold2); font-weight: 650; }
+code {
+  padding: .12em .38em;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #120f16;
+  color: #e9d7a8;
+  font: .92em/1.4 "Cascadia Code", Consolas, monospace;
+}
+hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0; }
+.table-wrap {
+  margin: 16px 0 22px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 12px 30px rgba(0,0,0,.18);
+}
+table { width: 100%; border-collapse: collapse; min-width: 560px; }
+thead th {
+  background: #251d2c;
+  color: var(--gold2);
+  text-align: left;
+  font-size: .86rem;
+  letter-spacing: .03em;
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--line);
+}
+tbody td {
+  padding: 9px 12px;
+  border-bottom: 1px solid rgba(59,49,66,.55);
+  vertical-align: top;
+  font-size: .94rem;
+}
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:nth-child(even) { background: rgba(255,255,255,.018); }
+tbody tr:hover { background: rgba(217,183,111,.05); }
+h1 + blockquote { margin-top: 14px; }
+@media (max-width: 640px) {
+  main { width: min(100% - 24px, 1120px); padding-top: 32px; }
+  body { font-size: 15px; }
+  h2 { margin-top: 40px; }
+}
+@media print {
+  :root { color-scheme: light; }
+  body { background: #fff; color: #111; }
+  main { width: 100%; padding: 0; }
+  h2, h3, h4, strong { color: #111; }
+  code { background: #f4f4f4; color: #111; border-color: #ddd; }
+  .table-wrap { box-shadow: none; border-color: #bbb; }
+  thead th { background: #eee; color: #111; }
+  tbody td { border-color: #ddd; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1 id="regles-de-la-marche-des-ames">Règles de La Marche des Âmes</h1>
+<blockquote><p>Version de référence : <strong>0.29.0</strong>. Ce document décrit le comportement réel du moteur : formules, seuils, probabilités et règles de progression. Les valeurs sont arrondies comme dans le jeu ; <code>round</code> désigne l'arrondi au plus proche, <code>floor</code> l'arrondi vers le bas.</p></blockquote>
+<h2 id="1-unites-et-boucle-de-jeu">1. Unités et boucle de jeu</h2>
+<div class="table-wrap"><table><thead><tr><th>Élément</th><th>Valeur</th></tr></thead><tbody><tr><td>Pas → distance</td><td><strong>10 pas = 1 mètre</strong></td></tr><tr><td>Palier</td><td><strong>100 mètres</strong></td></tr><tr><td>Portail du gardien</td><td><strong>90 mètres</strong></td></tr><tr><td>Dernier palier</td><td><strong>500</strong></td></tr><tr><td>Pas par seconde en marche</td><td>60 si la réserve &gt; 600, sinon 30</td></tr><tr><td>Pas par seconde pendant un coffre</td><td>55</td></tr><tr><td>Combat normal</td><td>tous les 10 m</td></tr><tr><td>Rencontre spéciale</td><td>8 % à chaque point de combat, hors portail</td></tr></tbody></table></div>
+<p>La boucle : les pas synchronisés alimentent la réserve, la réserve fait avancer Kaelen, la distance déclenche les combats, les paliers et le portail. Après le palier 500, le jeu continue en mode sans fin.</p>
+<h3 id="modes">Modes</h3>
+<div class="table-wrap"><table><thead><tr><th>Mode</th><th>Comportement</th></tr></thead><tbody><tr><td><code>walk</code></td><td>marche, consommation de la réserve, combats toutes les 10 m</td></tr><tr><td><code>fight</code></td><td>combat normal ou farm</td></tr><tr><td><code>boss</code></td><td>combat de gardien</td></tr><tr><td><code>gate</code></td><td>portail à 90 m, aucun pas consommé, régénération bloquée</td></tr><tr><td><code>chest</code></td><td>progression du coffre forcé</td></tr><tr><td><code>camp</code></td><td>écran de camp, simulation en pause</td></tr><tr><td><code>special</code></td><td>rencontre spéciale en attente</td></tr><tr><td><code>hunt</code></td><td>Chasse</td></tr><tr><td><code>farmWait</code></td><td>attente de 0,8 à 0,9 s entre deux combats de farm</td></tr></tbody></table></div>
+<h2 id="2-pas-journee-et-ferveur">2. Pas, journée et ferveur</h2>
+<h3 id="2-1-synchronisation-des-pas">2.1 Synchronisation des pas</h3>
+<ul><li>Une journée est plafonnée à <strong>60 000 pas</strong>.</li><li>Une synchronisation n'accepte que <strong>250 pas par minute</strong> écoulée depuis la dernière synchronisation, avec un minimum de <strong>5 000 pas</strong> autorisés par synchronisation.</li><li>La première synchronisation d'une source ne récupère que <strong>le jour en cours</strong> ; les jours antérieurs ne sont pas réimportés.</li><li>Le registre <code>stepLedger</code> rend les imports idempotents : un même jour ne peut pas être compté deux fois.</li><li>Le solde de pas (<code>stepBank</code>) n'est jamais perdu : il est consommé par la marche, les coffres et les sorts.</li></ul>
+<h3 id="2-2-generosite-quotidienne">2.2 Générosité quotidienne</h3>
+<p>Pour les pas acceptés dans la journée :</p>
+<ul><li><strong>Rations générées</strong> : <code>min(30, pas du jour / 200)</code>, versées par différence avec les rations déjà générées.</li><li><strong>Éclats générés</strong> : <code>min(12, pas du jour / 500)</code>, versés par différence.</li><li>Plafonds : <strong>30 rations</strong>, <strong>24 éclats</strong>.</li><li>Chaque pas accepté donne de la ferveur : <code>+ceil(pas / 50)</code>, plafonnée à <strong>100</strong>.</li></ul>
+<h3 id="2-3-ferveur">2.3 Ferveur</h3>
+<div class="table-wrap"><table><thead><tr><th>Effet</th><th>Formule</th></tr></thead><tbody><tr><td>Gain</td><td><code>ceil(pas acceptés / 50)</code></td></tr><tr><td>Plafond</td><td>100</td></tr><tr><td>Dégradation</td><td>1 point toutes les <strong>3 minutes</strong>, après <strong>2 heures</strong> sans nouveau pas</td></tr><tr><td>Critique</td><td><code>+0,02 %</code> de chance de critique par point</td></tr><tr><td>Vitesse d'attaque</td><td><code>+0,4 %</code> par point dans l'intervalle d'attaque</td></tr><tr><td>Régénération</td><td><code>+0,8 %</code> par point dans la formule de régénération</td></tr><tr><td>Repos au feu</td><td><code>+0,2 %</code> de soin par point</td></tr></tbody></table></div>
+<p>La ferveur est remise à <strong>0</strong> au changement de jour.</p>
+<h3 id="2-4-jour-serie-et-semaine">2.4 Jour, série et semaine</h3>
+<ul><li>Le premier jour d'une sauvegarde soigne le héros à ses PV maximum et initialise la série à 1.</li><li>À chaque nouveau jour : remise à zéro des compteurs journaliers, ferveur à 0, rencontres et serments renouvelés.</li><li>La série augmente si le dernier jour actif est la veille ; sinon elle repart à 1.</li><li>Les pas de la semaine sont remis à zéro au changement de semaine ISO ; le record hebdomadaire est conservé.</li></ul>
+<h3 id="2-5-or">2.5 Or</h3>
+<ul><li>Or de monstre : <code>(6 + 3 × niveau) × (1,6 si élite) × min(6, √profondeur)</code>.</li><li>Gain final : <code>or × (1 + 0,05 × floor(palier / 10))</code>.</li><li>Les récompenses plates (coffres, serments, événements) utilisent :</li></ul>
+<p><code>rewardScale(palier) = min(12, max(1 + 0,05 × floor(palier/10), 1 + 0,03 × max(0, palier − 50)))</code></p>
+<p><code>flatReward(base, palier) = max(1, round(base × rewardScale))</code>.</p>
+<h2 id="3-personnage-et-statistiques">3. Personnage et statistiques</h2>
+<h3 id="3-1-statistiques-de-base">3.1 Statistiques de base</h3>
+<p>Pour un niveau <code>N</code> et un palier <code>P</code> :</p>
+<ul><li><code>milestone = floor(P / 10)</code></li><li>ATQ de base = <code>18 + 3 × (N − 1) + 2 × milestone</code></li><li>PV de base = <code>150 + 18 × (N − 1) + 12 × milestone</code></li><li>VIT de base = <code>1,0 + 0,01 × (N − 1)</code></li><li>Critique de base = <strong>10 %</strong></li></ul>
+<p>Les améliorations de camp sont appliquées <strong>avant</strong> l'équipement :</p>
+<ul><li>ATQ = <code>base × (1 + 0,015 × niveau Lame)</code></li><li>PV = <code>base × (1 + 0,015 × niveau Souffle)</code></li><li>VIT = <code>base × (1 + 0,01 × niveau Pas vifs)</code></li></ul>
+<h3 id="3-2-equipement">3.2 Équipement</h3>
+<p>Chaque pièce ajoute :</p>
+<ul><li>ATQ et PV plats ;</li><li>VIT en pourcentage ;</li><li>critique en pourcentage ;</li><li>régénération ;</li><li>un effet éventuel.</li></ul>
+<p>Effets d'objet :</p>
+<div class="table-wrap"><table><thead><tr><th>Effet</th><th>Bonus</th></tr></thead><tbody><tr><td>Vampirisme</td><td>+8 % de vol de vie</td></tr><tr><td>Rempart</td><td>+10 % de réduction des dégâts</td></tr><tr><td>Frénésie</td><td>+40 % de dégâts critiques</td></tr><tr><td>Chasse</td><td>+25 % de dégâts contre les gardiens</td></tr><tr><td>Vitalité</td><td>+1,2 PV/s de régénération</td></tr><tr><td>Précision</td><td>+5 % de critique</td></tr></tbody></table></div>
+<h3 id="3-3-ensembles">3.3 Ensembles</h3>
+<p>Un ensemble s'active dès <strong>2 pièces</strong> équipées. Le rang dépend du nombre de pièces :</p>
+<div class="table-wrap"><table><thead><tr><th>Pièces</th><th>Rang</th><th>Multiplicateur</th></tr></thead><tbody><tr><td>2–3</td><td>1</td><td>×1</td></tr><tr><td>4–5</td><td>2</td><td>×2</td></tr><tr><td>6</td><td>3</td><td>×3</td></tr></tbody></table></div>
+<p>Les 21 ensembles et leurs bonus par rang :</p>
+<div class="table-wrap"><table><thead><tr><th>Ensemble</th><th>Bonus au rang 1</th></tr></thead><tbody><tr><td>veilleur</td><td>+4 % ATQ, +4 % PV</td></tr><tr><td>braise</td><td>+3 % critique, +5 % vol de vie</td></tr><tr><td>givre</td><td>+5 % VIT, +0,3 PV/s</td></tr><tr><td>os</td><td>+4 % ATQ, +4 % PV</td></tr><tr><td>toile</td><td>+3 % VIT, +2 % critique</td></tr><tr><td>cendre</td><td>+4 % ATQ, +2 % critique</td></tr><tr><td>forge</td><td>+4 % PV, +3 % réduction</td></tr><tr><td>serment</td><td>+4 % ATQ, +8 % dégâts gardiens</td></tr><tr><td>bois</td><td>+4 % VIT, +0,35 PV/s</td></tr><tr><td>abysse</td><td>+4 % PV, +4 % vol de vie</td></tr><tr><td>trone</td><td>+4 % ATQ, +15 % dégâts critiques</td></tr><tr><td>marais</td><td>+4 % ATQ, +4 % PV</td></tr><tr><td>profondeurs</td><td>+4 % ATQ, +4 % PV</td></tr><tr><td>ruche</td><td>+3 % VIT, +2 % critique</td></tr><tr><td>jungle</td><td>+4 % VIT, +0,35 PV/s</td></tr><tr><td>glace</td><td>+5 % VIT, +2 % réduction</td></tr><tr><td>cristal</td><td>+3 % critique, +10 % dégâts critiques</td></tr><tr><td>machine</td><td>+4 % PV, +3 % réduction</td></tr><tr><td>enfer</td><td>+5 % ATQ, +6 % dégâts gardiens</td></tr><tr><td>vide</td><td>+2 % critique, +4 % vol de vie</td></tr><tr><td>aube</td><td>+4 % PV, +0,3 PV/s</td></tr></tbody></table></div>
+<p>Chaque bonus est multiplié par le rang (1, 2 ou 3).</p>
+<h3 id="3-4-buffs-et-malus">3.4 Buffs et malus</h3>
+<div class="table-wrap"><table><thead><tr><th>Type</th><th>Effet</th></tr></thead><tbody><tr><td><code>atk</code></td><td>ATQ × (1 + magnitude)</td></tr><tr><td><code>vit</code></td><td>VIT × (1 + magnitude)</td></tr><tr><td><code>crit</code></td><td>critique + magnitude × 100</td></tr><tr><td><code>def</code></td><td>réduction des dégâts + magnitude</td></tr><tr><td><code>lifesteal</code></td><td>vol de vie + magnitude</td></tr><tr><td><code>regen</code></td><td>régénération + magnitude</td></tr><tr><td><code>vulnerable</code></td><td>dégâts subis × (1 + magnitude)</td></tr><tr><td>Racines</td><td>VIT × 0,75 pendant 5 s</td></tr><tr><td>Givre</td><td>gardien gelé 4 s</td></tr><tr><td>Brasier</td><td>dégâts directs de 20 % des PV max du gardien</td></tr></tbody></table></div>
+<h3 id="3-5-biome-tenacite-arcs-et-plafonds">3.5 Biome, ténacité, arcs et plafonds</h3>
+<ul><li>Le biome applique ses modificateurs au héros et aux ennemis (voir section 5.3).</li><li>Ténacité : <code>+5 % ATQ et PV par stack</code>, maximum <strong>5 stacks</strong> (+25 %). Les stacks se gagnent à chaque défaite au même palier et se perdent à la victoire contre le gardien.</li><li>Arc : à partir du palier 101, chaque tranche de 100 paliers donne <strong>+35 % ATQ</strong>, <strong>+35 % PV</strong> et <strong>+5 % VIT</strong> au héros.</li><li>Plafonds : VIT <strong>4,0</strong>, critique <strong>75 %</strong>, vol de vie <strong>25 %</strong>, dégâts critiques <strong>+100 %</strong>, dégâts gardiens <strong>+50 %</strong>, réduction des dégâts <strong>40 %</strong>.</li></ul>
+<h3 id="3-6-puissance-affichee">3.6 Puissance affichée</h3>
+<p><code>Puissance = round(ATQ × 2 + PV / 4 + VIT × 20 + critique + régénération × 10)</code>.</p>
+<h3 id="3-7-ameliorations-du-camp">3.7 Améliorations du camp</h3>
+<div class="table-wrap"><table><thead><tr><th>Amélioration</th><th>Effet par niveau</th><th>Plafond paliers 1–100</th><th>Plafond paliers 101+</th><th>Coût de base</th><th>Multiplicateur</th></tr></thead><tbody><tr><td>Lame affûtée</td><td>+1,5 % ATQ de base</td><td>30</td><td>60</td><td>45</td><td>×1,20</td></tr><tr><td>Souffle ancien</td><td>+1,5 % PV de base</td><td>30</td><td>60</td><td>40</td><td>×1,18</td></tr><tr><td>Pas vifs</td><td>+1 % VIT de base</td><td>30</td><td>60</td><td>70</td><td>×1,24</td></tr></tbody></table></div>
+<p>Coût d'un niveau :</p>
+<p><code>ceil(base × multiplicateur^niveau × (1 + 0,04 × max(0, palier − 1)) / 5) × 5</code></p>
+<p>Le respec rembourse <strong>70 %</strong> de l'or investi et remet les trois améliorations à zéro.</p>
+<h2 id="4-combat">4. Combat</h2>
+<h3 id="4-1-attaques-du-heros">4.1 Attaques du héros</h3>
+<ul><li>Intervalle : <code>max(180 ms, 1000 / (VIT × (1 + 0,004 × ferveur)))</code>.</li><li>Dégâts : <code>ATQ × U(0,9 ; 1,1)</code>.</li><li>Contre un gardien : dégâts × <code>(1 + dégâts gardiens)</code>.</li><li>Critique : chance <code>min(75 %, (critique + 0,02 × ferveur) / 100)</code>.</li><li>Dégâts critiques : <code>× (1,6 + dégâts critiques)</code>.</li><li>Bouclier du gardien : dégâts × <code>(1 − 0,35)</code> pendant 3 s.</li><li>Vol de vie : soin = <code>min(dégâts × vol de vie, budget)</code> ; le budget se recharge à <strong>3 % des PV max par seconde</strong>.</li></ul>
+<h3 id="4-2-attaques-ennemies">4.2 Attaques ennemies</h3>
+<p><code>dégâts = ATQ ennemie × enrage × U(0,9 ; 1,0) × (1 − réduction) × (1 + vulnérabilité)</code></p>
+<p>Le modificateur VOLEUR retire en plus 50 % des dégâts en or.</p>
+<h3 id="4-3-regeneration">4.3 Régénération</h3>
+<p>Hors combat :</p>
+<p><code>PV/s = 0,006 × PV max × (1 + 0,008 × ferveur) + max(0, régénération − 0,6)</code></p>
+<p>En combat, ce montant est divisé par <strong>3</strong>. Sur le portail, la régénération est <strong>nulle</strong>. Elle est aussi nulle dans les modes où le moteur est en pause (camp, menus).</p>
+<h3 id="4-4-rations-automatiques">4.4 Rations automatiques</h3>
+<ul><li>Déclenchement si PV &lt; <strong>40 %</strong> des PV max, une fois par combat.</li><li>Soin : <strong>45 %</strong> des PV max.</li><li>Impossible pendant un combat de farm.</li><li>Toute utilisation remet <code>floorsNoRation</code> à zéro.</li></ul>
+<h3 id="4-5-defaite-tenacite-et-farm">4.5 Défaite, ténacité et farm</h3>
+<ul><li>Recul de <strong>20 m</strong>, arrondi au multiple de 10 inférieur.</li><li>XP de consolation : <strong>25 %</strong> de l'XP du combat.</li><li>PV restaurés à <strong>60 %</strong> des PV max.</li><li>+1 ténacité (maximum 5).</li><li>+3 % de pitié de gardien si le combat perdu était un gardien, plafond <strong>15 %</strong>.</li><li>Passage en <code>farmWait</code>, puis <strong>3 combats de farm</strong> avant de reprendre la marche.</li><li>Farm : niveau <code>max(1, palier − 2)</code>, PV × <strong>0,65</strong>, ATQ × <strong>0,60</strong>, XP × <strong>0,50</strong> ; chaque victoire soigne <strong>10 %</strong> des PV max.</li><li>En farm, une défaite ne fait pas reculer : les PV sont ramenés à 1.</li></ul>
+<h3 id="4-6-elites">4.6 Élites</h3>
+<ul><li>Chance : <strong>6 %</strong> par combat normal.</li><li>PV × <strong>1,45</strong>, ATQ × <strong>1,05</strong>, niveau +1, intervalle <strong>1,1 s</strong>.</li><li>Récompense : 1 ration garantie, 20 % de chance d'un éclat, or ×1,6.</li></ul>
+<h3 id="4-7-victoire">4.7 Victoire</h3>
+<ul><li>Monstre normal : or, XP, butin éventuel, 18 % de chance de coffre, 10 % de chance de ration, pity rare après 5 victoires.</li><li>Gardien : 3 éclats, 2 rations, butin, plafond de PV à <strong>65 %</strong> après le combat.</li><li>Jalon tous les 10 paliers : <strong>8 éclats</strong> + or plat.</li><li>Farm de gardien : 1 éclat et 1 ration, dans la limite de <strong>5 gardiens récompensés par jour</strong>.</li><li>Châtiment : progression conservée, mais aucun butin, éclat ou ration de gardien.</li></ul>
+<h3 id="4-8-xp-et-niveaux">4.8 XP et niveaux</h3>
+<ul><li>XP pour atteindre le niveau suivant :</li></ul>
+<p><code>round(120 × 1,09^(min(niveau, 100) − 1) × 1,045^max(0, niveau − 100))</code>.</p>
+<ul><li>XP d'un monstre : <code>(12 + 5 × niveau ennemi) × (1,8 si élite) × (1 + 0,12 × (palier − 1)) × (1,25 si niveau héros &amp;lt; palier − 4)</code>.</li><li>XP d'un gardien : <strong>×10</strong> par rapport à un monstre de même niveau.</li><li>XP de farm : <strong>×0,5</strong>.</li><li>XP de défaite : <strong>25 %</strong> de l'XP du combat perdu.</li><li>Chaque niveau atteint soigne de <strong>25 %</strong> des PV max ; la boucle peut monter plusieurs niveaux, dans la limite de 8 par gain d'XP.</li></ul>
+<h2 id="5-ennemis-et-gardiens">5. Ennemis et gardiens</h2>
+<h3 id="5-1-generation-d-un-monstre">5.1 Génération d'un monstre</h3>
+<ul><li>Palier de position : <code>easy</code> sous 50 m, <code>mid</code> de 50 à 79 m, <code>hard</code> à partir de 80 m.</li><li>Niveau : <code>palier − 1</code> sous 30 m, <code>palier</code> de 30 à 69 m, <code>palier + 1</code> à partir de 70 m ; +1 si élite ; minimum 1.</li><li>PV de base : <code>55 + 34 × (niveau − 1)</code>.</li><li>ATQ de base : <code>6 + 2,2 × (niveau − 1)</code>.</li><li>Intervalle : <strong>1,25 s</strong> (1,1 s pour une élite), modulé par le biome.</li><li>PV et ATQ sont ensuite multipliés par l'échelle de profondeur, le modificateur de biome, l'écart de niveau et la courbe early game.</li></ul>
+<h3 id="5-2-echelles-de-difficulte">5.2 Échelles de difficulté</h3>
+<ul><li>Profondeur : à partir du palier 10, <code>1,12^(palier−10)</code> pour les monstres et <code>1,08^(palier−10)</code> pour les gardiens, plafonnée à <strong>40</strong>.</li><li>Cible de PV monstre : <code>max(1, 26 − 0,08 × (palier−10))</code>.</li><li>Cible d'ATQ monstre : <code>max(1, 9 − 0,028 × (palier−10))</code>.</li><li>Cible de PV gardien : <code>max(1, 72 − 0,20 × (palier−10))</code>.</li><li>Cible d'ATQ gardien : <code>max(1, 3,6 − 0,012 × (palier−10))</code>.</li><li>Le poids de la cible monte linéairement de <strong>0 au palier 20</strong> à <strong>1 au palier 35</strong> ; l'échelle réelle est une interpolation entre la profondeur et la cible.</li><li>Early game : multiplicateur de PV jusqu'à <strong>×3</strong> et d'ATQ jusqu'à <strong>×2,5</strong>, avec un pic entre les paliers 6 et 8, retour à ×1 au palier 20.</li><li>Écart de niveau : si <code>niveau héros &amp;gt; palier + 4</code>, PV et ATQ ennemis × <code>(1 + 0,02 × écart)</code>, plafonné à <strong>1,25</strong>.</li><li>Fin de jeu : de 1,15 au palier 81 à 1,35 au palier 500 pour les PV et l'ATQ ennemis ; gardiens ×1,10 PV et ×1,05 ATQ ; boss final ×1,35 PV et ×0,80 ATQ, avec adaptation aux PV du héros.</li></ul>
+<h3 id="5-3-modificateurs-de-biome">5.3 Modificateurs de biome</h3>
+<div class="table-wrap"><table><thead><tr><th>Biome</th><th>Effet héros</th><th>Effet ennemis</th></tr></thead><tbody><tr><td>Cryptes</td><td>+3 % critique</td><td>PV ×0,95</td></tr><tr><td>Catacombes</td><td>+6 % VIT</td><td>intervalle ×1,05</td></tr><tr><td>Cendres</td><td>+10 % ATQ, régénération −0,15</td><td>ATQ ×1,10, PV ×0,95</td></tr><tr><td>Forge</td><td>−6 % dégâts subis</td><td>PV ×1,10, ATQ ×0,95</td></tr><tr><td>Cimes</td><td>+8 % VIT, −5 % PV max</td><td>intervalle ×0,90</td></tr><tr><td>Bois</td><td>+0,5 PV/s</td><td>PV ×0,95, ATQ ×1,05</td></tr><tr><td>Abîme</td><td>+12 % ATQ, −5 % PV max</td><td>PV ×0,90, ATQ ×1,10</td></tr><tr><td>Trône</td><td>+12 % dégâts gardiens, −8 % PV max</td><td>PV ×1,10, ATQ ×1,10</td></tr></tbody></table></div>
+<p>À partir du palier 101, le biome étendu applique le multiplicateur de fin de jeu (+15 % à +35 % PV/ATQ) et les gardiens ×1,10 PV / ×1,05 ATQ.</p>
+<h3 id="5-4-generation-d-un-gardien">5.4 Génération d'un gardien</h3>
+<ul><li>Niveau : <code>palier + 1</code>.</li><li>PV et ATQ de base : mêmes formules que les monstres.</li><li>PV cible : <code>DPS de référence × 18 s × facteur bouclier / multiplicateur PV</code>.</li><li>ATQ cible : <code>EHP de référence / diviseur de capacité / multiplicateur ATQ</code>.</li><li>Interpolation entre la courbe de profondeur et la cible avec le poids de palier.</li><li>DPS de référence : <code>ATQ réf × (1 + critique réf / 100 × 0,6) / intervalle réf</code>.</li><li>EHP de référence : <code>PV réf × 1,35 / (1 − réduction)</code>.</li><li>ATQ réf : <code>650 + 20 × palier</code> ; PV réf : <code>1800 + 55 × palier</code>.</li><li>Intervalle réf : <code>max(0,18 ; 1 / (VIT réf × 1,4))</code> avec <code>VIT réf = (1,8 + 0,02 × palier)</code>.</li><li>Diviseurs d'ATQ : bouclier 14,5 ; souffle 19 ; pression 16 ; rupture 20,5 ; frappe 17,5 ; drain 18 ; racines 18 ; acide 17,5 ; régénération 17 ; défaut 18.</li><li>Le boss final adapte ses PV au DPS réel du héros, dans une fourchette de <strong>0,75 à 3,5</strong>.</li></ul>
+<h3 id="5-5-capacites-des-gardiens">5.5 Capacités des gardiens</h3>
+<div class="table-wrap"><table><thead><tr><th>Capacité</th><th>Effet</th></tr></thead><tbody><tr><td>Frappe lourde</td><td>dégâts ×2,4</td></tr><tr><td>Drain d'âme</td><td>dégâts ×1,5 et soin ennemi de 80 % des dégâts</td></tr><tr><td>Régénération</td><td>+7 % PV max</td></tr><tr><td>Blindage</td><td>−35 % dégâts subis pendant 3 s, toutes les 8 s</td></tr><tr><td>Souffle</td><td>dégâts ×2,0 et vulnérabilité +15 % pendant 6 s</td></tr><tr><td>Racines</td><td>dégâts ×1,2 et VIT −25 % pendant 5 s</td></tr><tr><td>Acide</td><td>dégâts ×1,4 et vulnérabilité +15 % pendant 6 s</td></tr><tr><td>Pression</td><td>dégâts ×1,8 et ferveur −10</td></tr><tr><td>Rupture du Trône</td><td>dégâts ×2,3, ferveur −20 et soin ennemi de 3 %</td></tr></tbody></table></div>
+<p>Première capacité à <strong>6,5 s</strong>, puis toutes les <strong>7 s</strong> ; le blindage revient toutes les 8 s. Le boss final accélère à 6,5 s puis 5,8 s selon sa phase.</p>
+<h3 id="5-6-modificateurs-de-gardien">5.6 Modificateurs de gardien</h3>
+<div class="table-wrap"><table><thead><tr><th>Modificateur</th><th>Effet</th></tr></thead><tbody><tr><td>Blindé</td><td>PV ×1,30</td></tr><tr><td>Berserk</td><td>ATQ ×1,30</td></tr><tr><td>Régénérant</td><td>PV ×1,15 et régénération de 0,8 % PV max/s</td></tr><tr><td>Voleur</td><td>ATQ ×1,10 et vol de 50 % des dégâts en or</td></tr><tr><td>Rapide</td><td>intervalle 900 ms</td></tr></tbody></table></div>
+<p>Le tirage contient deux entrées vides et les cinq modificateurs. Rapide et Berserk sont exclus pour les capacités lourdes (frappe, souffle, drain, pression, rupture).</p>
+<h3 id="5-7-phases-enrage-pitie-et-relance">5.7 Phases, enrage, pitié et relance</h3>
+<ul><li>Enrage après <strong>25 s</strong> : +15 % ATQ toutes les 5 s, plafond <strong>+60 %</strong>.</li><li>Phase finale du boss 500 : à 66 % PV, ATQ ×1,08 ; à 33 %, ATQ ×1,12 supplémentaires ; capacités plus fréquentes.</li><li>Pitié : +3 % par défaite contre un gardien, cumulable jusqu'à <strong>15 %</strong> ; réduit PV et ATQ du gardien.</li><li>Relance du modificateur : <strong>200 + 30 × palier or</strong>, une fois par portail.</li></ul>
+<h3 id="5-8-portail-du-gardien">5.8 Portail du gardien</h3>
+<ul><li>Le portail s'ouvre à <strong>90 m</strong> ; il ne consomme plus de pas et ne régénère plus les PV.</li><li>Trois choix : <strong>ENGAGER</strong> (combat de gardien), <strong>FARMER</strong> (verrouille le palier et repart au début) ou <strong>CAMPER</strong> (ouvre le camp).</li><li>Farmer depuis le portail met <code>holdFloor</code> à vrai : le palier ne progresse plus, mais les gardiens de farm peuvent encore donner leurs récompenses limitées à 5 par jour.</li><li>Le modificateur du gardien peut être relancé une fois par portail, avant l'engagement.</li></ul>
+<h2 id="6-sorts-de-gardien">6. Sorts de gardien</h2>
+<p>Disponibles uniquement pendant un combat de gardien, hors Chasse et farm.</p>
+<div class="table-wrap"><table><thead><tr><th>Sort</th><th>Coût</th><th>Effet</th><th>Limite</th></tr></thead><tbody><tr><td>Givre</td><td><code>100 + 2 × palier</code> pas</td><td>gel 4 s</td><td>1 fois par combat</td></tr><tr><td>Brasier</td><td><code>250 + 3 × palier</code> pas</td><td>20 % des PV max du gardien</td><td>1 fois par combat</td></tr><tr><td>Châtiment</td><td><code>2 500 + 10 × palier</code> pas</td><td>victoire instantanée</td><td>1 fois par jour, interdit aux paliers multiples de 10, au 25 et au 500 ; aucun butin</td></tr></tbody></table></div>
+<p>Le Châtiment conserve la progression, l'or et l'XP, mais ne donne ni objet, ni éclat, ni ration de gardien.</p>
+<h2 id="7-butin-objets-et-forge">7. Butin, objets et forge</h2>
+<h3 id="7-1-raretes">7.1 Raretés</h3>
+<div class="table-wrap"><table><thead><tr><th>Rareté</th><th>Multiplicateur de statistiques</th></tr></thead><tbody><tr><td>Commun</td><td>×1</td></tr><tr><td>Inhabituel</td><td>×1,15</td></tr><tr><td>Rare</td><td>×1,50</td></tr><tr><td>Épique</td><td>×1,90</td></tr><tr><td>Légendaire</td><td>×2,40</td></tr></tbody></table></div>
+<h3 id="7-2-generation-d-un-objet">7.2 Génération d'un objet</h3>
+<ul><li>Palier de butin : <code>min(palier + 10, max(palier, niveau − 10))</code>.</li><li>Échelle de palier : <code>min(plafond, 1 + 0,055 × (palier de butin − 1))</code> ; plafond <strong>6</strong> avant le palier 101, <strong>12</strong> ensuite.</li><li>Chaque statistique : <code>max(1, round(base × rareté × échelle))</code>.</li><li>Rare → légendaire : <strong>3 %</strong> ; épique → légendaire : <strong>12 %</strong>.</li><li>Effet : légendaire garanti ; rare/épique <strong>35 %</strong>.</li><li>Ensemble : rare et plus, <strong>30 %</strong> ; pool du biome.</li><li>Bouclier : <strong>10 %</strong> des butins ; bandes 1–30 rondaches, 31–60 rondaches et boucliers, 61+ boucliers et pavois.</li><li>Objet non identifié : <strong>10 %</strong> sur rare et plus, avec identification garantie après 9 butins sans non-identifié. Identifier coûte <strong>1 éclat</strong>.</li><li>Pity set : après <strong>10 gardiens</strong> sans pièce de set, la prochaine pièce est forcée.</li><li>Pity rare : après <strong>5 victoires</strong> sans rare, un objet rare est garanti.</li></ul>
+<h3 id="7-3-fusion">7.3 Fusion</h3>
+<ul><li>Il faut <strong>3 objets</strong> identiques en emplacement et rareté, identifiés et non verrouillés.</li><li>Gants et boucliers ne se mélangent jamais.</li><li>L'objet ouvert fait toujours partie du trio.</li><li>La rareté augmente d'un cran ; au-delà de légendaire, elle reste légendaire.</li><li>Chaque statistique vaut <strong>90 %</strong> de la somme des trois.</li><li>Niveau = niveau maximal des trois ; niveau maximal = niveau + plafond de forge.</li><li>Nom de base conservé ; rang <code>Fusion I</code>, <code>Fusion II</code>, etc.</li><li>Effet : légendaire aléatoire, sinon premier effet disponible.</li><li>Valeur = somme des valeurs + <code>flatReward(120, palier)</code>.</li></ul>
+<h3 id="7-4-forge">7.4 Forge</h3>
+<ul><li>Coût : <code>30 × niveau de l'objet + 20</code> or + <strong>1 éclat</strong>.</li><li>Chaque statistique non nulle augmente de <code>max(1, round(base × 0,04))</code>.</li><li>Régénération : +0,1 PV/s.</li><li>Valeur : ×1,2.</li><li>Niveau maximal : <code>niveau + 20</code> avant le palier 101, <code>niveau + 40</code> ensuite ; les objets anciens utilisent leur <code>maxLevel</code>.</li><li>Reroll d'effet : 1 éclat, 25 % de chance de n'avoir aucun effet.</li></ul>
+<h3 id="7-5-vente-demontage-et-inventaire">7.5 Vente, démontage et inventaire</h3>
+<ul><li>Vente : valeur de l'objet en or.</li><li>Démontage : 1 éclat (commun), 2 (inhabituel), 3 (rare), 6 (épique), 10 (légendaire), plafonné par le stock.</li><li>Inventaire : <strong>24 objets</strong>. En cas de dépassement, le pire objet non verrouillé part au coffre de camp ; s'il est verrouillé, l'objet reste dans l'inventaire.</li><li>Objets verrouillés : jamais vendus, fusionnés ou démontés.</li></ul>
+<h2 id="8-coffres-et-rencontres">8. Coffres et rencontres</h2>
+<h3 id="8-1-coffres">8.1 Coffres</h3>
+<div class="table-wrap"><table><thead><tr><th>Coffre</th><th>Coût en pas</th><th>Or de base</th><th>Rareté</th><th>Consommables</th></tr></thead><tbody><tr><td>Bois</td><td>150</td><td>40–80</td><td>inhabituel</td><td>1</td></tr><tr><td>Fer</td><td>400</td><td>130–220</td><td>rare</td><td>1–2</td></tr><tr><td>Runique</td><td>900</td><td>380–550</td><td>épique</td><td>2–3</td></tr></tbody></table></div>
+<ul><li>Apparition : <strong>18 %</strong> après une victoire normale ; 60 % bois, 30 % fer, 10 % runique.</li><li>Maximum <strong>2 coffres en attente</strong>.</li><li>Durée de vie : <strong>24 h</strong>.</li><li>Récompenses fixes : <strong>3 rations</strong>, <strong>2 éclats</strong>, 1 objet, or × <code>flatReward</code>, consommables.</li><li>Un coffre forcé consomme la réserve à <strong>55 pas/s</strong> et ne fait pas avancer la marche.</li></ul>
+<h3 id="8-2-rencontres-speciales">8.2 Rencontres spéciales</h3>
+<p>Chance : <strong>8 %</strong> à chaque point de combat ; un serment de rencontre force la suivante.</p>
+<div class="table-wrap"><table><thead><tr><th>Rencontre</th><th>Coût</th><th>Résultat</th></tr></thead><tbody><tr><td>Autel de braise</td><td>2 éclats</td><td>XP d'autel : <code>round(180 × min(60, 1 + 0,12 × max(0, palier − 50)))</code></td></tr><tr><td>Source claire</td><td>1 ration</td><td>PV complets</td></tr><tr><td>Marchand errant</td><td><code>max(60 + 2 × palier, 1,5 × valeur)</code> or</td><td>objet rare ou épique</td></tr><tr><td>Statue du serment</td><td><code>flatReward(100)</code> or</td><td>+15 ferveur, +1 éclat, XP plat</td></tr><tr><td>Coffre scellé</td><td><code>flatReward(100)</code> or</td><td>45 % de chance de gagner 3× la mise</td></tr></tbody></table></div>
+<h2 id="9-camp-et-consommables">9. Camp et consommables</h2>
+<h3 id="9-1-repos">9.1 Repos</h3>
+<ul><li>Repos gratuit : <strong>2 fois par jour</strong>, <strong>20 %</strong> des PV max par utilisation.</li><li>Repos au feu : consomme <strong>1 ration</strong>, soigne <strong>40 %</strong> des PV max × <code>(1 + 0,002 × ferveur)</code>.</li><li>Éclat d'âme : consomme <strong>1 éclat</strong>, soin complet.</li><li>Le portail ne régénère pas les PV ; le camp reste le point de soin.</li></ul>
+<h3 id="9-2-consommables">9.2 Consommables</h3>
+<div class="table-wrap"><table><thead><tr><th>Objet</th><th>Effet</th><th>Contexte</th></tr></thead><tbody><tr><td>Potion de soin</td><td>30 % PV max</td><td>camp et combat</td></tr><tr><td>Herbe de lune</td><td>12 % PV max + 6 ferveur</td><td>camp et combat</td></tr><tr><td>Champignon de braise</td><td>+20 ferveur</td><td>camp et combat</td></tr><tr><td>Élixir du veilleur</td><td>PV complets</td><td>camp et combat</td></tr><tr><td>Pain de route</td><td>20 % PV max + 1 ration</td><td>camp et combat</td></tr><tr><td>Fiole de rage</td><td>ATQ +50 %, dégâts subis +50 %, 20 s</td><td>combat</td></tr><tr><td>Écorce de fer</td><td>dégâts subis −40 %, 20 s</td><td>combat</td></tr><tr><td>Poudre d'éclair</td><td>VIT +60 %, 15 s</td><td>combat</td></tr><tr><td>Bombe de feu</td><td>2× ATQ immédiats</td><td>combat</td></tr><tr><td>Élixir de vampire</td><td>20 % vol de vie, 30 s</td><td>combat</td></tr><tr><td>Parchemin critique</td><td>critique +50 %, 15 s</td><td>combat</td></tr><tr><td>Champignon berserk</td><td>ATQ +80 %, dégâts subis +20 %, 15 s</td><td>combat</td></tr><tr><td>Potion de hâte</td><td>VIT +60 %, 20 s</td><td>combat</td></tr><tr><td>Potion de force</td><td>ATQ +40 %, dégâts subis +40 %, 20 s</td><td>combat</td></tr></tbody></table></div>
+<h3 id="9-3-achats-du-camp">9.3 Achats du camp</h3>
+<p>Prix : <code>ceil(base × (1 + 0,02 × max(0, palier − 1)) / 5) × 5</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Objet</th><th>Base</th></tr></thead><tbody><tr><td>Potion de soin</td><td>60</td></tr><tr><td>Écorce de fer</td><td>90</td></tr><tr><td>Potion de force</td><td>120</td></tr><tr><td>Élixir du veilleur</td><td>200</td></tr></tbody></table></div>
+<h2 id="10-chasse-et-annexes">10. Chasse et annexes</h2>
+<h3 id="10-1-chasse">10.1 Chasse</h3>
+<ul><li>Cible : une créature inconnue d'un biome déjà débloqué, ou la proie errante du jour.</li><li>Conditions : mode marche, aucun combat, aucune rencontre, aucun portail en attente.</li><li>Le combat utilise le niveau et le biome actuels, avec le tier d'origine ; aucun butin, aucune XP, aucune progression de palier.</li><li>Une défaite ou un abandon conserve les blessures déjà subies.</li><li>La Chasse ne survit pas à la mise en arrière-plan : elle est annulée en conservant les PV.</li><li>Une victoire découvre la créature dans le Codex et incrémente les compteurs de Chasse.</li><li>Proie errante : une créature tirée par le jour de l'année, relancée chaque jour.</li></ul>
+<h3 id="10-2-annexes">10.2 Annexes</h3>
+<p>Huit annexes, débloquées par palier :</p>
+<div class="table-wrap"><table><thead><tr><th>Palier</th><th>Annexes</th></tr></thead><tbody><tr><td>100</td><td>Bazar des ombres, Arène des damnés</td></tr><tr><td>200</td><td>Ménagerie de verre, Peste rose</td></tr><tr><td>300</td><td>Aube du néant, Serre des fées</td></tr><tr><td>400</td><td>Forge des scories, Nid du Ver</td></tr></tbody></table></div>
+<p>Une annexe enchaîne <strong>4 monstres</strong> (facile, facile, moyen, difficile) puis <strong>1 boss</strong>. Une défaite annule l'annexe. La victoire finale donne <code>flatReward(300, palier) + palier de déblocage</code> or et <strong>2 éclats</strong>. Les annexes ne comptent pas comme des Chasses.</p>
+<h2 id="11-serments-du-jour">11. Serments du jour</h2>
+<h3 id="11-1-les-24-serments">11.1 Les 24 serments</h3>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>Famille</th><th>Cible de base</th></tr></thead><tbody><tr><td><code>oath_steps_3k</code></td><td>Marche</td><td>3 000 pas</td></tr><tr><td><code>oath_steps_5k</code></td><td>Marche</td><td>5 000 pas</td></tr><tr><td><code>oath_steps_8k</code></td><td>Marche</td><td>8 000 pas</td></tr><tr><td><code>oath_floor_1</code></td><td>Distance</td><td>1 palier</td></tr><tr><td><code>oath_floor_2</code></td><td>Distance</td><td>2 paliers</td></tr><tr><td><code>oath_floor_3</code></td><td>Distance</td><td>3 paliers</td></tr><tr><td><code>oath_boss_1</code></td><td>Gardiens</td><td>1 gardien</td></tr><tr><td><code>oath_boss_2</code></td><td>Gardiens</td><td>2 gardiens</td></tr><tr><td><code>oath_boss_3</code></td><td>Gardiens</td><td>3 gardiens</td></tr><tr><td><code>oath_hunt_1</code></td><td>Chasse</td><td>1 Chasse</td></tr><tr><td><code>oath_elite_3</code></td><td>Chasse</td><td>3 élites</td></tr><tr><td><code>oath_elite_5</code></td><td>Chasse</td><td>5 élites</td></tr><tr><td><code>oath_chest_1</code></td><td>Coffres</td><td>1 coffre</td></tr><tr><td><code>oath_chest_2</code></td><td>Coffres</td><td>2 coffres</td></tr><tr><td><code>oath_chest_3</code></td><td>Coffres</td><td>3 coffres</td></tr><tr><td><code>oath_fusion_1</code></td><td>Forge</td><td>1 fusion</td></tr><tr><td><code>oath_fusion_2</code></td><td>Forge</td><td>2 fusions</td></tr><tr><td><code>oath_upgrade_1</code></td><td>Forge</td><td>1 amélioration</td></tr><tr><td><code>oath_rest_1</code></td><td>Camp</td><td>1 repos</td></tr><tr><td><code>oath_gold_500</code></td><td>Camp</td><td>500 or gagné</td></tr><tr><td><code>oath_gold_spend_300</code></td><td>Camp</td><td>300 or dépensé</td></tr><tr><td><code>oath_special_1</code></td><td>Rencontres</td><td>1 rencontre</td></tr><tr><td><code>oath_creature_1</code></td><td>Rencontres</td><td>1 créature découverte</td></tr><tr><td><code>oath_set_1</code></td><td>Rencontres</td><td>1 pièce de set</td></tr></tbody></table></div>
+<h3 id="11-2-tirage">11.2 Tirage</h3>
+<ul><li>Trois serments <strong>distincts</strong>, trois familles différentes.</li><li>Au moins un serment de <strong>Marche</strong> ou de <strong>Coffres</strong>.</li><li>Pas de répétition du trio exact de la veille.</li><li>Tirage déterministe : <code>seed = jour epoch × 1000 + 1</code>.</li><li>Si moins de trois familles éligibles, les serments universels complètent : <code>oath_steps_3k</code>, <code>oath_chest_1</code>, <code>oath_boss_1</code>.</li><li>Les cibles sont figées au tirage ; la progression et les réclamations persistent toute la journée.</li><li>Un serment de rencontre force la prochaine rencontre spéciale.</li></ul>
+<h3 id="11-3-echelle-et-eligibilite">11.3 Échelle et éligibilité</h3>
+<ul><li>Pas : ×1,00 (1–49), ×1,10 (50–199), ×1,20 (200–399), ×1,25 (400+).</li><li>Or : ×1,00, ×1,50, ×2,00, ×2,50 sur les mêmes bandes.</li><li>Distance : <code>palier + cible ≤ 500</code> et pas en farm.</li><li>Chasse : une proie inconnue accessible.</li><li>Fusion : 3 objets pour <code>fusion_1</code>, 6 pour <code>fusion_2</code>.</li><li>Amélioration : un objet améliorable et assez d'or/éclats.</li><li>Repos : repos gratuit disponible ou or suffisant.</li><li>Créature : bestiaire incomplet et créature accessible.</li><li>Set : set incomplet dans le biome courant.</li></ul>
+<h3 id="11-4-recompenses">11.4 Récompenses</h3>
+<div class="table-wrap"><table><thead><tr><th>Famille</th><th>Or de base</th><th>Éclats</th><th>Objet</th></tr></thead><tbody><tr><td>Marche</td><td>120</td><td>1</td><td>—</td></tr><tr><td>Distance</td><td>150</td><td>1</td><td>—</td></tr><tr><td>Gardiens</td><td>220</td><td>2</td><td>—</td></tr><tr><td>Chasse</td><td>200</td><td>2</td><td>—</td></tr><tr><td>Coffres</td><td>140</td><td>1</td><td>25 % inhabituel+</td></tr><tr><td>Forge</td><td>150</td><td>1</td><td>20 % inhabituel+</td></tr><tr><td>Camp</td><td>100</td><td>1</td><td>—</td></tr><tr><td>Rencontres</td><td>180</td><td>1</td><td>20 % inhabituel+</td></tr></tbody></table></div>
+<p>L'or est multiplié par <code>flatReward</code> selon le palier. Chaque serment donne aussi de l'XP égale à l'or reçu. Les trois serments accomplis dans la journée donnent une <strong>journée parfaite</strong>.</p>
+<h2 id="12-exploits">12. Exploits</h2>
+<h3 id="12-1-structure">12.1 Structure</h3>
+<p><strong>120 exploits</strong> en six catégories :</p>
+<div class="table-wrap"><table><thead><tr><th>Catégorie</th><th>Nombre</th></tr></thead><tbody><tr><td>Marche et paliers</td><td>24</td></tr><tr><td>Gardiens et combat</td><td>20</td></tr><tr><td>Butin et forge</td><td>22</td></tr><tr><td>Exploration et Codex</td><td>22</td></tr><tr><td>Serments et quotidien</td><td>14</td></tr><tr><td>Défis et secrets</td><td>18</td></tr></tbody></table></div>
+<h3 id="12-2-conditions">12.2 Conditions</h3>
+<p><strong>Marche (24)</strong> : paliers 2, 10, 25, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500 ; biomes 8, 16, 24, 32, 40, 48 ; pas 50 000, 100 000, 250 000, 500 000, 1 000 000.</p>
+<p><strong>Combat (20)</strong> : gardiens 1, 10, 25, 50, 100, 150, 195 ; créatures 100, 1 000, 5 000, 10 000 ; élites 25, 100 ; 50 paliers sans repli ; 1 victoire à moins de 5 % PV ; 1 gardien sans potion ; 1 gardien sous-level ; ténacité 5 ; 10 Châtiments ; 1 gardien en moins de 10 s.</p>
+<p><strong>Butin (22)</strong> : rareté 2/3/4/5 ; 10 et 50 légendaires ; 1, 5 et 10 sets complets ; 3 et 9 boucliers ; Fusion I, II, III, V ; 1 pièce au niveau maximum ; 50 améliorations ; 10 000 et 100 000 or gagnés ; 6 pièces légendaires équipées ; 10 niveaux de camp ; 10 sets entamés.</p>
+<p><strong>Exploration (22)</strong> : coffres 10, 50, 100, 250, 500 ; rencontres 10, 25, 50 ; proies 1, 10, 20 ; annexes 1, 4, 8 ; créatures 50, 150, 300, 430 ; gardiens au Codex 25, 75, 150, 195.</p>
+<p><strong>Quotidien (14)</strong> : séries 3, 7, 14, 30, 60 ; serments 10, 50, 100, 250 ; journées parfaites 1, 10 ; 10 000 et 20 000 pas en un jour ; 70 000 pas en une semaine.</p>
+<p><strong>Défis et secrets (18)</strong> : fin de l'histoire ; 100 et 200 paliers sans repli ; victoire à 1 PV ; gardien sans ration ; 10 gardiens sans soin ; 10 gardiens à moins de 5 % PV ; 100 paliers sans potion ; 100 paliers sans ration ; 10 replis ; les 5 types de rencontres ; gardien sans arme ; secrets à 750 coffres, 300 000 or, 15 000 créatures, 1 200 000 pas, 21 sets et 119 autres exploits.</p>
+<h3 id="12-3-deblocage">12.3 Déblocage</h3>
+<ul><li>Un exploit est acquis une seule fois et reçoit un horodatage.</li><li>Les sauvegardes existantes reçoivent un backfill silencieux avec la date sentinelle « acquis avant le suivi ».</li><li>Le méta-exploit « Légende de la Marche » exige les 119 autres exploits.</li><li>Les 6 secrets restent <code>???</code> avant déblocage.</li><li>Un déblocage écrit une entrée de journal et un toast groupé.</li></ul>
+<h3 id="12-4-affichage">12.4 Affichage</h3>
+<ul><li>Carte <strong>EXPLOITS</strong> sur le tableau de bord : total <code>x / 120</code> et trois derniers exploits avec leur date.</li><li>Popup scrollable : filtres Récents, Tous, À faire ; titre, critère, progression et date ; secrets masqués en <code>???</code>.</li><li>Un nouvel exploit écrit une entrée de journal et déclenche un toast groupé.</li></ul>
+<h3 id="12-5-ecran-de-fin">12.5 Écran de fin</h3>
+<p>L'écran du palier 500 agrège le nombre d'exploits, le pourcentage, les compteurs par catégorie, les capstones, la liste des acquis et l'accès à la liste complète. Le rapport HTML reprend ces données avec les statistiques de fin de jeu.</p>
+<h2 id="13-absence-et-sauvegarde">13. Absence et sauvegarde</h2>
+<h3 id="13-1-simulation-hors-ligne">13.1 Simulation hors ligne</h3>
+<ul><li>Budget par défaut : <strong>30 %</strong> des pas du jour, plafonné à 30 % ; mode alternatif : pas fixes, 1 000 par défaut, 5 000 maximum.</li><li>Budget restant = budget de la politique − pas déjà simulés aujourd'hui.</li><li>Simulation par pas de <strong>500 ms</strong>, plafonnée à <strong>4 minutes</strong> de temps simulé.</li><li>Arrêt sur portail, rencontre spéciale, camp, coffre ou fin de budget.</li><li>Les Chasses ne sont jamais simulées.</li><li>Le rapport d'absence détaille pas consommés, combats, gardiens, or, paliers, niveaux, coffres et butin.</li></ul>
+<h3 id="13-2-sauvegarde">13.2 Sauvegarde</h3>
+<ul><li>Version actuelle : <strong>v13</strong>.</li><li>Une copie <code>game_state.pre_migration_vN.json</code> est créée avant migration.</li><li>Les imports de pas sont idempotents par jour ; un retour d'horloge ne rejoue pas le reset quotidien.</li><li>Les anciens noms fusionnés sont normalisés au chargement.</li></ul>
+<h2 id="14-ecran-de-fin-et-statistiques">14. Écran de fin et statistiques</h2>
+<p>L'écran final affiche notamment :</p>
+<ul><li>jours depuis le début, paliers, biomes, ennemis, gardiens, série, pas ;</li><li>combats normaux et de gardiens, victoires, tentatives du boss final, durée moyenne ;</li><li>or, éclats, rations ;</li><li>équipement et collections : créatures, gardiens, sets ;</li><li>exploits : total, pourcentage, catégories, capstones, liste des acquis.</li></ul>
+<h2 id="15-plafonds-et-valeurs-de-reference">15. Plafonds et valeurs de référence</h2>
+<div class="table-wrap"><table><thead><tr><th>Élément</th><th>Valeur</th></tr></thead><tbody><tr><td>Pas par jour</td><td>60 000</td></tr><tr><td>Import maximal</td><td>250 pas/minute, minimum 5 000 par synchronisation</td></tr><tr><td>Rations</td><td>30</td></tr><tr><td>Éclats</td><td>24</td></tr><tr><td>Inventaire</td><td>24 objets</td></tr><tr><td>Coffres en attente</td><td>2</td></tr><tr><td>Durée d'un coffre</td><td>24 h</td></tr><tr><td>VIT maximale</td><td>4,0</td></tr><tr><td>Critique maximal</td><td>75 %</td></tr><tr><td>Vol de vie maximal</td><td>25 %</td></tr><tr><td>Dégâts critiques maximaux</td><td>+100 %</td></tr><tr><td>Dégâts gardiens maximaux</td><td>+50 %</td></tr><tr><td>Réduction des dégâts maximale</td><td>40 %</td></tr><tr><td>Ténacité</td><td>5 stacks, +25 % ATQ/PV</td></tr><tr><td>Pitié de gardien</td><td>15 %</td></tr><tr><td>Farm de gardien récompensé</td><td>5 par jour</td></tr><tr><td>Sorts</td><td>Givre/Brasier 1 par combat ; Châtiment 1 par jour</td></tr><tr><td>Amplitude de fusion</td><td>90 % de la somme</td></tr><tr><td>Plafond de forge</td><td>+20 avant 101, +40 après</td></tr><tr><td>Exploits</td><td>120</td></tr><tr><td>Serments</td><td>24, trois par jour</td></tr></tbody></table></div>
+</main>
+</body>
+</html>
