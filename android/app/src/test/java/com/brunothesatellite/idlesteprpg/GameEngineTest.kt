@@ -16,6 +16,8 @@ import com.brunothesatellite.idlesteprpg.engine.MAX_STEPS_PER_DAY
 import com.brunothesatellite.idlesteprpg.engine.OfflineReport
 import com.brunothesatellite.idlesteprpg.engine.OfflineMode
 import com.brunothesatellite.idlesteprpg.engine.OfflinePolicy
+import com.brunothesatellite.idlesteprpg.engine.OathProgress
+import com.brunothesatellite.idlesteprpg.engine.OathsState
 import com.brunothesatellite.idlesteprpg.engine.SAVE_VERSION
 import com.brunothesatellite.idlesteprpg.engine.SHIELD_LOOT
 import com.brunothesatellite.idlesteprpg.engine.SpecialData
@@ -858,15 +860,20 @@ class GameEngineTest {
     fun dailyOathsGrantRewardsAutomatically() {
         val state = GameState()
         val today = LocalDate.of(2026, 11, 16)
+        state.oaths = OathsState(
+            date = today.toString(),
+            selected = listOf(OathProgress("oath_steps_3k", 3_000))
+        )
         state.genRations = 24
         state.genShards = 12
         val gold = state.gold
         val shards = state.shards
         GameEngine.ingestSteps(state, 3_000, today)
-        assertTrue(state.oaths.stepsClaimed)
-        assertEquals(gold + 150, state.gold)
+        assertTrue(state.oaths.selected.single().claimed)
+        assertEquals(gold + 120, state.gold)
         assertEquals(shards + 1, state.shards)
-        assertTrue(state.journal.any { it.text.contains("Serment de marche") })
+        assertEquals(1, state.oathsCompleted)
+        assertTrue(state.journal.any { it.text.contains("Serment accompli · 3 000 pas") })
     }
 
     @Test
@@ -874,10 +881,16 @@ class GameEngineTest {
         val state = GameState()
         val day1 = LocalDate.of(2026, 11, 16)
         val day2 = LocalDate.of(2026, 11, 17)
+        state.oaths = OathsState(
+            date = day1.toString(),
+            selected = listOf(OathProgress("oath_steps_3k", 3_000))
+        )
         GameEngine.ingestSteps(state, 3_000, day1)
-        assertTrue(state.oaths.stepsClaimed)
+        assertTrue(state.oaths.selected.single().claimed)
         GameEngine.ensureDay(state, day2)
-        assertEquals(false, state.oaths.stepsClaimed)
+        assertEquals(day2.toString(), state.oaths.date)
+        assertEquals(3, state.oaths.selected.size)
+        assertTrue(state.oaths.selected.none { it.claimed })
         assertEquals(0, state.bossesToday)
         assertEquals(0, state.chestsToday)
         assertEquals(3_000, state.stepLedger["2026-11-16"])

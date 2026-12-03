@@ -1,0 +1,179 @@
+package com.brunothesatellite.idlesteprpg.engine
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+
+class OathEngineTest {
+
+    private fun stateAt(floor: Int = 10): GameState = GameState(floor = floor)
+
+    @Test
+    fun poolHas24DefinitionsAcross8Families() {
+        assertEquals(24, OathEngine.ALL.size)
+        assertEquals(24, OathEngine.ALL.map { it.id }.toSet().size)
+        assertEquals(8, OathEngine.ALL.map { it.family }.toSet().size)
+        OathEngine.ALL.groupBy { it.family }.forEach { (_, defs) ->
+            assertEquals(3, defs.size)
+        }
+    }
+
+    @Test
+    fun drawIsDeterministicAndUsesDistinctFamilies() {
+        val state = stateAt()
+        val date = LocalDate.of(2026, 12, 3)
+
+        val first = OathEngine.draw(state, date)
+        val second = OathEngine.draw(state, date)
+
+        assertEquals(first.map { it.id }, second.map { it.id })
+        assertEquals(3, first.size)
+        assertEquals(3, first.map { OathEngine.def(it.id)!!.family }.toSet().size)
+        assertTrue(
+            first.any {
+                val family = OathEngine.def(it.id)!!.family
+                family == OathFamily.WALK || family == OathFamily.CHESTS
+            }
+        )
+    }
+
+    @Test
+    fun drawAvoidsThePreviousExactTrio() {
+        val state = stateAt()
+        var previous = emptyList<String>()
+        var date = LocalDate.of(2026, 12, 1)
+
+        repeat(20) {
+            state.oaths = OathsState(selected = previous.map { OathProgress(it) })
+            val trio = OathEngine.draw(state, date)
+            assertNotEquals(previous.sorted(), trio.map { it.id }.sorted())
+            previous = trio.map { it.id }
+            date = date.plusDays(1)
+        }
+    }
+
+    @Test
+    fun targetsScaleByFloorBand() {
+        val steps = OathEngine.def("oath_steps_3k")!!
+        assertEquals(3_000, OathEngine.scaledTarget(steps, 1))
+        assertEquals(3_300, OathEngine.scaledTarget(steps, 50))
+        assertEquals(3_600, OathEngine.scaledTarget(steps, 200))
+        assertEquals(3_750, OathEngine.scaledTarget(steps, 500))
+
+        val earned = OathEngine.def("oath_gold_500")!!
+        assertEquals(500, OathEngine.scaledTarget(earned, 1))
+        assertEquals(750, OathEngine.scaledTarget(earned, 50))
+        assertEquals(1_000, OathEngine.scaledTarget(earned, 200))
+        assertEquals(1_250, OathEngine.scaledTarget(earned, 500))
+
+        val spent = OathEngine.def("oath_gold_spend_300")!!
+        assertEquals(300, OathEngine.scaledTarget(spent, 1))
+        assertEquals(750, OathEngine.scaledTarget(spent, 500))
+    }
+
+    @Test
+    fun progressReadsTheDailyCounters() {
+        val state = GameState(
+            stepsToday = 11,
+            floorsGainedToday = 12,
+            bossesToday = 13,
+            huntsToday = 14,
+            elitesToday = 15,
+            chestsToday = 16,
+            fusionsToday = 17,
+            upgradesToday = 18,
+            restsToday = 19,
+            goldEarnedToday = 20,
+            goldSpentToday = 21,
+            specialsToday = 22,
+            creaturesDiscoveredToday = 23,
+            setPiecesFoundToday = 24
+        )
+
+        assertEquals(11, OathEngine.progress(OathEngine.def("oath_steps_3k")!!, state))
+        assertEquals(12, OathEngine.progress(OathEngine.def("oath_floor_1")!!, state))
+        assertEquals(13, OathEngine.progress(OathEngine.def("oath_boss_1")!!, state))
+        assertEquals(14, OathEngine.progress(OathEngine.def("oath_hunt_1")!!, state))
+        assertEquals(15, OathEngine.progress(OathEngine.def("oath_elite_3")!!, state))
+        assertEquals(16, OathEngine.progress(OathEngine.def("oath_chest_1")!!, state))
+        assertEquals(17, OathEngine.progress(OathEngine.def("oath_fusion_1")!!, state))
+        assertEquals(18, OathEngine.progress(OathEngine.def("oath_upgrade_1")!!, state))
+        assertEquals(19, OathEngine.progress(OathEngine.def("oath_rest_1")!!, state))
+        assertEquals(20, OathEngine.progress(OathEngine.def("oath_gold_500")!!, state))
+        assertEquals(21, OathEngine.progress(OathEngine.def("oath_gold_spend_300")!!, state))
+        assertEquals(22, OathEngine.progress(OathEngine.def("oath_special_1")!!, state))
+        assertEquals(23, OathEngine.progress(OathEngine.def("oath_creature_1")!!, state))
+        assertEquals(24, OathEngine.progress(OathEngine.def("oath_set_1")!!, state))
+    }
+
+    @Test
+    fun ensureKeepsTheTrioAndRenewsItTheNextDay() {
+        val state = stateAt()
+        val dayOne = LocalDate.of(2026, 12, 3)
+        val dayTwo = dayOne.plusDays(1)
+
+        OathEngine.ensure(state, dayOne)
+        val trio = state.oaths.selected.map { it.id }
+        assertEquals(dayOne.toString(), state.oaths.date)
+
+        OathEngine.ensure(state, dayOne)
+        assertEquals(trio, state.oaths.selected.map { it.id })
+
+        OathEngine.ensure(state, dayTwo)
+        assertEquals(dayTwo.toString(), state.oaths.date)
+        assertEquals(3, state.oaths.selected.size)
+        assertTrue(state.oaths.selected.none { it.claimed })
+        assertEquals(trio, state.oaths.previousIds)
+    }
+
+    @Test
+    fun legacyClaimsSurviveTheMigration() {
+        val state = GameState(day = "2026-11-16", stepsToday = 2_400)
+        state.oaths = OathsState(
+            stepsClaimed = true,
+            stepsTarget = 2_500
+        )
+
+        OathEngine.ensure(state, LocalDate.of(2026, 11, 16))
+
+        assertEquals(3, state.oaths.selected.size)
+        val steps = state.oaths.selected.first { it.id == "oath_steps_3k" }
+        assertEquals(2_500, steps.target)
+        assertTrue(steps.claimed)
+    }
+
+    @Test
+    fun specialOathGuaranteesAnEncounter() {
+        val state = stateAt()
+        val date = (0..365)
+            .map { LocalDate.of(2026, 1, 1).plusDays(it.toLong()) }
+            .first { day ->
+                OathEngine.draw(state, day).any { it.id == "oath_special_1" }
+            }
+
+        state.oaths = OathsState()
+        OathEngine.ensure(state, date)
+
+        assertTrue(state.oaths.specialGuaranteed)
+    }
+
+    @Test
+    fun distanceOathIsNotOfferedAtTheFloorCap() {
+        val state = stateAt(floor = 498)
+        val floorThree = OathEngine.def("oath_floor_3")!!
+        assertFalse(OathEngine.isEligible(state, floorThree, 3))
+
+        val floorTwo = OathEngine.def("oath_floor_2")!!
+        assertTrue(OathEngine.isEligible(state, floorTwo, 2))
+    }
+
+    @Test
+    fun rewardsFollowTheFamilyTable() {
+        assertEquals(OathReward(120, 1), OathEngine.rewardFor(OathFamily.WALK))
+        assertEquals(OathReward(220, 2), OathEngine.rewardFor(OathFamily.GUARDIANS))
+        assertEquals(0.25, OathEngine.rewardFor(OathFamily.CHESTS).itemChance, 0.0001)
+    }
+}

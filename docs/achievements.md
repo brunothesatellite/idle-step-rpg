@@ -307,12 +307,20 @@ Le joueur demande de la variété, pas une obligation de nouveauté.
 
 ### Phase 4 — Moteur des serments
 
+**État : terminée (03/12/2026).**
+
 - Remplacer les trois champs fixes par une liste de serments sélectionnés.
 - Ajouter les compteurs journaliers manquants.
 - Implémenter le tirage déterministe, la diversité et l'anti-répétition.
 - Adapter `checkOaths` et les récompenses.
 
+Implémentation : `engine/OathEngine.kt` (24 définitions, 8 familles, éligibilité,
+échelle par bande, tirage déterministe, anti-répétition), compteurs journaliers
+dans `GameState`, récompenses et rencontre garantie dans `GameEngine`.
+
 ### Phase 5 — Interface des serments
+
+**État : terminée (03/12/2026).**
 
 - Rendre `OathsCard` dynamique : trois lignes issues de la sélection du jour.
 - Afficher famille, cible, progression et récompense.

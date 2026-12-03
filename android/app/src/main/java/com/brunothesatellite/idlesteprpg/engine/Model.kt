@@ -560,15 +560,33 @@ fun consumableContextLabel(context: String): String = when (context) {
     else -> "CAMP & COMBAT"
 }
 
+/** Progression figée d'un serment tiré pour la journée. */
+@Serializable
+data class OathProgress(
+    var id: String = "",
+    var target: Int = 0,
+    var progress: Int = 0,
+    var claimed: Boolean = false
+)
+
 @Serializable
 data class OathsState(
+    // Champs v12 conservés pour migrer les sauvegardes existantes.
     var stepsClaimed: Boolean = false,
     var bossesClaimed: Boolean = false,
     var chestsClaimed: Boolean = false,
     var stepsTarget: Int = 3000,
     var bossesTarget: Int = 1,
     var chestsTarget: Int = 1,
-    var perfectDayCounted: Boolean = false
+    var perfectDayCounted: Boolean = false,
+    /** Date de sélection du trio (AAAA-MM-JJ). */
+    var date: String = "",
+    /** Trois serments tirés pour la journée, cibles figées au tirage. */
+    var selected: List<OathProgress> = emptyList(),
+    /** Identifiants du trio précédent, pour éviter la répétition exacte. */
+    var previousIds: List<String> = emptyList(),
+    /** Vrai quand un serment de rencontre garantit une rencontre dans la journée. */
+    var specialGuaranteed: Boolean = false
 )
 
 @Serializable
@@ -694,6 +712,19 @@ data class GameState(
     var smitesToday: Int = 0,
     var farmBossesToday: Int = 0,
     var chestsToday: Int = 0,
+    /** Compteurs journaliers des serments, remis à zéro par ensureDay. */
+    var killsToday: Int = 0,
+    var elitesToday: Int = 0,
+    var fusionsToday: Int = 0,
+    var upgradesToday: Int = 0,
+    var huntsToday: Int = 0,
+    var specialsToday: Int = 0,
+    var goldEarnedToday: Int = 0,
+    var goldSpentToday: Int = 0,
+    var restsToday: Int = 0,
+    var floorsGainedToday: Int = 0,
+    var creaturesDiscoveredToday: Int = 0,
+    var setPiecesFoundToday: Int = 0,
     var oaths: OathsState = OathsState(),
     var chestQueue: List<ChestData> = emptyList(),
     var stash: List<Item> = emptyList(),
@@ -2299,12 +2330,13 @@ fun ownedSetSlots(state: GameState, setName: String): Set<String> =
         .map { it.slot }
         .toSet()
 
-/** Ajoute une pièce à la collection permanente (si ce slot n'est pas déjà connu). */
-fun recordSetPiece(state: GameState, item: Item) {
-    if (item.setName.isBlank() || item.slot.isBlank()) return
+/** Ajoute une pièce à la collection permanente. Retourne vrai si elle est nouvelle. */
+fun recordSetPiece(state: GameState, item: Item): Boolean {
+    if (item.setName.isBlank() || item.slot.isBlank()) return false
     val known = state.setPiecesDiscovered[item.setName].orEmpty()
-    if (item.slot in known) return
+    if (item.slot in known) return false
     state.setPiecesDiscovered = state.setPiecesDiscovered + (item.setName to (known + item.slot))
+    return true
 }
 
 /** Recale la collection permanente sur les pièces déjà possédées (migration, import). */

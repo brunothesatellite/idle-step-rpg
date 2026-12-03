@@ -48,6 +48,8 @@ import com.brunothesatellite.idlesteprpg.GameViewModel
 import com.brunothesatellite.idlesteprpg.UiState
 import com.brunothesatellite.idlesteprpg.R
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
+import com.brunothesatellite.idlesteprpg.engine.OathEngine
+import com.brunothesatellite.idlesteprpg.engine.OathFamily
 import com.brunothesatellite.idlesteprpg.engine.GameState
 import com.brunothesatellite.idlesteprpg.engine.INVENTORY_CAP
 import com.brunothesatellite.idlesteprpg.engine.Balance
@@ -679,8 +681,12 @@ private fun BonusText(label: String, value: String) {
 
 @Composable
 private fun OathsCard(state: GameState) {
-    val oaths = state.oaths
-    val done = listOf(oaths.stepsClaimed, oaths.bossesClaimed, oaths.chestsClaimed).count { it }
+    val language = AppLocale.current.language
+    val fr = language == "fr"
+    val selected = state.oaths.selected.mapNotNull { progress ->
+        OathEngine.def(progress.id)?.let { it to progress }
+    }
+    val done = selected.count { it.second.claimed }
     PixelCard(Modifier.fillMaxWidth(), background = Panel.copy(alpha = 0.72f)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             SectionLabel(stringResource(R.string.dashboard_oaths))
@@ -707,40 +713,48 @@ private fun OathsCard(state: GameState) {
             )
         }
         Spacer(Modifier.height(3.dp))
-        OathRow(
-            stringResource(R.string.dashboard_oath_walk),
-            stringResource(
-                R.string.dashboard_oath_steps_progress,
-                state.stepsToday.coerceAtMost(oaths.stepsTarget),
-                oaths.stepsTarget
-            ),
-            oaths.stepsClaimed,
-            stringResource(R.string.dashboard_oath_walk_reward),
-            "item/boots4_green.png"
-        )
-        OathRow(
-            stringResource(R.string.dashboard_oath_hunt),
-            stringResource(
-                R.string.dashboard_oath_boss_progress,
-                state.bossesToday.coerceAtMost(oaths.bossesTarget),
-                oaths.bossesTarget
-            ),
-            oaths.bossesClaimed,
-            stringResource(R.string.dashboard_oath_hunt_reward),
-            "item/long_sword3.png"
-        )
-        OathRow(
-            stringResource(R.string.dashboard_oath_curiosity),
-            stringResource(
-                R.string.dashboard_oath_chest_progress,
-                state.chestsToday.coerceAtMost(oaths.chestsTarget),
-                oaths.chestsTarget
-            ),
-            oaths.chestsClaimed,
-            stringResource(R.string.dashboard_oath_curiosity_reward),
-            "item/misc_crystal.png"
-        )
+        if (selected.isEmpty()) {
+            Text(
+                if (fr) "Serments en préparation." else "Oaths are being prepared.",
+                fontSize = 6.sp,
+                color = Muted2
+            )
+        } else {
+            selected.forEach { (def, progress) ->
+                val current = OathEngine.progress(def, state).coerceAtMost(progress.target)
+                OathRow(
+                    def.title(language),
+                    "${formatInt(current)} / ${formatInt(progress.target)}",
+                    progress.claimed,
+                    oathRewardLabel(def.family, fr),
+                    oathFamilyIcon(def.family)
+                )
+            }
+        }
     }
+}
+
+private fun oathRewardLabel(family: OathFamily, fr: Boolean): String {
+    val reward = OathEngine.rewardFor(family)
+    val shardWord = if (fr) {
+        if (reward.shards > 1) "éclats" else "éclat"
+    } else {
+        if (reward.shards > 1) "shards" else "shard"
+    }
+    val base = if (fr) {
+        "+${reward.gold} or · +${reward.shards} $shardWord"
+    } else {
+        "+${reward.gold} gold · +${reward.shards} $shardWord"
+    }
+    if (reward.itemChance <= 0.0) return base
+    val percent = (reward.itemChance * 100).roundToInt()
+    return if (fr) "$base · objet $percent %" else "$base · item $percent%"
+}
+
+private fun oathFamilyIcon(family: OathFamily): String = when (family) {
+    OathFamily.GUARDIANS, OathFamily.HUNT -> "item/long_sword3.png"
+    OathFamily.WALK, OathFamily.DISTANCE -> "item/boots4_green.png"
+    else -> "item/misc_crystal.png"
 }
 
 @Composable

@@ -126,13 +126,14 @@ class AchievementsTest {
     @Test
     fun oathsAndPerfectDayAreCounted() {
         val state = GameState(achievementsBackfilled = true)
+        state.day = "2026-11-16"
         state.oaths = OathsState(
-            stepsTarget = 0,
-            bossesTarget = 0,
-            chestsTarget = 0,
-            stepsClaimed = false,
-            bossesClaimed = false,
-            chestsClaimed = false
+            date = state.day,
+            selected = listOf(
+                OathProgress("oath_steps_3k", 0),
+                OathProgress("oath_boss_1", 0),
+                OathProgress("oath_chest_1", 0)
+            )
         )
 
         GameEngine.checkOaths(state)
