@@ -361,6 +361,20 @@ gh release delete <ancien-tag> --yes
 **release signé** sur le téléphone — pas le debug. Cette étape conserve les
 données de l'application (même `applicationId`, même clé de signature).
 
+**Ne jamais installer sur une simple reconnexion** : cette phase ne s'exécute
+qu'à la fin d'une release, jamais en arrière-plan. Avant d'installer, lis la
+version déjà présente :
+
+```powershell
+adb shell dumpsys package com.brunothesatellite.idlesteprpg |
+  Select-String "versionCode|versionName"
+```
+
+Si le téléphone est déjà sur le `versionCode` et le `versionName` de la release,
+**ne rien faire** : il est déjà à jour. Si le téléphone est géré depuis un autre
+poste de développement, ne pas l'écraser ; signaler la version observée et
+laisser l'utilisateur décider.
+
 Depuis la racine, avec `adb` disponible :
 
 ```powershell
