@@ -398,7 +398,7 @@ private fun recentAchievements(state: GameState): List<Pair<AchievementDef, Long
         .mapNotNull { (id, date) -> Achievements.byId[id]?.let { it to date } }
         .toList()
 
-private fun dateLabel(epoch: Long, fr: Boolean): String {
+internal fun dateLabel(epoch: Long, fr: Boolean): String {
     if (epoch <= 0L) return if (fr) "Acquis avant le suivi" else "Earned before tracking"
     val date = Instant.ofEpochMilli(epoch).atZone(ZoneId.systemDefault()).toLocalDate()
     val days = ChronoUnit.DAYS.between(date, LocalDate.now())
@@ -409,7 +409,7 @@ private fun dateLabel(epoch: Long, fr: Boolean): String {
     }
 }
 
-private fun categoryLabel(category: AchievementCategory, fr: Boolean): String = when (category) {
+internal fun categoryLabel(category: AchievementCategory, fr: Boolean): String = when (category) {
     AchievementCategory.FLOOR -> if (fr) "Marche" else "Walk"
     AchievementCategory.COMBAT -> if (fr) "Combat" else "Combat"
     AchievementCategory.LOOT -> if (fr) "Butin" else "Loot"
@@ -418,7 +418,7 @@ private fun categoryLabel(category: AchievementCategory, fr: Boolean): String = 
     AchievementCategory.SECRET -> if (fr) "Défis" else "Challenges"
 }
 
-private fun categoryColor(category: AchievementCategory): Color = when (category) {
+internal fun categoryColor(category: AchievementCategory): Color = when (category) {
     AchievementCategory.FLOOR -> Gold
     AchievementCategory.COMBAT -> Blood
     AchievementCategory.LOOT -> GoldLight
@@ -427,7 +427,7 @@ private fun categoryColor(category: AchievementCategory): Color = when (category
     AchievementCategory.SECRET -> Muted
 }
 
-private fun categoryGlyph(category: AchievementCategory, capstone: Boolean): String =
+internal fun categoryGlyph(category: AchievementCategory, capstone: Boolean): String =
     if (capstone) "★" else when (category) {
         AchievementCategory.FLOOR -> "⌁"
         AchievementCategory.COMBAT -> "⚔"
@@ -437,7 +437,7 @@ private fun categoryGlyph(category: AchievementCategory, capstone: Boolean): Str
         AchievementCategory.SECRET -> "?"
     }
 
-private fun criterionText(def: AchievementDef, language: String): String {
+internal fun criterionText(def: AchievementDef, language: String): String {
     val fr = language == "fr"
     val n = formatInt(def.target)
     return when (def.metric) {

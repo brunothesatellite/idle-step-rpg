@@ -55,6 +55,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.brunothesatellite.idlesteprpg.BuildConfig
 import com.brunothesatellite.idlesteprpg.R
+import com.brunothesatellite.idlesteprpg.engine.AchievementCategory
+import com.brunothesatellite.idlesteprpg.engine.Achievements
 import com.brunothesatellite.idlesteprpg.engine.BIOMES
 import com.brunothesatellite.idlesteprpg.engine.Balance
 import com.brunothesatellite.idlesteprpg.engine.GameState
@@ -81,6 +83,12 @@ private data class EndingGuardian(
     val attempts: Int
 )
 
+internal data class EndingAchievementCategory(
+    val category: AchievementCategory,
+    val unlocked: Int,
+    val total: Int
+)
+
 internal data class EndingSummary(
     val floors: Int,
     val biomes: Int,
@@ -102,7 +110,12 @@ internal data class EndingSummary(
     val guardiansFound: Int,
     val guardiansTotal: Int,
     val setsCompleted: Int,
-    val setsTotal: Int
+    val setsTotal: Int,
+    val achievementsUnlocked: Int,
+    val achievementsTotal: Int,
+    val achievementCategories: List<EndingAchievementCategory>,
+    val capstonesUnlocked: Int,
+    val capstonesTotal: Int
 )
 
 /** Agrège les compteurs locaux affichés par l'écran de fin et le rapport HTML. */
@@ -113,6 +126,7 @@ internal fun endingSummary(state: GameState, today: LocalDate = LocalDate.now())
     }.getOrDefault(1).coerceAtLeast(1)
     val mobs = allMobTemplates()
     val bosses = allBossTemplates()
+    val unlockedAchievements = state.achievements.keys.filter { it in Achievements.byId }
     return EndingSummary(
         floors = state.floor.coerceAtMost(Balance.Target.ENDGAME_FINAL_FLOOR),
         biomes = BIOMES.count { state.floor >= it.fromFloor },
@@ -138,7 +152,12 @@ internal fun endingSummary(state: GameState, today: LocalDate = LocalDate.now())
         guardiansFound = bosses.count { (state.bossKills[it.id] ?: 0) > 0 },
         guardiansTotal = bosses.size,
         setsCompleted = ITEM_SETS.count { discoveredSetSlots(state, it).size >= 6 },
-        setsTotal = ITEM_SETS.size
+        setsTotal = ITEM_SETS.size,
+        achievementsUnlocked = unlockedAchievements.size,
+        achievementsTotal = Achievements.ALL.size,
+        achievementCategories = achievementCategoryRows(state),
+        capstonesUnlocked = Achievements.ALL.count { it.capstone && it.id in state.achievements },
+        capstonesTotal = Achievements.ALL.count { it.capstone }
     )
 }
 
@@ -191,7 +210,8 @@ private fun endingGuardians(state: GameState, res: Resources): List<EndingGuardi
 fun EndingOverlay(
     state: GameState,
     onContinue: () -> Unit,
-    reducedMotion: Boolean = false
+    reducedMotion: Boolean = false,
+    onOpenAchievements: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val exportLauncher = rememberLauncherForActivityResult(
@@ -308,6 +328,8 @@ fun EndingOverlay(
                 EndCollectionsCard(state)
                 Spacer(Modifier.height(10.dp))
                 EndMilestonesCard()
+                Spacer(Modifier.height(10.dp))
+                EndAchievementsCard(state, onOpenAchievements)
                 Spacer(Modifier.height(20.dp))
                 OverlayAction(
                     stringResource(R.string.ending_continue),
@@ -909,6 +931,153 @@ private fun EndMilestonesCard() {
 }
 
 @Composable
+private fun EndAchievementsCard(state: GameState, onOpenAchievements: () -> Unit) {
+    val language = AppLocale.current.language
+    val fr = language == "fr"
+    val summary = remember(state) { endingSummary(state) }
+    val unlocked = Achievements.ALL.filter { it.id in state.achievements }
+    val fraction = fraction(summary.achievementsUnlocked, summary.achievementsTotal)
+    PixelCard(Modifier.fillMaxWidth()) {
+        SectionLabel(stringResource(R.string.ending_achievements), color = Gold)
+        Spacer(Modifier.height(6.dp))
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                "${summary.achievementsUnlocked} / ${summary.achievementsTotal}",
+                fontFamily = Pixel,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (fraction >= 1f) Green else GoldLight
+            )
+            Text(
+                "${(fraction * 100).roundToInt()} %",
+                fontFamily = Pixel,
+                fontSize = 8.sp,
+                color = Muted
+            )
+        }
+        Spacer(Modifier.height(4.dp))
+        EndMeter(
+            stringResource(R.string.ending_achievements),
+            "${summary.achievementsUnlocked} / ${summary.achievementsTotal}",
+            fraction,
+            Gold
+        )
+        Spacer(Modifier.height(9.dp))
+        summary.achievementCategories.forEach { category ->
+            EndMeter(
+                categoryLabel(category.category, fr),
+                "${category.unlocked} / ${category.total}",
+                fraction(category.unlocked, category.total),
+                categoryColor(category.category)
+            )
+            Spacer(Modifier.height(4.dp))
+        }
+        Spacer(Modifier.height(7.dp))
+        Text(
+            stringResource(R.string.ending_achievements_capstones),
+            fontFamily = Pixel,
+            fontSize = 7.sp,
+            letterSpacing = 1.sp,
+            color = Gold
+        )
+        Spacer(Modifier.height(3.dp))
+        Achievements.ALL.filter { it.capstone }.forEach { def ->
+            val unlockedCapstone = def.id in state.achievements
+            val capstoneTitle = if (def.hidden && !unlockedCapstone) "???" else def.title(language)
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 1.5.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    if (unlockedCapstone) "✓" else "◇",
+                    fontSize = 7.5.sp,
+                    color = if (unlockedCapstone) Green else Muted2,
+                    modifier = Modifier.width(14.dp)
+                )
+                Text(
+                    capstoneTitle,
+                    fontFamily = Pixel,
+                    fontSize = 6.6.sp,
+                    color = if (unlockedCapstone) Parchment else Muted2,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        if (unlocked.isEmpty()) {
+            Text(
+                stringResource(R.string.ending_achievements_none),
+                fontFamily = Pixel,
+                fontSize = 6.5.sp,
+                color = Muted2
+            )
+        } else {
+            Text(
+                stringResource(R.string.ending_achievements_unlocked),
+                fontFamily = Pixel,
+                fontSize = 7.sp,
+                letterSpacing = 1.sp,
+                color = Gold
+            )
+            AchievementCategory.entries.forEach { category ->
+                val defs = unlocked.filter { it.category == category }
+                if (defs.isNotEmpty()) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        categoryLabel(category, fr).uppercase(),
+                        fontFamily = Pixel,
+                        fontSize = 6.sp,
+                        letterSpacing = 0.8.sp,
+                        color = categoryColor(category)
+                    )
+                    defs.forEach { def ->
+                        Row(
+                            Modifier.fillMaxWidth().padding(vertical = 1.4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                categoryGlyph(category, def.capstone),
+                                fontSize = 6.5.sp,
+                                color = categoryColor(category),
+                                modifier = Modifier.width(13.dp)
+                            )
+                            Text(
+                                def.title(language),
+                                fontFamily = Pixel,
+                                fontSize = 6.4.sp,
+                                color = Parchment,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                dateLabel(state.achievements[def.id] ?: 0L, fr),
+                                fontFamily = Pixel,
+                                fontSize = 5.6.sp,
+                                color = Green,
+                                modifier = Modifier.padding(start = 5.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        OverlayAction(
+            stringResource(R.string.ending_achievements_view_all),
+            Modifier.fillMaxWidth(),
+            onClick = onOpenAchievements
+        )
+    }
+}
+
+@Composable
 private fun EndLine(label: String, value: String) {
     Row(
         Modifier
@@ -991,11 +1160,66 @@ private fun pixelFontCss(context: Context): String = runCatching {
     "@font-face{font-family:'Pixelify Sans';src:url(data:font/woff2;base64,$encoded) format('woff2');font-weight:400 700;font-display:swap;}"
 }.getOrDefault("")
 
-private fun escapeHtml(value: String): String = value
+internal fun escapeHtml(value: String): String = value
     .replace("&", "&amp;")
     .replace("<", "&lt;")
     .replace(">", "&gt;")
     .replace("\"", "&quot;")
+
+internal fun achievementCategoryRowsHtml(state: GameState, language: String): String {
+    val fr = language == "fr"
+    return achievementCategoryRows(state).joinToString("") { category ->
+        "<tr><td>${escapeHtml(categoryLabel(category.category, fr))}</td>" +
+            "<td>${category.unlocked} / ${category.total}</td></tr>"
+    }
+}
+
+internal fun capstoneTableRowsHtml(state: GameState, language: String, lockedLabel: String): String =
+    Achievements.ALL.filter { it.capstone }.joinToString("") { def ->
+        val unlocked = def.id in state.achievements
+        val title = if (def.hidden && !unlocked) "???" else def.title(language)
+        val status = if (unlocked) {
+            dateLabel(state.achievements[def.id] ?: 0L, language == "fr")
+        } else {
+            lockedLabel
+        }
+        "<tr><td>${escapeHtml(title)}</td>" +
+            "<td>${escapeHtml(status)}</td></tr>"
+    }
+
+internal fun achievementTableRowsHtml(state: GameState, language: String, lockedLabel: String): String {
+    val fr = language == "fr"
+    return Achievements.ALL.joinToString("") { def ->
+        val unlocked = def.id in state.achievements
+        val hidden = def.hidden && !unlocked
+        val title = if (hidden) "???" else def.title(language)
+        val criterion = if (hidden) {
+            if (fr) "Secret verrouillé" else "Locked secret"
+        } else {
+            criterionText(def, language)
+        }
+        val status = if (unlocked) {
+            dateLabel(state.achievements[def.id] ?: 0L, fr)
+        } else {
+            lockedLabel
+        }
+        "<tr${if (unlocked) "" else " class=\"locked\""}>" +
+            "<td>${escapeHtml(categoryLabel(def.category, fr))}</td>" +
+            "<td>${escapeHtml(title)}</td>" +
+            "<td>${escapeHtml(criterion)}</td>" +
+            "<td>${escapeHtml(status)}</td></tr>"
+    }
+}
+
+private fun achievementCategoryRows(state: GameState): List<EndingAchievementCategory> =
+    AchievementCategory.entries.map { category ->
+        val defs = Achievements.ALL.filter { it.category == category }
+        EndingAchievementCategory(
+            category = category,
+            unlocked = defs.count { it.id in state.achievements },
+            total = defs.size
+        )
+    }
 
 internal fun endingReportHtml(context: Context, state: GameState): String {
     val res = context.resources
@@ -1032,6 +1256,17 @@ internal fun endingReportHtml(context: Context, state: GameState): String {
             "<td>${guardian.floor}</td><td>${escapeHtml(guardian.name)}</td>" +
             "<td>${guardian.wins} / ${guardian.attempts}</td><td>$rate %</td></tr>"
     }
+    val categoryRows = achievementCategoryRowsHtml(state, locale.language)
+    val capstoneRows = capstoneTableRowsHtml(
+        state,
+        locale.language,
+        res.getString(R.string.ending_report_locked)
+    )
+    val achievementRows = achievementTableRowsHtml(
+        state,
+        locale.language,
+        res.getString(R.string.ending_report_locked)
+    )
 
     return """<!doctype html>
 <html lang="${locale.language}">
@@ -1054,6 +1289,8 @@ th,td{padding:8px 9px;border-bottom:1px solid rgba(216,169,75,.16);text-align:le
 th{font-size:10px;letter-spacing:.14em;color:#7c7162;text-transform:uppercase}
 td:first-child{color:#a89a86;white-space:nowrap}
 tr.final td{color:#ffd09a}
+tr.locked td{color:#7c7162}
+h3{margin:18px 0 8px;font-size:11px;letter-spacing:.14em;color:#a89a86;text-transform:uppercase}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .card{padding:12px;border:1px solid rgba(216,169,75,.18);background:rgba(255,255,255,.025)}
 .card span{display:block;font-size:10px;letter-spacing:.12em;color:#7c7162;text-transform:uppercase}
@@ -1115,6 +1352,19 @@ ${row(res.getString(R.string.ending_avg_duration), res.getString(R.string.ending
 <div class="card"><span>${escapeHtml(res.getString(R.string.ending_guardians))}</span><b>${summary.guardiansFound} / ${summary.guardiansTotal}</b></div>
 <div class="card"><span>${escapeHtml(res.getString(R.string.ending_sets))}</span><b>${summary.setsCompleted} / ${summary.setsTotal}</b></div>
 </div>
+
+<h2>${escapeHtml(res.getString(R.string.ending_achievements))}</h2>
+<div class="grid">
+<div class="card"><span>${escapeHtml(res.getString(R.string.ending_achievements))}</span><b>${summary.achievementsUnlocked} / ${summary.achievementsTotal}</b></div>
+<div class="card"><span>${escapeHtml(res.getString(R.string.ending_report_completion))}</span><b>${(fraction(summary.achievementsUnlocked, summary.achievementsTotal) * 100).roundToInt()} %</b></div>
+<div class="card"><span>${escapeHtml(res.getString(R.string.ending_achievements_capstones))}</span><b>${summary.capstonesUnlocked} / ${summary.capstonesTotal}</b></div>
+</div>
+<h3>${escapeHtml(res.getString(R.string.ending_report_categories))}</h3>
+<table><tbody>$categoryRows</tbody></table>
+<h3>${escapeHtml(res.getString(R.string.ending_achievements_capstones))}</h3>
+<table><thead><tr><th>${escapeHtml(res.getString(R.string.ending_report_achievement))}</th><th>${escapeHtml(res.getString(R.string.ending_report_status))}</th></tr></thead><tbody>$capstoneRows</tbody></table>
+<h3>${escapeHtml(res.getString(R.string.ending_achievements_all))}</h3>
+<table><thead><tr><th>${escapeHtml(res.getString(R.string.ending_report_category))}</th><th>${escapeHtml(res.getString(R.string.ending_report_achievement))}</th><th>${escapeHtml(res.getString(R.string.ending_report_criterion))}</th><th>${escapeHtml(res.getString(R.string.ending_report_status))}</th></tr></thead><tbody>$achievementRows</tbody></table>
 
 <footer>${escapeHtml(res.getString(R.string.ending_report_footer, BuildConfig.VERSION_NAME, state.version))}</footer>
 </main>

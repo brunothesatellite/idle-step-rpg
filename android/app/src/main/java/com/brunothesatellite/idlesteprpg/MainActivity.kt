@@ -406,13 +406,15 @@ private fun GameRoot(vm: GameViewModel) {
                         Route.Ending -> EndingOverlay(
                             state = state,
                             onContinue = vm::dismissEnding,
-                            reducedMotion = ui.reducedMotion
+                            reducedMotion = ui.reducedMotion,
+                            onOpenAchievements = vm::openAchievements
                         )
 
                         Route.EndingPreview -> EndingOverlay(
                             state = endingPreviewState(state),
                             onContinue = vm::closeEndingPreview,
-                            reducedMotion = ui.reducedMotion
+                            reducedMotion = ui.reducedMotion,
+                            onOpenAchievements = vm::openAchievements
                         )
 
                         Route.Chest -> state.chest?.let { chest ->

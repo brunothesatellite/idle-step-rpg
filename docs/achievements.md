@@ -328,6 +328,8 @@ dans `GameState`, récompenses et rencontre garantie dans `GameEngine`.
 
 ### Phase 6 — Écran de fin (palier 500)
 
+**État : terminée (03/12/2026).**
+
 **Objectif** : intégrer les exploits au bilan final, à côté des statistiques de fin de jeu, sans dupliquer la logique de déblocage.
 
 **Données**
