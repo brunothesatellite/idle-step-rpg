@@ -87,6 +87,9 @@ et t'arrêter juste avant le push, le tag ou la publication.
 - Le manuel et le guide sont générés au build ; la version y est injectée.
   Les templates sont `manuel/index.template.html` et
   `manuel/index.en.template.html`.
+- Les règles complètes du jeu sont dans `docs/règles.md` et
+  `docs/règles.html`. Les deux versions doivent rester **strictement
+  identiques** : le HTML est la mise en forme du Markdown.
 - Les textes Play sont dans `playstore/`.
 
 ## Phase 0 — Cadrage et préflight
@@ -200,6 +203,11 @@ Si l'interface, les règles ou les écrans changent, mets à jour le manuel
 le guide complet. Pour un lot Play, mets à jour
 `playstore/03-textes/notes-version.txt` et les captures/textes concernés.
 
+Si une règle, une formule, un calcul, un seuil ou un système de jeu change,
+mets à jour **les deux fichiers** `docs/règles.md` et `docs/règles.html`. Ils
+doivent conserver exactement le même contenu ; ne modifie jamais l'un sans
+l'autre. Vérifie aussi que le HTML reste lisible sur mobile et à l'impression.
+
 ## Phase 3 — Validation
 
 Depuis `android/` :
@@ -218,6 +226,9 @@ python tools/check_encoding.py
 Puis, si un appareil est disponible, installe le build de test et fais un
 smoke test : démarrage, navigation/Retour, synchro de pas, coffre, mise à jour,
 et les fonctions touchées par la version.
+
+Vérifie que `docs/règles.md` et `docs/règles.html` sont à jour et cohérents si
+le lot touche une règle, une formule ou un calcul.
 
 Si un test ou le lint échoue : **stop**. Corrige, relance, et ne construis pas
 la release.
@@ -270,7 +281,7 @@ fichier renommé est identique à celui du build.
 Commit les changements de version, notes, changelog et documentation :
 
 ```powershell
-git add CHANGELOG.md docs/release-notes-vX.Y.Z.md android/app/build.gradle.kts ...
+git add CHANGELOG.md docs/release-notes-vX.Y.Z.md android/app/build.gradle.kts docs/règles.md docs/règles.html ...
 git commit -m "release : vX.Y.Z"
 ```
 
@@ -344,7 +355,38 @@ gh release delete <ancien-tag> --yes
 - garde uniquement la dernière et la précédente release ;
 - vérifie que les tags des anciennes versions sont toujours présents.
 
-## Phase 8 — Play Store (optionnel, sur demande)
+## Phase 8 — Installation de l'APK release sur le téléphone
+
+À la fin de la release, si un appareil Android est connecté, installe l'APK
+**release signé** sur le téléphone — pas le debug. Cette étape conserve les
+données de l'application (même `applicationId`, même clé de signature).
+
+Depuis la racine, avec `adb` disponible :
+
+```powershell
+adb devices
+adb install -r "La-Marche-des-Ames-vX.Y.Z.apk"
+adb shell dumpsys package com.brunothesatellite.idlesteprpg |
+  Select-String "versionCode|versionName"
+adb shell am start -n com.brunothesatellite.idlesteprpg/.MainActivity
+```
+
+Vérifie ensuite :
+
+- la version installée correspond à `vX.Y.Z` et au `versionCode` publié ;
+- l'application démarre sans crash ;
+- les données existantes sont toujours là (pas de désinstallation) ;
+- le debug reste un package séparé et n'est pas écrasé.
+
+Si `adb` renvoie `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, une erreur de signature
+ou un conflit de package : **stop**. Ne désinstalle jamais l'application pour
+contourner le problème ; signale-le et demande quoi faire.
+
+Si aucun appareil n'est connecté, indique-le dans la sortie finale et laisse
+l'installation manuelle à faire. En cas de release publiée, l'APK à installer
+est celui de la release (ou le fichier local signé identique).
+
+## Phase 9 — Play Store (optionnel, sur demande)
 
 - Upload de l'AAB dans la piste choisie (test interne, fermée, production).
 - Notes de version FR/EN dans `playstore/03-textes/notes-version.txt`.
@@ -375,6 +417,8 @@ gh release delete <ancien-tag> --yes
 - tag poussé et run CI ;
 - URL de la release GitHub ;
 - statut `latest` et vérification du SHA dans le corps ;
+- version installée sur le téléphone (release) et confirmation des données ;
+- état des règles (`docs/règles.md` et `docs/règles.html`) ;
 - ce qui reste à faire (Play, manuel, archivage).
 
 Termine par une checklist « prêt à publier » ou « publié », avec les points
