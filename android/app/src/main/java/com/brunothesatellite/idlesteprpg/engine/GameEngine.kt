@@ -1238,7 +1238,7 @@ object GameEngine {
             val base = when (template.rarity) {
                 "common" -> 60.0
                 "uncommon" -> 28.0
-                "rare" -> 10.0 + min(15, floor / 4)
+                "rare" -> 10.0 + min(25, floor / 3)
                 else -> 4.0
             }
             val boost = if (rich && template.rarity != "common") 1.6 else 1.0
@@ -1262,7 +1262,7 @@ object GameEngine {
         if (forcedCount <= 0 && rnd.nextDouble() > chance) return
         val quantity = if (forcedCount > 0) forcedCount else when (source) {
             "boss" -> rnd.nextInt(1, 3)
-            "chest" -> rnd.nextInt(1, 3)
+            "chest" -> if (state.floor >= 200) rnd.nextInt(2, 5) else rnd.nextInt(1, 3)
             else -> 1
         }
         val rich = source != "mob" || state.floor >= 10
@@ -3406,7 +3406,7 @@ object GameEngine {
             vitPct = vit,
             critPct = crit,
             regen = (chosen.sumOf { it.regen } * Balance.Target.FUSION_RATIO * 10).roundToInt() / 10.0,
-            value = chosen.sumOf { it.value } + 120,
+            value = chosen.sumOf { it.value } + flatReward(120, state.floor),
             effect = effect,
             locked = false,
             maxLevel = level + itemMaxLevels(state.floor),

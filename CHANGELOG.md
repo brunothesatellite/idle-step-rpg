@@ -9,8 +9,9 @@
 - **Correctif interface** : les clics ne traversent plus les popups Exploits, Codex, Onboarding et les transitions de biome.
 - **Interface** : icônes pixel-art des catégories, manuel FR/EN et spécifications mis à jour.
 - **Taille du texte** : « Très grand » par défaut sur une nouvelle installation ; les réglages existants sont conservés.
+- **Récompenses scalées** : or des coffres, XP de l'autel, statue, paris, marchand errant, or des serments et des annexes suivent le palier ; plafonds d'éclats et de rations inchangés.
 - **Sauvegarde v13** : migration automatique depuis la v12, y compris les serments du jour en cours.
-- **Tests** : **277 / 277**, lint OK.
+- **Tests** : **281 / 281**, lint OK.
 
 ## v0.28.2
 - **Portail du gardien** : la régénération des PV est coupée tant que le portail est ouvert ; attendre devant le gardien ne soigne plus. Le camp, les rations et les potions restent les moyens de récupérer.

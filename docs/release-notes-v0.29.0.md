@@ -27,6 +27,13 @@
 - Bouton pour ouvrir la popup complète depuis la fin.
 - **Rapport HTML** enrichi : les 120 exploits, critères, dates, capstones et secrets masqués, en plus des statistiques existantes.
 
+## Récompenses scalées
+
+- L'or des coffres, l'XP de l'autel, les offrandes de la statue, les paris, le marchand errant, l'or des serments et des annexes suivent désormais le palier.
+- Les plafonds d'éclats et de rations restent **inchangés** ; ces ressources ne servent pas de monnaie de scaling.
+- Les consommables de coffre peuvent être plus rares et plus nombreux à haut palier.
+- Le bonus plat de fusion suit le palier.
+
 ## Performances et interface
 
 - La popup des exploits met le jeu en pause et utilise un instantané figé : plus de saccades au défilement.
@@ -39,15 +46,15 @@
 
 - **Sauvegarde v13** : migration automatique depuis la v12, sans perte des serments du jour déjà réclamés.
 - Les anciens exploits remplis sont datés « acquis avant le suivi » ; les nouveaux reçoivent une date réelle.
-- **277 tests** unitaires, lint Android OK.
+- **281 tests** unitaires, lint Android OK.
 - Manuel FR/EN et spécifications fonctionnelles mis à jour.
 
 ## Installation
 
 - **APK** : `La-Marche-des-Ames-v0.29.0.apk` (Android 14+).
 - **AAB** : `La-Marche-des-Ames-v0.29.0.aab` pour la distribution Play.
-- SHA-256 APK : PLACEHOLDER_APK
-- SHA-256 AAB : PLACEHOLDER_AAB
+- SHA-256 APK : 519a4a8a55f9fc63b8fb63c4c8b00aded8c88727f2b81b50177c50b0e2df363a
+- SHA-256 AAB : 91d3577d5e790d255c77b4d573706e7d064e179f66ef4fc6b05b1edfb7ffdea8
 - Application sideloadée, sans publicité, sans achat intégré, sans serveur éditeur.
 - Manuel du joueur : [FR](https://brunothesatellite.github.io/idle-step-rpg/manuel/) · [EN](https://brunothesatellite.github.io/idle-step-rpg/manuel/en/)
 
@@ -58,7 +65,7 @@
 
 ## English summary
 
-v0.29.0 adds 120 cosmetic feats with a filterable popup, progress, criteria and dates, plus 12 capstones and hidden secrets. Existing saves are backfilled with an “earned before tracking” label. Daily oaths now draw 3 of 24 definitions from 8 families, with deterministic selection, anti-repeat, floor-scaled targets and a guaranteed encounter when the encounter oath is drawn. The floor 500 summary and the HTML report include the feat collection. Save v13 migrates automatically. New installs default to the “Very large” text size; existing players keep their setting. 277 unit tests, green lint. SHA-256 APK : PLACEHOLDER_APK.
+v0.29.0 adds 120 cosmetic feats with a filterable popup, progress, criteria and dates, plus 12 capstones and hidden secrets. Existing saves are backfilled with an “earned before tracking” label. Daily oaths now draw 3 of 24 definitions from 8 families, with deterministic selection, anti-repeat, floor-scaled targets and a guaranteed encounter when the encounter oath is drawn. The floor 500 summary and the HTML report include the feat collection. Save v13 migrates automatically. New installs default to the "Very large" text size; existing players keep their setting. Flat rewards now scale with floor (chest gold, altar XP, statue, bets, wandering merchant, oath and annex gold) while shard and ration caps stay unchanged. 281 unit tests, green lint. SHA-256 APK : 519a4a8a55f9fc63b8fb63c4c8b00aded8c88727f2b81b50177c50b0e2df363a.
 
 ---
 
