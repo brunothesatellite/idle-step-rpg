@@ -337,13 +337,19 @@ private fun CategoryBadge(def: AchievementDef, unlocked: Boolean) {
             .border(1.dp, color.copy(alpha = if (unlocked) 0.8f else 0.35f), RoundedCornerShape(4.dp)),
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            categoryGlyph(def.category, def.capstone),
-            fontSize = 9.sp,
-            color = color
-        )
+        AssetIcon(categoryIconPath(def.category, def.capstone), 17.dp)
     }
 }
+
+internal fun categoryIconPath(category: AchievementCategory, capstone: Boolean): String =
+    if (capstone) "ach/capstone.png" else when (category) {
+        AchievementCategory.FLOOR -> "ach/floor.png"
+        AchievementCategory.COMBAT -> "ach/combat.png"
+        AchievementCategory.LOOT -> "ach/loot.png"
+        AchievementCategory.EXPLORE -> "ach/explore.png"
+        AchievementCategory.OATH -> "ach/oath.png"
+        AchievementCategory.SECRET -> "ach/secret.png"
+    }
 
 @Composable
 private fun AchievementChip(label: String, selected: Boolean, onClick: () -> Unit) {

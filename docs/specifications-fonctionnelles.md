@@ -780,17 +780,30 @@ Le score sert à comparer les builds, jamais à calculer les dégâts.
 
 ### 14.4 Serments journaliers
 
-Trois objectifs optionnels, renouvelés à 00:00, récompensés en or, XP et éclats :
+Trois objectifs optionnels sont **tirés chaque jour** parmi 24 serments répartis
+en 8 familles : marche, distance, gardiens, Chasse, coffres, forge, camp et
+rencontres.
 
-| Serment | Exemple | Récompense |
-|---|---|---|
-| Marche | Parcourir 3 000 pas | 150 or + 1 éclat |
-| Chasse | Vaincre 2 gardiens | 250 or + 2 éclats |
-| Curiosité | Ouvrir 2 coffres | 1 objet inhabituel + 100 or |
+- Les trois serments appartiennent à trois familles différentes, dont au moins
+  une marche ou un coffre.
+- La cible et la récompense sont figées au tirage ; les serments de marche et
+  d'or sont mis à l'échelle du palier.
+- Le trio ne répète jamais exactement celui de la veille.
+- Un serment de rencontre garantit une rencontre spéciale dans la journée.
+- Les récompenses suivent la famille (or, éclats et parfois objet inhabituel+)
+  sans bonus de puissance permanent.
+- Les serments ne bloquent aucune progression. Ils s'affichent dans l'onglet
+  Stats et dans le journal ; un serment non accompli disparaît à 00:00 sans
+  pénalité.
 
-- Les serments ne bloquent aucune progression.
-- Ils s'affichent dans l'onglet Stats et dans le journal.
-- Un serment non accompli disparaît à 00:00 sans pénalité.
+### 14.5 Exploits
+
+**120 exploits** purement cosmétiques suivent la progression : paliers, combats,
+butin, exploration, serments et secrets. Ils sont consultables dans une popup
+filtrable, avec critère, progression et date. Les sauvegardes existantes sont
+rétro-remplies avec la mention « acquis avant le suivi ». Le bilan du palier 500
+et l'export HTML reprennent le total, les catégories, les grands objectifs et la
+liste complète.
 
 ---
 

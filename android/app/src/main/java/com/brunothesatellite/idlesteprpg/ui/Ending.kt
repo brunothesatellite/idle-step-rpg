@@ -1041,11 +1041,10 @@ private fun EndAchievementsCard(state: GameState, onOpenAchievements: () -> Unit
                             Modifier.fillMaxWidth().padding(vertical = 1.4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                categoryGlyph(category, def.capstone),
-                                fontSize = 6.5.sp,
-                                color = categoryColor(category),
-                                modifier = Modifier.width(13.dp)
+                            AssetIcon(
+                                categoryIconPath(category, def.capstone),
+                                10.dp,
+                                Modifier.width(13.dp)
                             )
                             Text(
                                 def.title(language),

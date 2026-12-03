@@ -285,7 +285,7 @@ Le joueur demande de la variété, pas une obligation de nouveauté.
 - [x] Compteurs et drapeaux à ajouter.
 - [x] 7 clés d'icônes proposées (`ach/floor`, `ach/combat`, `ach/loot`, `ach/explore`, `ach/oath`, `ach/secret`, `ach/capstone`).
 - [x] Validation éditoriale finale des textes FR/EN.
-- [ ] Production des icônes finales (Phase 3).
+- [x] Production des icônes finales (`assets/ach/*.png`).
 
 ### Phase 2 — Moteur des exploits
 
@@ -298,7 +298,7 @@ Le joueur demande de la variété, pas une obligation de nouveauté.
 
 ### Phase 3 — Interface des exploits
 
-**État : UI terminée (03/12/2026) ; icônes finales à produire.**
+**État : terminée (03/12/2026).**
 
 - Remplacer la carte actuelle par la carte « derniers exploits ».
 - Créer la popup scrollable avec filtres et progression.
@@ -388,12 +388,24 @@ dans `GameState`, récompenses et rencontre garantie dans `GameEngine`.
 
 ### Phase 7 — Migration et tests
 
+**État : terminée (03/12/2026).**
+
 - Migration des anciens serments et backfill des exploits.
 - Tests unitaires : déblocage unique, dates, backfill, secrets, progression.
 - Tests des serments : 3 distincts, diversité, déterminisme, anti-répétition, éligibilité.
 - Simulation de 60 jours : distribution des serments, aucun jour impossible, courbe de complétion des exploits.
 - Tests de l'écran de fin et de l'export HTML.
 - Mise à jour du manuel et du guide si les écrans changent.
+
+Couverture : `OathEngineTest` (24 définitions, déterminisme, diversité,
+anti-répétition, échelle, éligibilité, migration JSON v12, simulation 60 jours),
+`AchievementsTest` (déblocage, backfill, secrets, dates, journées parfaites),
+`EndingTest` (totaux, catégories, capstones, lignes HTML et échappement).
+Manuel FR/EN et spécifications fonctionnelles mis à jour.
+
+Les **7 visuels d'icônes** (`ach/floor`, `ach/combat`, `ach/loot`, `ach/explore`,
+`ach/oath`, `ach/secret`, `ach/capstone`) sont produits dans
+`assets/ach/*.png` et affichés dans la popup des exploits et le bilan de fin.
 
 ## 7. Décisions validées
 

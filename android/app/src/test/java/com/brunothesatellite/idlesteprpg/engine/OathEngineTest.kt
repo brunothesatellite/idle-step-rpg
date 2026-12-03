@@ -1,5 +1,6 @@
 package com.brunothesatellite.idlesteprpg.engine
 
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -168,6 +169,66 @@ class OathEngineTest {
 
         val floorTwo = OathEngine.def("oath_floor_2")!!
         assertTrue(OathEngine.isEligible(state, floorTwo, 2))
+    }
+
+    @Test
+    fun legacySaveJsonDecodesAndKeepsTodayClaims() {
+        val text = """{"version":12,"day":"2026-11-16","stepsToday":2400,"oaths":{"stepsClaimed":true,"stepsTarget":2500}}"""
+        val state = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+            .decodeFromString<GameState>(text)
+
+        assertEquals(12, state.version)
+        assertEquals(2_500, state.oaths.stepsTarget)
+        assertEquals("", state.oaths.date)
+        assertTrue(state.oaths.selected.isEmpty())
+
+        GameEngine.migrate(state)
+        OathEngine.ensure(state, LocalDate.of(2026, 11, 16))
+
+        assertEquals("2026-11-16", state.oaths.date)
+        val steps = state.oaths.selected.first { it.id == "oath_steps_3k" }
+        assertEquals(2_500, steps.target)
+        assertTrue(steps.claimed)
+    }
+
+    @Test
+    fun sixtyDaySimulationKeepsEveryDayPlayable() {
+        val state = GameState(floor = 10)
+        var date = LocalDate.of(2026, 1, 1)
+        var previous = emptyList<String>()
+        val families = mutableMapOf<OathFamily, Int>()
+        val ids = mutableMapOf<String, Int>()
+
+        repeat(60) { day ->
+            state.floor = when {
+                day >= 40 -> 440
+                day >= 20 -> 250
+                else -> 10
+            }
+            OathEngine.ensure(state, date)
+            val selected = state.oaths.selected
+            val defs = selected.map { OathEngine.def(it.id)!! }
+
+            assertEquals(3, selected.size)
+            assertEquals(3, defs.map { it.family }.toSet().size)
+            assertTrue(defs.any { it.family == OathFamily.WALK || it.family == OathFamily.CHESTS })
+            if (previous.isNotEmpty()) {
+                assertNotEquals(previous.sorted(), selected.map { it.id }.sorted())
+            }
+            selected.forEach { progress ->
+                val def = OathEngine.def(progress.id)!!
+                assertTrue(progress.target > 0)
+                assertEquals(OathEngine.scaledTarget(def, state.floor), progress.target)
+                assertTrue(OathEngine.isEligible(state, def, progress.target))
+            }
+            defs.forEach { families[it.family] = (families[it.family] ?: 0) + 1 }
+            selected.forEach { ids[it.id] = (ids[it.id] ?: 0) + 1 }
+            previous = selected.map { it.id }
+            date = date.plusDays(1)
+        }
+
+        assertEquals(OathFamily.entries.toSet(), families.keys)
+        assertTrue(ids.size >= 12)
     }
 
     @Test
