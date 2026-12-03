@@ -204,6 +204,44 @@ Indicateurs :
 - Les replis ne doivent pas tomber à zéro pour les profils actifs.
 - Aucun dépassement de plafond ne doit être nécessaire pour atteindre 500.
 
+### Résultats de la passe ciblée (03/12/2026)
+
+Matrice : `passif_plus`, `passif_auto_game`, `normal`, `optimise`, `hyper`
+× 5 000 / 15 000 pas × 3 graines. La baseline 6 graines a été ramenée aux
+3 mêmes graines pour une comparaison exacte.
+
+| Indicateur | Avant | Après |
+|---|---:|---:|
+| Palier médian à J30 | 188 | 178 |
+| Palier médian à J60 | 283 | 263 |
+| Palier médian à J100 | 354 | 358 |
+| Palier médian à J200 | 438 | 451 |
+| Palier médian à J365 | 477 | 463 |
+| Parties terminées | 11 / 30 | 15 / 30 |
+
+Lecture :
+
+- **Net positif en milieu et fin de course** : +4 parties terminées, +13 paliers
+  médians à J200.
+- **Hyper-optimisé** : reste 3/3 sur les deux volumes, avec un J200 qui passe de
+  446 à 481 (5 000 pas) et de 499 à 500 (15 000 pas).
+- **Normal** : J200 de 333 à 393 (5 000 pas) et de 388 à 438 (15 000 pas) ;
+  les replis chutent fortement à 15 000 pas (13 966 → 3 393).
+- **Optimise** : 1→2 parties terminées à 5 000 pas ; J365 de 453 à 472.
+- **Passif + auto-optimisation du jeu** : à 15 000 pas, J100 de 462 à 500 et
+  0→2 parties terminées ; à 5 000 pas, comportement inchangé.
+- **Point d’alerte** : `passif_plus` à 15 000 pas régresse (J100 485 → 425,
+  J365 500 → 440, 1→0 partie terminée). Le prix du marchand errant
+  (`60 + 10f`) devient probablement trop cher à haut palier et coupe des achats
+  utiles. Avant implémentation, réduire le terme de palier, par exemple
+  `max(60 + 2f ; 1,5 × valeur)`, puis refaire une passe avec plus de graines.
+- Les écarts à J30/J60 sont dans le bruit de la simulation : `P(f)` ne change
+  pas avant le palier 50.
+
+**Conclusion provisoire** : le modèle est globalement favorable, mais il ne faut
+pas l’implémenter tel quel sans corriger le prix du marchand et confirmer
+`passif_plus` 15 000 pas sur 6 graines.
+
 ## 6. Compatibilité
 
 - Aucun changement de numéro de sauvegarde.
