@@ -298,6 +298,8 @@ Le joueur demande de la variété, pas une obligation de nouveauté.
 
 ### Phase 3 — Interface des exploits
 
+**État : UI terminée (03/12/2026) ; icônes finales à produire.**
+
 - Remplacer la carte actuelle par la carte « derniers exploits ».
 - Créer la popup scrollable avec filtres et progression.
 - Ajouter les états vides, les secrets et l'accessibilité.

@@ -134,6 +134,7 @@ data class UiState(
     val settingsOpen: Boolean get() = nav.has(RouteKind.Garmin)
     val campOpen: Boolean get() = nav.has(RouteKind.Camp)
     val codexOpen: Boolean get() = nav.has(RouteKind.Codex)
+    val achievementsOpen: Boolean get() = nav.has(RouteKind.Achievements)
     val journalOpen: Boolean get() = nav.has(RouteKind.Journal)
     val consumablesOpen: Boolean get() = nav.has(RouteKind.Consumables)
     val chestOpen: Boolean get() = nav.has(RouteKind.Chest)
@@ -730,6 +731,14 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     fun openCodex() { _ui.update { it.withCodexOpen() } }
 
     fun closeCodex() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Codex)) } }
+
+    fun openAchievements() {
+        _ui.update { it.withAchievementsOpen() }
+    }
+
+    fun closeAchievements() {
+        _ui.update { it.copy(nav = it.nav.remove(RouteKind.Achievements)) }
+    }
 
     /** Lance une Chasse depuis le Codex et referme l'overlay si elle démarre. */
     fun startHunt(mobId: String) {

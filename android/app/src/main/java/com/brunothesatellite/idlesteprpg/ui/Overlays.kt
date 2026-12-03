@@ -2508,11 +2508,17 @@ fun JournalOverlay(
 ) {
     var tab by remember { mutableStateOf("journal") }
     var filter by remember { mutableStateOf("all") }
-    val filtered = when (filter) {
-        "good" -> journal.filter { it.type == "good" }
-        "bad" -> journal.filter { it.type == "bad" }
-        "neutral" -> journal.filter { it.type == "neutral" }
-        else -> journal
+    val journalSnapshot = remember { journal }
+    val legendSnapshot = remember { legend }
+    val bestiarySnapshot = remember { bestiary }
+    val mobNames = remember { allMobTemplates().associate { it.id to it.name } }
+    val filtered = remember(journalSnapshot, filter) {
+        when (filter) {
+            "good" -> journalSnapshot.filter { it.type == "good" }
+            "bad" -> journalSnapshot.filter { it.type == "bad" }
+            "neutral" -> journalSnapshot.filter { it.type == "neutral" }
+            else -> journalSnapshot
+        }
     }
     Box(
         Modifier
@@ -2531,9 +2537,9 @@ fun JournalOverlay(
                     Text(stringResource(R.string.journal_title), fontFamily = Press, fontSize = 9.sp, color = GoldLight)
                     Text(
                         when (tab) {
-                            "legend" -> stringResource(R.string.journal_legend_count, legend.size)
-                            "bestiary" -> stringResource(R.string.journal_bestiary_count, bestiary.size)
-                            else -> stringResource(R.string.journal_event_count, journal.size)
+                            "legend" -> stringResource(R.string.journal_legend_count, legendSnapshot.size)
+                            "bestiary" -> stringResource(R.string.journal_bestiary_count, bestiarySnapshot.size)
+                            else -> stringResource(R.string.journal_event_count, journalSnapshot.size)
                         },
                         fontSize = 7.sp,
                         color = Muted
@@ -2603,17 +2609,17 @@ fun JournalOverlay(
             ) {
                 when (tab) {
                     "legend" -> {
-                        if (legend.isEmpty()) {
+                        if (legendSnapshot.isEmpty()) {
                             EmptyJournal(stringResource(R.string.journal_empty_legend))
                         }
-                        legend.forEach { entry -> JournalRow(entry) }
+                        legendSnapshot.forEach { entry -> JournalRow(entry) }
                     }
                     "bestiary" -> {
-                        if (bestiary.isEmpty()) {
+                        if (bestiarySnapshot.isEmpty()) {
                             EmptyJournal(stringResource(R.string.journal_empty_bestiary))
                         }
-                        bestiary.entries.sortedByDescending { it.value }.forEach { (id, kills) ->
-                            val name = allMobTemplates().firstOrNull { it.id == id }?.name ?: id
+                        bestiarySnapshot.entries.sortedByDescending { it.value }.forEach { (id, kills) ->
+                            val name = mobNames[id] ?: id
                             Row(
                                 Modifier
                                     .fillMaxWidth()

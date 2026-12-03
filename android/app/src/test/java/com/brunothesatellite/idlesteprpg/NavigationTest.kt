@@ -238,6 +238,18 @@ class NavigationTest {
     }
 
     @Test
+    fun achievementsScreenPausesTheGameAndClosesWithBack() {
+        val ui = UiState().withAchievementsOpen()
+
+        assertTrue(ui.nav.hasGameScreens())
+        assertEquals(
+            listOf(RouteKind.Achievements),
+            ui.navigationLayers(GameState()).map { it.kind }
+        )
+        assertEquals(BackAction.Achievements, ui.backAction(GameState()))
+    }
+
+    @Test
     fun layerOrderIsTheRenderingOrder() {
         assertEquals(
             listOf(
@@ -245,6 +257,7 @@ class NavigationTest {
                 "Preferences",
                 "Garmin",
                 "Codex",
+                "Achievements",
                 "Camp",
                 "Gate",
                 "Ending",

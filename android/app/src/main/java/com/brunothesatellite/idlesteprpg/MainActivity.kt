@@ -48,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.brunothesatellite.idlesteprpg.audio.SoundFx
 import com.brunothesatellite.idlesteprpg.notify.GameNotifications
 import com.brunothesatellite.idlesteprpg.ui.CampOverlay
+import com.brunothesatellite.idlesteprpg.ui.AchievementsOverlay
 import com.brunothesatellite.idlesteprpg.ui.AppDialog
 import com.brunothesatellite.idlesteprpg.ui.BiomeSplashOverlay
 import com.brunothesatellite.idlesteprpg.ui.ChestDialog
@@ -215,6 +216,7 @@ private fun GameRoot(vm: GameViewModel) {
             BackAction.Hunt -> vm.requestHuntAbandon()
             BackAction.Camp -> vm.closeCamp()
             BackAction.Codex -> vm.closeCodex()
+            BackAction.Achievements -> vm.closeAchievements()
             BackAction.Garmin -> vm.backFromSettings()
             BackAction.Preferences -> vm.closePreferences()
             BackAction.Gate -> {
@@ -278,6 +280,7 @@ private fun GameRoot(vm: GameViewModel) {
                             onUseConsumable = vm::useConsumable,
                             onToggleFarm = vm::setHoldFloor,
                             onOpenCodex = vm::openCodex,
+                            onOpenAchievements = vm::openAchievements,
                             onSelectTab = { activeTab = it },
                             modifier = Modifier.weight(0.42f).fillMaxHeight()
                         )
@@ -325,6 +328,7 @@ private fun GameRoot(vm: GameViewModel) {
                             onUseConsumable = vm::useConsumable,
                             onToggleFarm = vm::setHoldFloor,
                             onOpenCodex = vm::openCodex,
+                            onOpenAchievements = vm::openAchievements,
                             onSelectTab = { activeTab = it },
                             modifier = Modifier.weight(0.54f)
                         )
@@ -362,6 +366,11 @@ private fun GameRoot(vm: GameViewModel) {
                             state = state,
                             onClose = vm::closeCodex,
                             onHunt = { mob -> vm.startHunt(mob.id) }
+                        )
+
+                        Route.Achievements -> AchievementsOverlay(
+                            state = state,
+                            onClose = vm::closeAchievements
                         )
 
                         Route.Camp -> CampOverlay(

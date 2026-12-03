@@ -68,7 +68,9 @@ data class AchievementDef(
     val target: Int,
     val capstone: Boolean = false,
     val hidden: Boolean = false
-)
+) {
+    fun title(language: String): String = if (language == "fr") titleFr else titleEn
+}
 
 object Achievements {
 

@@ -97,6 +97,7 @@ fun Dashboard(
     onUseConsumable: (String) -> Unit,
     onToggleFarm: (Boolean) -> Unit,
     onOpenCodex: () -> Unit,
+    onOpenAchievements: () -> Unit,
     onSelectTab: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -131,7 +132,7 @@ fun Dashboard(
                     onUseConsumable
                 )
                 "upgrades" -> UpgradesTab(state, ui, onBuyUpgrade, onOpenSettings)
-                else -> StatsTab(state, ui, onOpenJournal, onToggleFarm, onOpenCodex)
+                else -> StatsTab(state, ui, onOpenJournal, onToggleFarm, onOpenCodex, onOpenAchievements)
             }
         }
     }
@@ -308,7 +309,8 @@ private fun StatsTab(
     ui: UiState,
     onOpenJournal: () -> Unit,
     onToggleFarm: (Boolean) -> Unit,
-    onOpenCodex: () -> Unit
+    onOpenCodex: () -> Unit,
+    onOpenAchievements: () -> Unit
 ) {
     val stats = statsOf(state)
     val power = powerOf(state)
@@ -392,7 +394,7 @@ private fun StatsTab(
     Spacer(Modifier.height(5.dp))
     OathsCard(state)
     Spacer(Modifier.height(5.dp))
-    AchievementsCard(state)
+    AchievementsCard(state, onOpenAchievements)
     Spacer(Modifier.height(5.dp))
     JournalCard(state, onOpenJournal)
 }
@@ -738,48 +740,6 @@ private fun OathsCard(state: GameState) {
             stringResource(R.string.dashboard_oath_curiosity_reward),
             "item/misc_crystal.png"
         )
-    }
-}
-
-@Composable
-private fun AchievementsCard(state: GameState) {
-    val items = listOf(
-        stringResource(R.string.dashboard_achievement_boss) to (state.bosses > 0),
-        stringResource(R.string.dashboard_achievement_chests) to (state.chestsOpened >= 10),
-        stringResource(R.string.dashboard_achievement_floor10) to (state.floor >= 10),
-        stringResource(R.string.dashboard_achievement_steps) to (state.totalSteps >= 50_000),
-        stringResource(R.string.dashboard_achievement_streak) to (state.streak >= 7)
-    )
-    PixelCard(Modifier.fillMaxWidth(), background = Panel.copy(alpha = 0.72f)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel(stringResource(R.string.dashboard_achievements))
-            Spacer(Modifier.weight(1f))
-            Text(
-                "${items.count { it.second }} / ${items.size}",
-                fontFamily = Press,
-                fontSize = 6.sp,
-                color = if (items.all { it.second }) Green else Muted
-            )
-        }
-        Spacer(Modifier.height(3.dp))
-        items.forEach { (label, done) ->
-            Row(
-                Modifier.fillMaxWidth().padding(vertical = 1.8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    if (done) "✓" else "○",
-                    fontSize = 7.sp,
-                    color = if (done) Green else Muted2,
-                    modifier = Modifier.width(12.dp)
-                )
-                Text(
-                    label,
-                    fontSize = 6.5.sp,
-                    color = if (done) Parchment else Muted2
-                )
-            }
-        }
     }
 }
 

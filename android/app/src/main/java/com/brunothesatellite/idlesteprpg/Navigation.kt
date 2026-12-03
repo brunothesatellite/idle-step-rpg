@@ -18,6 +18,7 @@ enum class RouteKind(val blocking: Boolean = true) {
     Preferences,
     Garmin,
     Codex,
+    Achievements,
     Camp,
     Gate,
     Ending,
@@ -64,6 +65,10 @@ sealed interface Route {
 
     data object Codex : Route {
         override val kind = RouteKind.Codex
+    }
+
+    data object Achievements : Route {
+        override val kind = RouteKind.Achievements
     }
 
     data object Camp : Route {
@@ -195,6 +200,7 @@ data class NavState(val routes: List<Route> = emptyList()) {
             RouteKind.Garmin,
             RouteKind.Camp,
             RouteKind.Codex,
+            RouteKind.Achievements,
             RouteKind.Journal,
             RouteKind.Consumables,
             RouteKind.Chest,
@@ -208,6 +214,7 @@ data class NavState(val routes: List<Route> = emptyList()) {
             RouteKind.Garmin,
             RouteKind.Camp,
             RouteKind.Codex,
+            RouteKind.Achievements,
             RouteKind.Journal,
             RouteKind.Consumables,
             RouteKind.EndingPreview
@@ -282,6 +289,7 @@ enum class BackAction {
     Hunt,
     Camp,
     Codex,
+    Achievements,
     Garmin,
     Preferences,
     Gate,
@@ -312,6 +320,7 @@ fun UiState.backAction(state: GameState): BackAction {
         Route.HuntBanner -> BackAction.Hunt
         Route.Camp -> BackAction.Camp
         Route.Codex -> BackAction.Codex
+        Route.Achievements -> BackAction.Achievements
         Route.Garmin -> BackAction.Garmin
         Route.Preferences -> BackAction.Preferences
         Route.Gate -> BackAction.Gate
@@ -344,6 +353,9 @@ internal fun UiState.withConsumablesOpen(): UiState =
 
 internal fun UiState.withCodexOpen(): UiState =
     copy(nav = nav.openPrimary(Route.Codex))
+
+internal fun UiState.withAchievementsOpen(): UiState =
+    copy(nav = nav.openPrimary(Route.Achievements))
 
 internal fun UiState.withChestOpen(): UiState =
     copy(nav = nav.openPrimary(Route.Chest))
