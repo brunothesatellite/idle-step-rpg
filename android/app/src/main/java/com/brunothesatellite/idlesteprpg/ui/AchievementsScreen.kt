@@ -151,6 +151,7 @@ fun AchievementsOverlay(state: GameState, onClose: () -> Unit) {
             )
             .statusBarsPadding()
             .navigationBarsPadding()
+            .clickable { }
     ) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),

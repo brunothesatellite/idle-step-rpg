@@ -6,6 +6,7 @@
 - **Serments du jour** : 24 définitions dans 8 familles, 3 serments tirés par jour, familles distinctes, anti-répétition, cibles adaptées au palier et rencontre garantie.
 - **Écran de fin** : carte EXPLOITS avec total, catégories, capstones et liste des exploits débloqués ; export HTML complet.
 - **Performance** : pause du jeu et instantané figé dans la popup des exploits ; journal optimisé.
+- **Correctif interface** : les clics ne traversent plus les popups Exploits, Codex, Onboarding et les transitions de biome.
 - **Interface** : icônes pixel-art des catégories, manuel FR/EN et spécifications mis à jour.
 - **Taille du texte** : « Très grand » par défaut sur une nouvelle installation ; les réglages existants sont conservés.
 - **Sauvegarde v13** : migration automatique depuis la v12, y compris les serments du jour en cours.

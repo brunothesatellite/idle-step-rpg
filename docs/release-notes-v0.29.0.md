@@ -32,6 +32,7 @@
 - La popup des exploits met le jeu en pause et utilise un instantané figé : plus de saccades au défilement.
 - Le journal met en cache les noms de créatures et le filtre courant.
 - Nouvelles **icônes pixel-art** pour les catégories d'exploits.
+- Les clics ne traversent plus les popups Exploits, Codex, Onboarding et les transitions de biome.
 - Nouvelle installation : la taille du texte est réglée par défaut sur **« Très grand »**. Les joueurs existants conservent leur réglage.
 
 ## Données et compatibilité

@@ -112,6 +112,7 @@ fun CodexOverlay(state: GameState, onClose: () -> Unit, onHunt: (MobTemplate) ->
             )
             .statusBarsPadding()
             .navigationBarsPadding()
+            .clickable { }
     ) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),

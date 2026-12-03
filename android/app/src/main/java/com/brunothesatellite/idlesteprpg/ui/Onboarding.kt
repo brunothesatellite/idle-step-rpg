@@ -2,6 +2,7 @@ package com.brunothesatellite.idlesteprpg.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -79,6 +80,7 @@ fun OnboardingOverlay(onFinish: () -> Unit, onConnect: () -> Unit, onHealth: () 
         Modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(Color(0xFF0B0810), Color(0xFF1B1226), Color(0xFF0B0810))))
+            .clickable { }
             .statusBarsPadding()
             .navigationBarsPadding()
             .padding(22.dp),
