@@ -1008,26 +1008,29 @@ object GameEngine {
                     title = "MARCHAND ERRANT",
                     text = "« Une pièce pour une relique, voyageur. »",
                     acceptLabel = "ACHETER",
-                    goldCost = max(60, offer.value * 2),
+                    goldCost = max(60 + 2 * state.floor, (offer.value * 1.5).roundToInt()),
                     offer = offer,
                     rewardText = offer.name
                 )
             }
-            "risque" -> SpecialData(
-                type = type,
-                title = "COFFRE SCELLÉ",
-                text = "Une serrure sans clé. Le métal vibre faiblement.",
-                acceptLabel = "PARIER 100 OR",
-                goldCost = 100,
-                rewardText = "300 or ou rien"
-            )
+            "risque" -> {
+                val stake = flatReward(100, state.floor)
+                SpecialData(
+                    type = type,
+                    title = "COFFRE SCELLÉ",
+                    text = "Une serrure sans clé. Le métal vibre faiblement.",
+                    acceptLabel = "PARIER $stake OR",
+                    goldCost = stake,
+                    rewardText = "${stake * 3} or ou rien"
+                )
+            }
             else -> SpecialData(
                 type = type,
                 title = "STATUE DU SERMENT",
                 text = "La pierre garde la chaleur des serments tenus.",
-                acceptLabel = "PRIER · 100 OR",
-                goldCost = 100,
-                rewardText = "+15 ferveur, +1 éclat"
+                acceptLabel = "PRIER · ${flatReward(100, state.floor)} OR",
+                goldCost = flatReward(100, state.floor),
+                rewardText = "+15 ferveur, +1 éclat, +${flatReward(50, state.floor)} XP"
             )
         }
         state.mode = "special"
@@ -1045,8 +1048,9 @@ object GameEngine {
             when (special.type) {
                 "autel" -> outcome = if (state.shards >= special.shardCost) {
                     state.shards -= special.shardCost
-                    gainXp(state, 180)
-                    SpecialOutcome("Offrande acceptée · +180 XP", true)
+                    val xp = altarXp(state.floor)
+                    gainXp(state, xp)
+                    SpecialOutcome("Offrande acceptée · +$xp XP", true)
                 } else {
                     SpecialOutcome("2 éclats requis.", false)
                 }
@@ -1074,23 +1078,26 @@ object GameEngine {
                     state.ferveur = min(100, state.ferveur + 15)
                     state.lastStepAt = System.currentTimeMillis()
                     state.shards = min(MAX_SHARDS, state.shards + 1)
-                    SpecialOutcome("Ferveur +15 · +1 éclat.", true)
+                    val xp = flatReward(50, state.floor)
+                    gainXp(state, xp)
+                    SpecialOutcome("Ferveur +15 · +1 éclat · +$xp XP", true)
                 } else {
-                    SpecialOutcome("100 or requis.", false)
+                    SpecialOutcome("${special.goldCost} or requis.", false)
                 }
                 "risque" -> outcome = if (state.gold >= special.goldCost) {
-                    state.gold -= special.goldCost
-                    state.goldSpentToday += special.goldCost
+                    val stake = special.goldCost
+                    state.gold -= stake
+                    state.goldSpentToday += stake
                     if (rnd.nextDouble() < 0.45) {
-                        state.gold += 300
-                        state.goldEarned += 200
-                        state.goldEarnedToday += 200
-                        SpecialOutcome("Pari gagné · +300 or", true)
+                        state.gold += stake * 3
+                        state.goldEarned += stake * 2
+                        state.goldEarnedToday += stake * 2
+                        SpecialOutcome("Pari gagné · +${stake * 3} or", true)
                     } else {
-                        SpecialOutcome("Pari perdu · −100 or", false)
+                        SpecialOutcome("Pari perdu · −$stake or", false)
                     }
                 } else {
-                    SpecialOutcome("100 or requis.", false)
+                    SpecialOutcome("${special.goldCost} or requis.", false)
                 }
             }
         }
@@ -1448,7 +1455,7 @@ object GameEngine {
             if (progress.progress < progress.target) return@forEach
             progress.claimed = true
             state.oathsCompleted++
-            val reward = OathEngine.rewardFor(def.family)
+            val reward = OathEngine.rewardFor(def.family, state.floor)
             state.gold += reward.gold
             state.goldEarned += reward.gold
             state.goldEarnedToday += reward.gold
@@ -1754,9 +1761,10 @@ object GameEngine {
             state.annexActive = null
             state.annexStep = 0
             state.mode = "walk"
-            state.gold += 300 + annex.milestone
-            state.goldEarned += 300 + annex.milestone
-            state.goldEarnedToday += 300 + annex.milestone
+            val annexGold = flatReward(300, state.floor) + annex.milestone
+            state.gold += annexGold
+            state.goldEarned += annexGold
+            state.goldEarnedToday += annexGold
             state.shards = min(MAX_SHARDS, state.shards + 2)
             state.journal = addJournal(state, "Annexe terminée : ${annex.name}", "good")
         } else {
@@ -2608,11 +2616,15 @@ object GameEngine {
                 }
                 if (clearedFloor % 10 == 0 && !noLoot) {
                     state.shards = min(MAX_SHARDS, state.shards + Balance.MILESTONE_SHARDS)
+                    val milestoneGold = flatReward(50, clearedFloor)
+                    state.gold += milestoneGold
+                    state.goldEarned += milestoneGold
+                    state.goldEarnedToday += milestoneGold
                     addLegend(state, "Jalon · palier $clearedFloor — ${titleFor(state.floor)}")
                     state.journal = addJournal(
                         state,
                         "Jalon · palier $clearedFloor franchi — ${titleFor(state.floor)} · " +
-                            "+${Balance.MILESTONE_SHARDS} éclats",
+                            "+${Balance.MILESTONE_SHARDS} éclats, +$milestoneGold or",
                         "good"
                     )
                 }
@@ -2780,7 +2792,7 @@ object GameEngine {
 
     private fun openChest(state: GameState, c: ChestData) {
         val baseGold = if (c.goldMax > c.goldMin) rnd.nextInt(c.goldMin, c.goldMax + 1) else c.goldMin
-        val gold = goldGain(state, baseGold)
+        val gold = flatReward(baseGold, state.floor)
         state.gold += gold
         state.goldEarned += gold
         state.goldEarnedToday += gold

@@ -140,7 +140,12 @@ object OathEngine {
         OathMetric.SET_PIECES -> state.setPiecesFoundToday
     }
 
-    fun rewardFor(family: OathFamily): OathReward = when (family) {
+    fun rewardFor(family: OathFamily, floor: Int = 1): OathReward {
+        val base = baseRewardFor(family)
+        return base.copy(gold = flatReward(base.gold, floor))
+    }
+
+    private fun baseRewardFor(family: OathFamily): OathReward = when (family) {
         OathFamily.WALK -> OathReward(120, 1)
         OathFamily.DISTANCE -> OathReward(150, 1)
         OathFamily.GUARDIANS -> OathReward(220, 2)

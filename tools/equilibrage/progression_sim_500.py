@@ -1334,7 +1334,7 @@ class Progression:
         elif kind == "marchand":
             item = loot_item(self.floor, "epic" if self.rng.random() < 0.3 else "rare", self.rng, self.hero.level)
             cost = (
-                max(60 + 10 * self.floor, round(item.value * 1.5))
+                max(60 + 2 * self.floor, round(item.value * 1.5))
                 if FUTURE_REWARDS
                 else max(60, item.value * 2)
             )

@@ -726,7 +726,7 @@ private fun OathsCard(state: GameState) {
                     def.title(language),
                     "${formatInt(current)} / ${formatInt(progress.target)}",
                     progress.claimed,
-                    oathRewardLabel(def.family, fr),
+                    oathRewardLabel(def.family, fr, state.floor),
                     oathFamilyIcon(def.family)
                 )
             }
@@ -734,8 +734,8 @@ private fun OathsCard(state: GameState) {
     }
 }
 
-private fun oathRewardLabel(family: OathFamily, fr: Boolean): String {
-    val reward = OathEngine.rewardFor(family)
+private fun oathRewardLabel(family: OathFamily, fr: Boolean, floor: Int): String {
+    val reward = OathEngine.rewardFor(family, floor)
     val shardWord = if (fr) {
         if (reward.shards > 1) "éclats" else "éclat"
     } else {

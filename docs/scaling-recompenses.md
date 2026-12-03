@@ -39,8 +39,8 @@ croissance de 12 % par palier, plafonnée à ×60.
 
 | Palier | `P(f)` | `A(f)` | XP autel |
 |---:|---:|---:|---:|
-| 1 | 1,05 | 1 | 180 |
-| 10 | 1,10 | 1 | 180 |
+| 1 | 1,00 | 1 | 180 |
+| 10 | 1,05 | 1 | 180 |
 | 50 | 1,25 | 1 | 180 |
 | 100 | 2,50 | 7 | 1 260 |
 | 200 | 5,50 | 19 | 3 420 |
@@ -69,7 +69,7 @@ Fichier : `GameEngine.openChest`, `GameEngine.spawnChest`.
 |---|---|---|
 | **Autel / offrande** | 2 éclats → 180 XP | Coût **2 éclats inchangé** ; XP = `round(180 × A(f))` |
 | **Source** | 1 ration → PV complets | **Inchangé** : le soin suit les PV max |
-| **Marchand errant** | Prix `max(60 ; 2 × valeur)` | Prix `max(60 + 10f ; 1,5 × valeur)` ; objet inchangé |
+| **Marchand errant** | Prix `max(60 ; 2 × valeur)` | Prix `max(60 + 2f ; 1,5 × valeur)` ; objet inchangé |
 | **Statue / offrande** | 100 or → +15 ferveur, +1 éclat | Coût `round(100 × P(f))` ; +15 ferveur et **+1 éclat inchangés** ; ajouter `round(50 × P(f))` XP |
 | **Pari / coffre scellé** | Mise 100 or → 300 or (45 %) | Mise `S = round(100 × P(f))` ; gain `3 × S` ; chance 45 % conservée |
 
@@ -233,14 +233,19 @@ Lecture :
 - **Point d’alerte** : `passif_plus` à 15 000 pas régresse (J100 485 → 425,
   J365 500 → 440, 1→0 partie terminée). Le prix du marchand errant
   (`60 + 10f`) devient probablement trop cher à haut palier et coupe des achats
-  utiles. Avant implémentation, réduire le terme de palier, par exemple
-  `max(60 + 2f ; 1,5 × valeur)`, puis refaire une passe avec plus de graines.
+  utiles. Le prix retenu est désormais `max(60 + 2f ; 1,5 × valeur)`, à
+  reconfirmer sur 6 graines avant implémentation.
 - Les écarts à J30/J60 sont dans le bruit de la simulation : `P(f)` ne change
   pas avant le palier 50.
 
-**Conclusion provisoire** : le modèle est globalement favorable, mais il ne faut
-pas l’implémenter tel quel sans corriger le prix du marchand et confirmer
-`passif_plus` 15 000 pas sur 6 graines.
+**Conclusion provisoire** : le modèle est globalement favorable, mais un point
+reste à confirmer. Après correction du prix du marchand (`60 + 2f`), une passe
+supplémentaire à 6 graines sur `passif_plus` 15 000 pas donne encore 1/6 partie
+terminée contre 2/6 avant, avec un palier médian de 445 contre 498. L’écart est
+probablement un artefact du simulateur : il dépense les éclats en améliorations
+d’objets plus agressivement que l’auto-optimisation réelle, ce qui réduit les
+identifications. À confirmer sur appareil ou avec une réserve d’éclats dans le
+simulateur avant de conclure à une régression réelle.
 
 ## 6. Compatibilité
 
