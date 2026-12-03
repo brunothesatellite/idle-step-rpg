@@ -11,6 +11,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.brunothesatellite.idlesteprpg.audio.SoundFx
 import com.brunothesatellite.idlesteprpg.data.SaveSummary
+import com.brunothesatellite.idlesteprpg.engine.Achievements
 import com.brunothesatellite.idlesteprpg.engine.ForgeOutcome
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
 import com.brunothesatellite.idlesteprpg.engine.Item
@@ -24,6 +25,7 @@ import com.brunothesatellite.idlesteprpg.engine.biomeKeyFor
 import com.brunothesatellite.idlesteprpg.notify.GameNotifications
 import com.brunothesatellite.idlesteprpg.steps.StepFetch
 import com.brunothesatellite.idlesteprpg.steps.StepSourceType
+import com.brunothesatellite.idlesteprpg.ui.AppLocale
 import com.brunothesatellite.idlesteprpg.ui.formatInt
 import com.brunothesatellite.idlesteprpg.ui.itemName
 import com.brunothesatellite.idlesteprpg.ui.sourceLabel
@@ -40,6 +42,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -284,6 +287,17 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             delay(2_500)
             if (_ui.value.onboardingDone) maybeCheckForUpdates()
+        }
+        viewModelScope.launch {
+            container.gameRepository.achievements.collect { ids ->
+                if (ids.isEmpty()) return@collect
+                if (ids.size == 1) {
+                    val title = Achievements.title(ids.first(), AppLocale.current.language)
+                    _toasts.tryEmit(tr(R.string.toast_achievement_unlocked, title))
+                } else {
+                    _toasts.tryEmit(tr(R.string.toast_achievements_unlocked, ids.size))
+                }
+            }
         }
         checkPendingRelease()
     }

@@ -1240,6 +1240,8 @@
     <string name="msg_chest_expires">%1$s expire dans %2$s</string>
     <string name="toast_pause">Marche en pause.</string>
     <string name="toast_resume">Marche reprise.</string>
+    <string name="toast_achievement_unlocked">Exploit débloqué · %1$s</string>
+    <string name="toast_achievements_unlocked">%1$d exploits débloqués</string>
     <string name="toast_source_changed">Source de pas : %1$s. La journée en cours reste calée sur l\'ancienne source.</string>
     <string name="toast_health_granted">Santé Connect autorisé.</string>
     <string name="toast_health_denied">Lecture des pas refusée : la marche ne peut pas avancer.</string>

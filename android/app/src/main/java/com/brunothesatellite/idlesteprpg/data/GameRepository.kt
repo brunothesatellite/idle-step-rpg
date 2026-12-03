@@ -3,6 +3,7 @@ package com.brunothesatellite.idlesteprpg.data
 import android.content.Context
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
 import com.brunothesatellite.idlesteprpg.engine.GameState
+import com.brunothesatellite.idlesteprpg.engine.Achievements
 import com.brunothesatellite.idlesteprpg.engine.AutoOptimizePolicy
 import com.brunothesatellite.idlesteprpg.engine.BalanceReport
 import com.brunothesatellite.idlesteprpg.engine.OfflineReport
@@ -19,7 +20,10 @@ import com.brunothesatellite.idlesteprpg.widget.WidgetHero
 import com.brunothesatellite.idlesteprpg.ui.heroLookLayers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -56,6 +60,8 @@ class GameRepository(
     private var lastWidgetAt = 0L
     private val _state = MutableStateFlow(load())
     val state: StateFlow<GameState> = _state.asStateFlow()
+    private val _achievements = MutableSharedFlow<List<String>>(extraBufferCapacity = 8)
+    val achievements: SharedFlow<List<String>> = _achievements.asSharedFlow()
 
     private fun load(): GameState {
         val loaded = runCatching {
@@ -85,7 +91,10 @@ class GameRepository(
             loaded.inventory = if (loaded.inventory.isEmpty()) defaults.inventory else loaded.inventory
         }
         GameEngine.migrate(loaded)
+        val existing = loaded.totalSteps > 0 || loaded.kills > 0 ||
+            loaded.bosses > 0 || loaded.day.isNotBlank()
         GameEngine.ensureDay(loaded)
+        Achievements.initialize(loaded, backfill = existing)
         applyAutomation(loaded, force = true)
         if (loaded.lastActiveAt <= 0L) loaded.lastActiveAt = System.currentTimeMillis()
         return loaded
@@ -95,15 +104,18 @@ class GameRepository(
         val before = _state.value
         var after: GameState = before
         var warnings: List<String> = emptyList()
+        var unlocked: List<String> = emptyList()
         mutex.withLock {
             val s = before.deepCopy()
             GameEngine.tick(s, dtMs)
             applyAutomation(s)
+            unlocked = Achievements.check(s)
             warnings = GameEngine.chestWarnings(s)
             _state.value = s
             after = s
             if (warnings.isNotEmpty()) saveLocked(s)
         }
+        if (unlocked.isNotEmpty()) _achievements.tryEmit(unlocked)
         GameNotifications.diff(context, before, after)
         warnings.forEach { GameNotifications.chestWarning(context, it) }
     }
@@ -111,13 +123,16 @@ class GameRepository(
     suspend fun mutate(block: (GameState) -> Unit) {
         val before = _state.value
         var after: GameState = before
+        var unlocked: List<String> = emptyList()
         mutex.withLock {
             val s = before.deepCopy()
             block(s)
             applyAutomation(s)
+            unlocked = Achievements.check(s)
             _state.value = s
             after = s
         }
+        if (unlocked.isNotEmpty()) _achievements.tryEmit(unlocked)
         GameNotifications.diff(context, before, after)
         // Un changement d'équipement doit se voir tout de suite sur le widget.
         if (WidgetHero.signature(before) != WidgetHero.signature(after)) {
@@ -358,12 +373,15 @@ class GameRepository(
         if (!isValid(decoded)) return@withContext false
         mutex.withLock {
             GameEngine.migrate(decoded)
+            val existing = decoded.totalSteps > 0 || decoded.kills > 0 ||
+                decoded.bosses > 0 || decoded.day.isNotBlank()
             if (decoded.equipment.isEmpty()) {
                 val defaults = GameState()
                 decoded.equipment = defaults.equipment
                 if (decoded.inventory.isEmpty()) decoded.inventory = defaults.inventory
             }
             GameEngine.ensureDay(decoded)
+            Achievements.initialize(decoded, backfill = existing)
             GameEngine.expireChests(decoded)
             _state.value = decoded
             saveLocked(decoded)
@@ -432,6 +450,7 @@ class GameRepository(
         mutex.withLock {
             val fresh = GameState()
             GameEngine.ensureDay(fresh)
+            Achievements.initialize(fresh, backfill = false)
             _state.value = fresh
             saveLocked(fresh)
         }

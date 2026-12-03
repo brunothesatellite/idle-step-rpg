@@ -289,6 +289,8 @@ Le joueur demande de la variété, pas une obligation de nouveauté.
 
 ### Phase 2 — Moteur des exploits
 
+**État : terminée (03/12/2026).**
+
 - Ajouter les définitions et l'état persisté.
 - Implémenter l'évaluation centralisée et le backfill.
 - Ajouter les drapeaux d'événements ponctuels.

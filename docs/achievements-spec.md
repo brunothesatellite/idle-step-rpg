@@ -17,7 +17,7 @@
   - `ach/secret` — défis et secrets ;
   - `ach/capstone` — variante dorée pour les 12 capstones.
 - Les icônes finales seront produites en Phase 3 ; les clés ci-dessus sont le contrat.
-- **6 secrets** : `ach_secret_chests_750`, `ach_secret_gold_300k`, `ach_secret_kills_15k`, `ach_secret_steps_1_2m`, `ach_secret_all_sets`, `ach_meta_100`. Ils s'affichent `???` avant déblocage.
+- **6 secrets** : `ach_secret_chests_750`, `ach_secret_gold_300k`, `ach_secret_kills_15k`, `ach_secret_steps_1_2m`, `ach_secret_all_sets`, `ach_meta_100`. Ils s'affichent `???` avant déblocage ; leurs titres réels sont révélés après.
 - Les 12 capstones sont marqués **★** dans les tableaux.
 
 ## 2. Compteurs et drapeaux à ajouter
@@ -218,12 +218,12 @@ Icône de catégorie : `ach/secret`.
 | `ach_retreat_10` | Dix replis | Ten retreats | `retreats` | ≥ 10 |
 | `ach_special_types` | Les cinq rencontres | All five encounters | `specialTypesSeen` | = 5 |
 | `ach_boss_no_weapon` | Mains nues | Bare hands | `bossWinNoWeapon` | vrai |
-| `ach_secret_chests_750` | ??? | ??? | `chestsOpened` | ≥ 750 |
-| `ach_secret_gold_300k` | ??? | ??? | `goldEarned` | ≥ 300 000 |
-| `ach_secret_kills_15k` | ??? | ??? | `kills` | ≥ 15 000 |
-| `ach_secret_steps_1_2m` | ??? | ??? | `totalSteps` | ≥ 1 200 000 |
-| `ach_secret_all_sets` ★ | ??? | ??? | `setsComplete` | ≥ 21 |
-| `ach_meta_100` ★ | ??? | ??? | `otherAchievementsUnlocked` | ≥ 119 |
+| `ach_secret_chests_750` | Le gardien des coffres | The chest keeper | `chestsOpened` | ≥ 750 |
+| `ach_secret_gold_300k` | Fortune de la Marche | Fortune of the March | `goldEarned` | ≥ 300 000 |
+| `ach_secret_kills_15k` | Moissonneur d'âmes | Soul harvester | `kills` | ≥ 15 000 |
+| `ach_secret_steps_1_2m` | Marcheur d'éternité | Eternal walker | `totalSteps` | ≥ 1 200 000 |
+| `ach_secret_all_sets` ★ | Maître des ensembles | Master of sets | `setsComplete` | ≥ 21 |
+| `ach_meta_100` ★ | Légende de la Marche | Legend of the March | `otherAchievementsUnlocked` | ≥ 119 |
 
 ## 9. Serments — 24 définitions
 

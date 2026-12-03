@@ -82,7 +82,7 @@ const val MAX_RATIONS = Balance.Target.RATIONS_CAP
 const val FERVEUR_GRACE_MS = 2L * 60L * 60L * 1000L
 const val FERVEUR_DECAY_STEP_MS = 180_000.0
 const val MAX_STEPS_PER_MINUTE = 250
-const val SAVE_VERSION = 12
+const val SAVE_VERSION = 13
 
 @Serializable
 data class Upgrades(
@@ -567,7 +567,8 @@ data class OathsState(
     var chestsClaimed: Boolean = false,
     var stepsTarget: Int = 3000,
     var bossesTarget: Int = 1,
-    var chestsTarget: Int = 1
+    var chestsTarget: Int = 1,
+    var perfectDayCounted: Boolean = false
 )
 
 @Serializable
@@ -736,6 +737,35 @@ data class GameState(
     var weekKey: String = "",
     var streak: Int = 0,
     var lastActiveDay: String = "",
+    /** Suivi des exploits : identifiant → date de déblocage (0 = avant le suivi). */
+    var achievements: Map<String, Long> = emptyMap(),
+    var achievementsBackfilled: Boolean = false,
+    var elitesKilled: Int = 0,
+    var floorsSinceRetreat: Int = 0,
+    var totalSmites: Int = 0,
+    var bossWinLowHp: Int = 0,
+    var bossWinNoPotion: Int = 0,
+    var bossWinNoRation: Int = 0,
+    var bossWinNoConsumable: Int = 0,
+    var bossWinUnderlevel: Int = 0,
+    var bossWinUnder10s: Boolean = false,
+    var bossWinNoWeapon: Boolean = false,
+    var oneHpWin: Boolean = false,
+    var raritiesSeen: Set<String> = emptySet(),
+    var legendaryDrops: Int = 0,
+    var shieldsFound: Set<String> = emptySet(),
+    var maxFusionLevel: Int = 0,
+    var itemMaxLevelReached: Boolean = false,
+    var upgradesTotal: Int = 0,
+    var huntsCompleted: Int = 0,
+    var specialsResolved: Int = 0,
+    var specialTypesSeen: Set<String> = emptySet(),
+    var floorsNoPotion: Int = 0,
+    var floorsNoRation: Int = 0,
+    var oathsCompleted: Int = 0,
+    var perfectDays: Int = 0,
+    var maxDailySteps: Int = 0,
+    var bestWeeklySteps: Int = 0,
     var consumables: Map<String, Int> = defaultConsumables(),
     var buffs: List<Buff> = emptyList(),
     /** Compteur monotone des coups, même après nettoyage de la liste (non sérialisé). */

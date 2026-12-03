@@ -391,6 +391,7 @@ object GameEngine {
     private fun resetWeekIfNeeded(state: GameState, date: LocalDate) {
         val key = weekKey(date)
         if (state.weekKey != key) {
+            state.bestWeeklySteps = maxOf(state.bestWeeklySteps, state.weeklySteps)
             state.weekKey = key
             state.weeklySteps = 0
         }
@@ -412,6 +413,7 @@ object GameEngine {
             return
         }
         if (state.day != d) {
+            state.maxDailySteps = maxOf(state.maxDailySteps, state.stepsToday)
             state.day = d
             state.stepsToday = 0
             state.processedSteps = 0
@@ -1012,6 +1014,8 @@ object GameEngine {
 
     fun resolveSpecial(state: GameState, accept: Boolean): SpecialOutcome {
         val special = state.special ?: return SpecialOutcome("Aucune rencontre.", false)
+        state.specialsResolved++
+        state.specialTypesSeen = state.specialTypesSeen + special.type
         var outcome: SpecialOutcome? = null
         if (accept) {
             when (special.type) {
@@ -1186,6 +1190,7 @@ object GameEngine {
             fight.potionsUsed = (fight.potionsUsed + id).takeLast(6)
             fight.healPotion += (state.hp - hpBefore).coerceAtLeast(0.0)
         }
+        state.floorsNoPotion = 0
         val next = state.consumables.toMutableMap()
         if (count <= 1) next.remove(id) else next[id] = count - 1
         state.consumables = next
@@ -1321,6 +1326,7 @@ object GameEngine {
             val accepted = min(todayAdded, allowed)
             val ignored = todayAdded - accepted
             state.stepsToday = todayTotal
+            state.maxDailySteps = maxOf(state.maxDailySteps, state.stepsToday)
             state.processedSteps = max(state.processedSteps, todayTotal)
             state.ferveur = min(100, state.ferveur + (accepted + 49) / 50)
             state.lastStepAt = now
@@ -1329,6 +1335,7 @@ object GameEngine {
             state.stepBank += accepted
             state.totalSteps += accepted
             state.weeklySteps += accepted
+            state.bestWeeklySteps = maxOf(state.bestWeeklySteps, state.weeklySteps)
             val nr = min(MAX_RATIONS, todayTotal / 200)
             val ns = min(12, todayTotal / 500)
             if (nr > state.genRations) {
@@ -1358,6 +1365,7 @@ object GameEngine {
             state.stepBank += importedHistory
             state.totalSteps += importedHistory
             state.weeklySteps += importedHistory
+            state.bestWeeklySteps = maxOf(state.bestWeeklySteps, state.weeklySteps)
             state.rations = min(MAX_RATIONS, state.rations + min(12, importedHistory / 800))
             state.shards = min(MAX_SHARDS, state.shards + min(6, importedHistory / 2000))
             state.journal = addJournal(
@@ -1387,9 +1395,11 @@ object GameEngine {
     fun debugAddSteps(state: GameState, steps: Int) {
         if (steps <= 0) return
         state.stepsToday += steps
+        state.maxDailySteps = maxOf(state.maxDailySteps, state.stepsToday)
         state.stepBank += steps
         state.totalSteps += steps
         state.weeklySteps += steps
+        state.bestWeeklySteps = maxOf(state.bestWeeklySteps, state.weeklySteps)
         state.ferveur = min(100, state.ferveur + (steps + 49) / 50)
         state.lastStepAt = System.currentTimeMillis()
         state.ferveurDecayMs = 0.0
@@ -1402,6 +1412,7 @@ object GameEngine {
         val o = state.oaths
         if (!o.stepsClaimed && state.stepsToday >= o.stepsTarget) {
             o.stepsClaimed = true
+            state.oathsCompleted++
             state.gold += 150
             state.goldEarned += 150
             state.shards = min(MAX_SHARDS, state.shards + 1)
@@ -1410,6 +1421,7 @@ object GameEngine {
         }
         if (!o.bossesClaimed && state.bossesToday >= o.bossesTarget) {
             o.bossesClaimed = true
+            state.oathsCompleted++
             state.gold += 250
             state.goldEarned += 250
             state.shards = min(MAX_SHARDS, state.shards + 2)
@@ -1418,11 +1430,17 @@ object GameEngine {
         }
         if (!o.chestsClaimed && state.chestsToday >= o.chestsTarget) {
             o.chestsClaimed = true
+            state.oathsCompleted++
             state.gold += 100
             state.goldEarned += 100
             addLoot(state, lootItem(state, state.floor, "uncommon"))
             gainXp(state, 60)
             state.journal = addJournal(state, "Serment de curiosité accompli · +100 or, objet inhabituel", "good")
+        }
+        if (o.stepsClaimed && o.bossesClaimed && o.chestsClaimed && !o.perfectDayCounted) {
+            o.perfectDayCounted = true
+            state.perfectDays++
+            state.journal = addJournal(state, "Journée parfaite · 3 serments sur 3", "good")
         }
     }
 
@@ -1615,6 +1633,7 @@ object GameEngine {
             "smite" -> {
                 fight.smiteUsed = true
                 state.smitesToday++
+                state.totalSmites++
                 fight.smiteWin = true
                 fight.enemyHp = 0.0
                 fight.spellEffect = "smite"
@@ -1785,6 +1804,7 @@ object GameEngine {
     }
 
     private fun recordHuntKill(state: GameState, f: FightData, h: HuntState?) {
+        if (state.annexActive == null) state.huntsCompleted++
         state.bestiary = state.bestiary + (f.enemyId to ((state.bestiary[f.enemyId] ?: 0) + 1))
         if (state.firstSeen[f.enemyId] == null) {
             state.firstSeen = state.firstSeen + (
@@ -2395,6 +2415,7 @@ object GameEngine {
         ) {
             f.usedRation = true
             state.rations--
+            state.floorsNoRation = 0
 
             val before = state.hp
             val heal = s.maxHp * Balance.Target.AUTO_RATION_HEAL
@@ -2429,6 +2450,9 @@ object GameEngine {
         val earned = goldGain(state, f.gold)
         state.gold += earned
         state.goldEarned += earned
+        val hpAtVictory = state.hp
+        val maxHpAtVictory = statsOf(state).maxHp.toDouble()
+        val levelAtVictory = state.level
         gainXp(state, f.xp)
         state.fight = null
         val clearedFloor = state.floor
@@ -2441,6 +2465,7 @@ object GameEngine {
             }
         }
         recordKill(state, killedId)
+        if (f.elite && !f.isBoss && !f.hunt) state.elitesKilled++
         val baseLevel = (f.enemyLevel - if (f.elite) 2 else 0).coerceAtLeast(1)
         if (f.isBoss) {
             if (state.bossFirstSeen[killedId] == null) {
@@ -2467,6 +2492,15 @@ object GameEngine {
         if (f.isBoss) {
             state.bosses++
             state.bossesToday++
+            val bossMaxHp = maxHpAtVictory
+            if (hpAtVictory < bossMaxHp * 0.05) state.bossWinLowHp++
+            if (f.potionsUsed.isEmpty()) state.bossWinNoPotion++
+            if (!f.usedRation) state.bossWinNoRation++
+            if (f.potionsUsed.isEmpty() && !f.usedRation) state.bossWinNoConsumable++
+            if (levelAtVictory <= f.enemyLevel - 5) state.bossWinUnderlevel++
+            if (f.elapsedMs < 10_000.0) state.bossWinUnder10s = true
+            if (state.equipment.none { it.slot == "weapon" }) state.bossWinNoWeapon = true
+            if (hpAtVictory <= 1.0) state.oneHpWin = true
             state.telemetry.bossWins++
             state.telemetry.bossWinsByFloor = state.telemetry.bossWinsByFloor + (
                 clearedFloor to ((state.telemetry.bossWinsByFloor[clearedFloor] ?: 0) + 1)
@@ -2509,6 +2543,9 @@ object GameEngine {
                     state.rations = min(MAX_RATIONS, state.rations + Balance.Target.BOSS_RATIONS)
                 }
                 state.floor++
+                state.floorsSinceRetreat++
+                state.floorsNoPotion++
+                state.floorsNoRation++
                 if (!noLoot) {
                     grantBossLoot(state, state.floor)
                     dropConsumables(state, "boss")
@@ -2628,6 +2665,7 @@ object GameEngine {
         recordCombat(state, f, win = false)
         state.fight = null
         state.retreats++
+        state.floorsSinceRetreat = 0
 
         state.distance = max(0.0, floor((state.distance - 20.0) / 10.0) * 10.0)
         state.nextFight = (state.distance + 10).toInt()
@@ -3191,6 +3229,8 @@ object GameEngine {
         val updated = updateItem(state, itemId) { upgradedItem(it) } ?: return ForgeOutcome.NotFound
         state.gold -= cost
         state.shards -= 1
+        state.upgradesTotal++
+        if (isMaxLevel(updated)) state.itemMaxLevelReached = true
         state.journal = addJournal(state, "Forge · ${updated.name} niveau ${updated.level}", "good")
         return ForgeOutcome.Success
     }
@@ -3320,14 +3360,24 @@ object GameEngine {
         )
         state.inventory = state.inventory.filterNot { it.id in chosen.map { c -> c.id } }
         addLoot(state, fused)
+        state.maxFusionLevel = maxOf(state.maxFusionLevel, nextFusionLevel)
         state.journal = addJournal(state, "Fusion · ${fused.name} (${rarityLabel(next)})", "good")
         return fused
+    }
+
+    private fun recordItemAcquired(state: GameState, item: Item) {
+        if (item.rarity.isNotBlank()) {
+            state.raritiesSeen = state.raritiesSeen + item.rarity
+        }
+        if (item.rarity == "legendary") state.legendaryDrops++
+        if (isShield(item)) state.shieldsFound = state.shieldsFound + item.id
     }
 
     fun addLoot(state: GameState, item: Item) {
         // La collection d'ensembles est permanente : on l'enregistre au ramassage,
         // avant de savoir si l'objet finit au sac ou au coffre.
         recordSetPiece(state, item)
+        recordItemAcquired(state, item)
         val baseName = splitFusedName(item.name).first.substringBefore(" · ")
         if (baseName.isNotBlank() && baseName !in state.discoveredItems) {
             state.discoveredItems = state.discoveredItems + baseName
@@ -3400,6 +3450,7 @@ object GameEngine {
         val s = statsOf(state)
         if (state.rations <= 0 || state.hp >= s.maxHp) return false
         state.rations--
+        state.floorsNoRation = 0
         val heal = s.maxHp * 0.4 * (1.0 + 0.002 * state.ferveur)
         state.hp = min(s.maxHp.toDouble(), state.hp + heal)
         state.journal = addJournal(state, "Repos au feu (+${heal.roundToInt()} PV)", "good")

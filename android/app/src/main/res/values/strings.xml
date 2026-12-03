@@ -1241,6 +1241,8 @@
     <string name="msg_chest_expires">%1$s expires in %2$s</string>
     <string name="toast_pause">Walk paused.</string>
     <string name="toast_resume">Walk resumed.</string>
+    <string name="toast_achievement_unlocked">Achievement unlocked · %1$s</string>
+    <string name="toast_achievements_unlocked">%1$d achievements unlocked</string>
     <string name="toast_source_changed">Step source: %1$s. Today remains based on the old source.</string>
     <string name="toast_health_granted">Health Connect granted.</string>
     <string name="toast_health_denied">Step access denied: the walk cannot advance.</string>
