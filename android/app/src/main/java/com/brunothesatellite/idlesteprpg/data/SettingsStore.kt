@@ -92,6 +92,14 @@ class SettingsStore(context: Context) {
         get() = prefs.getBoolean("auto_optimize_v2", false)
         set(value) = prefs.edit().putBoolean("auto_optimize_v2", value).apply()
 
+    /**
+     * Slots équipés manuellement : l'optimisation automatique ne les remplace
+     * plus tant que le joueur n'a pas demandé « Équiper le meilleur ».
+     */
+    var manualEquipSlots: Set<String>
+        get() = prefs.getStringSet("manual_equip_slots", emptySet())?.toSet() ?: emptySet()
+        set(value) = prefs.edit().putStringSet("manual_equip_slots", value).apply()
+
     var autoOpenChests: Boolean
         get() = prefs.getBoolean("auto_open_chests", true)
         set(value) = prefs.edit().putBoolean("auto_open_chests", value).apply()

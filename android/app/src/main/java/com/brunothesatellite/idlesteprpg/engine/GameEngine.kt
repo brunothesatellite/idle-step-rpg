@@ -2986,10 +2986,11 @@ object GameEngine {
      * Compares every slot with the backpack and equips each strict improvement.
      * Returns the number of pieces swapped.
      */
-    fun equipBest(state: GameState): Int {
+    fun equipBest(state: GameState, skipSlots: Set<String> = emptySet()): Int {
         val oldMax = statsOf(state).maxHp
         var changes = 0
         listOf("weapon", "head", "body", "hands", "feet", "talisman").forEach { slot ->
+            if (slot in skipSlots) return@forEach
             val current = state.equipment.firstOrNull { it.slot == slot }
             // Les boucliers sont un choix manuel : l'auto-optimisation ne les
             // équipe pas et ne remplace pas un bouclier déjà porté.
@@ -3110,7 +3111,7 @@ object GameEngine {
             guard++
         }
 
-        equips = equipBest(state)
+        equips = equipBest(state, policy.skipEquipSlots)
 
         if (policy.autoHeal) {
             var maxHp = statsOf(state).maxHp

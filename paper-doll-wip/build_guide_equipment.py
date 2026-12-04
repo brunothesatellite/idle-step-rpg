@@ -60,10 +60,15 @@ def english_planche(html: str) -> str:
         flags=re.S,
     )
     for fr, en in [
+        ("Rareté :", "Rarity:"),
         (">Commun<", ">Common<"),
         (">Inhabituel<", ">Uncommon<"),
         (">Épique<", ">Epic<"),
         (">Légendaire<", ">Legendary<"),
+        (">Commun ·", ">Common ·"),
+        (">Inhabituel ·", ">Uncommon ·"),
+        (">Épique ·", ">Epic ·"),
+        (">Légendaire ·", ">Legendary ·"),
         (">COMMUN<", ">COMMON<"),
         (">INHABITUEL<", ">UNCOMMON<"),
         (">ÉPIQUE<", ">EPIC<"),

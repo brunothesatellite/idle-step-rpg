@@ -891,6 +891,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
 
     fun setAutoOptimize(value: Boolean) {
         container.settings.autoOptimize = value
+        if (value) container.settings.manualEquipSlots = emptySet()
         _ui.update { it.copy(autoOptimize = value) }
     }
 
@@ -1263,6 +1264,8 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
 
     fun equipBest() {
         viewModelScope.launch {
+            // L'optimisation manuelle reprend la main sur tous les slots.
+            container.settings.manualEquipSlots = emptySet()
             var swaps = 0
             container.gameRepository.mutate { swaps = GameEngine.equipBest(it) }
             _toasts.emit(
@@ -1547,11 +1550,22 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     fun equip(item: Item) {
         viewModelScope.launch {
             var ok = false
-            container.gameRepository.mutate { ok = GameEngine.equipItem(it, item.id) }
+            // Le choix manuel prime sur l'auto-optimisation, même si un tick
+            // tourne pendant l'équipement.
+            container.settings.manualEquipSlots =
+                container.settings.manualEquipSlots + item.slot
+            container.gameRepository.mutate(automation = false) {
+                ok = GameEngine.equipItem(it, item.id)
+            }
             _ui.update { it.dismissItemDetails() }
-            if (ok) _toasts.tryEmit(
-                tr(R.string.toast_equipped, itemName(container.context.resources, item.name, item.effect))
-            )
+            if (ok) {
+                _toasts.tryEmit(
+                    tr(
+                        R.string.toast_equipped,
+                        itemName(container.context.resources, item.name, item.effect)
+                    )
+                )
+            }
         }
     }
 

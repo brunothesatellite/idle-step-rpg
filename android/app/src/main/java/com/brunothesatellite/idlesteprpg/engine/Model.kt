@@ -107,7 +107,9 @@ data class AutoOptimizePolicy(
     val reserveGold: Int = 200,
     val maxFusions: Int = 8,
     val maxUpgrades: Int = 3,
-    val maxCampBuys: Int = 2
+    val maxCampBuys: Int = 2,
+    /** Slots équipés manuellement : l'auto-optimisation ne doit pas les remplacer. */
+    val skipEquipSlots: Set<String> = emptySet()
 )
 
 /** Résultat d'un passage d'optimisation, pour la télémétrie et les tests. */

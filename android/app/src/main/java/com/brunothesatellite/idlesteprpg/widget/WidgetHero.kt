@@ -6,7 +6,10 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
 import com.brunothesatellite.idlesteprpg.engine.GameState
+import com.brunothesatellite.idlesteprpg.ui.USE_LEGACY_PAPER_DOLL
+import com.brunothesatellite.idlesteprpg.ui.heroItemSprite
 import com.brunothesatellite.idlesteprpg.ui.heroLookLayers
+import com.brunothesatellite.idlesteprpg.ui.heroLookLayersNew
 import java.io.File
 
 /**
@@ -18,11 +21,17 @@ object WidgetHero {
     private const val SIZE = 192
     private const val FILE_NAME = "widget_hero.png"
 
-    /** Change dès qu'une pièce d'équipement change de nature ou de slot. */
+    /** Change dès qu'une pièce d'équipement change de visuel. */
     fun signature(state: GameState): String =
         state.equipment
             .sortedBy { it.slot }
-            .joinToString("|") { "${it.slot}:${it.icon}:${it.name}" }
+            .joinToString("|") {
+                if (USE_LEGACY_PAPER_DOLL) {
+                    "${it.slot}:${it.icon}:${it.name}"
+                } else {
+                    "${it.slot}:${heroItemSprite(it)}"
+                }
+            }
 
     fun renderLayers(context: Context, layers: List<String>): Bitmap? = runCatching {
         val out = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
@@ -43,7 +52,12 @@ object WidgetHero {
     }.getOrNull()
 
     fun render(context: Context, state: GameState): Boolean {
-        val out = renderLayers(context, heroLookLayers(state)) ?: return false
+        val layers = if (USE_LEGACY_PAPER_DOLL) {
+            heroLookLayers(state)
+        } else {
+            heroLookLayersNew(state)
+        }
+        val out = renderLayers(context, layers) ?: return false
         return runCatching {
             val file = File(context.filesDir, FILE_NAME)
             val tmp = File(context.filesDir, "$FILE_NAME.tmp")

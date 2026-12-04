@@ -947,6 +947,35 @@ class GameEngineTest {
     }
 
     @Test
+    fun equipBestKeepsManuallyEquippedSlot() {
+        val manual = Item(
+            id = "manual_weapon",
+            name = "Lame manuelle",
+            slot = "weapon",
+            rarity = "rare",
+            icon = "item/long_sword3.png",
+            level = 1,
+            atk = 5
+        )
+        val strong = Item(
+            id = "strong_weapon",
+            name = "Lame forte",
+            slot = "weapon",
+            rarity = "legendary",
+            icon = "item/long_sword3.png",
+            level = 10,
+            atk = 120
+        )
+        val state = GameState().copy(
+            equipment = listOf(manual),
+            inventory = listOf(strong)
+        )
+        val swaps = GameEngine.equipBest(state, skipSlots = setOf("weapon"))
+        assertEquals(0, swaps)
+        assertEquals("manual_weapon", state.equipment.first { it.slot == "weapon" }.id)
+    }
+
+    @Test
     fun effectStatsAreAggregated() {
         val state = GameState()
         state.equipment = state.equipment.map {

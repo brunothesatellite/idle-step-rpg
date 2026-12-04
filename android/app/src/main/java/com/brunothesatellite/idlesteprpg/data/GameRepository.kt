@@ -17,7 +17,9 @@ import com.brunothesatellite.idlesteprpg.engine.statsOf
 import com.brunothesatellite.idlesteprpg.notify.GameNotifications
 import com.brunothesatellite.idlesteprpg.widget.MarcheWidgetProvider
 import com.brunothesatellite.idlesteprpg.widget.WidgetHero
+import com.brunothesatellite.idlesteprpg.ui.USE_LEGACY_PAPER_DOLL
 import com.brunothesatellite.idlesteprpg.ui.heroLookLayers
+import com.brunothesatellite.idlesteprpg.ui.heroLookLayersNew
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -101,11 +103,12 @@ class GameRepository(
     }
 
     suspend fun tick(dtMs: Double) {
-        val before = _state.value
-        var after: GameState = before
+        lateinit var before: GameState
+        lateinit var after: GameState
         var warnings: List<String> = emptyList()
         var unlocked: List<String> = emptyList()
         mutex.withLock {
+            before = _state.value
             val s = before.deepCopy()
             GameEngine.tick(s, dtMs)
             applyAutomation(s)
@@ -120,14 +123,15 @@ class GameRepository(
         warnings.forEach { GameNotifications.chestWarning(context, it) }
     }
 
-    suspend fun mutate(block: (GameState) -> Unit) {
-        val before = _state.value
-        var after: GameState = before
+    suspend fun mutate(automation: Boolean = true, block: (GameState) -> Unit) {
+        lateinit var before: GameState
+        lateinit var after: GameState
         var unlocked: List<String> = emptyList()
         mutex.withLock {
+            before = _state.value
             val s = before.deepCopy()
             block(s)
-            applyAutomation(s)
+            if (automation) applyAutomation(s)
             unlocked = Achievements.check(s)
             _state.value = s
             after = s
@@ -136,7 +140,10 @@ class GameRepository(
         GameNotifications.diff(context, before, after)
         // Un changement d'équipement doit se voir tout de suite sur le widget.
         if (WidgetHero.signature(before) != WidgetHero.signature(after)) {
-            withContext(Dispatchers.IO) { syncWidgetLocked(after) }
+            withContext(Dispatchers.IO) {
+                saveLocked(after)
+                syncWidgetLocked(after)
+            }
         }
     }
 
@@ -156,10 +163,11 @@ class GameRepository(
     }
 
     suspend fun simulateAbsence(elapsedMs: Long): OfflineReport? = withContext(Dispatchers.IO) {
-        val before = _state.value
+        lateinit var before: GameState
         var report: OfflineReport? = null
-        var after: GameState = before
+        lateinit var after: GameState
         mutex.withLock {
+            before = _state.value
             val s = before.deepCopy()
             val existing = s.offlineReport?.takeIf { it.acknowledgedAt == 0L }
             val sim = GameEngine.simulateAbsence(s, elapsedMs, policy = settings.offlinePolicy)
@@ -214,9 +222,10 @@ class GameRepository(
      * le premier import de la nouvelle source sert uniquement de référence.
      */
     suspend fun rebaseHistory(days: Map<String, Int>, today: LocalDate) {
-        val before = _state.value
-        var after: GameState = before
+        lateinit var before: GameState
+        lateinit var after: GameState
         mutex.withLock {
+            before = _state.value
             val s = before.deepCopy()
             GameEngine.rebaseHistory(s, days, today)
             _state.value = s
@@ -233,11 +242,12 @@ class GameRepository(
         sourceLabel: String = "Garmin",
         publishReport: Boolean = true
     ): OfflineReport? = withContext(Dispatchers.IO) {
-        val before = _state.value
+        lateinit var before: GameState
         var report: OfflineReport? = null
-        var after: GameState = before
+        lateinit var after: GameState
         var warnings: List<String> = emptyList()
         mutex.withLock {
+            before = _state.value
             val s = before.deepCopy()
             val existing = s.offlineReport?.takeIf { it.acknowledgedAt == 0L }
             val previousReport = s.offlineReport
@@ -291,9 +301,10 @@ class GameRepository(
     }
 
     suspend fun debugAddSteps(steps: Int) {
-        val before = _state.value
-        var after: GameState = before
+        lateinit var before: GameState
+        lateinit var after: GameState
         mutex.withLock {
+            before = _state.value
             val s = before.deepCopy()
             GameEngine.debugAddSteps(s, steps)
             applyAutomation(s, force = true)
@@ -431,7 +442,8 @@ class GameRepository(
                     AutoOptimizePolicy(
                         enabled = true,
                         openChests = settings.autoOpenChests,
-                        autoHeal = settings.autoHeal
+                        autoHeal = settings.autoHeal,
+                        skipEquipSlots = settings.manualEquipSlots
                     )
                 )
             }
@@ -507,13 +519,18 @@ class GameRepository(
         val prefs = context.getSharedPreferences("widget", Context.MODE_PRIVATE)
         val signature = WidgetHero.signature(snapshot)
         val heroChanged = prefs.getString("hero_sig", null) != signature
+        val layers = if (USE_LEGACY_PAPER_DOLL) {
+            heroLookLayers(snapshot)
+        } else {
+            heroLookLayersNew(snapshot)
+        }
         prefs.edit()
             .putInt("steps", snapshot.stepsToday)
             .putInt("bank", snapshot.stepBank.toInt().coerceAtLeast(0))
             .putInt("level", snapshot.level)
             .putInt("floor", snapshot.floor)
             .putInt("gold", snapshot.gold)
-            .putString("hero_layers", heroLookLayers(snapshot).joinToString("|"))
+            .putString("hero_layers", layers.joinToString("|"))
             .apply()
         if (heroChanged && WidgetHero.render(context, snapshot)) {
             prefs.edit().putString("hero_sig", signature).apply()
