@@ -1,10 +1,17 @@
 # Journal des versions
 
-## Unreleased
-- **Codex** : les quatre méga-bosses des paliers 100/200/300/400 (Antée, Géryon, Tiamat, Lom Lobon) sont intégrés au Codex et au guide ; le capstone « Tous les gardiens » passe à 199.
-- **Progression** : titres de rang rétablis après le palier 100 avec les biomes d'extension ; « Légende des Âmes » reste le titre du palier 100 et du boss final 500.
-- **Règles** : plafonds de butin (×16) et de forge (20 → 40) alignés sur la courbe continue ; suppression des constantes mortes de l'ancienne frontière 101.
-- **Nettoyage** : commentaire et changelog de la rampe 81-500 corrigés, test renommé, champs `floor100` → `finalBoss`, palettes de feu cycliques après 100.
+## v0.30.0
+- **Paper doll par objet** : 315 sprites (63 silhouettes × 5 raretés), rendu dans la scène et le widget ; l'ancien rendu reste disponible derrière `USE_LEGACY_PAPER_DOLL`.
+- **Équipement manuel** : les slots équipés à la main ne sont plus remplacés par l'auto-optimisation ; « Équiper le meilleur » et la réactivation reprennent tous les slots.
+- **Sauvegarde fiable** : sauvegarde immédiate sur tout changement d'équipement, empreinte stats/identité, widget redessiné seulement si le visuel change.
+- **Robustesse** : couche transparente si un sprite manque, repli pantalon, doublons de slot normalisés, PNG de widget périmé ignoré.
+- **Guide complet** : 48 biomes, 120 exploits, 24 serments, annexe équipement.
+- **Rencontres dynamiques** : XP d'autel, coût/XP de la statue, mise/gain du coffre et journaux alignés sur les valeurs réelles.
+- **Codex** : les quatre méga-bosses 100/200/300/400 (Antée, Géryon, Tiamat, Lom Lobon) intégrés ; capstone « Tous les gardiens » à 199.
+- **Progression** : titres de rang après le palier 100 avec les biomes d'extension ; « Légende des Âmes » reste le titre du palier 100 et du boss final 500.
+- **Correctifs** : Mère des Abysses récurrente, L'Âme Première réservée au 500, plafonds de butin ×16 et forge 20 → 40 documentés.
+- **Nettoyage** : rampe 81-500, champs `floor100` → `finalBoss`, palettes de feu cycliques après 100, constantes mortes supprimées.
+- **Tests** : **297 / 297**, lint OK, couverture paper doll **315 / 315**.
 
 ## v0.29.1
 - **Objets 1→500** : suppression de la frontière 101 et des plafonds ×6/×12 ; courbe unique plafonnée ×16. Paliers 1–200 inchangés, objets 500 renforcés.

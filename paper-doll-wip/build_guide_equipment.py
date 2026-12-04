@@ -1,7 +1,7 @@
 """Génère la page équipement du guide et l'insère dans les guides FR/EN.
 
 La planche de validation (kaelen_planche.html) est copiée en page autonome
-pour le guide. La colonne « ACTUEL » y devient « 0.29.1 ».
+pour le guide. La colonne « ACTUEL » reçoit la version courante du projet.
 """
 
 import re
@@ -11,6 +11,11 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 GUIDE = ROOT / "guide-complet"
 PLANCHE = HERE / "kaelen_planche.html"
+BUILD_GRADLE = ROOT / "android/app/build.gradle.kts"
+VERSION = re.search(
+    r'versionName\s*=\s*"([^"]+)"',
+    BUILD_GRADLE.read_text(encoding="utf-8"),
+).group(1)
 START = "<!-- EQUIPMENT-ANNEX-START -->"
 END = "<!-- EQUIPMENT-ANNEX-END -->"
 
@@ -37,6 +42,9 @@ EN_SECTION = """<!-- EQUIPMENT-ANNEX-START -->
   <p class="top"><a href="#top">Back to top</a></p>
 </section>
 <!-- EQUIPMENT-ANNEX-END -->"""
+
+FR_SECTION = FR_SECTION.replace("0.29.1", VERSION)
+EN_SECTION = EN_SECTION.replace("0.29.1", VERSION)
 
 
 def english_planche(html: str) -> str:
@@ -96,7 +104,7 @@ def english_planche(html: str) -> str:
         count=1,
         flags=re.S,
     )
-    return text.replace(">ACTUEL<", ">0.29.1<")
+    return text.replace(">ACTUEL<", f">{VERSION}<")
 
 
 def insert_annex(path: Path, section: str, toc_anchor: str, toc_text: str):
@@ -133,7 +141,7 @@ def insert_annex(path: Path, section: str, toc_anchor: str, toc_text: str):
 
 def main():
     html = PLANCHE.read_text(encoding="utf-8")
-    fr = html.replace(">ACTUEL<", ">0.29.1<")
+    fr = html.replace(">ACTUEL<", f">{VERSION}<")
     (GUIDE / "equipement.html").write_text(fr, encoding="utf-8")
     print("page:", GUIDE / "equipement.html")
 
