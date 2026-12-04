@@ -57,6 +57,9 @@ GEAR_SCALING = False
 # Modèle de récompenses futures : or/XP/objets scalés, plafonds d'éclats et de
 # rations inchangés (24 / 30).
 FUTURE_REWARDS = False
+# Variante B : suppression des plafonds de butin 6/12 et prix indexé sur la
+# puissance et l'or des monstres.
+FUTURE_ITEMS = False
 MAX_STEPS_PER_DAY = 60_000
 MAX_RATIONS = int(TARGET["RATIONS_CAP"])
 MAX_SHARDS = int(CURRENT["SHARDS_CAP"])
@@ -258,7 +261,7 @@ def loot_item(floor: int, rarity: str, rng: random.Random, hero_level: int, forc
     tpl = rng.choice(templates_for(floor))
     mult = RARITY_MULT[final]
     loot_floor = min(floor + 10, max(floor, hero_level - 10))
-    scale = min(TARGET["LOOT_SCALE_CAP"], 1.0 + TARGET["LOOT_FLOOR_SCALE"] * max(0, loot_floor - 1))
+    scale = item_scale(loot_floor)
 
     def scaled(v: int) -> int:
         return max(1, round(v * mult * scale)) if v > 0 else 0
@@ -289,7 +292,7 @@ def loot_item(floor: int, rarity: str, rng: random.Random, hero_level: int, forc
         effect=effect,
         set_name=set_name,
         identified=identified,
-        max_level=max(1, loot_floor) + ITEM_MAX_LEVELS,
+        max_level=max(1, loot_floor) + item_max_levels(floor),
     )
     item.base_atk = item.atk
     item.base_hp = item.hp
@@ -596,6 +599,43 @@ def altar_xp(floor: int) -> int:
     palier, plafonnée à ×60.
     """
     return round(180 * min(60.0, 1.0 + 0.12 * max(0, floor - 50)))
+
+
+def current_item_scale(floor: int) -> float:
+    """Échelle de butin du jeu actuel : ×6 avant 101, ×12 après."""
+    cap = 12.0 if floor >= 101 else 6.0
+    return min(cap, 1.0 + 0.055 * max(0, floor - 1))
+
+
+def future_item_scale(floor: int) -> float:
+    """Variante B : une seule courbe jusqu'à 500, plafond de sécurité ×30."""
+    return min(30.0, 1.0 + 0.055 * max(0, floor - 1))
+
+
+def item_scale(floor: int) -> float:
+    return future_item_scale(floor) if FUTURE_ITEMS else current_item_scale(floor)
+
+
+def item_max_levels(floor: int) -> int:
+    """Variante B : 20 niveaux au palier 1, 40 au palier 500, sans saut à 101."""
+    return 20 + round(0.04 * max(0, floor - 1)) if FUTURE_ITEMS else ITEM_MAX_LEVELS
+
+
+def item_merchant_price(item: "Item", floor: int) -> int:
+    """Prix marchand : plancher indexé sur l'or d'un monstre normal."""
+    if not FUTURE_ITEMS:
+        return max(60 + 2 * floor, round(item.value * 1.5))
+    reference = 90 * 1.5 * item_scale(floor)
+    power_price = item.value * 1.5
+    economy_price = 0.5 * mob_gold(floor, floor, False) * (item.value / max(1, reference))
+    return round(max(power_price, economy_price))
+
+
+def item_sale_value(item: "Item", floor: int) -> int:
+    """Vente : jamais moins que la valeur de puissance, 40 % du prix marchand."""
+    if not FUTURE_ITEMS:
+        return item.value
+    return round(max(item.value, 0.4 * item_merchant_price(item, floor)))
 
 
 def mob_gold(level: int, floor: int, elite: bool) -> int:
@@ -1123,7 +1163,7 @@ def manage_gear(hero: Hero, profile: Profile, floor: int, rng: random.Random) ->
     hero.pool.sort(key=item_score, reverse=True)
     while len(hero.pool) > keep:
         sold = hero.pool.pop()
-        hero.gold += sold.value
+        hero.gold += item_sale_value(sold, floor)
 
 
 # ---------------------------------------------------------------------------
@@ -1334,9 +1374,13 @@ class Progression:
         elif kind == "marchand":
             item = loot_item(self.floor, "epic" if self.rng.random() < 0.3 else "rare", self.rng, self.hero.level)
             cost = (
-                max(60 + 2 * self.floor, round(item.value * 1.5))
-                if FUTURE_REWARDS
-                else max(60, item.value * 2)
+                item_merchant_price(item, self.floor)
+                if FUTURE_ITEMS
+                else (
+                    max(60 + 2 * self.floor, round(item.value * 1.5))
+                    if FUTURE_REWARDS
+                    else max(60, item.value * 2)
+                )
             )
             if self.hero.gold >= cost and item.score() > item_score(self.hero.equipment.get(item.slot, item)) * 0.9:
                 self.hero.gold -= cost
@@ -1764,10 +1808,12 @@ def main() -> None:
     parser.add_argument("--boss-ttk", type=float, default=None)
     parser.add_argument("--gear-scaling", action="store_true")
     parser.add_argument("--future-rewards", action="store_true")
+    parser.add_argument("--future-items", action="store_true")
     args = parser.parse_args()
-    global GEAR_SCALING, FUTURE_REWARDS
+    global GEAR_SCALING, FUTURE_REWARDS, FUTURE_ITEMS
     GEAR_SCALING = args.gear_scaling
     FUTURE_REWARDS = args.future_rewards
+    FUTURE_ITEMS = args.future_items
     if args.early_hp is not None:
         TARGET["EARLY_HP_MAX"] = args.early_hp
     if args.early_atk is not None:
