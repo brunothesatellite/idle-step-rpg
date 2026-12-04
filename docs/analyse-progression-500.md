@@ -63,7 +63,7 @@ L'hyper ne va pas plus vite : il sécurise. Il farme davantage, relance les modi
 
 1. **Constantes** : ajouter les multiplicateurs d'arc, relever les caps camp/butin/items, brancher la courbe XP après 100.
 2. **Données** : 40 biomes, 40 pools (8+4), 40 règles, 10 sets, décorations, musiques.
-3. **Fin de jeu** : `ENDGAME_FINAL_FLOOR = 500`, `ENDGAME_FLOOR = 481`, boss final adaptatif au palier 500.
+3. **Fin de jeu** : `ENDGAME_FINAL_FLOOR = 500`, rampe `ENDGAME_RAMP_START = 81` → 500, boss final adaptatif au palier 500.
 4. **Sauvegarde** : nouvelle version (v10) pour les annexes, les proies errantes et les compteurs d'arc.
 5. **Annexes** : 8 fosses de 5 paliers, accès camp aux paliers 100/200/300/400.
 6. **Chasse** : rotation quotidienne des 20 proies, sans butin/XP/palier, dégâts conservés.

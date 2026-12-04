@@ -372,7 +372,9 @@ val generateFullGuide by tasks.registering {
                 .associate { it.groupValues[1] to it.groupValues[2].toInt() }
         }
         val poolBossNames = pools.values.flatMap { it.second }.map { it.first }.toSet()
-        val milestoneBosses = specialBosses.filter { it.first !in poolBossNames }
+        val milestoneBosses = specialBosses
+            .filter { it.first !in poolBossNames }
+            .sortedBy { milestoneFloors[it.first] ?: Int.MAX_VALUE }
 
         val totalMobs = pools.values.flatMap { it.first }.distinctBy { it.first }.size
         val totalBosses = (pools.values.flatMap { it.second } + specialBosses)

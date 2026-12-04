@@ -8,6 +8,7 @@ import androidx.compose.ui.res.stringResource
 import com.brunothesatellite.idlesteprpg.R
 import com.brunothesatellite.idlesteprpg.engine.BIOMES
 import com.brunothesatellite.idlesteprpg.engine.setLabel
+import com.brunothesatellite.idlesteprpg.engine.titleFor
 import java.util.Locale
 
 /* Libellés d'affichage traduits. Les fonctions du moteur restent la source
@@ -69,6 +70,8 @@ fun tierLabelRes(ferveur: Int): String = when {
 
 @Composable
 fun titleLabelRes(floor: Int): String = when {
+    floor >= 500 -> stringResource(R.string.dashboard_title_soul_legend)
+    floor >= 101 -> titleFor(floor)
     floor >= 100 -> stringResource(R.string.dashboard_title_soul_legend)
     floor >= 71 -> stringResource(R.string.dashboard_title_throne_sovereign)
     floor >= 61 -> stringResource(R.string.dashboard_title_abyss_walker)

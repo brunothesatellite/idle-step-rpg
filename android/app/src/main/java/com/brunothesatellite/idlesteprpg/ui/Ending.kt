@@ -101,8 +101,8 @@ internal data class EndingSummary(
     val normalFights: Int,
     val bossWins: Int,
     val bossFights: Int,
-    val floor100Attempts: Int,
-    val floor100Wins: Int,
+    val finalBossAttempts: Int,
+    val finalBossWins: Int,
     val averageCombatSeconds: Double,
     val combatCount: Int,
     val creaturesFound: Int,
@@ -139,8 +139,8 @@ internal fun endingSummary(state: GameState, today: LocalDate = LocalDate.now())
         normalFights = telemetry.normalFights,
         bossWins = telemetry.bossWins,
         bossFights = telemetry.bossFights,
-        floor100Attempts = telemetry.bossAttempts[Balance.Target.ENDGAME_FINAL_FLOOR] ?: 0,
-        floor100Wins = telemetry.bossWinsByFloor[Balance.Target.ENDGAME_FINAL_FLOOR] ?: 0,
+        finalBossAttempts = telemetry.bossAttempts[Balance.Target.ENDGAME_FINAL_FLOOR] ?: 0,
+        finalBossWins = telemetry.bossWinsByFloor[Balance.Target.ENDGAME_FINAL_FLOOR] ?: 0,
         averageCombatSeconds = if (telemetry.combatCount > 0) {
             telemetry.combatMs / 1000.0 / telemetry.combatCount
         } else {
@@ -677,13 +677,13 @@ private fun EndTelemetryCard(state: GameState) {
         )
         Spacer(Modifier.height(8.dp))
         EndMeter(
-            stringResource(R.string.ending_floor100, Balance.Target.ENDGAME_FINAL_FLOOR),
+            stringResource(R.string.ending_final_boss, Balance.Target.ENDGAME_FINAL_FLOOR),
             stringResource(
-                R.string.ending_floor100_value,
-                summary.floor100Attempts,
-                summary.floor100Wins
+                R.string.ending_final_boss_value,
+                summary.finalBossAttempts,
+                summary.finalBossWins
             ),
-            fraction(summary.floor100Wins, summary.floor100Attempts),
+            fraction(summary.finalBossWins, summary.finalBossAttempts),
             Blue
         )
         Spacer(Modifier.height(8.dp))
@@ -1329,7 +1329,7 @@ ${row(res.getString(R.string.ending_steps), n(summary.steps))}
 <table>
 ${row(res.getString(R.string.ending_normal_fights), res.getString(R.string.ending_wins_fights, summary.normalWins, summary.normalFights))}
 ${row(res.getString(R.string.ending_guardian_fights), res.getString(R.string.ending_wins_fights, summary.bossWins, summary.bossFights))}
-${row(res.getString(R.string.ending_floor100, Balance.Target.ENDGAME_FINAL_FLOOR), res.getString(R.string.ending_floor100_value, summary.floor100Attempts, summary.floor100Wins))}
+${row(res.getString(R.string.ending_final_boss, Balance.Target.ENDGAME_FINAL_FLOOR), res.getString(R.string.ending_final_boss_value, summary.finalBossAttempts, summary.finalBossWins))}
 ${row(res.getString(R.string.ending_avg_duration), res.getString(R.string.ending_avg_value, decimalRes(res, summary.averageCombatSeconds), n(summary.combatCount)))}
 </table>
 

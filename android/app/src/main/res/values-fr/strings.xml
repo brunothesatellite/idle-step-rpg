@@ -186,8 +186,8 @@
 <string name="ending_normal_fights">Combats normaux</string>
 <string name="ending_guardian_fights">Gardiens</string>
 <string name="ending_wins_fights">%1$d victoires / %2$d</string>
-<string name="ending_floor100">Palier %1$d</string>
-<string name="ending_floor100_value">%1$d tentative(s) · %2$d victoire(s)</string>
+<string name="ending_final_boss">Palier %1$d</string>
+<string name="ending_final_boss_value">%1$d tentative(s) · %2$d victoire(s)</string>
 <string name="ending_avg_duration">Durée moyenne</string>
 <string name="ending_avg_value">%1$s s · %2$s combats</string>
 <string name="ending_guardians_title">Gardiens · paliers %1$d-%2$d</string>

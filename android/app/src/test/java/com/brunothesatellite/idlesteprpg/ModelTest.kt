@@ -21,6 +21,7 @@ import com.brunothesatellite.idlesteprpg.engine.isMobDiscovered
 import com.brunothesatellite.idlesteprpg.engine.discoveredSetSlots
 import com.brunothesatellite.idlesteprpg.engine.lootTemplatesFor
 import com.brunothesatellite.idlesteprpg.engine.bossFor
+import com.brunothesatellite.idlesteprpg.engine.titleFor
 import com.brunothesatellite.idlesteprpg.engine.specialBossFloor
 import com.brunothesatellite.idlesteprpg.engine.specialBossStep
 import com.brunothesatellite.idlesteprpg.engine.allBossTemplates
@@ -99,6 +100,26 @@ class ModelTest {
         assertTrue(allBossTemplates().any { it.name == "L'Âme Première" })
         assertEquals(500, specialBossFloor("L'Âme Première"))
         assertNull(specialBossStep("L'Âme Première"))
+    }
+
+    @Test
+    fun megaBossesAtHundredStepAreMilestones() {
+        assertEquals(100, specialBossFloor("Antée, le Seuil"))
+        assertEquals(200, specialBossFloor("Géryon, le Triple"))
+        assertEquals(300, specialBossFloor("Tiamat, la Mère"))
+        assertEquals(400, specialBossFloor("Lom Lobon, le Vent"))
+        assertEquals("Antée, le Seuil", bossFor(100).name)
+        assertEquals("Géryon, le Triple", bossFor(200).name)
+        assertEquals("Tiamat, la Mère", bossFor(300).name)
+        assertEquals("Lom Lobon, le Vent", bossFor(400).name)
+    }
+
+    @Test
+    fun titlesProgressBeyondFloorHundred() {
+        assertEquals("Légende des Âmes", titleFor(100))
+        assertEquals("Marcheur de Marais putride", titleFor(101))
+        assertEquals("Marcheur de Trône de l'Ultra", titleFor(499))
+        assertEquals("Légende des Âmes", titleFor(500))
     }
 
     @Test
@@ -233,6 +254,10 @@ class ModelTest {
         assertEquals(bosses.size, bosses.distinctBy { it.name }.size)
         assertTrue(bosses.any { it.name == "Mère des Abysses" })
         assertTrue(bosses.any { it.name == "L'Âme Première" })
+        assertTrue(bosses.any { it.name == "Antée, le Seuil" })
+        assertTrue(bosses.any { it.name == "Géryon, le Triple" })
+        assertTrue(bosses.any { it.name == "Tiamat, la Mère" })
+        assertTrue(bosses.any { it.name == "Lom Lobon, le Vent" })
     }
 
     @Test
@@ -240,7 +265,7 @@ class ModelTest {
         val all = BIOME_POOLS.values.flatMap { it.easy + it.mid + it.hard }
         assertEquals(430, all.size)
         assertEquals(430, all.distinctBy { it.name }.size)
-        assertEquals(195, allBossTemplates().size)
+        assertEquals(199, allBossTemplates().size)
     }
 
     @Test

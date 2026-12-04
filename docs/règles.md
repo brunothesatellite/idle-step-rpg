@@ -388,7 +388,7 @@ Le Châtiment conserve la progression, l'or et l'XP, mais ne donne ni objet, ni 
 ### 7.2 Génération d'un objet
 
 - Palier de butin : `min(palier + 10, max(palier, niveau − 10))`.
-- Échelle de palier : `min(plafond, 1 + 0,055 × (palier de butin − 1))` ; plafond **6** avant le palier 101, **12** ensuite.
+- Échelle de palier : `min(plafond, 1 + 0,055 × (palier de butin - 1))` ; plafond **16**.
 - Chaque statistique : `max(1, round(base × rareté × échelle))`.
 - Rare → légendaire : **3 %** ; épique → légendaire : **12 %**.
 - Effet : légendaire garanti ; rare/épique **35 %**.
@@ -416,7 +416,7 @@ Le Châtiment conserve la progression, l'or et l'XP, mais ne donne ni objet, ni 
 - Chaque statistique non nulle augmente de `max(1, round(base × 0,04))`.
 - Régénération : +0,1 PV/s.
 - Valeur : ×1,2.
-- Niveau maximal : `niveau + 20` avant le palier 101, `niveau + 40` ensuite ; les objets anciens utilisent leur `maxLevel`.
+- Niveau maximal : `min(40, 20 + round(0,04 × (palier - 1)))` ; 20 au palier 1, 24 au palier 100, 40 au palier 500 ; les objets anciens utilisent leur `maxLevel`.
 - Reroll d'effet : 1 éclat, 25 % de chance de n'avoir aucun effet.
 
 ### 7.5 Vente, démontage et inventaire
@@ -626,7 +626,7 @@ L'or est multiplié par `flatReward` selon le palier. Chaque serment donne aussi
 
 **Butin (22)** : rareté 2/3/4/5 ; 10 et 50 légendaires ; 1, 5 et 10 sets complets ; 3 et 9 boucliers ; Fusion I, II, III, V ; 1 pièce au niveau maximum ; 50 améliorations ; 10 000 et 100 000 or gagnés ; 6 pièces légendaires équipées ; 10 niveaux de camp ; 10 sets entamés.
 
-**Exploration (22)** : coffres 10, 50, 100, 250, 500 ; rencontres 10, 25, 50 ; proies 1, 10, 20 ; annexes 1, 4, 8 ; créatures 50, 150, 300, 430 ; gardiens au Codex 25, 75, 150, 195.
+**Exploration (22)** : coffres 10, 50, 100, 250, 500 ; rencontres 10, 25, 50 ; proies 1, 10, 20 ; annexes 1, 4, 8 ; créatures 50, 150, 300, 430 ; gardiens au Codex 25, 75, 150, 199.
 
 **Quotidien (14)** : séries 3, 7, 14, 30, 60 ; serments 10, 50, 100, 250 ; journées parfaites 1, 10 ; 10 000 et 20 000 pas en un jour ; 70 000 pas en une semaine.
 
@@ -700,6 +700,6 @@ L'écran final affiche notamment :
 | Farm de gardien récompensé | 5 par jour |
 | Sorts | Givre/Brasier 1 par combat ; Châtiment 1 par jour |
 | Amplitude de fusion | 90 % de la somme |
-| Plafond de forge | +20 avant 101, +40 après |
+| Plafond de forge | 20 au palier 1 → 40 au palier 500 (continu) |
 | Exploits | 120 |
 | Serments | 24, trois par jour |

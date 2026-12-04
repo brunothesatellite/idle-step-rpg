@@ -177,7 +177,7 @@ Icône de catégorie : `ach/explore`.
 | `ach_codex_guardians_25` | 25 gardiens au Codex | 25 guardians in the Codex | `bossFirstSeen.size` | ≥ 25 |
 | `ach_codex_guardians_75` | 75 gardiens au Codex | 75 guardians in the Codex | `bossFirstSeen.size` | ≥ 75 |
 | `ach_codex_guardians_150` | 150 gardiens au Codex | 150 guardians in the Codex | `bossFirstSeen.size` | ≥ 150 |
-| `ach_codex_guardians_195` ★ | Tous les gardiens | All guardians | `bossFirstSeen.size` | ≥ 195 |
+| `ach_codex_guardians_195` ★ | Tous les gardiens | All guardians | `bossFirstSeen.size` | ≥ 199 |
 
 ## 7. Exploits — serments et quotidien (14)
 
@@ -368,9 +368,9 @@ du jour ou de la semaine.
 - Total serments : 8 familles × 3 = **24**.
 - Aucun identifiant dupliqué.
 - Chaque condition utilise un compteur ou un drapeau listé en section 2.
-- Les 12 capstones sont présents : palier 500, 48 biomes, 195 gardiens au Codex (uniques), 10 000 créatures, 1 M de pas, 100 000 or, Fusion V, 8 annexes, 430 créatures, fin, tous les sets, méta 100 %.
+- Les 12 capstones sont présents : palier 500, 48 biomes, 199 gardiens au Codex (uniques), 10 000 créatures, 1 M de pas, 100 000 or, Fusion V, 8 annexes, 430 créatures, fin, tous les sets, méta 100 %.
 - Les 6 secrets : 750 coffres, 300 000 or, 15 000 kills, 1 200 000 pas, 21 sets, 119 exploits.
-- Vérifié dans le code et les données : 430 créatures, 195 gardiens, 48 biomes, 21 sets, 9 boucliers, 5 types de rencontres, ténacité max 5.
+- Vérifié dans le code et les données : 430 créatures, 199 gardiens, 48 biomes, 21 sets, 9 boucliers, 5 types de rencontres, ténacité max 5.
 - Les textes FR/EN sont fournis pour les 120 exploits et les 24 serments.
 
 ## 11. Validation avant Phase 2

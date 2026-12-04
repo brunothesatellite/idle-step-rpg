@@ -258,7 +258,7 @@ private fun BestiaryCodex(state: GameState, onHunt: (MobTemplate) -> Unit = {}) 
     val milestoneBosses = remember(bosses) {
         bosses.filter { special ->
             BIOME_POOLS.values.none { pool -> pool.bosses.any { it.name == special.name } }
-        }
+        }.sortedBy { specialBossFloor(it.name) ?: Int.MAX_VALUE }
     }
     LazyColumn(
         Modifier.fillMaxSize(),

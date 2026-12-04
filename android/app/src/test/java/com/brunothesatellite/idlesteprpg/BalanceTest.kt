@@ -205,7 +205,7 @@ class BalanceTest {
     }
 
     @Test
-    fun endgameRampRisesFromEightyOneToHundred() {
+    fun endgameRampRisesFromEightyOneToFiveHundred() {
         assertEquals(1.15, endgameEnemyMult(81), 0.0001)
         assertEquals(1.15, endgameEnemyMult(50), 0.0001)
         assertEquals(1.35, endgameEnemyMult(500), 0.0001)
@@ -265,7 +265,7 @@ class BalanceTest {
         assertEquals(1.05, Balance.ELITE_ATK_MULT, 0.0001)
         assertEquals(1, Balance.ELITE_LEVEL_BONUS)
         assertEquals(0.90, Balance.Target.FUSION_RATIO, 0.0001)
-        assertEquals(6.0, Balance.Target.LOOT_SCALE_CAP, 0.0001)
+        assertEquals(16.0, Balance.Target.ITEM_POWER_CAP, 0.0001)
     }
 
     @Test
@@ -342,8 +342,7 @@ class BalanceTest {
         assertEquals(30, campLevelCap(100))
         assertEquals(60, campLevelCap(101))
         assertEquals(60, campLevelCap(500))
-        assertEquals(16.0, lootScaleCap(100), 1e-9)
-        assertEquals(16.0, lootScaleCap(101), 1e-9)
+        assertEquals(16.0, lootScaleCap(), 1e-9)
         assertEquals(16.0, lootFloorScale(300), 1e-9)
         assertEquals(24, itemMaxLevels(100))
         assertEquals(24, itemMaxLevels(101))

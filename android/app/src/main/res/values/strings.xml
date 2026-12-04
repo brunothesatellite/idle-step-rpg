@@ -187,8 +187,8 @@
 <string name="ending_normal_fights">Normal fights</string>
 <string name="ending_guardian_fights">Guardians</string>
 <string name="ending_wins_fights">%1$d wins / %2$d</string>
-<string name="ending_floor100">Floor %1$d</string>
-<string name="ending_floor100_value">%1$d attempt(s) · %2$d win(s)</string>
+<string name="ending_final_boss">Floor %1$d</string>
+<string name="ending_final_boss_value">%1$d attempt(s) · %2$d win(s)</string>
 <string name="ending_avg_duration">Average duration</string>
 <string name="ending_avg_value">%1$s s · %2$s fights</string>
 <string name="ending_guardians_title">Guardians · floors %1$d-%2$d</string>

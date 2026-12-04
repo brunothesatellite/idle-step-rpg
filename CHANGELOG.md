@@ -1,5 +1,11 @@
 # Journal des versions
 
+## Unreleased
+- **Codex** : les quatre méga-bosses des paliers 100/200/300/400 (Antée, Géryon, Tiamat, Lom Lobon) sont intégrés au Codex et au guide ; le capstone « Tous les gardiens » passe à 199.
+- **Progression** : titres de rang rétablis après le palier 100 avec les biomes d'extension ; « Légende des Âmes » reste le titre du palier 100 et du boss final 500.
+- **Règles** : plafonds de butin (×16) et de forge (20 → 40) alignés sur la courbe continue ; suppression des constantes mortes de l'ancienne frontière 101.
+- **Nettoyage** : commentaire et changelog de la rampe 81-500 corrigés, test renommé, champs `floor100` → `finalBoss`, palettes de feu cycliques après 100.
+
 ## v0.29.1
 - **Objets 1→500** : suppression de la frontière 101 et des plafonds ×6/×12 ; courbe unique plafonnée ×16. Paliers 1–200 inchangés, objets 500 renforcés.
 - **Prix** : prix marchand indexé sur la puissance de l’objet et l’or des monstres ; valeur de vente cohérente et affichée dans les fiches.
@@ -83,7 +89,7 @@
 
 ## v0.26.0
 - **Extension 500** : le donjon passe à **500 paliers** et **48 biomes** — 8 historiques (1-100) + 40 nouveaux (101-500), 430 créatures et 195 gardiens. Méga boss aux paliers 100/200/300/400, **L'Âme Première au 500** avec l'écran de fin.
-- **Courbe d'extension** : +35 % ATQ/PV et +5 % VIT par arc de 100 paliers, camp max 60, butin max 12, items max 40, XP 1,045 après le niveau 100. Les paliers 1-100 restent inchangés.
+- **Courbe d'extension** : +35 % ATQ/PV et +5 % VIT par arc de 100 paliers, camp max 60, butin max 12, items max 40, XP 1,045 après le niveau 100. La rampe de fin de jeu s'étend de 1,15 au palier 81 à 1,35 au palier 500.
 - **Annexes** : 8 fosses optionnelles de 5 combats, accessibles au camp aux paliers 100/200/300/400.
 - **Chasse** : une **proie errante quotidienne** parmi 20 créatures hors biome.
 - **Contenu** : 40 jeux de décors, 40 palettes, 96 pistes musicales, règles et phrases d'ambiance FR/EN.

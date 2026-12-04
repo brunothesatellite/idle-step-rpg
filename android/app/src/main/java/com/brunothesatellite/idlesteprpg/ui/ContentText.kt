@@ -8,6 +8,7 @@ import com.brunothesatellite.idlesteprpg.engine.CONSUMABLES
 import com.brunothesatellite.idlesteprpg.engine.Item
 import com.brunothesatellite.idlesteprpg.engine.fusionRankLabel
 import com.brunothesatellite.idlesteprpg.engine.splitFusedName
+import com.brunothesatellite.idlesteprpg.engine.titleFor
 
 /* Traduction d'affichage du contenu dynamique. Les sauvegardes conservent les
  * textes français (objets, journal, rencontres) ; ces fonctions les traduisent
@@ -219,6 +220,8 @@ fun statLineRes(res: Resources, item: Item): String {
 }
 
 fun rankTitle(res: Resources, floor: Int): String = when {
+    floor >= 500 -> res.getString(R.string.dashboard_title_soul_legend)
+    floor >= 101 -> titleFor(floor)
     floor >= 100 -> res.getString(R.string.dashboard_title_soul_legend)
     floor >= 71 -> res.getString(R.string.dashboard_title_throne_sovereign)
     floor >= 61 -> res.getString(R.string.dashboard_title_abyss_walker)

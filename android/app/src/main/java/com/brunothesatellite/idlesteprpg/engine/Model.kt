@@ -1819,13 +1819,12 @@ data class BiomeRule(
 )
 
 /**
- * Pression du Trône brisé : 1,10 au palier 81, 1,30 au palier 100, puis plafonnée.
- * La montée progressive évite que les vingt derniers paliers soient plus doux
- * que le pic de « Pression des âmes » au palier 80.
+ * Pression de fin de jeu : 1,15 au palier 81 → 1,35 au palier 500.
+ * La rampe couvre 81-500 et reste plafonnée au-delà.
  */
 fun endgameEnemyMult(floor: Int): Double {
-    val span = (Balance.Target.ENDGAME_FINAL_FLOOR - Balance.Target.ENDGAME_FLOOR).toDouble()
-    val t = ((floor - Balance.Target.ENDGAME_FLOOR) / span).coerceIn(0.0, 1.0)
+    val span = (Balance.Target.ENDGAME_FINAL_FLOOR - Balance.Target.ENDGAME_RAMP_START).toDouble()
+    val t = ((floor - Balance.Target.ENDGAME_RAMP_START) / span).coerceIn(0.0, 1.0)
     return Balance.Target.ENDGAME_ENEMY_MULT_START +
         (Balance.Target.ENDGAME_ENEMY_MULT_END - Balance.Target.ENDGAME_ENEMY_MULT_START) * t
 }
@@ -1845,7 +1844,7 @@ fun biomeRuleFor(floor: Int): BiomeRule {
             bossAtkMult = Balance.Target.ENDGAME_BOSS_ATK_MULT
         )
     }
-    return if (floor >= Balance.Target.ENDGAME_FLOOR) {
+    return if (floor >= Balance.Target.ENDGAME_RAMP_START) {
         val mult = endgameEnemyMult(floor)
         val pct = ((mult - 1.0) * 100).roundToInt()
         BiomeRule(
@@ -2173,12 +2172,20 @@ val BIOME_POOLS = mapOf(
 
 val SPECIAL_BOSSES = listOf(
     BossTemplate("Mère des Abysses", "mon/jormungandr_mother.png"),
-    BossTemplate("L'Âme Première", "mon/cerebov.png")
+    BossTemplate("L'Âme Première", "mon/cerebov.png"),
+    BossTemplate("Antée, le Seuil", "mon/antaeus.png"),
+    BossTemplate("Géryon, le Triple", "mon/geryon_new.png"),
+    BossTemplate("Tiamat, la Mère", "mon/tiamat.png"),
+    BossTemplate("Lom Lobon, le Vent", "mon/lom_lobon.png")
 )
 
 /** Palier de référence des gardiens de jalon qui n'appartiennent à aucun pool. */
 fun specialBossFloor(name: String): Int? = when (name) {
     "Mère des Abysses" -> 25
+    "Antée, le Seuil" -> 100
+    "Géryon, le Triple" -> 200
+    "Tiamat, la Mère" -> 300
+    "Lom Lobon, le Vent" -> 400
     "L'Âme Première" -> 500
     else -> null
 }
@@ -2671,6 +2678,8 @@ fun setBonusDescription(name: String, pieces: Int): String {
 }
 
 fun titleFor(floor: Int): String = when {
+    floor >= 500 -> "Légende des Âmes"
+    floor >= 101 -> biomeDefFor(floor).title
     floor >= 100 -> "Légende des Âmes"
     floor >= 71 -> "Souverain du Trône"
     floor >= 61 -> "Marcheur de l'Abîme"
@@ -2754,8 +2763,11 @@ fun rankLabel(floor: Int): String = when {
 
 fun milestoneBonus(floor: Int): Int = floor / 10
 
-/** Palier du feu de camp : un par biome, tous les 10 paliers. */
-fun fireTier(floor: Int): Int = ((floor - 1).coerceAtLeast(0) / 10).coerceIn(0, 7)
+/** Palier du feu de camp : un par biome tous les 10 paliers, puis cycle des 8 palettes après 100. */
+fun fireTier(floor: Int): Int {
+    val index = (floor - 1).coerceAtLeast(0) / 10
+    return if (floor <= 100) index.coerceAtMost(7) else index % 8
+}
 
 fun equipped(state: GameState, slot: String): Item? = state.equipment.firstOrNull { it.slot == slot }
 
@@ -2820,7 +2832,7 @@ fun campLevelCap(floor: Int): Int =
     }
 
 /** Une seule courbe de puissance, sans frontière 101. */
-fun lootScaleCap(floor: Int): Double = Balance.Target.ITEM_POWER_CAP
+fun lootScaleCap(): Double = Balance.Target.ITEM_POWER_CAP
 
 /** Niveaux d'amélioration continus : 20 au palier 1, 40 au palier 500. */
 fun itemMaxLevels(floor: Int): Int = min(
@@ -2985,7 +2997,7 @@ fun bossXpReward(enemyLevel: Int, floor: Int, playerLevel: Int): Int =
 
 fun lootFloorScale(floor: Int): Double =
     min(
-        lootScaleCap(floor),
+        lootScaleCap(),
         1.0 + Balance.Target.LOOT_FLOOR_SCALE * (floor - 1).coerceAtLeast(0)
     )
 

@@ -99,7 +99,6 @@ object Balance {
     const val RARITY_RARE = 1.6
     const val RARITY_EPIC = 2.0
     const val RARITY_LEGENDARY = 2.4
-    const val ITEM_GROWTH = 0.08
     const val FUSION_RATIO = 0.75
     const val FUSION_NUMERATOR = 3
     const val FUSION_DENOMINATOR = 4
@@ -154,15 +153,13 @@ object Balance {
         const val ARC_VIT_PCT = 0.05
         const val EXTENSION_START_FLOOR = 101
         const val EXTENSION_CAMP_LEVEL = 60
-        const val EXTENSION_LOOT_SCALE_CAP = 12.0
-    /** Plafond de puissance des objets après suppression de la frontière 101. */
-    const val ITEM_POWER_CAP = 16.0
+        /** Plafond unique de puissance des objets, sans frontière 101. */
+        const val ITEM_POWER_CAP = 16.0
         const val EXTENSION_ITEM_MAX_LEVELS = 40
         const val XP_FLOOR_MULT = 0.12
         const val XP_CATCHUP_LEVEL_GAP = 4
         const val XP_CATCHUP_MULT = 1.25
         const val LOOT_FLOOR_SCALE = 0.055
-        const val LOOT_SCALE_CAP = 6.0
         const val ITEM_MAX_LEVELS = 20
         const val ITEM_GROWTH = 0.04
         const val MAX_CAMP_LEVEL = 30
@@ -217,7 +214,7 @@ object Balance {
         const val BOSS_ENRAGE_AFTER_MS = 25_000.0
         const val BOSS_ENRAGE_STEP = 0.15
         const val BOSS_ENRAGE_CAP = 0.60
-        const val ENDGAME_FLOOR = 81
+        const val ENDGAME_RAMP_START = 81
         const val ENDGAME_FINAL_FLOOR = 500
         const val ENDGAME_ENEMY_MULT_START = 1.15
         const val ENDGAME_ENEMY_MULT_END = 1.35

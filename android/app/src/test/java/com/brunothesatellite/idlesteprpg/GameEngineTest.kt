@@ -1211,14 +1211,16 @@ class GameEngineTest {
     }
 
     @Test
-    fun fireTierFollowsBiomes() {
+    fun fireTierFollowsBiomesThenCycles() {
         assertEquals(0, fireTier(1))
         assertEquals(0, fireTier(10))
         assertEquals(1, fireTier(11))
         assertEquals(1, fireTier(20))
         assertEquals(6, fireTier(61))
         assertEquals(7, fireTier(71))
-        assertEquals(7, fireTier(999))
+        assertEquals(7, fireTier(100))
+        assertEquals(2, fireTier(101))
+        assertEquals(3, fireTier(999))
     }
 
     @Test
