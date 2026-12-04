@@ -444,15 +444,32 @@ Le Châtiment conserve la progression, l'or et l'XP, mais ne donne ni objet, ni 
 
 ### 8.2 Rencontres spéciales
 
-Chance : **8 %** à chaque point de combat ; un serment de rencontre force la suivante.
+Une rencontre spéciale peut remplacer le combat normal à chaque point de combat : **8 %** de chance, hors portail. Une seule rencontre peut être en attente. Le serment de rencontre (`oath_special_1`) force la suivante.
 
 | Rencontre | Coût | Résultat |
 |---|---|---|
-| Autel de braise | 2 éclats | XP d'autel : `round(180 × min(60, 1 + 0,12 × max(0, palier − 50)))` |
-| Source claire | 1 ration | PV complets |
-| Marchand errant | `max(60 + 2 × palier, 1,5 × valeur)` or | objet rare ou épique |
-| Statue du serment | `flatReward(100)` or | +15 ferveur, +1 éclat, XP plat |
-| Coffre scellé | `flatReward(100)` or | 45 % de chance de gagner 3× la mise |
+| **Autel de braise** (offrande) | **2 éclats** | XP = `altarXp(palier)` = `round(180 × min(60 ; 1 + 0,12 × max(0 ; palier − 50)))` |
+| **Source claire** | **1 ration** | PV complets |
+| **Marchand errant** | `max(60 + 2 × palier ; 1,5 × valeur)` or | 1 objet rare ou épique (30 % épique) |
+| **Statue du serment** (offrande) | `flatReward(100)` or | +15 ferveur, +1 éclat, `flatReward(50)` XP |
+| **Coffre scellé** (pari) | `flatReward(100)` or | 45 % : gain de **3 × la mise** ; sinon mise perdue |
+
+- `flatReward(base)` applique le facteur de palier : `round(base × P(palier))`. `P` vaut le facteur milestone actuel jusqu'au palier 50, puis augmente de 3 % par palier, plafonné à ×12.
+- `altarXp` reste à 180 XP jusqu'au palier 50, puis augmente de 12 % par palier, plafonné à ×60. Le coût de l'offrande reste **2 éclats**.
+- Pour le pari, la mise et le gain affichés dans la popup utilisent `flatReward(100)` : à un palier donné, mise = `flatReward(100)`, gain = `3 × mise`.
+- Refuser ne coûte rien. Accepter sans la ressource requise est impossible.
+- Une rencontre en attente met la marche en pause (`mode special`).
+
+### 8.3 Autres événements de marche
+
+| Événement | Déclenchement | Détail |
+|---|---|---|
+| **Coffre** | 18 % après une victoire normale | Voir 8.1 ; maximum 2 en attente, expiration 24 h |
+| **Portail du gardien** | 90 m dans le palier | Voir 5.8 ; aucun pas consommé, régénération bloquée |
+| **Changement de biome** | Nouveau biome, environ tous les 10 paliers | Transition visuelle, nouvelle table de butin et règle de biome |
+| **Chasse** | Volontaire depuis le Codex | Voir 10.1 ; pas de butin, d'XP ni de progression |
+| **Proie errante** | Une créature tirée chaque jour | Voir 10.1 ; relancée au changement de jour |
+| **Rencontre forcée** | Serment `oath_special_1` tiré | La prochaine rencontre spéciale est garantie |
 
 ## 9. Camp et consommables
 

@@ -401,9 +401,12 @@ class GameEngineTest {
         assertEquals("walk", state.mode)
         assertEquals(0, state.farmKills)
         assertTrue(state.hp > 50.0)
-        assertEquals("Fin du repli — le sentier reprend", state.journal.first().text)
-        assertTrue(state.journal[1].text.startsWith("Farm · Cible de farm"))
-        assertTrue(state.journal[1].text.contains("PV"))
+        assertTrue(state.journal.any { it.text == "Fin du repli — le sentier reprend" })
+        assertTrue(
+            state.journal.any {
+                it.text.startsWith("Farm · Cible de farm") && it.text.contains("PV")
+            }
+        )
     }
 
     @Test

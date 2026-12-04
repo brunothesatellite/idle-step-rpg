@@ -22,12 +22,15 @@ class RewardsTest {
         assertEquals(300, flatReward(120, 100))
         assertEquals(1_440, flatReward(120, 500))
         assertEquals(105, flatReward(100, 10))
+        assertEquals(125, flatReward(100, 54))
+        assertEquals(375, flatReward(100, 54) * 3)
     }
 
     @Test
     fun altarXpStartsAtOneHundredEightyAndScalesAfterFifty() {
         assertEquals(180, altarXp(1))
         assertEquals(180, altarXp(50))
+        assertEquals(266, altarXp(54))
         assertEquals(1_260, altarXp(100))
         assertEquals(3_420, altarXp(200))
         assertEquals(9_900, altarXp(500))

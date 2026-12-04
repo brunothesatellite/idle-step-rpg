@@ -987,7 +987,7 @@ object GameEngine {
                 text = "Une flamme ancienne réclame deux éclats d'âme.",
                 acceptLabel = "OFFRIR 2 ÉCLATS",
                 shardCost = 2,
-                rewardText = "+180 XP"
+                rewardText = "+${altarXp(state.floor)} XP"
             )
             "source" -> SpecialData(
                 type = type,
