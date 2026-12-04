@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaelen — maquette paper doll</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #08060c;
+    --panel: #171121;
+    --panel2: #21182d;
+    --line: #3a2d4b;
+    --gold: #e8c27a;
+    --gold-light: #f6dda6;
+    --muted: #9587a8;
+    --text: #f0e2c4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px 18px 48px;
+    background:
+      radial-gradient(900px 420px at 50% -10%, #2a1b0d 0%, transparent 60%),
+      linear-gradient(180deg, #0b0810, #08060c);
+    color: var(--text);
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  .wrap { width: min(1180px, 100%); margin: 0 auto; }
+  h1 { margin: 0 0 6px; color: var(--gold-light); font-size: 24px; letter-spacing: .05em; }
+  .sub { margin: 0 0 10px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 22px;
+    padding: 10px 12px; border: 1px solid var(--line); background: rgba(23,17,33,.7);
+    font-size: 11px; color: var(--muted);
+  }
+  .legend b { color: var(--gold-light); }
+  .legend .swatch { display: inline-block; width: 9px; height: 9px; margin-right: 4px; transform: rotate(45deg); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(345px, 1fr)); gap: 16px; }
+  .card {
+    position: relative; overflow: hidden;
+    background: linear-gradient(180deg, var(--panel2), var(--panel));
+    border: 1px solid var(--line);
+    border-bottom: 3px solid var(--rarity-color);
+    border-radius: 8px;
+    padding: 12px;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.2), 0 10px 24px rgba(0,0,0,.25);
+  }
+  .card.rarity-rare { border-color: color-mix(in srgb, var(--rarity-color) 45%, var(--line)); }
+  .card.rarity-epic { border-color: color-mix(in srgb, var(--rarity-color) 55%, var(--line)); }
+  .card.rarity-legendary { border-color: color-mix(in srgb, var(--rarity-color) 65%, var(--line)); }
+  header { display: flex; align-items: center; gap: 7px; min-height: 24px; }
+  h2 { flex: 1; margin: 0; color: var(--gold-light); font-size: 11px; line-height: 1.35; }
+  .rarity-dot { width: 7px; height: 7px; transform: rotate(45deg); background: var(--rarity-color); box-shadow: 0 0 8px var(--rarity-color); }
+  .rarity-chip { font-size: 8px; letter-spacing: .08em; color: var(--rarity-color); border: 1px solid color-mix(in srgb, var(--rarity-color) 55%, transparent); padding: 2px 4px; border-radius: 3px; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 12px; }
+  .stage-block { min-width: 0; }
+  .stage-label { text-align: center; margin-bottom: 4px; font-size: 8px; letter-spacing: .12em; color: var(--muted); }
+  .hero-stage {
+    position: relative; width: 100%; aspect-ratio: 1 / 1; margin: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 45%, #251b32 0%, #100c17 60%, #0a0710 100%);
+    border: 1px solid rgba(232,194,122,.14);
+    border-radius: 5px; overflow: hidden;
+  }
+  .current-stage .hero-stage {
+    background: radial-gradient(circle at 50% 45%, #1d1824 0%, #0d0a12 60%, #08060b 100%);
+    border-color: rgba(149,135,168,.16);
+  }
+  .aura {
+    position: absolute; width: 62%; height: 62%; border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--rarity-color) 20%, transparent) 0%, transparent 68%);
+    filter: blur(8px); opacity: .85;
+  }
+  .hero-sprite { position: relative; width: 82%; height: 82%; }
+  .sprite-layer, .wear { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+  .hand-overlay { position: absolute; image-rendering: pixelated; border-radius: 3px; background: rgba(10,7,16,.55); border: 1px solid rgba(232,194,122,.35); padding: 1px; }
+  .glove-overlay { right: 2%; bottom: 24%; width: 16%; box-shadow: 0 0 12px rgba(142,211,155,.35); }
+  .talisman-overlay { left: 44%; top: 47%; width: 11%; box-shadow: 0 0 14px rgba(199,155,255,.45); border-radius: 50%; }
+  .fusion-chip {
+    position: absolute; top: 7px; right: 7px; z-index: 3;
+    font-size: 8px; letter-spacing: .08em; color: var(--fusion-color);
+    border: 1px solid color-mix(in srgb, var(--fusion-color) 65%, transparent);
+    background: rgba(8,6,12,.75); padding: 3px 5px; border-radius: 3px;
+    text-shadow: 0 0 8px var(--fusion-color);
+  }
+  .proposed-stage.fusion-1 .hero-sprite { filter: drop-shadow(0 0 4px var(--fusion-color)); }
+  .proposed-stage.fusion-3 .hero-sprite { filter: drop-shadow(0 0 7px var(--fusion-color)) drop-shadow(0 0 14px color-mix(in srgb, var(--fusion-color) 55%, transparent)); }
+  .proposed-stage.fusion-5 .hero-sprite { filter: drop-shadow(0 0 9px var(--fusion-color)) drop-shadow(0 0 22px color-mix(in srgb, var(--fusion-color) 70%, transparent)); }
+  .proposed-stage.fusion-5 .aura { background: radial-gradient(circle, color-mix(in srgb, var(--fusion-color) 28%, transparent) 0%, transparent 70%); animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: .6; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.05); } }
+  .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .slot {
+    min-width: 0; padding: 5px 4px 4px; text-align: center;
+    background: rgba(8,6,12,.45); border: 1px solid color-mix(in srgb, var(--rarity-color) 40%, var(--line)); border-radius: 4px;
+  }
+  .slot-icon { width: 38px; height: 38px; margin: 0 auto 3px; display: flex; align-items: center; justify-content: center; }
+  .slot-icon img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--rarity-color) 28%, transparent)); }
+  .empty-slot { color: #5e526d; font-size: 16px; }
+  .slot-label { font-size: 7px; letter-spacing: .08em; color: var(--muted); }
+  .slot-name { margin-top: 2px; min-height: 19px; font-size: 7.6px; line-height: 1.25; color: var(--text); white-space: normal; overflow: visible; }
+  .slot-rarity { margin-top: 2px; font-size: 7px; color: var(--rarity-color); }
+  .slot-fusion { margin-top: 2px; font-size: 6.2px; letter-spacing: .04em; color: var(--fusion-color); text-shadow: 0 0 6px color-mix(in srgb, var(--fusion-color) 55%, transparent); }
+  .note { margin-top: 26px; padding: 12px 14px; border-left: 3px solid var(--gold); background: rgba(232,194,122,.06); color: var(--muted); font-size: 11px; line-height: 1.6; }
+  .note b { color: var(--gold-light); }
+  @media (max-width: 420px) {
+    body { padding: 18px 10px 34px; }
+    .grid { grid-template-columns: 1fr; }
+    .slots { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>KAELEN — MAQUETTE PAPER DOLL</h1>
+  <p class="sub">Pour chaque combinaison : à gauche le rendu <b>actuel</b> du jeu, à droite la <b>maquette</b> avec l’objet exact et la rareté. Les sprites du héros et les icônes sont les vrais assets.</p>
+
+  <div class="legend">
+    <span><b>Rareté :</b></span>
+    <span><i class="swatch" style="background:#b9b3ad"></i>Commun</span>
+    <span><i class="swatch" style="background:#8ed39b"></i>Inhabituel</span>
+    <span><i class="swatch" style="background:#6fb7ff"></i>Rare</span>
+    <span><i class="swatch" style="background:#c79bff"></i>Épique</span>
+    <span><i class="swatch" style="background:#ffd36e"></i>Légendaire</span>
+  </div>
+
+  <div class="grid">
+    <article class="card rarity-common" style="--rarity-color:#b9b3ad;--fusion-color:transparent">
+      <header>
+        <div class="rarity-dot"></div>
+        <h2>Commun — non fusionné</h2>
+        <span class="rarity-chip">COMMUN</span>
+      </header>
+      <div class="compare">
+        <div class="stage-block current-stage">
+          <div class="stage-label">ACTUEL</div>
+          <div class="hero-stage">
+            <div class="hero-sprite"><img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAJFBMVEUAAAAAAABgYGBwcHB/WkiAgICgoKCldl6wsLDKj3L/tpH/068mEyAWAAAAAXRSTlMAQObYZgAAAKxJREFUeAG1ktFuxCAMBG9CwNnl//+3su6QqibmpW2kCJMdT5Dw688f2OdYW4LpPYGkk61hynuDpQ3Aedpn/Q9sS/Ux+cSyqPrnfL+iENguFZkjKRQ8KrAgHRLcAfAbUEifzY/2bEKyI1j770Aov4/rukZL8g6kkj7GaEdWWNznhNZ7Pw6qyUHRWjsU1HcRIOsXQEZsb5O1/Bcg1loLVlHnJYEiFhDxqICH8vUFsEwHjITk3uwAAAAASUVORK5CYII=" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAoElEQVRYhWNgGAWjYBSMAtLBfygmVhwvYCFVQ4IEA8OFL3AL4cCAByIOlSMaMJHqAAcBhIXItAIHA4MAyd4hwwEMDBCLYBYi0+QAkh3w4AfEMnRMLiArBHA57MAHOjig4QHEMmyYHEB2CMAsJNdiih1ALUCqA/4nSDAwfPiDKgjjQ7MkSYURWbkA3WJ0cZo6AN1CStPAKBgFo2AUjIJRAAA2BzLqvoPn4QAAAABJRU5ErkJgggAAAABJRU5ErkJggg==" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAsUlEQVRYhe2TsRHCMAxFXziKlB7BIzBCRmEURvMIjKCSUiWdqeQzAQqJ42j0Ghc5S89fCiRJkiRJkvyZJXCnnzkBICgAyh2AKzd3zUNAgEoZZ6VQWCmskVIxgbn5LBTBO4IRvyHoEBCUhrjqhhOwhjORJI7eC9akIfZaNiob1d08JGCvnqNuSI/ugWcEL/PfiwlqSfRfCDwt26dvXr5awr1ARMIlYDG/+dWWC83dPEkAHizTK3l5J4J8AAAAAElFTkSuQmCCAAAAAElFTkSuQmCC" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAiUlEQVRYhe2TMQ6AIAxFP4bRgZFjeASPwlE9gkfwCA4ObDgQIzGxtC4u/yUkJe2npQWAEEIIIYQQQn7GGWKLoJd8It5QAKbxttdD75MYLAU8ErQ3dJakXwooKQLB1/XG5Z9D1WgO1syppAhsuW6WXdSVFKux5W4sAOUbsLTXOgrtL2jb2dNYYnECGgAcOFhY2ckAAAAASUVORK5CYIIAAAAASUVORK5CYII=" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAW0lEQVRYhe3TwQnAIBBE0SGVpBRLSSmWYml2Eg9K8DwTkst/sODJGVhWQuZeYzui8CapPkU+LTDD+5qwhFegboGXvwp/Bef27vYvQYHmh75lrqHklwAAAADgVwPWjxU75qfmBAAAAABJRU5ErkJgggAAAABJRU5ErkJggg==" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAoElEQVRYhe3U0Q3CIBDG8X+NA7BBHcFRGKVOoCMxQrsBtwFu0A0+HzRNTDE+XfpyvycIhO9yASCEEEI42OB8vv7lnVzTJSRRa6WU0ivIrwOS9LwNjOk9XxqsuZBz/sp17cCYgLuwXGlrf49rAQBmto1ba7v1s1OuzIy1QQLmeSb92OhVwKY+riTgkqB21j2foT43f2v9NE27zMP/gRBCCC+vETM/CWQyWQAAAABJRU5ErkJgggAAAABJRU5ErkJggg==" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAzElEQVRYhe2WQREDIQxF/3YqIBKQgoRIWAmRslKQsBKQsBJwkF4Khw7QSwM7U96FA4f/CBAA2mhn7mc8WuExxmEStXD13msIQa0lWhVASsky97vAKKoCRDRf4BZbMELinmcgr/zvKtBrOGbNKAvoeZ4lqFb64zhMJJ7vcfPeZ4kCESGEAABg5s1SAABK2L7vYGYQET6lrFEAKiIaY1QRmfIaLm6BMrP5ZwTodELnnHV2X+C6riECNVRENKWUr+Gcj+nM8CIxM3yxWAzjBYkmWGY1bIcgAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC" alt=""></div>
+          </div>
+        </div>
+        <div class="stage-block proposed-stage">
+          <div class="stage-label">MAQUETTE</div>
+          <div class="hero-stage">
+            <div class="aura"></div>
+            <div class="hero-sprite"><img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAJFBMVEUAAAAAAABgYGBwcHB/WkiAgICgoKCldl6wsLDKj3L/tpH/068mEyAWAAAAAXRSTlMAQObYZgAAAKxJREFUeAG1ktFuxCAMBG9CwNnl//+3su6QqibmpW2kCJMdT5Dw688f2OdYW4LpPYGkk61hynuDpQ3Aedpn/Q9sS/Ux+cSyqPrnfL+iENguFZkjKRQ8KrAgHRLcAfAbUEifzY/2bEKyI1j770Aov4/rukZL8g6kkj7GaEdWWNznhNZ7Pw6qyUHRWjsU1HcRIOsXQEZsb5O1/Bcg1loLVlHnJYEiFhDxqICH8vUFsEwHjITk3uwAAAAASUVORK5CYII=" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA0klEQVR4nGNgGAWjYBSMglEwCkbBKBhgwEiGnv87VxeBGffmbwXT2+98BNObbr0g2UwWMhzAICTMxfDu7TcGpURvMN8T6hCoA0gCTOQ4AOYIEAYBmEPIAUzkBD/I9zAMiwaQI6Z7qYPV0NIBKABmOQyQExIspGqABfuZntUMmdtugtnTGRgYTEpCGcgBTKRqgAU91HJQimcEsWHitHTAf1j2wxUdIExqOmAiJ/jR456SnMDEQCUAchw5jmAiRTEs2yHFPwwwmjq1kGz5KBgFoBAAADs0UMyNGF4dAAAAAElFTkSuQmCC" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAvUlEQVR4nGNgGAWjYBSMAhIBNzf3fxAmVpwQYCJVw4ZYXQZGBgYGHm7u/8gYJk5zB8glB4Dp9bG6KLRQuDdDkLoE7R0AAiCLYBbCaB4eVgZyABOpGr58+c0QayYKthCZJhcwka0Ti8PW3nxBewfY+XQwLD71GmwhMv1u5VaSLSfLATAAs5Bciyl2ALUAEymKuaH5fR1aXMP4oHKA1MKIiYFEAIpvdIvRxWnqAHQLybV4FIyCUTAKRsEoYIACAFHbRqOqAPoEAAAAAElFTkSuQmCC" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAnklEQVR4nGNgGAWjYBSMglEwCkbBKBgFo2AUjIIBBozEKtTQ0PiPLnbjxg1GQnKEAAsDCcBMgQvOPvXgG9Fy+AATKQ5AtgDZhyA2KZaS7AANDY3/h4uEGKwVWMAYF4DJFzrwYY0WsqJAA2r5unN/wPz+A5+wxi9IrJ8BohYC+BhAfEJpgYUYVxav+0GMMpLVggBRKRU5OAn5iBS1IPUApPs+2twpjhUAAAAASUVORK5CYII=" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAXUlEQVR4nO3RwQkAIQxE0WBTSWnpKraRqmYR1i0gAd3DPPDgab4oQj14T9nojAOQiNghRwOwxueckpntiApExDfo7jgesOyLqpYDRrXAzOQ2rG/ovJ6IiIiIiH7hAUgRKuUpb1PhAAAAAElFTkSuQmCC" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAABO0lEQVR4nO3awUnEQBQG4KeI5KCtWIC3PYg3K7APa7AObUIUPAgWsK3oYdGDXhRiSDAzzPrUfN9pCTvsksf7eTNJBAAAAAAAAAAAAAAAAADAX7ST/Qd+m27/4K1m3ebluepe7tUs+u9OTldF37+9ua/+rd3qlTShA7YQXSVxpAAjLs4Pxy7Hw/p19HrEqjqORFAyHRD1k0+LOFKAD3dXZ58f4/L6KUocH3XVcSSCkilAMhFUMBH1p6DH9SZa0AHJFCCZCPrG9OYrmsSRDki22A7oGm++ai22AMNj521HzRQRlEwBki06gubYRuz06YBkCpBssW9FdIMxtD8RfT1eLouj4RG05wET+jem9Z6g5JmwCEq22AiaG0dzlMZOnzE02sRR7ZtxIiiZCBr46Q4AAAAAAAAAAAAAAKKNd8AGVIEcBynDAAAAAElFTkSuQmCC" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAx0lEQVR4nGNgwA3+M9ABMOGy/MyWfLo4ggmX5bM3/2BYMb+D5o5gwiVxae8mWtpL2AH0AkzYBHXMIwbWAfQETHS1bcg54PKdzwPrAHoAJiQ2vgLnP60d8B+51LtycgWGwurqapo4ggVKM0YkVsAcwcDA8BxM6qrwwopjhojECkZaOgAM9p+4D6ZVfDkY9Jz9UMToBf6DcHp6OqhCAtN0tX0UDCbwHxr/A9IioitgYhiswf/j9XG6RQM2MKCWw8BoITQKRsHIAAAla0hBFBY+qwAAAABJRU5ErkJggg==" alt=""></div>
+            
+          </div>
+        </div>
+      </div>
+      <div class="slots"><div class="slot" style="--rarity-color:#b9b3ad">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAA9lBMVEUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQFIIAhTU1NVIwlVVVVWVlZYWFhZWVllZWVoaGhpLAxqampubm5xcXF1dXV2dnZ4eHh6enp8fHyBgYGEhIWSkpKbm5udnZ2fn5+qiDSrq6vAoEDCwsLIyMjW1tbk5OTyxE3///+Ky8TmAAAAL3RSTlMAAQIDBQYLDhEbHR8hNzlAQUJDR1pmbn1/i5SfqK6wub6/x8rP4O7y9fb3+vv9/q0eMJsAAADpSURBVHja1c9ZV4JQFAVgkGwwrazMcqhIGxx3FA54HbooASJX/v+vER9qua7c+1z79TvrnH2Ufx0Acg8pJKwjtDyIHctwKHEdzO5LHIy5Q9vTBXwL5lo9W7gAlDnTgbAgwJjz1ZuIDoCtvhekbwkPICTjmUlkBdYRoVOPlgUemVEQfMzFC/zY1zT26+JTo9u6OuAHRoFvUm+Jl3YXaD4c77lh+D7egJg7tYu0yvungZ+8ljIpjne9Ub1M7/X79ebzfU5L+HDr9frjXSF/fpJK+DCI61Vuzk419VBVEqLhHUr2iDN+SPmz2QBmri6y58KLVAAAAABJRU5ErkJggg==" alt=""></div>
+      <div class="slot-label">ARME</div>
+      <div class="slot-name">Épée courte</div>
+      <div class="slot-rarity">COMMUN</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#b9b3ad">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAB11BMVEUAAAAAAAAQEBARERESEhITExMUFBQVFRUWFhYYGBgZGRkaGhobGxscHBwdHR0eHh4fHx8gICBISEhLS0tMTExPT09QUFBSUlJVVVVWVlZXV1dYWFhaWlpbW1tcXFxeXl5fX19gYGBhYWFjY2NkZGRlZWVmZmZnZ2dpaWlqampra2tsbGxtbW1ubm5wcHBxcXFycnJzc3N0dHR1dXV2dnZ3d3d6enp7e3t9fX1+fn5/f3+AgICBgYGDg4OEhISFhYWGhoaHh4eIiIiJiYmKioqLi4uOjo6Pj4+QkJCRkZGSkpKTk5OUlJSWlpaZmZmampqbm5ucnJydnZ2enp6fn5+goKChoaGioqKjo6OkpKSlpaWmpqaoqKipqamqqqqrq6usrKyvr6+wsLCxsbGysrK0tLS1tbW2tra3t7e4uLi5ubm6urq7u7u8vLy9vb2+vr6/v7/AwMDBwcHCwsLExMTFxcXGxsbHx8fIyMjJycnKysrLy8vMzMzNzc3Ozs7Pz8/Q0NDR0dHS0tLU1NTW1tbY2NjZ2dna2trb29vc3Nzd3d3e3t7f39/h4eHj4+Pk5OTm5ubo6Ojp6enr6+vs7Ozt7e3u7u709PT19fX29vb39/f5+fn///+S/tK8AAAAAXRSTlMAQObYZgAAAe1JREFUeNrVUetf0mAU7oQaeIF3abnBEKOALVhcMrBYJImSzJW2IqotbQpRSRcxsYtlji4WFUGa1T/bykBk/n596UvPl/Oe8zy/55zznj3/IwD+Qt9I7iqBP+Fa7kVBOlnLGvgq/A5SXqmWF6PhrewzNDiXVWMQs1++b3y8y7qHYKtU598I85V1EOfe//i29jR5liSD8PVTZvIO1A3SI8kPJf7x2ua7BzNylCHDlerMeKZmActi6tX80tuR1MvSykQi7iSdE6VCeT19aRXqDskAnzo2ulC8HfMxduuZh8Ur8Xuvod4iL8jxI+7gqUTmwmAoNGDnn0nHudmpPGxvIUjDJ5iANDUZY8MBJpEeS90UoGHNFeUcTt1a3tisrBaVRd4bsfZyitL4U+Lhnqs63V5dm6HThFD04H6vbxp2HoG639ba0rqvvcuEsPN4L9t8EvDPGvR6vaHTiBAmmC00NJ+LZOaWOjq6jCaZ4yjc6tEI7DbHQNZoQmm/1+M0k26NwNbd7bmOEJJZpt9GmGloGgL6eizBnNo/ezpC9xGWo9CkABfuZkUMwx7FBikzQTg0Ahp38LIqeDI85CJ2c6AO9LOXfb5IYdxvJyyuhGaGMTo0nQOAwsXAIVLLqwpOeg6/sCCMxrS8ilpTqD3+FX4CZOVlDc9IrG0AAAAASUVORK5CYII=" alt=""></div>
+      <div class="slot-label">TÊTE</div>
+      <div class="slot-name">Casque de cuir</div>
+      <div class="slot-rarity">COMMUN</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#8ed39b">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAE5ElEQVR42u2X609TdxjHB1QUQdrT03PanlNKBUFE5FauFgpSAQEpjALbnGZG4wXYXDIMwqYCUxSRi8BoEZQVpowAWWYwZgszWWL2bi93+Tf2YjHZ9bsnz9qFmAycQ3zjL/nkd3rhPN/zPN/z5fSVl2uNBeYFLUx7VPjrFIS+ABHoKTbh4zqVO5AWqdlQERjeb8TsyXR4S2S4lQhEh4ZgV8TGicBQsYyxMjMWjidgtFhCrcoiELclbENEwFthwcVcCT0FMh5+kM4i6H0WUWLYvDEiLjqMaLOLmKxUeRRUmAVsVCfwYYER3dkG9GULuHciHt9cyoVDH/6kiOcmBN25BnRm6OB1W9Br12LxTQsedaSATalhEUjbqkEViXoeQtC6W4cBlwl+t4LFN6z4yClg4RCJOJ+Bo7ZIFiFpQhEXHgZn9CY0SpvXVQg6MvS44hDRv1fEcksipqpkDBfq4CsW8XlTIgaKZBToNmEHjSJxcxjiiH26cOSQmPUSgq4sMmG1iht7BXzZEod7RywYLxbgK5Uwf9SGsf0SLmXq0BQfhRp5C7aGhfDdYt+mYf6vCLxPAm7WxGKsSuWiX7fvwfzrVsxUyhhxCPBWK+jfR8flFoyUKejLEzBIXWvfs42FzB6x8k6EPvMYLmTrsXgiCeN1NvgP7cC907vwVXMCFl+lsHJKOJ8moCNVj9Y0/i68B2T4a2TcrjWj064PCrA+iwjQbchmHC41Y+mMnUcxUy3j03ozHhyzYbrSCF+hHpezRQy5FJxL06E/X8DVzGjMHzYHi39HNBNR/1lAn0NCF4XR5XwJEwcVDDpFTLtJzFtWfEu5sOBRMVoksle682U27Ph+I26WG+GvUoICficeEWVEKrHpqYpfyRN5tn10UhLB+3R9DLpz9JhttOKL5kT2wkyDFb0UWp1ZBvTkGDBUqrBvhlzySgE/ET8S3xPvEiIRslYQ8Qxvu1UMUlt7cwVMHjSDoGI63PEofDxRYkBvjshj8Lrj0V8eiz5XDGdIQMAfgf034mfiMXGHkFZ/HtgrswlvkdPnGi3ozxG40FiFGcMlEgb2SZisIg/QfsNBAuwC2jMl/ruWdAO6HEZM1VhWduEX4k/m72PPqgKuOVkAbhTLeHByOxYajLhLBf3VJszWmuCrMGKE2uwrN+OTxgTuWFOyDu12Cd1OuiVLY3DV+U8XHnMnuDgfXyO2/vv8yXRXCo3oyTfgeoGen4wmyyh86hR+TFs+m8F+mKwwc1p25RB2NiN3YKDUyl245DBh/CB3YSW/EkdWd3+uiFM7o0FBxI4eJaj1WG5N46ufO2zD3XoVNBoex2Uaz1XyxajLxL55O0VgY44dUPFeivZJM06sNn8M5mlxPGYLOpKjOEpnPSb4PeSBQhG3yPXeIgETtM81KFg6vRNz9XSVLpkTsJuKn6VgOpMq4lBsJN5JioavMpgHXPw+sWvNO6ArEKXEfRIBunpm7jUrPjuRyGE0VWngsfhrLRgqktBJIdS2W8uZUaNGoXWPjs/RlqrlcQXOF0+EPe3vgcMEX/2phCiGTrQSDqcLmXoci48MFsB1yokBhxR8vUQgQDjx1CuU0BHJBFbSqEZwq+stEZjyWHEuyxD87AfiIYEApwPoiXVdwX+zzHiNDT53bPB1EhFLaAhtgJCN+fn2cj3j+guXNc6rjeTfowAAAABJRU5ErkJggg==" alt=""></div>
+      <div class="slot-label">CORPS</div>
+      <div class="slot-name">Peau de bête</div>
+      <div class="slot-rarity">INHABITUEL</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#b9b3ad">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABkUlEQVR4nO2WMXLDIBBFH5mUKShdcoQcgTIlR9DRfASVKXUEDpCCMiVF+k0hrwKyJWGNZ5xCf0ZjdhfxP3h3kTHG8Ey8PJX9EHAI+A8CXve8JCIy95md9XyXACUOIWCtBSDnDEDf97JHSPN8EZEQAgDWWrz3pJQYhgEA5xw5Z/q+v0tE01wREf8O+QfsG7jT6I9fow2jT+0htu9sMwmVXEndLO74i6mQ7mN8r8RuAbdIK5yA78K+jLv3etqSkFUBIiLdRwNh6TsVvga09YE56dKcBsxPYTFXyqzXDNfMTykBVKWosZxz9WiVLJFunkC5sBKXdoxx8pUx7/3W0kBDIxqGYWo2unvnHCklrLXTWOPW2qkf6AmtYbVctQQV2gda7SFuk26ewFTj3xDVvmR5/FqwVzDf8WoOGGPM+XNLInWVzH830H4dn2bjW72giJ3j9RK3/u9NAc2nUKCVfM1/BRGRruuAse5DCFVPAKrbsZXgrutbu5j3vio/oCJ++HW8JOQRi+39knoYnv5Regg4BPwCZQnwiuopLZAAAAAASUVORK5CYII=" alt=""></div>
+      <div class="slot-label">MAINS</div>
+      <div class="slot-name">Rondache de bois</div>
+      <div class="slot-rarity">COMMUN</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#b9b3ad">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAHlBMVEUAAAAAAAAgAAAwGABAIABgMACAQACgUACgeAD///9CBAOpAAAAAXRSTlMAQObYZgAAAOxJREFUeNrNkkGOhEAMAxc7dvj/i9eZQYBozqs1UvtQlUg0/Px1tslRr9y2tKVUjLJyIgmdIrd3jm9x3RFBIl1kSjGeAm2LpgPlVyEKxA/XwiMIFsKxdxdXAfRu5CStqloFUxAVT9aT53rAPQIIllzanu9otomm47lnw32cdHsHRMSQ7eJ2YYfSwcXyHqctVb7Ysb0TAQxBt1sYXhxj+Mwbc0hUWu1YEZIImRmeGoVfal+CJZ28aMl5hh+CRKKczBw7cHD4IbCqUOcc5QuHj0F+LI0R98IRJtNj1YS44edlTrZ71n9+wWtO+o/yC398B4cR3JeaAAAAAElFTkSuQmCC" alt=""></div>
+      <div class="slot-label">PIEDS</div>
+      <div class="slot-name">Bottes de cuir</div>
+      <div class="slot-rarity">COMMUN</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#b9b3ad">
+      <div class="slot-icon"><span class="empty-slot">—</span></div>
+      <div class="slot-label">TALISMAN</div>
+      <div class="slot-name">—</div>
+      <div class="slot-rarity">COMMUN</div>
+      
+    </div></div>
+    </article><article class="card rarity-rare" style="--rarity-color:#6fb7ff;--fusion-color:transparent">
+      <header>
+        <div class="rarity-dot"></div>
+        <h2>Rare — Veilleur des Cryptes</h2>
+        <span class="rarity-chip">RARE</span>
+      </header>
+      <div class="compare">
+        <div class="stage-block current-stage">
+          <div class="stage-label">ACTUEL</div>
+          <div class="hero-stage">
+            <div class="hero-sprite"><img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAJFBMVEUAAAAAAABgYGBwcHB/WkiAgICgoKCldl6wsLDKj3L/tpH/068mEyAWAAAAAXRSTlMAQObYZgAAAKxJREFUeAG1ktFuxCAMBG9CwNnl//+3su6QqibmpW2kCJMdT5Dw688f2OdYW4LpPYGkk61hynuDpQ3Aedpn/Q9sS/Ux+cSyqPrnfL+iENguFZkjKRQ8KrAgHRLcAfAbUEifzY/2bEKyI1j770Aov4/rukZL8g6kkj7GaEdWWNznhNZ7Pw6qyUHRWjsU1HcRIOsXQEZsb5O1/Bcg1loLVlHnJYEiFhDxqICH8vUFsEwHjITk3uwAAAAASUVORK5CYII=" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABsklEQVRYhe2VIXrcMBCF/zQLAucIggt9BMFCwUDDHGGhywINFxoW+gg+go4guHCgmQIcuVrHdrX9Cvp99WMaSW/evBlbcODAgf8dTw+ejxv3t+J/VUCs6xpVpX3tce8VqgqAiNDWnnZwiAhd1xVzfytNPrSgqqgq9dXSXzwigojQXzxNb+f9oZ3ulBCXOhCttXRvA+69whiDiMybyYkQAm09iRmGoYi/1IG58lRl872b4+1r/yv+6UQpSgRE56beqiohBLq3gXDLKr8xxUJAVRERnHNQ0IaSFsSqqhCRZCtpnUTBJMZ7D4C1Nl/v5jjtJU5kqWI75f9icbI/IZ3/nIXkwqqQLXXROUcIYa4yqyYaYwAwxtwlDyHMZ6y1szhjDH3fr+bbdCAnXlacBOT/gUfuFwlISH0lU5+GzV+VcAPXyFLEk/c+5mK3sDcga72LVVUB3FWXO5K1YY9nxp4DqxeWA7cUU8qT8Ly3uYLGX5WX08htPAMwjiPn85n+4nk5jQxTx36UEj78GuZ2p4rT15Dif8BbLiD8JDY1kfu/3Fb8t3joOc4nejFse3sHDhz4t/EBG64f6LhVDjEAAAAASUVORK5CYIIAAAAASUVORK5CYII=" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABAklEQVRYhe2Uy42GMAyE519tAZSSElJCSqIEl0AJKcEluISUMB14L4A4sBBHK+0l3wXJwY8wY4DJZDKZTCaTf+YzkOOqCgBorQEAaq3XZ6jm18AAZ3OSIImU0miZ8QFIDje9EpXAt207m5sZSCLnDJIws7AM38EBAACHBw7tc84ws5FSYZykm5mXUhyAA3AROeN7rJuwBMdNd+N9XuKvRCTwWitU9ZTgSmsNZoZSCmqt3jvE8BbcsSxLOCdkwsN00bO/wlXVReQ3o7mIPJ3f0iuBq+q590+klI6V7BqixyhuZlBVkMS6rk95LiKhn1KXB/amXdxtyBO9+3r9nG85kXfxA0+emckhmkf3AAAAAElFTkSuQmCCAAAAAElFTkSuQmCC" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAiUlEQVRYhe2TMQ6AIAxFP4bRgZFjeASPwlE9gkfwCA4ObDgQIzGxtC4u/yUkJe2npQWAEEIIIYQQQn7GGWKLoJd8It5QAKbxttdD75MYLAU8ErQ3dJakXwooKQLB1/XG5Z9D1WgO1syppAhsuW6WXdSVFKux5W4sAOUbsLTXOgrtL2jb2dNYYnECGgAcOFhY2ckAAAAASUVORK5CYIIAAAAASUVORK5CYII=" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAsklEQVRYhe3SQQ3DMAyF4b/bDoFTCIFiCIGwMSmEQgiEQDAEM8gOW6rtGPcwTfIn5RTl2YoNf66/j9vlTPFSCiIyGnG5eYuLCCKCqgKwbVsHltkg9w+UUo7i67p6Y9w6rxF0ERl7cGoXphtorR2F9313N+DdAWqttNZQ1WMUHlfHm55zJqWEmWFmqCopJVT1Djxmwjw/sAB9FAYws8+76TCXnPPXzGut7qwQQgghhBB+6gkASUulQJYL/gAAAABJRU5ErkJgggAAAABJRU5ErkJggg==" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAuklEQVR4nO2V0Q2EIBBEh8sVQAmUZgmWQAmWYGlbAh14H7IEONSvIbnLvoRIkGQeuwYBwzCMP+XI43HdMdL3HLJ067F9OgB4MwQqEQCA3Ox5scJjCGW+eY/N+7kCtcSaUhHpoX4DKpCygIrEKntKC5RRBRgC5+lFEEWaF1oBtkBDLzFNQFswasUcAZEmfFR+gHwRafnXizsA4FTALbVECM3pY95TNhMElGPPE7kIZwsA339Edp5hGD/IB5KxM4qLcGdIAAAAAElFTkSuQmCC" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAllBMVEUAAAAZBgAvCwAyMjJAEABBEQ1PT09fFwBgGRRjY2NlURtvLwl8fHx9fX2CgoKNaBGecACgoKCwsLCyji+2tra6urq/v7/LojfQ0NDj4+PkrCbt4HXw8PD/twv///8AAAAAAAAZBgAyMjJAEABPT09jY2NvLwl8fHyCgoKNaBGgoKCwsLC6urrQ0NDkrCbt4HXw8PD////WLT78AAAAIHRSTlMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgQ2HuXAAAADRSURBVHgBtdDhMsQwFMXxQ0hYam0Vm2IdaahaW837v5wPzCS5083OmPH7/J9z2+AHsV8DgKFQWIA79y6LTVxYg5PfimCtrvCrsmB4lcGjruONu5lgcx6DxjL4UlDZuYXkBCx3xRNoGPyH/Is0qOYW9AoRP31fWuDknbxxqy+TYOuc65/zd1J6VQpqpVSc4PA1jgP2B+CiM8gsH9p2icSLgXCCTGeOkTtCigNNcYFvNDfiK/Kg4/0CmQu5gPKJUQRyAYTUInOKA87+P7jGAU/4s2+qwRPgkITkcQAAAABJRU5ErkJggg==" alt=""></div>
+          </div>
+        </div>
+        <div class="stage-block proposed-stage">
+          <div class="stage-label">MAQUETTE</div>
+          <div class="hero-stage">
+            <div class="aura"></div>
+            <div class="hero-sprite"><img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAJFBMVEUAAAAAAABgYGBwcHB/WkiAgICgoKCldl6wsLDKj3L/tpH/068mEyAWAAAAAXRSTlMAQObYZgAAAKxJREFUeAG1ktFuxCAMBG9CwNnl//+3su6QqibmpW2kCJMdT5Dw688f2OdYW4LpPYGkk61hynuDpQ3Aedpn/Q9sS/Ux+cSyqPrnfL+iENguFZkjKRQ8KrAgHRLcAfAbUEifzY/2bEKyI1j770Aov4/rukZL8g6kkj7GaEdWWNznhNZ7Pw6qyUHRWjsU1HcRIOsXQEZsb5O1/Bcg1loLVlHnJYEiFhDxqICH8vUFsEwHjITk3uwAAAAASUVORK5CYII=" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABGElEQVR4nGNgGAWjYBSMglEwCkbBKBhgwEiqBgEBgf8xMTEoYjt37gTTr1+/Zvjw4QNJZrIwUAAePXoEpkVFRcGWkwOYKLWcUsBCTvDDLH/z5g3Y55qamsjK/pMSDSwMZIDr16+DaViwgxxAtygIrpzMULPoGIb4rAO3sIpT3QGPHr1BSfEgfOjQIbg4qYCF1Phf254MjwJkcHppI8O5c+fAOYKUdMDEQEUgIiJCsh4WUhSDfEiOHNVCwMjICOxL9BIPxL527RpYDi1LUscBAkj5H5T38QE5OTmGidtvg/UQYzYjMZaDDAQlPpDlIJ/iSmAgtXZ2dvACipi6gYUYV7bEWRGjDAyw5RB8gKisghychHxEilqQegA9OJJU6vjm6QAAAABJRU5ErkJggg==" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABt0lEQVR4nO1VsUrEQBDdhPuACEmb7prYpVS49rASEbvDxkKEgFiKlaBYiYiFYH1WYnGVpRKwElKm0C5glRT5g8gbbuIasrkNnCC4r7nZncnMvDeTixAGBgb/HVafYMdxKvlclqXVdb/UBhzHqSaTCdnbxzfiZGf9h3//cibe7k/Jnk6n2k3YusWvnz7IzrJMXB1sivOH19oP+/Fij3wAYpuqqGDpNjAajcTR7YyYh2HYGpckCSmBZuI41lLBFpooioKYA2CKMTBgM3sUR6wubN3Zu65LidM0JSWy7LsIbNzBhxjE4hmdMVg6DQRBQEkhK8Bn3/dr5twcgHHxedEYBl2FORkzjuNh7ZdlbkrO8fNdoDyqRmxVcUgIpgAW73Bj2JqkWRwxW6srVBxAjq5xDFQKyNI2AflVvrbGOFevBhg8V5k9kud5Lu5e3knqs9014Xle/Qxi0zQlxqyiCpbKwZLJhXkhZaARuXhz8dryaClQdmwviureL3oLbNET+Nsdj8fEmpljJ/j+17+GwXwEYMuMccc2fvt8DUXfBp4/qyqKokp+rVT3S/8cB9ICysvW5TMwMPjz+AI3vBn1LTBOVQAAAABJRU5ErkJggg==" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAgklEQVR4nGNgGAWjYBSMglEwCkbBKBgFo2AUjIIBBowkqP2PRz8+ObyAhQQHMOgrI9gX7xIvhw8wkeIANAuQfchIiqXkRMH/oyeaGa7c+QvmpMc0YNP7f+YSsDg+NWQ54D8RlqOoBQGQemIcwUiMA7DEL04HkKCWaAeADSZBDylqGQDG/Cpq6HRIzAAAAABJRU5ErkJggg==" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAsklEQVR4nO2RMQpCMQyG8x5eJmfoXRxyiR7Ac/g2d0fHN3oBCRScpFPR2S2S8p48RyNWhHxQCIE2X/MD/DkyHTP9J8NjjEBEs0hThIhkzCK747XWVonearDebCFfbrUOIUBrZIpg+fumMYiufx6sMVgFVlaD82GAMUuN4X7aW58Bi4AgIqSUAGCoDa21x8y6he7bAp1KlFKejUX91nDThRlEfMmcmc1vOY7jOI7jOA78kgfN/kwAv4FX3AAAAABJRU5ErkJggg==" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAx0lEQVR4nGNgGAWjYBSMguEIhIWF/4MwMeIstHDAjYvHwLSGvhWKZcrKflDWpv9v375lpJkD0B3iHdSBUw0TrSyfuY0Pzn758gwY09UByI4QFzcB09gcwcRAI5Du9QnuCJjFMIfQPQpggC4hIAzNZqAQgIUCDNA1BGAA3RF0j4KZWKKCLg5I9/qEYjm24KepA2COoHsUvH37llFD3wrOB4UCsu/v3t0EVkMzB6A7AjkE0C0HARQOtQF6zYdu+SgYBaNgFIBCAAAXrU7ykwTNeAAAAABJRU5ErkJggg==" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA20lEQVR4nGNgwA3+M9ABMOGy/NLLg3RzBDr4v+v47P/VmV7/Kw+t+E9rRzBhE5RQUqOlnYQdAAIy2sYMA+oAegEmXBJPrp4dwVHw4t4tuliO0wGgXDCgUfDi3q2BjYL9v3kHLAT+g4pgpuWLIJLLFzFUHloBFqeXAxiW33yOTV0T3RxAb8CCLiB36SqDclwgOB3A+AwMDPX0dNR/NHrAwH96WMJED0vIccD/6VNqwfRAOYCBXgURIw7x/0SooW0IVGd60dJewg74FxnHMNDg/0A7YBSMglHAQA8AADmHQRu3H0zPAAAAAElFTkSuQmCC" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAAnUlEQVR4nO3UsQ3CMBAFUCebsUwK2tBS0UKbgmUYgxmY4pCsUDDB6eL3GstXffnbbg0AAAAAAAAAAAAAYBetsDk7wOgUkEwByaoXEMu29jU7yIhi2db4vKOvVUuYK9/82+nerq9LH1R9CVUL6H6HX1nVAqbn+fE32PdTVqBRReX//ygiOwAAAAAAAAAAAAAAAAAAAAAAAAAAANAO5QsCAyEuAON2VwAAAABJRU5ErkJggg==" alt=""></div>
+            
+          </div>
+        </div>
+      </div>
+      <div class="slots"><div class="slot" style="--rarity-color:#6fb7ff">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAABlVBMVEUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAArqgA3OoBAQEB6uI3vLc5p6NClpJNPQBOPgBPcBtQdm9TdXJZk5JbSQBed3NhtrNkjo1lc3Jlfn1lg4JlnXNmgn9nkI1pfn1pjIlqgIFvpqV1dXN1hoN2hYJ3f355gH+McHCPd3WXeQCYegCaewCdhYSfdHSffn6fg4KfiIifi4ufkJCfk5OgbGymjQCnnp6nuryovrupeXmqf3+qrq6tvLmujwCwkwCwvL6xlwCxvL2xwcK0iYi0nQC2kJC2nZ23lJS4mJi8lgC9qk3QurrStwDTubnbrwDesgDexgDf39/hyMjhzMzkvADqzc3y4ODz5OT2xAD5xwD7xgD9ygD+ywD/4A//4BP/5hn/7B//8iP/8if///+8YZezAAAAKXRSTlMAAQMEBQYKERYbICI4OzxCRFFeaH+Bg4aVm52goafFycvQ2N3e3+z0+gOBWMIAAAFDSURBVHjapdNXUwIxFAVgsIEFxN67WPBg2bFX7AUF14a964qgIq69BIXN75YML+Au8YEzeftucnMnE11KAf5hHwXPF2TqA8fnX9dkni++bT6OILmLdItOc3yWblAnx5foHF3l+P7Luuzh+KU89XTAce/p6IWP4zN7Y+fXHHfsThxdcXxwZzLghva7sdV7qxz2azkRgDOgb0i5GY55prkwK65ACG0L3+g6/hx3I8alDZXG+CPuFCkiST8n3WBsKm6sqzLrE5q4wgqJPHTCwLi5rd5iTE9wQoJ2G3EBOnOUrRX5GX+vKfhtHSHyPgBrlC0GvWoOp9f/HFoBWpvUzNwTcApECi+jhrHaxYAHuIfrowfZGgzRK6K9FmUQvpCjdkKYV5eb8vRAbprK2XxoKSlgvbUCv81OUKRjO5NVBMGU+0dTyC+UHUvNtdNEtgAAAABJRU5ErkJggg==" alt=""></div>
+      <div class="slot-label">ARME</div>
+      <div class="slot-name">Lame runique</div>
+      <div class="slot-rarity">RARE</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#6fb7ff">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAABPlBMVEUAAAAAAAAQEBAgICBNTU1OTk5PT09QUFBSUlJTU1NXV1dYWFhZWVlaWlpcXFxdXV1eXl5fX19hYWFiYmJjY2NkZGRlZWVnZ2doaGhpaWlqampra2tsbGxubm5vb29wcHBxcXFycnJzc3N0dHR2dnZ3d3d4eHh5eXl6enp7e3t8fHx+fn6BgYGCgoKDg4OEhISGhoaIiIiKioqLi4uMjIyNjY2Pj4+QkJCSkpKTk5OUlJSWlpaXl5eYmJiZmZmbm5udnZ2enp6fn5+goKCioqKnp6eoqKirq6usrKytra2urq6vr6+wsLCxsbGysrK0tLS1tbW6urq8vLy9vb2+vr6/v7/BwcHExMTFxcXIyMjKysrLy8vMzMzNzc3Ozs7Q0NDS0tLV1dXY2Njg4ODi4uLn5+fu7u7x8fH19fX///8nXC1qAAAAAXRSTlMAQObYZgAAAY9JREFUeNrVj9tWgkAUht2QVAqTqWUWJqigpXayptSmkg5oGRmdzcqgA+//BI3dgFh33fTvNWsv5vvWrJ/Afwu462f+At/Lgd+Ez0ugsQz4CQI9Z5UK3t7O5WDw7eNOE2CvulpUpaRYwgC1vt/om1qetNvVbByFksQY6QHHXan59m4ZeAkhodhvwkgJadP6sG/3t9LRcSGOR/mudPD6aB5upUSeH5uI+AwAkNFy42gfJ2fD00EuGE4DgIdbjpZAKJJIRASBDwshDq0/OZbXaKgokRIX5UKGpiyFoxXdy6lB1q5tu2uaV13bvjud4ZP+mmAznpwiZaRkh96/0Eee6WbJnDJc0rQ6RYN9OK9hrD2zLBHmse50hksqmV5llVWZgta7kSdDKWwBjWuAHBXrKiFELWzkeS44WwAYNkS0whiswRImLXBj3AL4hYWp+bpB6GSnKY+VfTwAVXGHISwdZooLxsr3Ph4AraQMGhBVEfmoYrjY/dUNRmNW6JRziu5ij9E6GUTvtC50Fw8ZbgJ/mi8w9z2lPijWTwAAAABJRU5ErkJggg==" alt=""></div>
+      <div class="slot-label">TÊTE</div>
+      <div class="slot-name">Heaume gravé</div>
+      <div class="slot-rarity">RARE</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#6fb7ff">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAKlBMVEUAAAAAAAAQEBAgICAwMDBAQEBQUFBgYGBwcHCAgICQkJCgoKCwsLD///+JvF0NAAAAAXRSTlMAQObYZgAAAR1JREFUeNqt08FuxCAQA9AyHjsw8P/fW2e124pkW6lSLSUc/OKc+PhjmvNrDZI/k7bEzFV4T1pbjIhFv/FGNPIJEJkW915AxPkkpbyIVqzCBHpHsthvgFiQZpFIMWtdRFu1cHRSymAvg/vEmHOOQwzkWsnLwkAYDEdpkboBRR+z93EYhAbyAlJxdJ1JAwxIbQOVIcIhw4FqA20aBOboAhIWs7AvzIwx4Ig0OF3bJlJfCwYaYjbnGwzPCo4YDJXYHvkaqADOBSIOxijlDpQhHnCiPwA3YBHuDiKil5HGDbR8NI5d8NpbGDwXDouIGyDwAgiJ2HuD1y8MJW9svQFQev3CB3H2+wIAfxY+JBrcrkV1NZ+9+3Te3svtev5XPgHKCwlfLSd4jQAAAABJRU5ErkJggg==" alt=""></div>
+      <div class="slot-label">CORPS</div>
+      <div class="slot-name">Plate du gardien</div>
+      <div class="slot-rarity">RARE</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#6fb7ff">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAFBElEQVR4nO2XfUxVZRzHP+dyuZfL5fJyQThyqemEJJFhm8kkKReuZb5szaFuxJbNmkzNZZj1R2X0RwtN8iXZmn+0sr+Yy5GLnOYqDafTZCKGkCByufKyC8p94Z57zzlPfyAEGffy0uY//bZnOzvPeX7fz/n+nuc555EkSeJRhuGRqv8PABinOkAIIcL1S1OcVBEB/inYXpNFQnYZAPebq8dd1zf6KKlwjXs+ElDYfiGE6G/cT13NPgpyrSRkl5Fd9D2aFiAY7GO4ggKTKQUhBEajhYtfOAGob/Sxsrgce+7OsCIT9o0V37w3inhbFpZYB2ZzGorSg9k8C1m34VFcAATiUvB4bhEVZUbThvD5nBzadiciRNgS1NXsY0tVAg7HclTVi82WicfzJzZbJj+9AwHNxFBDJ4E/blOub6W7Owa/vwubLROjMY7th+FKbnU4ifCroCDXismUSG32+YfEB898g2g9hylnGUmL57LXcARZthMb6yDW6+Zgxq+YzYlhxSMCJGSXkZiYS+z85FHxk2svsnRPF9EZT2DJeYben1uIyVmGffEc9scdRJbt+OOSsaaogE59o2/6AAAGgwlDjGVU3JKdz9mNTkLOFtZ/mczma/MYuHSOmJxlBG2L6O7uR5btPJ4Qg9GYSEGudWYAkiQI3AtgiZGxZOdTVAmra/OJX1GK292DLNtJWlJIoOk8r15diCzb6ehofgBvnJkD95ur8fm6MHg7MQ128XK1A4CTay9SVAmybOfYJg9DTb8RdLaOiqdKybS2DOe40DQ0MwdApbzxTY4uOcagpwtrbAara/ORZTvVqQdQms4RcrZQ5tpBR0czZnMqu8ynsQcd6HqQpTmWmQGoIT+tSi933DpfOxrx+Z08lShzILkK05ws+i/f5o3ru0fF90i/MGf2AKWDC1BV76gDE23hYQHqG30ElB683jZ2t7+Cq/sGAFfvdRM3bz6dN28QZdboHfgdszkVyddL5mwXxe1F6LqOro13QIyJSTsAwyvBpw3wrrYBRenFoRjpvHmDx+YvYNCkcKLwNBWijoARituLAAiFPASUvgnnwAjEhACSJEklFS6O7BhAiNDwzcEuji/vpA0Xm66t5tqJDtKs0fT4QsTN7sUa1NmbeJrEoAFdD1C6wsnh4wMTvpgQQkR0oCDXiqoGSPdDZe4pbl8arrXZnMp7hg28fvZF0qzR+HvS8JkMGA06e56sRddV3t6YEil95M9xfaMPj6eFjoQYyptWEYqWOPj4V3x4aw3vx54h+/kg7T0qH91bxGeOOt5yr8TiHCQUckbcAyDCHPi7DG78gbtE6SpVs05BjMZAtEZclp/myya2tq0iaABjssbn8o/0an2sL2ygpMIVVlySJGnSf0QBpYf7lnR2db9A1N0oKm1XyEgwUuJfgVkSYDCwvfklgkofmubmjssTUTyiA2NdaDgaRNOGUAjyse0KCxf14vKpxKsGPnH8QEX8dVTVi6L0s76wgdoLakTxSQGMDJhb3Mqnr13A62kDwOlVSbca2Zn3HZovit1uB4rSx/4tzRPOfOlBTAQTMYQQor0mi2d35nHI7sIk30Xri2Z7/9P4/S6qttz817qHFZEkaUoNEN9+kC7S09eIE3kFIi+jVKSnrxTb1iUJYFybVL6pAoxAbFuXJNLSikRq6nMPiU8p13QAxjoxVnyauaZ/OB3Zz2eSZEYA/0U88rPhX57LReNxSFyjAAAAAElFTkSuQmCC" alt=""></div>
+      <div class="slot-label">MAINS</div>
+      <div class="slot-name">Bouclier de braise</div>
+      <div class="slot-rarity">RARE</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#6fb7ff">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAHlBMVEUAAAAAAAAwJABAMABgSACAYACgeADAkADgqAD///9ZzTGBAAAAAXRSTlMAQObYZgAAAO5JREFUeNrVj1FyxDAIQ1eAIfc/cYXY1HEO0JnqIyOjFwt//lKgjsM7vq5M3IeiDoJxmNkQjCMI4ZkbWiKg+A1ACgHhjftybCA45DSzKXcStXAA7lrBjYBRlRCwd7yq3ATQJhEBZ0UVYNORqZLP0dHIAF1Y9E+gK8zAsWx2l72W3BW9b7HhBHStXjF1EHE+wur7iPQmCzg3NOhx8t5urpgNrRvA4e0fAKIyTf+t8PG08HI0gcXIXK2yJlvOC26gxfrWr9UW3wqjNNQnhlvt7yWxNByIydyy8xVTApLyipWPehzMZdsfsQhp2zn+I/0AxigGWPzUiFsAAAAASUVORK5CYII=" alt=""></div>
+      <div class="slot-label">PIEDS</div>
+      <div class="slot-name">Bottes de soie</div>
+      <div class="slot-rarity">RARE</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#c79bff">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABWElEQVR4nM2WLU8DQRCGH0gxoMkpBAaFA4OABIdGYCFB8wfOEEz/AALVpLUINI6kCAw4VE0FmAsaDKIIMuV2uNndu0B2H7efM/PezNxCYhYC67PAOWs92s5i5AX/huXZDGDpcBmA9f0VAKZ37wB83nw4m6uqcsaDl2MAyu3bkJ30CvR8izpyGU+UAsLu9SYAJztb0Q7krYBEflHuAXDeH3e1Y1ZTdgo42S+RDx+eAHi9mgIwKL+z/HRt5L28/3jQOF+rjvQ54HQ0K3JBslvPxyLn6/0hLwXkm+kIdTVYyLn7o2fgpyMKkjNFUcztJ1fAqYJQ5NIHdIe0lKlnO0BJ8WtPXgoIOjJRxlJCo789Of8NtWfeahB0PeuO15TtlgN5KrBxuepMTs7e8M13sDMnuQLe90ALQq9rk7wVkH6gx1b9dyFPBXTkbdfbkFyBxj7wB/dEk1yB5HwBokV6X4oihBsAAAAASUVORK5CYII=" alt=""></div>
+      <div class="slot-label">TALISMAN</div>
+      <div class="slot-name">Anneau d'âme</div>
+      <div class="slot-rarity">ÉPIQUE</div>
+      
+    </div></div>
+    </article><article class="card rarity-epic" style="--rarity-color:#c79bff;--fusion-color:transparent">
+      <header>
+        <div class="rarity-dot"></div>
+        <h2>Épique — Carapace d'Abîme</h2>
+        <span class="rarity-chip">ÉPIQUE</span>
+      </header>
+      <div class="compare">
+        <div class="stage-block current-stage">
+          <div class="stage-label">ACTUEL</div>
+          <div class="hero-stage">
+            <div class="hero-sprite"><img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAJFBMVEUAAAAAAABgYGBwcHB/WkiAgICgoKCldl6wsLDKj3L/tpH/068mEyAWAAAAAXRSTlMAQObYZgAAAKxJREFUeAG1ktFuxCAMBG9CwNnl//+3su6QqibmpW2kCJMdT5Dw688f2OdYW4LpPYGkk61hynuDpQ3Aedpn/Q9sS/Ux+cSyqPrnfL+iENguFZkjKRQ8KrAgHRLcAfAbUEifzY/2bEKyI1j770Aov4/rukZL8g6kkj7GaEdWWNznhNZ7Pw6qyUHRWjsU1HcRIOsXQEZsb5O1/Bcg1loLVlHnJYEiFhDxqICH8vUFsEwHjITk3uwAAAAASUVORK5CYII=" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAgElEQVRYhe3SsRFDIQxEwYcrUAkqgf6roIQrQR3gCBuHyDP8RJsRgI4DKKWUh7XTDe4+zQyAMUYD6L1PgIhA0tGZr9MAa0BEfAJlh6cCAJgZZoa7T0ltrTNSAeB7472BawH2+iW17PB0gGVv4GoAST9/AC4/wRbk7wZKKaWU8rg35FJA8Rpu3JgAAAAASUVORK5CYIIAAAAASUVORK5CYII=" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABAklEQVRYhe2Uy42GMAyE519tAZSSElJCSqIEl0AJKcEluISUMB14L4A4sBBHK+0l3wXJwY8wY4DJZDKZTCaTf+YzkOOqCgBorQEAaq3XZ6jm18AAZ3OSIImU0miZ8QFIDje9EpXAt207m5sZSCLnDJIws7AM38EBAACHBw7tc84ws5FSYZykm5mXUhyAA3AROeN7rJuwBMdNd+N9XuKvRCTwWitU9ZTgSmsNZoZSCmqt3jvE8BbcsSxLOCdkwsN00bO/wlXVReQ3o7mIPJ3f0iuBq+q590+klI6V7BqixyhuZlBVkMS6rk95LiKhn1KXB/amXdxtyBO9+3r9nG85kXfxA0+emckhmkf3AAAAAElFTkSuQmCCAAAAAElFTkSuQmCC" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAiUlEQVRYhe2TMQ6AIAxFP4bRgZFjeASPwlE9gkfwCA4ObDgQIzGxtC4u/yUkJe2npQWAEEIIIYQQQn7GGWKLoJd8It5QAKbxttdD75MYLAU8ErQ3dJakXwooKQLB1/XG5Z9D1WgO1syppAhsuW6WXdSVFKux5W4sAOUbsLTXOgrtL2jb2dNYYnECGgAcOFhY2ckAAAAASUVORK5CYIIAAAAASUVORK5CYII=" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAsklEQVRYhe3SQRGDMBCF4Z8qQEIkICESkIAEJCAhElIHSKAOImHrAAfbQ9PplOmhSTj0sN+FIYG3m9l0tNPDe1fyc9HH34orcAc2QIClMPfSWvwKRMBXhrQ0wI33qbfcxPLcOo7ldBpCUBHREIKO46i5qEp+/hpUewe07/uPhX3fX3laklvdgIiQUiLGCMC6rlV51XcgpcQwDHjvcc7VxjTRaZp0nueimRtjjDHGGGP+zgMAZzh9icwxHwAAAABJRU5ErkJgggAAAABJRU5ErkJggg==" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAp0lEQVR4nO2Vyw0CMQxEnxGVQAm7t20kJaaR3EIJy4UCKMHcAvlIy8VBSH63WFZmNJEdcBzHcX6MGN+vR5pmBhZCEX/yKPU7qdI9WYu3XNjgIxkTAwBZI1ljOe+a2DV1fWYGvuVscKcCrBKq4lW2YbN5AlnjMPppBo6weIKKVUI1hi0WCQj80RRYbUJdeE/B9E0IyI3YFVtxSwOdiZH4LJTxr+g4DgAvG4sz5UNA7u0AAAAASUVORK5CYII=" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAIVBMVEUAAAClV4KmVoGfAU6fAU6fAU6fAU4AAAAwAl9rF8OAI9/xHJ4+AAAAB3RSTlMAAABmo97ruHRy3wAAAGRJREFUeNrtkTkSgDAMA6MYkeP/DyYkBVUkZmhRu/aOj/TnfQDDSWjeG6F4IzuhBGRjbAtiUCjFcUOKKSbLNaddHrsyjGhDqUUYTEEshbykeYVdIz4rcE6DV5g9jCBMf5gRoPAF7/wCZzTWeiIAAAAASUVORK5CYII=" alt=""></div>
+          </div>
+        </div>
+        <div class="stage-block proposed-stage">
+          <div class="stage-label">MAQUETTE</div>
+          <div class="hero-stage">
+            <div class="aura"></div>
+            <div class="hero-sprite"><img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAJFBMVEUAAAAAAABgYGBwcHB/WkiAgICgoKCldl6wsLDKj3L/tpH/068mEyAWAAAAAXRSTlMAQObYZgAAAKxJREFUeAG1ktFuxCAMBG9CwNnl//+3su6QqibmpW2kCJMdT5Dw688f2OdYW4LpPYGkk61hynuDpQ3Aedpn/Q9sS/Ux+cSyqPrnfL+iENguFZkjKRQ8KrAgHRLcAfAbUEifzY/2bEKyI1j770Aov4/rukZL8g6kkj7GaEdWWNznhNZ7Pw6qyUHRWjsU1HcRIOsXQEZsb5O1/Bcg1loLVlHnJYEiFhDxqICH8vUFsEwHjITk3uwAAAAASUVORK5CYII=" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABK0lEQVR4nGNgGAWjYBSMglEwCkbBKBhgwEiqBmNj4/+TuHhQxOb++gGmL/75w3D27FmSzGRhoAD0igqD6c+fPzPIfvpElhlMlFpOKWAiJ/iRfS7w9CkDLy8vw2M+PgZ9FhawGppHgcDTp2D64Z8/DO8YGBjkGRjoFwXMZcsYYouXYoin1azDKk71EPj+/Tu2FP8fJk4zBxjD4n9FGTwKkAHb5GSGBg42cDpgMDb+T2x2ZGKgIgAlRlIBEymKQT4EpXxS5ajngB+/wL5EL/FA7Hfv3oHlPkhLU98Bxkj5n5Avi1+/ZegpX0l0ecBIjOUgAyevKANbDvIprgQGUisvLw8vmompG1iIceXi3mgGAVABxMAALnjwAVAOAakjFhCVVZCDk5CPSFELUg8AzQWFzFXd6KUAAAAASUVORK5CYII=" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAADiUlEQVR4nO2cv2/TQBTHz1VEMkCyIP4MxNIJNStLFDFki9QtUKnqRKUMtAy0DEhhqioB3SJly4CqLKxBTCyofwZiScqQsBzyyc96ts+O88t39L4fqT3HcS6O733vvXsvjhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAsF1k8Ge6j8LYMX0CruMJO5D+v6P2mXpwMThd9fykpg+rP3/J4HtLC/qSndaJ2rganntODcCToN0NLoDPbD5XbbVaVe10Ol36wlIfdGF95rOZasuVimpbv36Hz3WH58Ik8AGGKVR2h8JLWPRO+23Cesliv4w/5+r3ef1FuE1WzqmUy6r9FviFp5qPfdt4FW73R73CrgsU4JIC9hvHoQJqtVrE6vncPHz0MKKEReisns/z1B8pgb8nvUd/1OMvhwJcwVgUNJlMVNue/gn3XY8/qbbC/ALxI4hWeNRE+/aC2J/THX8Mt9/XD1KVRZa/3zhO7CsC+ACHF2IRq+cREc3R94bvElZ8rds3eBPu+9t6nVBFN4h+SD3cwsnydX6kCKAAlxSgs7wdzTpgE/C+SA3kdzhk+RQh3bkB6LROZEqoZy3+OdOgXAxOvf96AK5Sci266CNuld9Zjq0p0uHH7QYtj3SyDCDt/IoCPsAwJvPhMr4jrgYemWStA/i+nNOd8ToAAQW4roAOs974fKzzD4vQ+RZS0hLBAHJBrmDDXChpg+q5lLf/uUalja+EKf5fMwzeyrWCDzCMLQrweM2AZ0iJQfV+pI7AV7s8909Q5lMz93trFvM3es2gAMNgAFxPRy9KURPlIM2sS9jpjp+zIrvNQAGGsc4JCyHkKguwLDIK7sadcMlxI/DYtnRVAalfXVll4ZSlHk0YKpYYACzE7iI2TEHiqH0mKQVxM+qJxxorpjSFLgrSFVX8flLUIZmyuFWvqoy1QBRkGCsUMIkVy3m6IQ4VYeKFmDyvfTD6EPETOX3MVv0kFGAYKxRwE1jiXuz2Ih7R6L5SQkk2XtTRvVbnD2wBCjCMFQrIsvIsK6Y5nd9ckQdKd/eFeaAAw1ilgG2huyXJFqAAw5RsstDbJY71adZfqnaQ84vAulKnaaAAw1ihgGaKJXMrPmSWfymkenDJbkPS1BYSOZxnyeONAwWAyE/MZP3UjHrua/1Abql/ZxUgTZ8AcHjAbFAAAAAAAAAAAAAAAAAAAAAAAAAAAIDYOP8AtUNUCwpEqk0AAAAASUVORK5CYII=" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAiklEQVR4nGNgGAWjYBSMglEwCkbBKBgFo2AUjIIBBowkqP2PRz8+ObyAhQQHMPiqIdibbxEvhw8wkeIANAuQfchIiqXkhMD/o9f3M1zctA/igPJmrIo8k2shNAMDQ1Z5839iooGRVMuzIJYz4lMLAiD1BNQS7wBfzPjF6QAS1BLtALDBJOghRS0DAGXpKknLo8qwAAAAAElFTkSuQmCC" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAtUlEQVR4nGNkoBDw8PD8R+Z/+fKFkRT9LJRafkRKGsw+8+cvmC5gePGfFEcwUWo5yGIQNmFhJsscJgYKANzXr17A2RPEJDCiheqAh4fn//8jB/7///QRTGf7hv4HiYHwBTV1ME2sWYzkOsCFXxhFbM/Ht+AECJKjSxpYf/0SGEsbmYExubmAiYFCMKU8myL9jORqBAV1vKMnmL1w/3aSfT4KRsEoGAWjYBSMglEwCkbBKBg0AAAb8E9VAztupQAAAABJRU5ErkJggg==" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAtklEQVR4nGNgGAWjYBSMglEwwICRloYzMzP/Rxf7+/cvI10csLnmCtzy5D5XuPjbn69QHMFEa8vRgTC7GErIMDHQCPikvgNjGHh5fSUYowMmhgEGLNQ2EBa8W2YLoYiLa4ZjVc/EQGMAigZsQU83BxACTAw0BqCowBX8NHEALI+P3FwAAgHt+gwbGC4yIANYNNClJPz79y8jyBHoAN1ymjkAmyOwWU4XACqYsNWKo2AUjAIGKAAARIdM8y2W1/YAAAAASUVORK5CYII=" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABBklEQVR4nGNgGAWjYBSMglGABLyMlO+BMAMdAROy5WaWQor88kKK9HQEC8xykMWnjr+7D+KDHMLAwHBv27m7SnQLAXUphODNZxDay0g5jeYO8IJaArMU5OuPD9/dh4ZCBc0dwMDAYIseAsgOojnwMlK+Fxlo+h894U0QF/9PD/uZsPkeBApevmSkmwNu0iu4iQ0Bdnb2/6AoANEjIgQ6YNkOlhB//vzJWP7hA5imuQO2nbs7C1so0MNysANgDGw5gZ4O6ADVA/SuiOAOgEXDQIQCExKbdyByAxOMse3cXVH03EBXB8AAvUOBCb1FBAoFUKKklwMYYZaDcgDMcliipCugd/aDAQDpoGw7Me2OtQAAAABJRU5ErkJggg==" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAAnklEQVR4nO3UsQ3CMBAFUCfL0ZAtWIEpskK2MA2TMAMr0BySFQomOF3yXmP5qi9/260BAAAAAAAAAAAAAOyiFTZnBzg7BSRTQLLqBcS29rFmBzmj2NYe79dnrFVLmCvf/OV6af3xHIOqL6FqAcPv8CurWsB0uy9/g30/ZQU6q6j8/x9FZAcAAAAAAAAAAAAAAAAAAAAAAAAAAADaoXwBpEAjRUV4WmMAAAAASUVORK5CYII=" alt=""></div>
+            
+          </div>
+        </div>
+      </div>
+      <div class="slots"><div class="slot" style="--rarity-color:#c79bff">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADiklEQVR42tXWe0hTURzA8XS1KKJs252bRtGT/kgIonxUVCoGvSQthR5mL7MysAe1irJ3ZlBBVAglIllYIdnzn+qfsCIiiCgMqYYoRQ+IkB4U/fpyvJO7sd25QYMOfLjswu7vcc895/T6n4YYxD641+v1iWkS1ZDy8nKpra1VYhlcmg7ZZdNipxwqdaokYhr89GanHCzRZHrakJi/e7l91C5Fc13iWeoMF7gaEgT3ox8qcJjgAjm/2ymNBxyyY5lTKssccueYTXYV26Vhjz3qrsn25YmSPTnJNHjDXk0FzstKUonymtR13vSu3wXZLjm1SZN7J2wRJ6IealK93KzSpGyhSyWpz49A6n5FsaauJGNIJPzwVRTsD1K9NVGWzXEbEkSQYUykxmNTSKRHSXS1MMclFSs0v6ou7XPIvtVOyUpNjqSl1Yi4E93vlGpV9hsK1LwI7IwVaZiCiciANdQz67YlGP9vnrUvAa5KkK+iL0rxDC14iXZMMnsmne15EiG+7Tg4UIbPuIMGlCMTVrPOnt1qMxQS3bDjCDrgRR6GYSDiMQA2pGMKUjAKEyGGLkS9WKWiBV9xEP2RgBkoQhVq8QpteIpmtGIjpGqNQ3Ui2i6k4QXeoh5jUIIP+Ilfuvf4jk781H32dWFjgRZ1AlaT9b8d+7EC2ShGIdbjEb5ABe/RRDRbhq9Xdm3ThTPdUrfTJpsXJZotTBaMRBnkRqXfRLRGukuqZXjvKk0Mn6panI6u19RKaVJZH6g9Iieje6+Z3+Oz4FmPU6rWOYKu/ySikliZ61ablLpvcsgxdOBK2OAcw9RpaEG23yY1FKORix0QqG25ND9JLlQE/dbl7nG75M5I9hXxB41hE1gCDqLGI1kGLuIxPuId2vAMwpKtXkfTYf+95JxHk8KcZGMRP/DQNPgbZFgU44H0MTrwGi/Qgtu4hmbINF7H7KluWZufKHUeh2xZ7FIbGfd9z6jHNzSbVl4DghsracNvPEERZmE8RuhS0AcyboxdSnIHy4QUTTJTXbJtSXdHzqAdndhjWnmNHhgn8RVe1CALA2BBsDEWryABbqFTdxgJfoFDVP4cn9CKY3rgeJiN/sjHZXSgFR/xCfexEv2CzfbAyr/hBtYivXvTCT/i9ADpuIoHuI5VGBmqc4Gz/TfuIQkW9NbFIZIRDwfcsCDkGATjbG9GpgoaoxEHDYLJGA4L/un4Cx5oOwdtlhBbAAAAAElFTkSuQmCC" alt=""></div>
+      <div class="slot-label">ARME</div>
+      <div class="slot-name">Fouet de tentacule</div>
+      <div class="slot-rarity">ÉPIQUE</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#c79bff">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAABelBMVEUAAAAAAAAAJHEMesgdAwceAgYfAgUgAgQgICAhAQQhAgQjAQIpKCcyBg8zBg4zBg80BQ00BQ41BQw1BQ02BQw3BAs3BQs5BAk5BQk5BQo6AgJnChZpChRqCA9sCRJuBgtvBQhvCRBwCA9xCA1yBQVyBwxyCA1zBgtzBwt0BQV0Bgp1BQV1Bwl3Bgh3Chd8CA1/CA6EBgaHBgaIBgaKBgaNBweNCAyNDAyRBweVCQ6WCRCYCQ6ZCAueCxafBwegNDShBwelCQ6lDBaqCAisT0+uCAiuCQmvCwuwDhqyCAizCAizDBS0CAi1CAi2CQm3CQm3DBW3JSW7MjK7u7u/CQm/CgzCCgrFUFDJCQnJXFzKfhLMCgrPcHDQCgrYCgraGBjaj4/bPT3cCgveCgreDAzgCwviLS3kCgrkCwvkOTnlPz/lrTPmCgrmTEzn5+fsSUnwxmDye3vzJyfzLi71Xl712Y/2Zmb2aGj2aWn2fn72goL4jY34nJz////w7wpvAAAAAXRSTlMAQObYZgAAAXdJREFUeNrNkldXAjEQRhmRBWUBRWy4dsVeiV2xYFTsvUTFXkexjv3HG1alqy8++OUl59ybmclJDP8x8Bsn+IUj/MgFim8NkLnfo51gAGRSFr9523rE4/GD1SASJAsoXndf6HLhkHNfqj5w9UTPG7h4x9HLly9SCOejD2tEyA8Y9/IgJPFTOhskt9uNjDNkyQawsS5Ul0JLqmBcLj8k8BNiqIbSjGkhVc6AnG1CgsCEPG+8Nn7ViBcA17lPGrKC5F7JfYQJhiAS+gxIcodkjeceK1ksFqGqKlpkqGck0wOxQmHGVJig0Dm2mpWC8jihIt88EIa6JIbNeTmuktgng0qX3dR3RJLT3PZMi+J02HNrIaJAU77Dlj4/q3eZ87eXKi6HzVkPEQMac23pzf1HQgqCd9SVFSt2W051jFBTlK307vMPgTVUdU6YsrSwEP1NmrYyfau3uB1q655ETfvEUQW3uS7w1YBAkEnxYfVbkEFEYIIRieFP8w7+QljHO3rrbAAAAABJRU5ErkJggg==" alt=""></div>
+      <div class="slot-label">TÊTE</div>
+      <div class="slot-name">Heaume d'art</div>
+      <div class="slot-rarity">ÉPIQUE</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#c79bff">
+      <div class="slot-icon"><img src="data:image/png;base64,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" alt=""></div>
+      <div class="slot-label">CORPS</div>
+      <div class="slot-name">Carapace d'abîme</div>
+      <div class="slot-rarity">ÉPIQUE</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#c79bff">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEUElEQVR4nMWXX0jbVxTHPzfaRjP3Y4km80+dMMSqSI11D0KFIgq+uFHR9mHsaW8qorDBBJmdYwVXCEXU+LDRjb2Mrdq66NgyImWjA19a4ygqmw8Nwz+oSSC61DjN3UPMr4kmv2gdeODyu797zz3f77m/c87vXiGE4CxFd6bopyUgD+RMCEgpZXi6gPB0AachIVLFQNR4VDH6Hp4uQBa1R4x47Ojql0mklwpAcz7qpSxqJ624lyjw7GKAR09D1FboAdR+VamiEtlfuoXbOUB1x5YmSNK5WHC3cwBrYw/CY6flnQYANsPrR9bk6CyMO1xxa1KRSDh+GNx29zoAJr2R5blNVW9srgThsXO16RI5Ogub4XUqq8rxhfwAfPD+PZW4rn45IVjSIIwFN+mNFClvUJZXjjWzhnGHC2tmDW7nAB131gAYd7jI0VnwhfyY9EYAbHevIzx2hsY2ksEkJiCEEGnFvVgbe5BSomQoXDAVYinIoSLjLTrurPHxd58xdfM2uTPD/Dr1h0rEpDfi3fEhpYy0ona6RneTfgLNNBQeO9kZpiPjDe4ZNQPcz2eYXQyw9vA9NsPrKBlK3BrhsWtBkK41ObsYUPsLq/Ms+xUW/PexZtbg6u5jeOZT3M77fPlTkM3wOjk6C4GdAN4dH9kZJrw7vjgbCZ3UyoK2pjTSfN14fM/U8Ympy7RW/gkQiYPnMyr42FwJ15qeqLpZBoXX8r9hdGo/KZDmDqz5JXu+Z0xMXVa3csg2ybjDzNWmS3Hg4w4XQ7Zv+WHEHHGgqJ1rTU/Y8WsXyZRpCOB2DhwpPJ2tZjX9xh0uhsY2jhQma2NPBEQjDVMWotiq9+hpCEDtd7aaoaqXod7uhPOHq+OJ6gBAS99qHHhthZ7aCj1TN2+/IOqLFJ3uD2vV+dg1LX2rcU4d/oNqxkCuUeB6+Db3fvQy+NFjuj6vZmPFj+Wcg1Yi33nY1g/A+r8rvNv1JuZ8o6prNGRzoXgi6Q6LA0lKQEopm6/o2PM24w96MRqySf87i/mQG4D5xRsM2/qxf1GmrikpLn6hm/2AB7+HtXxMfR7INQqyDApGQzZZBoX5kJv5xRtYzuUzbOtn7Ot6ABackX9ErG6uMfVxT/MTAJQWpuFaCpBlUNSx8tLvWXBuUtZYBqwc9HPU+SyDwnYwQE1hGrCvaV+7FAshukZ3aaibZDsYX9FiAWP7ANvBAA11k3SN7mqCCyHEsY5ktRV6/EFvSr3Q3g7AsXSjwZeSgBBCVHds8dtXf7EdDKggiZ769Ay2g4FIFmh4Hxv5x9oBIYTQ1S/zSecv/ENABTv89O2t01A3SXXHVlI7h9Mu5aE0VqLV8fX6MK+gHAH/eWQ7IbgmiBDiRA2Q4ekCaSZPXkyvlBfTK6WZPDnYdl4Cce1Y9k5KIEpif+mWbL6ik4Nt5+XjkVdPDHwqArEkwtMFLwUc017+cnrcy4eWnIrA/yFnfjv+D1HVOD2/SxnNAAAAAElFTkSuQmCC" alt=""></div>
+      <div class="slot-label">MAINS</div>
+      <div class="slot-name">Bouclier d'abîme</div>
+      <div class="slot-rarity">ÉPIQUE</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#6fb7ff">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACRUlEQVRYha1Xr2/bQBT+PAVVrRQ0bcygf0BUBRQUHCxoqqGggrCRaSoMNAwsmjZmOAVValV8IKAgmvwHDBhGQVEWFVXyQPa8+/Hu+S7qJzm+PNv3fe97785yhgToUjVcfL3aAQDG02WWMl8S/pGLx3w2ZAVKiFI8nw2b8XQp3rNdjLzYr99/2vF6tTvcofls2EgObBejZrsYie7oUrEORTvw/sOxF1+vdri8+Iij8yv0ep8759Gl8px4FyPAxNnpCc5OT1IfCyJZQAivrz/E67pUbLwXM/l4usyoDGZjSSJenh/bsfRMtANPP5ftegdgjTkcnV9FzRvlAOHbd38pXl6M8PL82BLS2HSAwIlO6gGVA3nfjl3fPLTEEjnB3QuSmzDv+0K+fnloxy65WX/OwaQSkIB6Y//P+7YIgnlfCMkCJGEhSELebB+QBEjXogRMBmj3cC4bIqByxBAnCQCAyZ2GKnTwukkeQ0wQe6BQ+8zNrLsay23SLrBvw8kADZcFJ0Tl+8OFru376Exx4vYcIHISwGXTlWGkAw3g9IBLDshCAOD2fmNmlWS/J4CDaWG9+b8Tqhy4rzaoqgqq0NC1b/fBG1Go6dwt+O5TH6rQKG9VN1MAVhOa690VRORuScgZQqhkTBMCcErAPUSxUG+4cVdQBzKrBLpGpnLfBW6ZvQGy9oeBJaJQ+3OoBAQ387ICJgP7v0kuCbBgbkyu3RJ5ABZn9OuYlmCouVKJxSCDxrSSQypxqgBWhEAaPfchH4vSF3DyfH8BcXIYICBRj18AAAAASUVORK5CYIIAAAAASUVORK5CYII=" alt=""></div>
+      <div class="slot-label">PIEDS</div>
+      <div class="slot-name">Bottes de limier</div>
+      <div class="slot-rarity">RARE</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#c79bff">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAClklEQVR4nMVX623jMAz+crgBtIG5QbVBNII2qDaoNqk3qEZwN3A2UDdQN9AGvh8KGdlRHDsJcAQMw9SDH9/0AdtpusE/7LjjocMTADjnAABKKQBAzhkAEEJ4Csy9A5NzToQSEYhIFlNK8gDAMAy7QaxtnpxzMMZAKQWllGjNb+bFGB8GcWvj5L2H1hpA0TznLA9rzW5h4fzu+34ziL9rwmOMs4VaeA3q46MA/f4msc5WagFAzhnjOEIpJUDY9yyYiPD+TucTRwCnXYJXARhjMI6juODz08raz48CcMmGIhzC22uBPy2m1hpfXyUAL3QEcMTbW5agLPSY5qsAmLqu+Pr3l2aC2DKF/xw1AXA0s3mXZl2m5csBLCnnXFnhiK5L6wdeCWBNy0scXPaeC9HzANi/WmvJ90InWSuWOAqvArC5ErYAHKy1IrDrOmitq7jAAlChen0P3bRAubCdYi1hLVBPAQAggdd1CTlnKUJckgudhPcI3WxGIQQpwSmlWQckIsQYZ6W67pR74qC1SWYAIhL/10IYiNZaegQ3qJQShmHYDKLZC+rLz611VpYZXEpJ1hksAFhrN6djEwALX047Sil472VfCOFqSKknpocBABBT8kzA2tUpydNQvc5nt1IzC2rfMy1jIMY4G1j4u5qUNgVhsxAZY5BzRghhphmbl4HUccH7Kt9PuD3KrwIAAEm9EAKstdBaw1o701opBWMMtNZwziHG2Aq+VSCrU7H3Htba2b+A9x5930tqApilImfFVnl3/wuICN576f/ee4QQ0Pc9jDEgIozjCABbUu9K3r12fEgpwXvfDDgWvrcF7wEAAFKQUkpX6TgMw9bC89Q/5OS9n1BcMtXf/L7zvATV3ZR68N7/S/8Ay/fGcA7240AAAAAASUVORK5CYII=" alt=""></div>
+      <div class="slot-label">TALISMAN</div>
+      <div class="slot-name">Lanterne des âmes</div>
+      <div class="slot-rarity">ÉPIQUE</div>
+      
+    </div></div>
+    </article><article class="card rarity-legendary" style="--rarity-color:#ffd36e;--fusion-color:transparent">
+      <header>
+        <div class="rarity-dot"></div>
+        <h2>Légendaire — Seigneur d'Or</h2>
+        <span class="rarity-chip">LÉGENDAIRE</span>
+      </header>
+      <div class="compare">
+        <div class="stage-block current-stage">
+          <div class="stage-label">ACTUEL</div>
+          <div class="hero-stage">
+            <div class="hero-sprite"><img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAJFBMVEUAAAAAAABgYGBwcHB/WkiAgICgoKCldl6wsLDKj3L/tpH/068mEyAWAAAAAXRSTlMAQObYZgAAAKxJREFUeAG1ktFuxCAMBG9CwNnl//+3su6QqibmpW2kCJMdT5Dw688f2OdYW4LpPYGkk61hynuDpQ3Aedpn/Q9sS/Ux+cSyqPrnfL+iENguFZkjKRQ8KrAgHRLcAfAbUEifzY/2bEKyI1j770Aov4/rukZL8g6kkj7GaEdWWNznhNZ7Pw6qyUHRWjsU1HcRIOsXQEZsb5O1/Bcg1loLVlHnJYEiFhDxqICH8vUFsEwHjITk3uwAAAAASUVORK5CYII=" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABsklEQVRYhe2VIXrcMBCF/zQLAucIggt9BMFCwUDDHGGhywINFxoW+gg+go4guHCgmQIcuVrHdrX9Cvp99WMaSW/evBlbcODAgf8dTw+ejxv3t+J/VUCs6xpVpX3tce8VqgqAiNDWnnZwiAhd1xVzfytNPrSgqqgq9dXSXzwigojQXzxNb+f9oZ3ulBCXOhCttXRvA+69whiDiMybyYkQAm09iRmGoYi/1IG58lRl872b4+1r/yv+6UQpSgRE56beqiohBLq3gXDLKr8xxUJAVRERnHNQ0IaSFsSqqhCRZCtpnUTBJMZ7D4C1Nl/v5jjtJU5kqWI75f9icbI/IZ3/nIXkwqqQLXXROUcIYa4yqyYaYwAwxtwlDyHMZ6y1szhjDH3fr+bbdCAnXlacBOT/gUfuFwlISH0lU5+GzV+VcAPXyFLEk/c+5mK3sDcga72LVVUB3FWXO5K1YY9nxp4DqxeWA7cUU8qT8Ly3uYLGX5WX08htPAMwjiPn85n+4nk5jQxTx36UEj78GuZ2p4rT15Dif8BbLiD8JDY1kfu/3Fb8t3joOc4nejFse3sHDhz4t/EBG64f6LhVDjEAAAAASUVORK5CYIIAAAAASUVORK5CYII=" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABAklEQVRYhe2Uy42GMAyE519tAZSSElJCSqIEl0AJKcEluISUMB14L4A4sBBHK+0l3wXJwY8wY4DJZDKZTCaTf+YzkOOqCgBorQEAaq3XZ6jm18AAZ3OSIImU0miZ8QFIDje9EpXAt207m5sZSCLnDJIws7AM38EBAACHBw7tc84ws5FSYZykm5mXUhyAA3AROeN7rJuwBMdNd+N9XuKvRCTwWitU9ZTgSmsNZoZSCmqt3jvE8BbcsSxLOCdkwsN00bO/wlXVReQ3o7mIPJ3f0iuBq+q590+klI6V7BqixyhuZlBVkMS6rk95LiKhn1KXB/amXdxtyBO9+3r9nG85kXfxA0+emckhmkf3AAAAAElFTkSuQmCCAAAAAElFTkSuQmCC" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAiUlEQVRYhe2TMQ6AIAxFP4bRgZFjeASPwlE9gkfwCA4ObDgQIzGxtC4u/yUkJe2npQWAEEIIIYQQQn7GGWKLoJd8It5QAKbxttdD75MYLAU8ErQ3dJakXwooKQLB1/XG5Z9D1WgO1syppAhsuW6WXdSVFKux5W4sAOUbsLTXOgrtL2jb2dNYYnECGgAcOFhY2ckAAAAASUVORK5CYIIAAAAASUVORK5CYII=" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAjElEQVRYhe3SvRHCMAyG4VdMkY6U2QKPw1gZgRHCJk7nMmU6URiTg4MjTuj4njsX/pPks0D28fvY7FCZ7GnuATy83/t1Ae7DI7CX5Ncpj7572VvOfmVrKy2BxwQxwekCNuT7fYe3Z2gbODZgYX3smi8wCzl5TPnlRZyX9ZrkW31qvN0NKSIiIiIi/+kGAkwziHqd6EwAAAAASUVORK5CYIIAAAAASUVORK5CYII=" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABr0lEQVR4nO2WMUjDQBSGv15dEihi6eASyCCIg0EcikOhYwuCm4ggtNLFpZNjly6OToK4CAou4iYU6ih0kAxS6uQWyNKh6FBIlnp1iBeNDk4XEPsv74533P+/9+C/gxlm+O/IaL5/+hunTgHT7eUMpi1Yf4PHLASe5OZ5muAVushrlSwlSxB4kmYrT+BJSpagVsnCl85oEXBYjIgVTo5e4nXgSQ6LIhahRcBoIeqws2kA0LwqJvYqr01A4TXq8KATAnCy5yb2Kq9NAIBpC5xNg+v7jSieFdhq5DDtJKU2Ae16jkEnZKf8EMWDEbfnY+pVIx0B3nBCz5eYtqDZymPagp4vf5zTISAecMkSUcUrS9SrBiVLUF5LdmBOgwAA7MU5Tn3JYzcEnrjohgS+xOmHiXPaRgDERjTohLERpdaB9sWYdiOHM5xQXjNw+iHl3VX2ay6FNAQEnuT2fEzPlwysMIodl8CXMK/XiOLblQM2W3ng0wm/QqsVKwdUb4FywtSsWOF75dqt+NiVCctVlUNk0ceuhI9Raf2QANQq2fhDcnn3pnKZHwvdQlLkm2GGP4Z3SWCb4dgLcHgAAAAASUVORK5CYII=" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAllBMVEUAAAAZBgAvCwAyMjJAEABBEQ1PT09fFwBgGRRjY2NlURtvLwl8fHx9fX2CgoKNaBGecACgoKCwsLCyji+2tra6urq/v7/LojfQ0NDj4+PkrCbt4HXw8PD/twv///8AAAAAAAAZBgAyMjJAEABPT09jY2NvLwl8fHyCgoKNaBGgoKCwsLC6urrQ0NDkrCbt4HXw8PD////WLT78AAAAIHRSTlMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgQ2HuXAAAADRSURBVHgBtdDhMsQwFMXxQ0hYam0Vm2IdaahaW837v5wPzCS5083OmPH7/J9z2+AHsV8DgKFQWIA79y6LTVxYg5PfimCtrvCrsmB4lcGjruONu5lgcx6DxjL4UlDZuYXkBCx3xRNoGPyH/Is0qOYW9AoRP31fWuDknbxxqy+TYOuc65/zd1J6VQpqpVSc4PA1jgP2B+CiM8gsH9p2icSLgXCCTGeOkTtCigNNcYFvNDfiK/Kg4/0CmQu5gPKJUQRyAYTUInOKA87+P7jGAU/4s2+qwRPgkITkcQAAAABJRU5ErkJggg==" alt=""></div>
+          </div>
+        </div>
+        <div class="stage-block proposed-stage">
+          <div class="stage-label">MAQUETTE</div>
+          <div class="hero-stage">
+            <div class="aura"></div>
+            <div class="hero-sprite"><img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAJFBMVEUAAAAAAABgYGBwcHB/WkiAgICgoKCldl6wsLDKj3L/tpH/068mEyAWAAAAAXRSTlMAQObYZgAAAKxJREFUeAG1ktFuxCAMBG9CwNnl//+3su6QqibmpW2kCJMdT5Dw688f2OdYW4LpPYGkk61hynuDpQ3Aedpn/Q9sS/Ux+cSyqPrnfL+iENguFZkjKRQ8KrAgHRLcAfAbUEifzY/2bEKyI1j770Aov4/rukZL8g6kkj7GaEdWWNznhNZ7Pw6qyUHRWjsU1HcRIOsXQEZsb5O1/Bcg1loLVlHnJYEiFhDxqICH8vUFsEwHjITk3uwAAAAASUVORK5CYII=" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA3ElEQVR4nGNgGAWjYBSMglEwCkbBKBhgwEiGnv83c1AF1KeQbyYTAwXg4EMITvSXJdsMJkospwZgIif4YZYfZ5JlSNvMwGD57zFyKPynjtNwOwBkAQqe5YshRrsoUJu8kOHn+QRMl/3HLk51B/y6sB89xTOCogFNnHbBPws1uFHkEv1lSY4GJmq6EJQYSQUspCjueCwLdfJjkuRoFQXoACyHR56iKPgPy/+gvI8P2MszwHID1cqD/z/PJ4B9hpTIcKpFU0fQEYzEOIAEfaSoBQNiogDdAHwGkqIWDACrC2giLd/DgwAAAABJRU5ErkJggg==" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABiUlEQVR4nO1Vu0rFQBCdDYJfEey0trSysL7qH0QFre4HWIiIWNhfC7miJn/g4wPEylLb2yn5Ci0cObOZsMombuIVBPdUs7OTeZw5bIgiIiL+O0zHeG74vsk/1QZ4MrTG/KigrfW9T5enByv0fJ6LvXASnjsJLf76uCHG/QvR2WpGF1dH9SXsYj+XO6CK/crKjxjg8YBo+8ZOvpuW3qDjMhUm0MzObVj+JLABekhSmRzApFiDArZOj+KIDUUSuvul91ISX16XwsTb010dABs+3CEGsZVeeBor4M01m7SilfS8PGfZALQ5AOtyzqYvA6y7h8iyQytCBQq4xV2ADWgB32qerg0wKMSkAIQ3u5h7p/Hs2xiTiRYA5Ghbx0xTZzJd4i0g9DcU9zamTHUBjweye6XP7b72Mxd4H8R2Yus49SNXEwOmrQlPjAjSBYTm+jzC8+X5fgXU0pyqPdDf9X/TCqF9MrTUKu2gWP2hT3BfsFvY3bN7/tUG2D9pbwZMl+ItYmu7i4iI+Nv4ADn+3qxWrt2/AAAAAElFTkSuQmCC" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAiklEQVR4nGNgGAWjYBSMglEwCkbBKBgFo2AUjIIBBowkqP2PRz8+ObyAhQQHMPiqIdibbxEvhw8wkeIANAuQfchIiqXkhMD/o9f3M1zctA/igPJmrIo8k2shNAMDQ1Z5839iooGRVMuzIJYz4lMLAiD1BNQS7wBfzPjF6QAS1BLtALDBJOghRS0DAGXpKknLo8qwAAAAAElFTkSuQmCC" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAj0lEQVR4nGNgGAWUgf9QTDZgItEyFP7qYAYGEMYmR6yhjMRa/v//dQZGRk24AMjiBKaVcP7X1eFIiuFqiTWfaEf8///r9P+pk6aCfA/3JXfoSrAYSA6khpQQYCJWIcg3IF9Nm3EKzEH2/e8Dk8A0SI4WPkcHuHxIcYIcBaNgFIyCUTAKRsEoGAWjYBSMTAAAUxk5P5wgP8MAAAAASUVORK5CYII=" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABHUlEQVR4nO1WsQrCQAzN3eRP3CgIhZsdBSdnl3Po5uCPuOoPuOsfuDj4DaI/UH/CLZLYlrSIIjQn4j0o73KFJnm5SwqQkPDvMMrfx3c+rbZzbwBC5phfBNU50BvAkDlyhljkzGTTvgzCdu/7kfVJ5DmbHOs17ZdqoHYJYD7vMW/Pi4atDl/KXJWgzbIMVjEIzhhx+eAiZxaHUQ/eAB7W/acK0H4UBQi7y5Uz3u5HzGS3YaF71Oef7v9q1QdwA2ayx9OhgssmWGKSWq4r2aOWIGSO7/1mc2OOqoAvM6eHOiEzLut3mi0ZP+kDKqgcUMZyFshzESWA8M1OKPFqBlhQgJh4DLoFTyalelNG+V8gZG/U3mhH0XIYw19Cwo/hDtpzsLYvsTwIAAAAAElFTkSuQmCC" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA0UlEQVR4nGNgwA3+M9ABMOGy/P/7MLo4ggmb5Y9P9TPEpH1k6O7uprkjmLAJyqgep6WdhB0AAmEGOxkG1AH0Aky4JFZdcB/BUfDktiVdLMfpAFAuGNAoeHLbcmCjYMXBPwMWAv9BRfCFU3vAHBBN69KQCV2gZ44pNnVNdHMAvQELuoDar1KGiNJ+cDqA8RkYGOrp6aj/aPSAgf/0sISJHpaQ44D/G1sh9EA5gIFeBREjDvH/RKihbQhEhw5we8DAzIVhoMH/gXbAKBgFo4CBHgAA/EM9yodWN8sAAAAASUVORK5CYII=" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAArElEQVR4nO3UsQ3CQAwFUHP9dRkgzMUCFAzAAkgMwAIUzEV2SJXqUCKloEeKTN5rTufK+l9yBAAAAAAAAAAAAADArOu6FomVrRfYOwVsLH0B0zRFZqkLqLW20/WxvJFUyR5+3x8jcwkle/jD8F5mWUtIWcBqDT+zlAWM43h43S9fs/k/zzdbao9qre18e7aMp+dvVOEDAAAAAAAAAAAAAAAAAAAAAAAAAADxWx+eRCcD+SOaxwAAAABJRU5ErkJggg==" alt=""></div>
+            
+          </div>
+        </div>
+      </div>
+      <div class="slots"><div class="slot" style="--rarity-color:#ffd36e">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAABBVBMVEUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEDAgEEAwItLS0/Pz9ERERISEhcXFxkZGRqampwcHBxcXFzc3N6enp7e3t+fn6BgYGDg4OEYRCJiYmMZxCNaBGNjY2Pj4+SkpKgeACsrKzAkADJycnkrCbt4HX/wAD/7mP////5GuouAAAANHRSTlMACAoMDhcYGRsdJSgqNDY4QkRFSFNWYWRobXF/gIGPkZqdn6uyvMLIytbZ5ufr8vT2+vz+MnhbKAAAAUZJREFUeNq109lSwkAQhWHEHcV9x30DcQH1DxJBjYqKQIYIM+//KrYRSmCqwpV9lcrXOTUnqcSiBiDSm80vhrhPlJc9P2IBH8pDnP/0BtCI8DqaeoRXgWqEvxnNe4S/oNWr7c7PCPMEPGOz1sYYcD00j5YLK6UCPN8DHroeH08kJn89UEob/BK4eHQ4mTrJZvdCd5xAIkLCc+lwJge5wzBBdmTFLQtRoYcz23PdU9w5RpVdqJT441Qy3nNQJRuVSunWYHHnBSmt3JvrwGCx9FngvlhU0tYExmbpg7hT+AwkRZPuD5/eOL6kXSwCBaStZkW4Z8bmF+X5FgA6EN+csD6g5HNKOIHmYLlfCfPTudzF+RVoOFrtX2i3ah/k85nUwtoR4mc7swMJtRr5sNfo0r403JqJDSRQo9Nran03vLL/8e7N+IjF3waSWqE4QMHtAAAAAElFTkSuQmCC" alt=""></div>
+      <div class="slot-label">ARME</div>
+      <div class="slot-name">Lame du trône</div>
+      <div class="slot-rarity">LÉGENDAIRE</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#ffd36e">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAABuVBMVEUAAAAIU60Lb7oPhtQAAAAAHFoAIGYAJHEAJHIAJXQAKXsAKncBKnoBKnsBMoQBM4ABOokBO4wCKIcCKn4CLIMCOpEDL24DNI0EJIsEL4oEM4kEOZMEQY0FMIwFMo8FPJkGMakGM5EGNpcGPpwGRKMGR5wGT58HSqMHT6UHUp0HVaIIOqAIOqIIPKAIQKUISKkISa0ITK0IWLQIXq0JPqkJSqQJVKkJXKwKS7EKTLEKT7QKYrILGbkLJ78LMrcLUbMLXLsLZ7MMF70MGbwMPcAMRsMMUr8MbboNMMINVMgNY70Na74NdcYOEscOIsgOS78OasQOcMYPSM8PUMUPWc8PYssPadAPgNUQDtUQFtYQH9IQK9AQO9IQW84Qa9cQbdQQcdAQc88Qc9IQddAQf9UQitoRc9kSGA8SLt4SZt0TGRATKN0TPN0UGhEVGxIdJhkfJTAfKRohJzVseZ5ue6ByfqJ3hKV6h6h/iquAi6yIkrCLlbOMlrSVn7mWPACdp7+gSwCxuMu6wdK8wtLAXwDCx9bEydjHy9nN0d3Q1ODY2+TZ3OXc3+je4Ojk5uz29vj4+Pr+iQD///++jOCvAAAABHRSTlMA/v7+3PMraAAAAcVJREFUeNqdk2dX1FAQhi0DqwKCHRAVsYEVAUXBCgrYFcFeFrxK0UgJUhbBwR1dNuJl8o+dm2STs+2L75fk5HnOO3PvOdnwPwE/xfHm6y2njlwshyL8qBp6+/HL2OtrvVCQn30+OPrp9vv+N+rcYSgkPI1/frZj2/G++PnTag/k8wuP3j08GQOA7V0fmvddhjyh9lXPljrwdi29ql4UqKhoisXAf42/vHUnv6J0b11JIDQ9aOyE3OtBlxAyX+pVDUQ4pdmPDoXhA8fCd3Il5BJRZEB3WytkODtO2sTRtO4kgiXUQFgg9S5JPbqcou+2bQAcrL4CGa7J5aTsJx7/wEC4eSIsYGRK2sTyXE+S7QmwtXJnNCHtjdBas17AQGhXIU8jaXM+IsTUN7JdEeDe/qpQQMsyhyRLgja5SCLcUNEl/UZhBkrFnKxgeMcZ4aEh7dJg5vyxvTPA/Se7s4Qwjn8GuNTg8cj4yiNs8Tj/Iv8Ij1WOkMlPM0HSsDFHsKRjiqf+LgXCXQVQaInUAvnCoV0giYTVSZ7mCZ5YnKFlT4CyTVnC4soa89qKcADyjewRODufSMzPziBIMJsGhrkpxOL/LUAR9g/4fLFEBC9zIgAAAABJRU5ErkJggg==" alt=""></div>
+      <div class="slot-label">TÊTE</div>
+      <div class="slot-name">Heaume d'or</div>
+      <div class="slot-rarity">LÉGENDAIRE</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#ffd36e">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAHlBMVEUAAAAAAAAQEBBoVB+gUADAYADAoEDgcAD44GD///8fAK5FAAAAAXRSTlMAQObYZgAAANtJREFUeNrNkdGKwzAMBLtdaSX9/w9XcsqREOf16BCbiBnjQF4/A4DZv8PamnNQCaAOVSOVdQmkcOUbQ4ozCZc7aFbiu6FUbsb2l0CpEBsplCKIiwcVXvLyLIvxeSqgCawUlmEqE6jSX4E1MNXBPEpCqTwVC1IeCheJg+t3HoXaj9kAARzAhwbpGDzHbxIwgqkIEdsCNJNkxqcA/IKHIIVB4t6XqZteZtwGspyolzk3nu2VRiJX8LoHgmyczIP7gEfgHu1vQSuus2B0cAOj1lk8/C5gKhxvj7T6dz5mwwX99bFqJwAAAABJRU5ErkJggg==" alt=""></div>
+      <div class="slot-label">CORPS</div>
+      <div class="slot-name">Harnois du trône</div>
+      <div class="slot-rarity">LÉGENDAIRE</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#ffd36e">
+      <div class="slot-icon"><img src="data:image/png;base64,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" alt=""></div>
+      <div class="slot-label">MAINS</div>
+      <div class="slot-name">Pavois écarlate</div>
+      <div class="slot-rarity">LÉGENDAIRE</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#6fb7ff">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACRUlEQVRYha1Xr2/bQBT+PAVVrRQ0bcygf0BUBRQUHCxoqqGggrCRaSoMNAwsmjZmOAVValV8IKAgmvwHDBhGQVEWFVXyQPa8+/Hu+S7qJzm+PNv3fe97785yhgToUjVcfL3aAQDG02WWMl8S/pGLx3w2ZAVKiFI8nw2b8XQp3rNdjLzYr99/2vF6tTvcofls2EgObBejZrsYie7oUrEORTvw/sOxF1+vdri8+Iij8yv0ep8759Gl8px4FyPAxNnpCc5OT1IfCyJZQAivrz/E67pUbLwXM/l4usyoDGZjSSJenh/bsfRMtANPP5ftegdgjTkcnV9FzRvlAOHbd38pXl6M8PL82BLS2HSAwIlO6gGVA3nfjl3fPLTEEjnB3QuSmzDv+0K+fnloxy65WX/OwaQSkIB6Y//P+7YIgnlfCMkCJGEhSELebB+QBEjXogRMBmj3cC4bIqByxBAnCQCAyZ2GKnTwukkeQ0wQe6BQ+8zNrLsay23SLrBvw8kADZcFJ0Tl+8OFru376Exx4vYcIHISwGXTlWGkAw3g9IBLDshCAOD2fmNmlWS/J4CDaWG9+b8Tqhy4rzaoqgqq0NC1b/fBG1Go6dwt+O5TH6rQKG9VN1MAVhOa690VRORuScgZQqhkTBMCcErAPUSxUG+4cVdQBzKrBLpGpnLfBW6ZvQGy9oeBJaJQ+3OoBAQ387ICJgP7v0kuCbBgbkyu3RJ5ABZn9OuYlmCouVKJxSCDxrSSQypxqgBWhEAaPfchH4vSF3DyfH8BcXIYICBRj18AAAAASUVORK5CYIIAAAAASUVORK5CYII=" alt=""></div>
+      <div class="slot-label">PIEDS</div>
+      <div class="slot-name">Bottes de limier</div>
+      <div class="slot-rarity">RARE</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#6fb7ff">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA/ElEQVRYhe2WwQ3DIAxFf6oOwAiMyIgZISMwAhvQS4kSahsbIi7FF6QE8h4OBoAVK/49NmP//DTLIpBDCEgpnQ9SSnDOiW3pt+87yXv1wgHAOXe2ErweZxUg4deQMiCN0wh0wQEgxtiEtwS64ZqZtwRY+BWihUsyVBXkEAJijJoJ/IAouPeerYI39aHjOMzwAqPgo1XQLVPg0wVqeNkvpghQcCkD5BrQlpAEB+47pEnAe98twJ0V37geZhsrMJIBCj5tDXCblFTWjwhQ/7wBPzekYYH65LPAuwW4VFvhJgHpEKozoIUDTBVQ8NbVq6x0C1x6MXL5VMNXrACADwdeOUJEbaYNAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC" alt=""></div>
+      <div class="slot-label">TALISMAN</div>
+      <div class="slot-name">Coffret-reliquaire</div>
+      <div class="slot-rarity">RARE</div>
+      
+    </div></div>
+    </article><article class="card rarity-epic" style="--rarity-color:#c79bff;--fusion-color:transparent">
+      <header>
+        <div class="rarity-dot"></div>
+        <h2>Gants + talisman simplifiés</h2>
+        <span class="rarity-chip">ÉPIQUE</span>
+      </header>
+      <div class="compare">
+        <div class="stage-block current-stage">
+          <div class="stage-label">ACTUEL</div>
+          <div class="hero-stage">
+            <div class="hero-sprite"><img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAJFBMVEUAAAAAAABgYGBwcHB/WkiAgICgoKCldl6wsLDKj3L/tpH/068mEyAWAAAAAXRSTlMAQObYZgAAAKxJREFUeAG1ktFuxCAMBG9CwNnl//+3su6QqibmpW2kCJMdT5Dw688f2OdYW4LpPYGkk61hynuDpQ3Aedpn/Q9sS/Ux+cSyqPrnfL+iENguFZkjKRQ8KrAgHRLcAfAbUEifzY/2bEKyI1j770Aov4/rukZL8g6kkj7GaEdWWNznhNZ7Pw6qyUHRWjsU1HcRIOsXQEZsb5O1/Bcg1loLVlHnJYEiFhDxqICH8vUFsEwHjITk3uwAAAAASUVORK5CYII=" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAADPSURBVFhH7ZMxDgIhEEX3SFzAxgMojT3GxpJYmT2DxR6Bm2L+zw4how0IVvMSMsxsmP8Ds8tiGIbRTnbOcUmhykttFjmllL33eds2RqwYY4kzTVA8hFDEEUVcarNMUOBwPH3E8+VW9hCXONoEha73JwUe64sRudR0HGmAgmgME8ixR03q375Jrpv1UIT2hmwuBrS52sQQAxg6LVBfP+pY1bWX58JZ3a8ZDJS6TorJAIq4enfW92H8DfxaHUNFAzirP/TQKi70njMMwzCM//IGQBLrX4DCMJUAAAAASUVORK5CYII=" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA8ElEQVRYhe2VzQ2DMAyFX6oO4BEyAiNkBEZghIzAaIzgETyCN0gvJC1SKHFQ1Uu+E0Z2/PwDAQaDwWAwGAz+jOuISdM0FUNVy7OImM98dAioJu/l2RNERCCiw7u9ejPWEaQQQkmeO5BtEQEzm869PYK7YzCPoFJtdSStdHfgo9Vu27beY0wC0rquIKJq21UV8zxjWRYASL8QUBKfCejZB9MOiMjXJMxs3gXzDqhq7VNzeSGttApIMcbLFqsqvPfYf9VNe9AyghRjBDOfVZ9xzJyICCEEAAAzpxPfd1CLAO99MS4uHItvswDg2M6rGIsvXgBTcvOcdo+vAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAiklEQVRYhe3SQQ2AMAyF4X8EAUhAAhKQgjSkIAEJSMDBOLQJkADbCNzed+vapk0zEBERERERKRPpibdZy93nL1SFw6G9HGSLtUDn8Q8LmOVl7rMFACYAwuEl+NtvC0QG7PwpDdB7T4aQLvHhi0fTY9/+TwDG9Iw6YwGYs6rMWlafcwE4nzPVU1LLBpiWG1XfBCWCAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAnklEQVRYhe2T6wnDMAwGr6WDdASPkFE8ikfpKBkhG6k/oqShD7DlNqHwHRiELawzkuHPMV9hzl3FC5BXkV0F5uIjMPVLRIobw6ZgwsixdsRbMHJa42kT7ybwJVoFzPv9nuw5PxKYB2/heQYAruA51RK1Ao+X37zfg0skjORnxc9ym0StwOuF5cN+w4+4dGmV+PQvHP4LhBBCCCHE4dwBZ6wpXhnhav8AAAAASUVORK5CYIIAAAAASUVORK5CYII=" alt="">
+<img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAzElEQVRYhe2WQREDIQxF/3YqIBKQgoRIWAmRslKQsBKQsBJwkF4Khw7QSwM7U96FA4f/CBAA2mhn7mc8WuExxmEStXD13msIQa0lWhVASsky97vAKKoCRDRf4BZbMELinmcgr/zvKtBrOGbNKAvoeZ4lqFb64zhMJJ7vcfPeZ4kCESGEAABg5s1SAABK2L7vYGYQET6lrFEAKiIaY1QRmfIaLm6BMrP5ZwTodELnnHV2X+C6riECNVRENKWUr+Gcj+nM8CIxM3yxWAzjBYkmWGY1bIcgAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC" alt=""></div>
+          </div>
+        </div>
+        <div class="stage-block proposed-stage">
+          <div class="stage-label">MAQUETTE</div>
+          <div class="hero-stage">
+            <div class="aura"></div>
+            <div class="hero-sprite"><img class="sprite-layer" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAJFBMVEUAAAAAAABgYGBwcHB/WkiAgICgoKCldl6wsLDKj3L/tpH/068mEyAWAAAAAXRSTlMAQObYZgAAAKxJREFUeAG1ktFuxCAMBG9CwNnl//+3su6QqibmpW2kCJMdT5Dw688f2OdYW4LpPYGkk61hynuDpQ3Aedpn/Q9sS/Ux+cSyqPrnfL+iENguFZkjKRQ8KrAgHRLcAfAbUEifzY/2bEKyI1j770Aov4/rukZL8g6kkj7GaEdWWNznhNZ7Pw6qyUHRWjsU1HcRIOsXQEZsb5O1/Bcg1loLVlHnJYEiFhDxqICH8vUFsEwHjITk3uwAAAAASUVORK5CYII=" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABEElEQVR4nGNgGAWjYBSMglEwCkbBKBhgwEiqBkVFxf+ioqJw/ps3b+Ds////M9y/f58kM5kYKADIlpMLWMjRJPvvM4QWYoeLPWbiZXj9+jVtHaCoqPjfSJgDt6MgUfOflGhgYqAAgHwNwnSPAvQgl8URKjR1wOvXr5FSPO6ooVoUKCoq/r939R6DtQwXTjUnD5xkyNUXAqulugNA4PqpL2AaW7yDxGDyNIuC2hIzCANHwoPL08oByIkPOatB2f/JSYxMxCgCxenW+ZeIclxzzykGUFFNSjrAC0AGXTvw+X+wieZ/MzOz//gMBsmB1IHUE1ILA4yEFIAMYWREKMNX4ZCilmgHwAyGsQkZSIpakHoAWbd0c65oH/cAAAAASUVORK5CYII=" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABVElEQVR4nGNgGAWjYBSMdMBIqgYlJaX/TExMYPadO3fA+lVUVP6D6H///jHcu3ePJDOZSLX87tW7DMLCwgy3L99mMDc3/w/COboCYLE8fSGwGpJ8RCwAGfz/+///EwJNwDTIYhgfxgbRID7VHaEEtRzZIhgdYqqFYjmpjmAh1hGhdtoMkTJcDBYOFgwLu/aC6UipvwwMDFxw9vJnzHCaamlASUnp/7b5lxhsZLgYjjz5xvD69WuGHRMcwI7wKDgAVgOyFCYHAiA5I2EOotIDE9FOZWBgOPf2B5gGWQYDMEfAwKSL78AObOk5RZSZjIQUgOITZinMAaKiotDgRzjmMRMvPARAvgeFGAgUrD/DSHEIHIFajpzHQfGMbDkMgNSA1CKHEkWJcDkoQYEt+AG34N69e2D2SWL0UuqA19BgJaWEg6gFJUCIo0fBKBgFo2AUjIJBDQA+tMNrETFeHQAAAABJRU5ErkJggg==" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAm0lEQVR4nGNgGAWjYBSMglEwCkbBKBgFo2AUjALSwP+CxWn/cUlC5XDKYwNMJFrOoGfFg80isMNAcspmgmA+LRwABpeOfWEgR45qDgCBCbGzQBQjAwIwQsVo5oD/8+4WgYOfEPDNDQVFEVgPMQYzEms5LHix+B5rOgGBJOU+gnYwEuMAaMICg7un3uN1AAlqiXYA2GAS9JCilgEAqq02wFJETXQAAAAASUVORK5CYII=" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAABwklEQVR4nO3avU7DMBSGYRdZyBKwsyKGciUsDL0FVgZ+JsQlIKYCAyu3wMDClcCAurIDUsQCYiCyqthyAfeck7zPZCVp/o78xXHqHDBkI2dMWF3/zK1vPt5MXZN3Bm1tr3Uunz2/O2tWpE9g6HwfYie1rYU4MlGA+diZ3r+07aeH27Z9c3lmLo6IIGG+D7FjOY7UFiAXOyd7m67LwfG5uTgigoT5vsWOtThScyI/N6kkdlKREv82F0eaCqCqByxi/ibW7D018QwQZqYHzApGMppHO+YL8C2X3fE6S3FEBAmjAMIowNCfAUEgrzW9lIkXIPcC9V80zxERQcK8pdgJmeiosc9eR1DJF67U9iVzQbHx7n7bnkbtkvml2oggYd7qaCdUGD1JxNFIaqo5HpmMo1iY7Gy07bvH1859lXwRi50eHXbuM/dBf1kFUBlBTYWLlx7vmyrAkKh4EZtEsVOyPBUjcdSUHOvi6tpJU1GArohIRcZf/pyrccqaCBKmpgcsIhVNFpkrQKN0NPNbRJAwCiCMAgijAMKWOhek6eEalJ0PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKfGFz+asaWVhft2AAAAAElFTkSuQmCC" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAA7UlEQVR4nO3ZMW7CMBQAUIM6+VTM9CSsPQMrGxIngZGDdOvc3YygSCAigaDhJzKp3puiJE4i//j7O0kJAAAAAAAAAAAAAAAAAAAAgLGY1H6Ad5FzPr7SrpQS6sOPSOP/ZrfddDp//rkI33MavgIhUlArBeWcUxellHAKMgIqE4DKTMLpWgHNFstOnbdbfQnAkBXQen8YtPMbUlBAdAJuCEBlAlCZAFQmAA80E+1lsm1v90kZ+oeKZ0hGwNlQb/gzRkC6lpPNguz35/umk9r77h2PMAIq8zU08FOmj4UYAAAAAAAAAAAAAAAApFE7AYbPN4dfc2TUAAAAAElFTkSuQmCC" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAx0lEQVR4nGNgwA3+M9ABMOGy/MyWfLo4ggmX5bM3/2BYMb+D5o5gwiVxae8mWtpL2AH0AkzYBHXMIwbWAfQETHS1bcg54PKdzwPrAHoAJiQ2vgLnP60d8B+51LtycgWGwurqapo4ggVKM0YkVsAcwcDA8BxM6qrwwopjhojECkZaOgAM9p+4D6ZVfDkY9Jz9UMToBf6DcHp6OqhCAtN0tX0UDCbwHxr/A9IioitgYhiswf/j9XG6RQM2MKCWw8BoITQKRsHIAAAla0hBFBY+qwAAAABJRU5ErkJggg==" alt="">
+<img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAAnUlEQVR4nO3UsQ3CMBAFUCebsUwK2tBS0UKbgmUYgxmY4pCsUDDB6eL3GstXffnbbg0AAAAAAAAAAAAAYBetsDk7wOgUkEwByaoXEMu29jU7yIhi2db4vKOvVUuYK9/82+nerq9LH1R9CVUL6H6HX1nVAqbn+fE32PdTVqBRReX//ygiOwAAAAAAAAAAAAAAAAAAAAAAAAAAANAO5QsCAyEuAON2VwAAAABJRU5ErkJggg==" alt=""></div>
+            
+          </div>
+        </div>
+      </div>
+      <div class="slots"><div class="slot" style="--rarity-color:#b9b3ad">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAA9lBMVEUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQFIIAhTU1NVIwlVVVVWVlZYWFhZWVllZWVoaGhpLAxqampubm5xcXF1dXV2dnZ4eHh6enp8fHyBgYGEhIWSkpKbm5udnZ2fn5+qiDSrq6vAoEDCwsLIyMjW1tbk5OTyxE3///+Ky8TmAAAAL3RSTlMAAQIDBQYLDhEbHR8hNzlAQUJDR1pmbn1/i5SfqK6wub6/x8rP4O7y9fb3+vv9/q0eMJsAAADpSURBVHja1c9ZV4JQFAVgkGwwrazMcqhIGxx3FA54HbooASJX/v+vER9qua7c+1z79TvrnH2Ufx0Acg8pJKwjtDyIHctwKHEdzO5LHIy5Q9vTBXwL5lo9W7gAlDnTgbAgwJjz1ZuIDoCtvhekbwkPICTjmUlkBdYRoVOPlgUemVEQfMzFC/zY1zT26+JTo9u6OuAHRoFvUm+Jl3YXaD4c77lh+D7egJg7tYu0yvungZ+8ljIpjne9Ub1M7/X79ebzfU5L+HDr9frjXSF/fpJK+DCI61Vuzk419VBVEqLhHUr2iDN+SPmz2QBmri6y58KLVAAAAABJRU5ErkJggg==" alt=""></div>
+      <div class="slot-label">ARME</div>
+      <div class="slot-name">Épée courte</div>
+      <div class="slot-rarity">COMMUN</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#6fb7ff">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABoUlEQVRYhe2Wr3qDMBTFD9tEZWRkREVlHgE5iegDVFbuEfYIyMo+Qh7hiskKZGXExCSyLhNwQyChwNfum+EY8veeHzeXtMCqVav+WdnUgoOGC/vnanrPIgAickIIP6C17hlICbfbNG3VLXsaiA9SlqVrASCE8CBDACUAW3fPR0F6m40xDgCUUmhhkhChHgWJNnEmACDPc2its1zBXW/Au+zefgGES4xlUSOUMcYtyUICImWaBHhJzRZFkWmtMyJCVVU+2PXWGdm6vyfoT5n3lAQAmizUdQ0iAhH5oGzEICwu0IOe9Oxl/W1sVVEUmZRwx+MnrLXR/J0MLNLr2ISUTSovF8J2q7HfH/D9Zfy8EkB9A8Sm3weasVwB1U8UNqq55BGwOet06rJwbU1SGeBj4OPJ1djrTQAMtds0EMVHCf4SgLgOuDjDOglqIvnFjV0eTsoYAmgyMIQI22S7Mc7KuVoOkIRgkBAiBAivaH6Sve8zdX0mIYZAQ801nwMAtBfLPZBUXcwxnwvgIcZAGKA1XRR76S/YnGv2qX9YVq1a9ef6BWOTqKO5ZeGBAAAAAElFTkSuQmCCAAAAAElFTkSuQmCC" alt=""></div>
+      <div class="slot-label">TÊTE</div>
+      <div class="slot-name">Heaume elfique</div>
+      <div class="slot-rarity">RARE</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#c79bff">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAe1BMVEUAAAABAQEQEBAgICAwDAAwMDBAQEBQUFBgGABgYGBwcHCAgICgoKCwsLDAwMDQ0NDg4OD///8AAAAQEBAgICAwDABQUFBgGABgYGBgYIBggIBwcHB4eKCAQACAgICQkJCgoKCrmoGwsLDAwMDQ0NDg4Kjg4ODw8PD///8FxcwCAAAAEnRSTlMAAAAAAAAAAAAAAAAAAAAAAACVcz0/AAABWklEQVR42pWQUW7bMBBEqSqtGsV12omHo0TciFFTK/c/YdeWEJB2YaCPPwu84WDJcIumCbf942Nz23/50dzyP688Ngpfa6U0TWkWgH952fR05tUkhEsw29vTxpt5y/5X7SlLm/9jZpHYl/4eg2atiWQ+ihEXDYOk2XecdGIQUflMKWtl1ouMI+7LgDiQWmzRIpHnhv1DEUgEE0WTRzVQxlgmIGKQFh55lEhw3pZoVs+RYKYoyecBlEageIMRIz2S/JARTMYyEEUwRp7IYyQoy2VAjIhUzPk1+nzwtMqGDg4nSusOzwBLH77fdQEkZw9NosszoQJcJJOzcLj2DegcLVn6bKh8wDM/tFYkvvDSfzuvoMXe7V1cKyrfB/xm2l5xmi781zbgQPKDRz/OAajutyHsEWPefnKMh8q3bRNCewcgZrfA1YZNcLpu5xmn77s2VLhf6Xa7vg//y18p1SyacjwCNwAAAABJRU5ErkJggg==" alt=""></div>
+      <div class="slot-label">CORPS</div>
+      <div class="slot-name">Cotte de mailles</div>
+      <div class="slot-rarity">ÉPIQUE</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#6fb7ff">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAANlBMVEUAAACAcCDQ0NDyxE3/gID/wMD///8AAAAPHx0UKCoZMTMZMy8jRkktWV14VRKUaRaufBrfoCetoZQoAAAAB3RSTlMAAAAAAAAAVWTqWAAAARNJREFUeNqVjttywyAMRHuJixbJwvz/z3alxAMOTWYqXx44h119vJ6v7ef2Bm9vcSllu21vuO5K58+bJ0dRWY37YREjF4Ys3AyFvNLLX1mawUNkvkGeS4KQi8X94PWppOxGDnK1UNOcueyshUHV9OQXgUyChsN82vMSuTsxAOUj1YLvOgsBkoaY3MgngcAbWk+RXHbMDZEAdDg6sdGwC4en4L0hDYVdNxQ0yYrevA0+4rugZ0bej5KJO7k3qUcYDGh3znnEH6osEKlNAI9XmJ/z6O884V+oRXzyi9BUq3RPI3jiawRLuCfHJfEQZiNbvCw8jeNskQWPPTRaFjwMZ4Ys9Ps0Qmnuy91PfkORma8z0v81vxoNFcei9p3vAAAAAElFTkSuQmCC" alt=""></div>
+      <div class="slot-label">MAINS</div>
+      <div class="slot-name">Gantelets de fer</div>
+      <div class="slot-rarity">RARE</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#8ed39b">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADMUlEQVRYhe2XLZLkOBCFv55tUGCAoMECwYWGA3WEOoKPsHCgj9BwoY7QsKHgQMGBgoYCAwp0hBek0pJddv3EgiWTEVVRZaXyPb38sQ2/7X+2lwd85gdjPOr3FIH5u//Ox9sH9PWizZaUEgAxRgC6HrpenHrbE0LAWLPsiT7u4r3eA5/SBL0E7Wy3LJpkyDETY1zA1WdK00JksQGij/OWxJc7CpBjxqQMsAQG6GxH7jPOuQVMwUPwJBIxiToxRaai1DMKMKWJZBI5JwgJHJBYgEw0/Pj5DlWYBdQPkFLkn/d94IcI5JiJOeIHgID3juQS+T2T+wyZFfiUJnIhMHi55s6QAhgL0w6X4yI0zP0Z3gZwI9hy2eLINjN9RAGfhERX0h0ThFH2hBFSgrcAOQmRLeatLpjPXjYG2UgY4e9y7ZIrOAgBY+Xz7iUFqoJF/IsCjxNwo7D25UQaTE2DSheUUzbrqoBPshb9cwQA5n6osg6jnDAXlMtPmC5AriSMhdEJ8OChL4yPUnC7DY2Agyjgx3K5BKVbg6u5UcD9UMnugcOdLkDan1CANf+H7qmuayH6AUZ/vOfeIHqhtI4bJbh1jQLFpigfY2XdDxX8LYiPdcDO/eLuJCTXlvKFhBI4mWv3FET+MNYuMLZ0zY7dTkExlbO3t1Og1irg05L/XbuvABUcFikPzdiac2thsLJnbwbAEwqAFKGCLMNox6yD0dbZoeT37B6BOYRr+bdF2JquaRvCqgvaInxZvo7AcfJDFRjDuga0+kHmwF9n+a05T1yN4a29HBGYVT5Y9zfUUyqBdhBperRlV4TCNYFtCmaAs6/AGrQN3K7tmRJM4bhOFO+P9s/ZVxlB+rwNcDLr4vu8wK8JvnbyUWAlfDLwehK/z4v4/KoPVQAogdmNdbAoiAK1/5VUm9evHfz5rYLnJH7toPq8CJmTWZN4pcl3K+tW4uUOWEhti2pbIzoxW1X2BtKqBo5AW+A9cC3Edo8Cb4lt9tYi3FZ6a8upE8sdsg0CED1zOyXbe8atwl3eatrNt057sF9tvjWq9x7L2gBHr1aPvL6tSMD6AUXt2WfC/2p7B7rC+xeAxLUTJJGO7gAAAABJRU5ErkJgggAAAABJRU5ErkJggg==" alt=""></div>
+      <div class="slot-label">PIEDS</div>
+      <div class="slot-name">Bottes de mousse</div>
+      <div class="slot-rarity">INHABITUEL</div>
+      
+    </div>
+<div class="slot" style="--rarity-color:#c79bff">
+      <div class="slot-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABWElEQVR4nM2WLU8DQRCGH0gxoMkpBAaFA4OABIdGYCFB8wfOEEz/AALVpLUINI6kCAw4VE0FmAsaDKIIMuV2uNndu0B2H7efM/PezNxCYhYC67PAOWs92s5i5AX/huXZDGDpcBmA9f0VAKZ37wB83nw4m6uqcsaDl2MAyu3bkJ30CvR8izpyGU+UAsLu9SYAJztb0Q7krYBEflHuAXDeH3e1Y1ZTdgo42S+RDx+eAHi9mgIwKL+z/HRt5L28/3jQOF+rjvQ54HQ0K3JBslvPxyLn6/0hLwXkm+kIdTVYyLn7o2fgpyMKkjNFUcztJ1fAqYJQ5NIHdIe0lKlnO0BJ8WtPXgoIOjJRxlJCo789Of8NtWfeahB0PeuO15TtlgN5KrBxuepMTs7e8M13sDMnuQLe90ALQq9rk7wVkH6gx1b9dyFPBXTkbdfbkFyBxj7wB/dEk1yB5HwBokV6X4oihBsAAAAASUVORK5CYII=" alt=""></div>
+      <div class="slot-label">TALISMAN</div>
+      <div class="slot-name">Amulette d'âme</div>
+      <div class="slot-rarity">ÉPIQUE</div>
+      
+    </div></div>
+    </article>
+  </div>
+
+  <div class="note">
+    <b>Lecture de la maquette.</b> <b>ACTUEL</b> utilise les heuristiques de `HeroLook`. <b>MAQUETTE</b> conserve la silhouette et le pixel art du paper doll d’origine, mais recolore chaque couche avec la palette de l’objet. La rareté se lit par une <b>teinte discrète sur les reflets</b> de la pièce : gris commun, vert inhabituel, bleu rare, violet épique, or légendaire. Les <b>gants et gantelets</b> sont dessinés sur la main libre ; ils sont ignorés avec un bouclier ou une arme à deux mains. La fusion n’a plus de marqueur visuel. Aucun asset n’a été ajouté au jeu et rien n’a été commité.
+  </div>
+</div>
+</body>
+</html>
