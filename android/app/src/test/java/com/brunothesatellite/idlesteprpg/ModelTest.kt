@@ -21,6 +21,7 @@ import com.brunothesatellite.idlesteprpg.engine.isMobDiscovered
 import com.brunothesatellite.idlesteprpg.engine.discoveredSetSlots
 import com.brunothesatellite.idlesteprpg.engine.lootTemplatesFor
 import com.brunothesatellite.idlesteprpg.engine.bossFor
+import com.brunothesatellite.idlesteprpg.engine.specialBossFloor
 import com.brunothesatellite.idlesteprpg.engine.allBossTemplates
 import com.brunothesatellite.idlesteprpg.engine.allMobTemplates
 import com.brunothesatellite.idlesteprpg.engine.mobPoolFor
@@ -82,12 +83,20 @@ class ModelTest {
         assertEquals("Dragon de givre", bossFor(50).name)
         assertEquals(mobPoolFor(60).bosses[1].name, bossFor(60).name)
         assertEquals(mobPoolFor(70).bosses[1].name, bossFor(70).name)
-        assertEquals(mobPoolFor(80).bosses[3].name, bossFor(80).name)
+        assertEquals(mobPoolFor(80).bosses[4].name, bossFor(80).name)
         assertEquals("Antée, le Seuil", bossFor(100).name)
         assertEquals("Géryon, le Triple", bossFor(200).name)
         assertEquals("Tiamat, la Mère", bossFor(300).name)
         assertEquals("Lom Lobon, le Vent", bossFor(400).name)
         assertEquals("L'Âme Première", bossFor(500).name)
+    }
+
+    @Test
+    fun finalBossIsOnlyAFixedMilestone() {
+        assertFalse(mobPoolFor(80).bosses.any { it.name == "L'Âme Première" })
+        assertEquals("L'Âme Première", bossFor(500).name)
+        assertTrue(allBossTemplates().any { it.name == "L'Âme Première" })
+        assertEquals(500, specialBossFloor("L'Âme Première"))
     }
 
     @Test

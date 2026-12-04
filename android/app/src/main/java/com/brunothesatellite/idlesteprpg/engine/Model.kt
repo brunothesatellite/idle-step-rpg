@@ -2156,8 +2156,7 @@ val THRONE_POOL = MobPool(
         BossTemplate("Asmodée", "mon/asmodeus.png"),
         BossTemplate("Éreshkigal", "mon/ereshkigal.png"),
         BossTemplate("Gloorx Vloq", "mon/gloorx_vloq.png"),
-        BossTemplate("Mnoleg", "mon/mnoleg.png"),
-        BossTemplate("L'Âme Première", "mon/cerebov.png")
+        BossTemplate("Mnoleg", "mon/mnoleg.png")
     )
 )
 
