@@ -1,9 +1,9 @@
 # Historique des releases GitHub
 
 > Archive créée le 26/11/2026 avant le ménage des releases GitHub, mise à jour le 04/12/2026.
-> Les releases **v0.30.0** (dernière) et **v0.29.1** (précédente) restent en ligne ; la v0.29.0 est archivée ci-dessous.
+> Les releases **v0.30.0** (dernière), **v0.29.1** (précédente) et **v0.29.0** restent en ligne ; la v0.29.0 est archivée ci-dessous pour mémoire.
 > Les **tags Git** de toutes les versions sont conservés : le code reste accessible.
-> Les binaires des releases ci-dessous ne sont plus disponibles sur GitHub.
+> Les binaires des releases ci-dessous ne sont plus disponibles sur GitHub, sauf ceux de la v0.29.0, conservée en ligne.
 
 ## v0.29.0 - 2026-12-03
 
