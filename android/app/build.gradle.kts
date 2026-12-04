@@ -364,6 +364,13 @@ val generateFullGuide by tasks.registering {
             Regex("\"([^\"]+)\"\\s*->\\s*(\\d+)").findAll(block)
                 .associate { it.groupValues[1] to it.groupValues[2].toInt() }
         }
+        val milestoneSteps = Regex(
+            "fun specialBossStep\\(name: String\\): Int\\? = when \\(name\\) \\{(.*?)else",
+            setOf(RegexOption.DOT_MATCHES_ALL)
+        ).find(model)?.groupValues?.get(1).orEmpty().let { block ->
+            Regex("\"([^\"]+)\"\\s*->\\s*(\\d+)").findAll(block)
+                .associate { it.groupValues[1] to it.groupValues[2].toInt() }
+        }
         val poolBossNames = pools.values.flatMap { it.second }.map { it.first }.toSet()
         val milestoneBosses = specialBosses.filter { it.first !in poolBossNames }
 
@@ -379,9 +386,9 @@ val generateFullGuide by tasks.registering {
             val floorWord = if (lang == "fr") "palier" else "floor"
             val milestoneTitle = if (lang == "fr") "GARDIENS DE JALON" else "MILESTONE GUARDIANS"
             val milestoneNote = if (lang == "fr") {
-                "Ces gardiens apparaissent à un palier fixe, en dehors de la rotation des biomes."
+                "Ces gardiens apparaissent à des paliers fixes, en dehors de la rotation des biomes. La Mère des Abysses revient aux paliers 25, 75, 125…"
             } else {
-                "These guardians appear at a fixed floor, outside the biome rotation."
+                "These guardians appear at fixed floors, outside the biome rotation. The Mother of the Abyss returns at floors 25, 75, 125…"
             }
             val sb = StringBuilder()
             sb.append("<div class=\"kpi\">\n")
@@ -438,12 +445,23 @@ val generateFullGuide by tasks.registering {
                 sb.append("  <div class=\"codex-mobs\">\n")
                 milestoneBosses.forEach { (raw, icon) ->
                     val floor = milestoneFloors[raw]
+                    val step = milestoneSteps[raw]
                     sb.append("    <div class=\"codex-mob boss\"><img src=\"").append(spritePrefix)
                         .append(icon).append("\" alt=\"").append(displayName(raw, labels))
                         .append("\" loading=\"lazy\"><span>").append(displayName(raw, labels))
-                    if (floor != null) {
-                        sb.append("<small>").append(floorWord).append(" ").append(floor)
-                            .append("</small>")
+                    val floorLabel = if (floor != null && step != null) {
+                        if (lang == "fr") {
+                            "paliers $floor, ${floor + step}, ${floor + 2 * step}…"
+                        } else {
+                            "floors $floor, ${floor + step}, ${floor + 2 * step}…"
+                        }
+                    } else if (floor != null) {
+                        "$floorWord $floor"
+                    } else {
+                        null
+                    }
+                    if (floorLabel != null) {
+                        sb.append("<small>").append(floorLabel).append("</small>")
                     }
                     sb.append("</span></div>\n")
                 }

@@ -88,6 +88,7 @@ import com.brunothesatellite.idlesteprpg.engine.mobKills
 import com.brunothesatellite.idlesteprpg.engine.mobLocation
 import com.brunothesatellite.idlesteprpg.engine.slotLabel
 import com.brunothesatellite.idlesteprpg.engine.specialBossFloor
+import com.brunothesatellite.idlesteprpg.engine.specialBossStep
 import com.brunothesatellite.idlesteprpg.engine.statsOf
 import java.util.Locale
 import kotlin.math.min
@@ -850,6 +851,8 @@ private fun BossDetailDialog(state: GameState, boss: BossTemplate, onDismiss: ()
     val kills = state.bossKills[boss.id] ?: 0
     val known = kills > 0
     val preview = remember(boss.id, state.floor, kills) { buildBossPreview(state, boss) }
+    val recurrenceStart = specialBossFloor(boss.name)
+    val recurrenceStep = specialBossStep(boss.name)
     AppDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -909,11 +912,28 @@ private fun BossDetailDialog(state: GameState, boss: BossTemplate, onDismiss: ()
                     textAlign = TextAlign.Center
                 )
                 Text(
-                    stringResource(R.string.codex_guardian_header, preview.floor, preview.level),
+                    if (recurrenceStep != null) {
+                        stringResource(R.string.codex_guardian_header_recurring, preview.level)
+                    } else {
+                        stringResource(R.string.codex_guardian_header, preview.floor, preview.level)
+                    },
                     fontSize = 6.sp,
                     color = Muted,
                     textAlign = TextAlign.Center
                 )
+                if (recurrenceStep != null && recurrenceStart != null) {
+                    Text(
+                        stringResource(
+                            R.string.codex_boss_recurring,
+                            recurrenceStart,
+                            recurrenceStart + recurrenceStep,
+                            recurrenceStart + 2 * recurrenceStep
+                        ),
+                        fontSize = 5.6.sp,
+                        color = Ember,
+                        textAlign = TextAlign.Center
+                    )
+                }
                 Spacer(Modifier.height(10.dp))
                 if (!known) {
                     Text(

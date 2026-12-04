@@ -1139,6 +1139,8 @@
     <string name="codex_stats_seen">Stats as of the first encounter (floor %1$d), biome rule included. 10%% elite chance: Lv. +2, HP ×2.2, ATK ×1.3.</string>
     <string name="codex_stats_base">Base stats at floor %1$d, biome rule included. 10%% elite chance: Lv. +2, HP ×2.2, ATK ×1.3.</string>
     <string name="codex_guardian_header">GUARDIAN · FLOOR %1$d · LV. %2$d</string>
+    <string name="codex_guardian_header_recurring">GUARDIAN · LV. %1$d</string>
+    <string name="codex_boss_recurring">Returns at floors %1$d, %2$d, %3$d…</string>
     <string name="codex_boss_stats1">Base stats at floor %1$d, </string>
     <string name="codex_sets_count">%1$d / %2$d sets complete · %3$d started</string>
     <string name="codex_set_line">Collection %1$d/6 · Equipped %2$d/6</string>

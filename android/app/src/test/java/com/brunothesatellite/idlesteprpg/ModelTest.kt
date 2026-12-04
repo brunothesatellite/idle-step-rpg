@@ -22,6 +22,7 @@ import com.brunothesatellite.idlesteprpg.engine.discoveredSetSlots
 import com.brunothesatellite.idlesteprpg.engine.lootTemplatesFor
 import com.brunothesatellite.idlesteprpg.engine.bossFor
 import com.brunothesatellite.idlesteprpg.engine.specialBossFloor
+import com.brunothesatellite.idlesteprpg.engine.specialBossStep
 import com.brunothesatellite.idlesteprpg.engine.allBossTemplates
 import com.brunothesatellite.idlesteprpg.engine.allMobTemplates
 import com.brunothesatellite.idlesteprpg.engine.mobPoolFor
@@ -97,6 +98,16 @@ class ModelTest {
         assertEquals("L'Âme Première", bossFor(500).name)
         assertTrue(allBossTemplates().any { it.name == "L'Âme Première" })
         assertEquals(500, specialBossFloor("L'Âme Première"))
+        assertNull(specialBossStep("L'Âme Première"))
+    }
+
+    @Test
+    fun motherOfTheAbyssRecursEveryFiftyFloors() {
+        assertEquals(25, specialBossFloor("Mère des Abysses"))
+        assertEquals(50, specialBossStep("Mère des Abysses"))
+        assertEquals("Mère des Abysses", bossFor(25).name)
+        assertEquals("Mère des Abysses", bossFor(75).name)
+        assertEquals("Dragon de givre", bossFor(50).name)
     }
 
     @Test

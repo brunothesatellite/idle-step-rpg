@@ -2183,6 +2183,15 @@ fun specialBossFloor(name: String): Int? = when (name) {
     else -> null
 }
 
+/**
+ * Pas de réapparition d'un gardien de jalon, en paliers.
+ * `null` = le gardien n'apparaît qu'à son palier de référence.
+ */
+fun specialBossStep(name: String): Int? = when (name) {
+    "Mère des Abysses" -> 50
+    else -> null
+}
+
 fun allMobTemplates(): List<MobTemplate> =
     BIOME_POOLS.values.flatMap { it.easy + it.mid + it.hard }.distinctBy { it.name }
 
