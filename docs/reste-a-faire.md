@@ -24,8 +24,16 @@ Légende effort : **S** < 1 h · **M** 1–3 h · **L** 3–8 h · **XL** plusie
 - **Rendu par objet** activé dans `HeroLook.kt` ; l'ancien rendu à couches
   génériques est conservé derrière `USE_LEGACY_PAPER_DOLL` (actuellement `false`).
   Passer le drapeau à `true` réactive l'ancien paper doll sans redéploiement.
-- **Widget** : il utilise les nouveaux sprites et se met à jour dès qu'un
-  équipement change (signature basée sur le sprite réel).
+- **Widget** : il utilise les nouveaux sprites et n'est redessiné que lorsque le
+  visuel de l'équipement change (signature basée sur le sprite réel).
+- **Persistance** : la sauvegarde d'un changement d'équipement ne dépend plus
+  uniquement du sprite ; une empreinte de l'identité et des statistiques est
+  utilisée, même quand deux objets se ressemblent visuellement.
+- **Robustesse** : couche transparente si un sprite manque, repli pantalon si
+  le corps est absent, normalisation des doublons de slot au chargement.
+- **Validation** : `tools/check_hero_items.py` vérifie les 315 sprites en CI ;
+  `HeroLookTest` couvre l'ordre des couches, les gants, le bouclier, le corps
+  vide, le talisman et l'empreinte de persistance.
 - **Équipement manuel protégé** : les slots équipés à la main sont mémorisés
   (`manualEquipSlots`) et l'auto-optimisation ne les remplace plus.
   « Équiper le meilleur » et la réactivation de l'auto-optimisation remettent

@@ -4,6 +4,7 @@ import com.brunothesatellite.idlesteprpg.engine.GameState
 import com.brunothesatellite.idlesteprpg.engine.Item
 import com.brunothesatellite.idlesteprpg.engine.equipped
 import com.brunothesatellite.idlesteprpg.engine.isShield
+import com.brunothesatellite.idlesteprpg.engine.splitFusedName
 import java.text.Normalizer
 
 /**
@@ -15,7 +16,9 @@ internal const val USE_LEGACY_PAPER_DOLL = false
 /** Sprite portable pré-généré pour un objet et sa rareté. */
 internal fun heroItemSprite(item: Item?): String? {
     if (item == null) return null
-    val baseName = item.name.substringBefore(" · ")
+    // Les anciens noms fusionnés ("X fusionné") et les suffixes d'effet
+    // ("X · VAMPIRISME") doivent pointer vers le sprite de base.
+    val baseName = splitFusedName(item.name.substringBefore(" · ")).first
     val iconStem = item.icon.substringAfterLast('/').substringBeforeLast('.')
     return "hero/items/${slugify(baseName)}_${iconStem}_${item.slot}_${item.rarity}.png"
 }
@@ -195,7 +198,11 @@ internal fun heroLookLayersNew(state: GameState): List<String> {
     val talisman = equipped(state, "talisman")
     return buildList {
         add("hero/human_m.png")
-        heroItemSprite(body)?.let(::add)
+        if (body == null) {
+            add("hero/pants_brown.png")
+        } else {
+            heroItemSprite(body)?.let(::add)
+        }
         heroItemSprite(feet)?.let(::add)
         heroItemSprite(head)?.let(::add)
         if (hands != null && (isShield(hands) || !isTwoHandedWeapon(weapon))) {

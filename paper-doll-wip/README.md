@@ -15,6 +15,8 @@ par `build_item_sprites.py` sont, eux, utilisés par le jeu dans
 - `build_item_sprites.py` — génère les sprites portables du jeu (67 objets × 5 raretés, clé `nom_icône_slot_rareté`).
 - `build_guide_equipment.py` — copie la planche dans le guide FR/EN et y ajoute l'annexe Équipement.
 
+La couverture des sprites est vérifiée en CI par `tools/check_hero_items.py` : les 315 clés doivent être présentes. Relancer `build_item_sprites.py` après toute modification de `Item(...)` dans `Model.kt`.
+
 ## Régénérer
 
 Depuis n'importe quel dossier :

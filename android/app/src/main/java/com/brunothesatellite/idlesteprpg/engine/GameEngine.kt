@@ -175,7 +175,35 @@ object GameEngine {
             }
         }
         normalizeFusedItems(state)
+        normalizeEquipmentSlots(state)
         return state
+    }
+
+    /**
+     * Un seul objet par emplacement. Un import ancien ou bricolé pouvait
+     * contenir deux pièces sur le même slot ; on garde la première et on
+     * déplace les autres vers l'inventaire, puis le coffre si nécessaire.
+     */
+    private fun normalizeEquipmentSlots(state: GameState) {
+        val seen = mutableSetOf<String>()
+        val kept = mutableListOf<Item>()
+        val extras = mutableListOf<Item>()
+        state.equipment.forEach { item ->
+            if (seen.add(item.slot)) kept += item else extras += item
+        }
+        if (extras.isEmpty()) return
+        state.equipment = kept
+        extras.forEach { item ->
+            val alreadyOwned = state.inventory.any { it.id == item.id } ||
+                state.stash.any { it.id == item.id } ||
+                kept.any { it.id == item.id }
+            if (alreadyOwned) return@forEach
+            if (state.inventory.size < INVENTORY_CAP) {
+                state.inventory = state.inventory + item
+            } else {
+                state.stash = state.stash + item
+            }
+        }
     }
 
     /**

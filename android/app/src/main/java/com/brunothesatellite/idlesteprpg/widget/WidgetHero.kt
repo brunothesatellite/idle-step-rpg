@@ -33,6 +33,41 @@ object WidgetHero {
                 }
             }
 
+    /**
+     * Empreinte de persistance : contrairement à [signature], elle inclut
+     * l'identité et les statistiques. Deux objets visuellement identiques ne
+     * doivent pas empêcher la sauvegarde d'un changement d'équipement.
+     */
+    fun equipmentFingerprint(state: GameState): String =
+        state.equipment
+            .sortedBy { it.slot }
+            .joinToString("|") { item ->
+                listOf(
+                    item.slot,
+                    item.id,
+                    item.name,
+                    item.rarity,
+                    item.icon,
+                    item.level,
+                    item.atk,
+                    item.hp,
+                    item.vitPct,
+                    item.critPct,
+                    item.regen,
+                    item.value,
+                    item.effect,
+                    item.locked,
+                    item.identified,
+                    item.setName,
+                    item.maxLevel,
+                    item.baseAtk,
+                    item.baseHp,
+                    item.baseVitPct,
+                    item.baseCritPct,
+                    item.fusionLevel
+                ).joinToString(":")
+            }
+
     fun renderLayers(context: Context, layers: List<String>): Bitmap? = runCatching {
         val out = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)

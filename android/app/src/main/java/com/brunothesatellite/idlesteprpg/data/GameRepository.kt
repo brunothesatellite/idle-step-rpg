@@ -138,8 +138,14 @@ class GameRepository(
         }
         if (unlocked.isNotEmpty()) _achievements.tryEmit(unlocked)
         GameNotifications.diff(context, before, after)
-        // Un changement d'équipement doit se voir tout de suite sur le widget.
-        if (WidgetHero.signature(before) != WidgetHero.signature(after)) {
+        // Un changement d'équipement doit être sauvegardé immédiatement, même
+        // si le sprite ne change pas (deux objets visuellement identiques,
+        // amélioration d'une pièce équipée, etc.). Le widget, lui, n'est
+        // redessiné que si le rendu visuel change.
+        val visualChanged = WidgetHero.signature(before) != WidgetHero.signature(after)
+        val equipmentChanged =
+            WidgetHero.equipmentFingerprint(before) != WidgetHero.equipmentFingerprint(after)
+        if (visualChanged || equipmentChanged) {
             withContext(Dispatchers.IO) {
                 saveLocked(after)
                 syncWidgetLocked(after)
@@ -532,8 +538,14 @@ class GameRepository(
             .putInt("gold", snapshot.gold)
             .putString("hero_layers", layers.joinToString("|"))
             .apply()
-        if (heroChanged && WidgetHero.render(context, snapshot)) {
+        if (heroChanged) {
+            // La signature est écrite même si le rendu PNG échoue : le widget
+            // saura alors que le PNG en cache ne correspond plus et rendra les
+            // couches depuis `hero_layers`.
             prefs.edit().putString("hero_sig", signature).apply()
+            if (WidgetHero.render(context, snapshot)) {
+                prefs.edit().putString("hero_png_sig", signature).apply()
+            }
         }
         val now = System.currentTimeMillis()
         if (force || heroChanged || now - lastWidgetAt > 15 * 60_000L) {

@@ -2048,7 +2048,7 @@ private fun HeroUnit(
                         animate = !reducedMotion
                     )
                 }
-                layers.forEach { AssetImage(it, Modifier.fillMaxSize()) }
+                layers.forEach { AssetImage(it, Modifier.fillMaxSize(), fallback = false) }
             }
             floats.forEach { fx ->
                 key(fx.id) {

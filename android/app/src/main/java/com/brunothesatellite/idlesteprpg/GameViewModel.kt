@@ -1551,11 +1551,14 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             var ok = false
             // Le choix manuel prime sur l'auto-optimisation, même si un tick
-            // tourne pendant l'équipement.
-            container.settings.manualEquipSlots =
-                container.settings.manualEquipSlots + item.slot
+            // tourne pendant l'équipement. On ne marque le slot qu'après un
+            // équipement réellement accepté.
             container.gameRepository.mutate(automation = false) {
                 ok = GameEngine.equipItem(it, item.id)
+                if (ok) {
+                    container.settings.manualEquipSlots =
+                        container.settings.manualEquipSlots + item.slot
+                }
             }
             _ui.update { it.dismissItemDetails() }
             if (ok) {

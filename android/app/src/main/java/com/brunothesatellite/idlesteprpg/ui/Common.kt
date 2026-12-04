@@ -208,7 +208,8 @@ fun rememberAsset(path: String): ImageBitmap? {
 fun AssetImage(
     path: String,
     modifier: Modifier = Modifier,
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    fallback: Boolean = true
 ) {
     val bitmap = rememberAsset(path)
     if (bitmap != null) {
@@ -219,7 +220,7 @@ fun AssetImage(
             contentScale = ContentScale.Fit,
             filterQuality = FilterQuality.None
         )
-    } else {
+    } else if (fallback) {
         Box(modifier.background(Panel2))
     }
 }

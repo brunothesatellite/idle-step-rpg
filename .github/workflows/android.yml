@@ -32,6 +32,9 @@ jobs:
       - name: Check file encoding
         run: python tools/check_encoding.py
 
+      - name: Check paper doll assets
+        run: python tools/check_hero_items.py
+
       - name: Unit tests, lint and debug APK
         working-directory: android
         run: ./gradlew :app:testGithubDebugUnitTest :app:lintGithubDebug :app:assembleGithubDebug --console=plain --no-daemon

@@ -44,7 +44,14 @@ class MarcheWidgetProvider : AppWidgetProvider() {
             val gold = prefs.getInt("gold", 0)
             val views = RemoteViews(context.packageName, R.layout.widget_marche)
             val format = NumberFormat.getIntegerInstance(AppLocale.current)
-            val hero = WidgetHero.load(context) ?: WidgetHero.renderLayers(
+            val heroSig = prefs.getString("hero_sig", "").orEmpty()
+            val pngSig = prefs.getString("hero_png_sig", null)
+            val cachedHero = if (pngSig != null && pngSig == heroSig) {
+                WidgetHero.load(context)
+            } else {
+                null
+            }
+            val hero = cachedHero ?: WidgetHero.renderLayers(
                 context,
                 prefs.getString("hero_layers", "")
                     .orEmpty()
