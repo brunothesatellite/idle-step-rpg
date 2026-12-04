@@ -1,6 +1,6 @@
 # Évolution des objets — variante B
 
-> **Statut : proposée et simulée, non implémentée dans le jeu.**
+> **Statut : implémentée dans le code de développement (04/12/2026), pas encore publiée.**
 > Date : 04/12/2026.
 
 ## 1. Principe
@@ -9,7 +9,7 @@ La variante B supprime les plafonds de butin hérités de l'ancien contenu
 1–100 et applique une seule courbe de puissance de 1 à 500.
 
 ```text
-powerScale(f) = min(30 ; 1 + 0,055 × (f − 1))
+powerScale(f) = min(16 ; 1 + 0,055 × (f − 1))
 ```
 
 Elle est utilisée pour les statistiques **et** la valeur de puissance des
@@ -40,10 +40,10 @@ maxUpgradeLevels(f) = 20 + arrondi(0,04 × f)
 | 50 | ×3,69 | ×3,69 | identique |
 | 100 | ×6,00 | ×6,45 | +7 % |
 | 200 | ×11,95 | ×11,95 | identique |
-| 300 | ×12,00 | ×17,45 | +45 % |
-| 500 | ×12,00 | ×28,45 | +137 % |
+| 300 | ×12,00 | ×16,00 | +33 % |
+| 500 | ×12,00 | ×16,00 | +33 % |
 
-Un objet 200 reste 8× plus fort qu'un objet 10 ; un objet 500 devient 2,4×
+Un objet 200 reste 8× plus fort qu'un objet 10 ; un objet 500 devient 1,34×
 plus fort qu'un objet 200.
 
 ## 3. Simulation

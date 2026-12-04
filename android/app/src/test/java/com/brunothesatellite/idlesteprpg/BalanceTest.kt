@@ -87,7 +87,7 @@ class BalanceTest {
     fun lootScalingAndRarityFollowTarget() {
         assertEquals(1.0, lootFloorScale(1), 0.0001)
         assertEquals(2.925, lootFloorScale(36), 0.0001)
-        assertEquals(6.0, lootFloorScale(100), 0.0001)
+        assertEquals(6.445, lootFloorScale(100), 0.0001)
         assertEquals(2.4, rarityMultiplier("legendary"), 0.0001)
         assertEquals(1.15, rarityMultiplier("uncommon"), 0.0001)
     }
@@ -338,15 +338,16 @@ class BalanceTest {
     }
 
     @Test
-    fun extensionCapsOnlyApplyAfterFloor100() {
+    fun campCapsOnlyApplyAfterFloor100() {
         assertEquals(30, campLevelCap(100))
         assertEquals(60, campLevelCap(101))
         assertEquals(60, campLevelCap(500))
-        assertEquals(6.0, lootScaleCap(100), 1e-9)
-        assertEquals(12.0, lootScaleCap(101), 1e-9)
-        assertEquals(12.0, lootFloorScale(300), 1e-9)
-        assertEquals(20, itemMaxLevels(100))
-        assertEquals(40, itemMaxLevels(101))
+        assertEquals(16.0, lootScaleCap(100), 1e-9)
+        assertEquals(16.0, lootScaleCap(101), 1e-9)
+        assertEquals(16.0, lootFloorScale(300), 1e-9)
+        assertEquals(24, itemMaxLevels(100))
+        assertEquals(24, itemMaxLevels(101))
+        assertEquals(40, itemMaxLevels(500))
     }
 
     @Test

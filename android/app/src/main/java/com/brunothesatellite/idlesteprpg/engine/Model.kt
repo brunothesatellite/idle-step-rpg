@@ -2809,19 +2809,15 @@ fun campLevelCap(floor: Int): Int =
         Balance.Target.MAX_CAMP_LEVEL
     }
 
-fun lootScaleCap(floor: Int): Double =
-    if (floor >= Balance.Target.EXTENSION_START_FLOOR) {
-        Balance.Target.EXTENSION_LOOT_SCALE_CAP
-    } else {
-        Balance.Target.LOOT_SCALE_CAP
-    }
+/** Une seule courbe de puissance, sans frontière 101. */
+fun lootScaleCap(floor: Int): Double = Balance.Target.ITEM_POWER_CAP
 
-fun itemMaxLevels(floor: Int): Int =
-    if (floor >= Balance.Target.EXTENSION_START_FLOOR) {
-        Balance.Target.EXTENSION_ITEM_MAX_LEVELS
-    } else {
-        Balance.Target.ITEM_MAX_LEVELS
-    }
+/** Niveaux d'amélioration continus : 20 au palier 1, 40 au palier 500. */
+fun itemMaxLevels(floor: Int): Int = min(
+    Balance.Target.EXTENSION_ITEM_MAX_LEVELS,
+    Balance.Target.ITEM_MAX_LEVELS +
+        (0.04 * (floor - 1).coerceAtLeast(0)).roundToInt()
+)
 
 fun statsOf(state: GameState): Stats {
     val milestone = milestoneBonus(state.floor)

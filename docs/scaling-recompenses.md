@@ -69,9 +69,9 @@ Fichier : `GameEngine.openChest`, `GameEngine.spawnChest`.
 |---|---|---|
 | **Autel / offrande** | 2 éclats → 180 XP | Coût **2 éclats inchangé** ; XP = `round(180 × A(f))` |
 | **Source** | 1 ration → PV complets | **Inchangé** : le soin suit les PV max |
-| **Marchand errant** | Prix `max(60 ; 2 × valeur)` | Prix `max(60 + 2f ; 1,5 × valeur)` ; objet inchangé |
+| **Marchand errant** | Prix max(60 ; 2 × valeur) | Prix max(1,5 × valeur ; 0,50 × orMonstre(f) × valeur / valeurRéférence) ; objet inchangé |
 | **Statue / offrande** | 100 or → +15 ferveur, +1 éclat | Coût `round(100 × P(f))` ; +15 ferveur et **+1 éclat inchangés** ; ajouter `round(50 × P(f))` XP |
-| **Pari / coffre scellé** | Mise 100 or → 300 or (45 %) | Mise `S = round(100 × P(f))` ; gain `3 × S` ; chance 45 % conservée |
+| **Pari / coffre scellé** | Mise 100 or → 300 or (45 %) | Mise S = max(100 ; 0,50 × orMonstre(f)) ; gain 3 × S ; chance 45 % conservée |
 
 Fichier : `GameEngine.maybeStartSpecial`, `GameEngine.resolveSpecial`.
 

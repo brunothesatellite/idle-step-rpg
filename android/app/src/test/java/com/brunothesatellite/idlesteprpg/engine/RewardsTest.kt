@@ -37,6 +37,23 @@ class RewardsTest {
     }
 
     @Test
+    fun itemPricesUseTheMobEconomyAtHighFloor() {
+        val item = Item(
+            id = "test_item",
+            name = "Relique",
+            slot = "talisman",
+            rarity = "rare",
+            icon = "item/misc_box.png",
+            level = 500,
+            value = 2_160
+        )
+
+        assertEquals(31_626, GameEngine.normalMobGold(500))
+        assertEquals(15_813, GameEngine.itemMerchantPrice(item, 500))
+        assertEquals(6_325, GameEngine.itemSaleValue(item, 500))
+    }
+
+    @Test
     fun oathGoldUsesTheSameScaleButShardsStayFixed() {
         val walk = OathEngine.rewardFor(OathFamily.WALK, 500)
         assertEquals(1_440, walk.gold)

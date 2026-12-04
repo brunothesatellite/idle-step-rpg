@@ -155,6 +155,8 @@ object Balance {
         const val EXTENSION_START_FLOOR = 101
         const val EXTENSION_CAMP_LEVEL = 60
         const val EXTENSION_LOOT_SCALE_CAP = 12.0
+    /** Plafond de puissance des objets après suppression de la frontière 101. */
+    const val ITEM_POWER_CAP = 16.0
         const val EXTENSION_ITEM_MAX_LEVELS = 40
         const val XP_FLOOR_MULT = 0.12
         const val XP_CATCHUP_LEVEL_GAP = 4

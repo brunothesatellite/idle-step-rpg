@@ -325,7 +325,7 @@ fun ItemDialog(
                     OverlayAction(stringResource(R.string.overlay_identify_button), Modifier.fillMaxWidth(), onIdentify, primary = true)
                     Spacer(Modifier.height(5.dp))
                     OverlayAction(
-                        if (item.locked) stringResource(R.string.overlay_locked) else stringResource(R.string.overlay_sell, formatCompact(item.value)),
+                        if (item.locked) stringResource(R.string.overlay_locked) else stringResource(R.string.overlay_sell, formatCompact(GameEngine.itemSaleValue(item, state.floor))),
                         Modifier.fillMaxWidth(),
                         { confirmAction = ItemConfirm.SELL },
                         enabled = !item.locked
@@ -371,7 +371,7 @@ fun ItemDialog(
                         )
                     }
                     Spacer(Modifier.height(4.dp))
-                    StatRow(stringResource(R.string.overlay_value), stringResource(R.string.overlay_gold_value, formatCompact(item.value)))
+                    StatRow(stringResource(R.string.overlay_value), stringResource(R.string.overlay_gold_value, formatCompact(GameEngine.itemSaleValue(item, state.floor))))
                     if (item.identified && item.setName.isNotBlank()) {
                         Spacer(Modifier.height(5.dp))
                         val tier = when {
@@ -491,7 +491,7 @@ fun ItemDialog(
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         OverlayAction(
                             if (item.locked) stringResource(R.string.overlay_locked)
-                            else stringResource(R.string.overlay_sell, formatCompact(item.value)),
+                            else stringResource(R.string.overlay_sell, formatCompact(GameEngine.itemSaleValue(item, state.floor))),
                             Modifier.weight(0.85f),
                             { confirmAction = ItemConfirm.SELL },
                             enabled = !item.locked && !equippedHere
@@ -536,7 +536,7 @@ fun ItemDialog(
                             ItemConfirm.SELL -> stringResource(
                                 R.string.overlay_confirm_sell_text,
                                 itemName,
-                                formatCompact(item.value)
+                                formatCompact(GameEngine.itemSaleValue(item, state.floor))
                             )
                             ItemConfirm.SALVAGE -> if (salvageGain > 0) {
                                 stringResource(
@@ -669,7 +669,7 @@ fun StashItemDialog(
                             )
                         }
                         Text(
-                            stringResource(R.string.overlay_gold_value, formatCompact(item.value)),
+                            stringResource(R.string.overlay_gold_value, formatCompact(GameEngine.itemSaleValue(item, state.floor))),
                             fontSize = 6.5.sp,
                             color = Gold
                         )
@@ -751,7 +751,7 @@ fun StashItemDialog(
                     )
                     OverlayAction(
                         if (item.locked) stringResource(R.string.overlay_locked)
-                        else stringResource(R.string.overlay_sell, formatCompact(item.value)),
+                        else stringResource(R.string.overlay_sell, formatCompact(GameEngine.itemSaleValue(item, state.floor))),
                         Modifier.weight(1.25f),
                         { confirmAction = StashConfirm.SELL },
                         enabled = !item.locked
@@ -809,7 +809,7 @@ fun StashItemDialog(
                             StashConfirm.SELL -> stringResource(
                                 R.string.overlay_confirm_sell_text,
                                 localizedItem(item),
-                                formatCompact(item.value)
+                                formatCompact(GameEngine.itemSaleValue(item, state.floor))
                             )
                             StashConfirm.DISMANTLE -> if (salvageGain > 0) {
                                 stringResource(

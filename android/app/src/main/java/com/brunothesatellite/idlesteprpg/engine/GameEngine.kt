@@ -486,6 +486,26 @@ object GameEngine {
     fun goldGain(state: GameState, base: Int): Int =
         (base * (1.0 + Balance.GOLD_MILESTONE_BONUS * milestoneBonus(state.floor))).roundToInt()
 
+    /** Or d'un monstre normal au palier courant, sans élite. */
+    fun normalMobGold(floor: Int): Int {
+        val reward = min(Balance.REWARD_MOB_CAP, sqrt(depthMultiplier(floor)))
+        return ((6 + 3 * floor) * reward *
+            (1.0 + Balance.GOLD_MILESTONE_BONUS * milestoneBonus(floor))).roundToInt()
+    }
+
+    /** Prix marchand indexé sur la puissance de l'objet et l'or des monstres. */
+    fun itemMerchantPrice(item: Item, floor: Int): Int {
+        val reference = 90.0 * 1.5 * lootFloorScale(floor)
+        val powerPrice = (item.value * 1.5).roundToInt()
+        val economyPrice = (0.5 * normalMobGold(floor) *
+            (item.value / reference.coerceAtLeast(1.0))).roundToInt()
+        return max(powerPrice, economyPrice)
+    }
+
+    /** Valeur de vente : au moins la valeur de puissance, sinon 40 % du prix marchand. */
+    fun itemSaleValue(item: Item, floor: Int): Int =
+        max(item.value, (0.4 * itemMerchantPrice(item, floor)).roundToInt())
+
     fun addLegend(state: GameState, text: String, type: String = "good") {
         state.legend = (listOf(JournalEntry(text, nowTime(), type)) + state.legend).take(120)
     }
@@ -1008,13 +1028,13 @@ object GameEngine {
                     title = "MARCHAND ERRANT",
                     text = "« Une pièce pour une relique, voyageur. »",
                     acceptLabel = "ACHETER",
-                    goldCost = max(60 + 2 * state.floor, (offer.value * 1.5).roundToInt()),
+                    goldCost = itemMerchantPrice(offer, state.floor),
                     offer = offer,
                     rewardText = offer.name
                 )
             }
             "risque" -> {
-                val stake = flatReward(100, state.floor)
+                val stake = max(100, (0.5 * normalMobGold(state.floor)).roundToInt())
                 SpecialData(
                     type = type,
                     title = "COFFRE SCELLÉ",
@@ -3147,8 +3167,9 @@ object GameEngine {
         val item = state.inventory.firstOrNull { it.id == itemId } ?: return false
         if (item.locked) return false
         state.inventory = state.inventory.filter { it.id != itemId }
-        state.gold += item.value
-        state.journal = addJournal(state, "${item.name} vendu (+${item.value} or)", "neutral")
+        val sale = itemSaleValue(item, state.floor)
+        state.gold += sale
+        state.journal = addJournal(state, "${item.name} vendu (+$sale or)", "neutral")
         return true
     }
 
@@ -3156,8 +3177,9 @@ object GameEngine {
         val item = state.stash.firstOrNull { it.id == itemId } ?: return false
         if (item.locked) return false
         state.stash = state.stash.filter { it.id != itemId }
-        state.gold += item.value
-        state.journal = addJournal(state, "${item.name} vendu du coffre (+${item.value} or)", "neutral")
+        val sale = itemSaleValue(item, state.floor)
+        state.gold += sale
+        state.journal = addJournal(state, "${item.name} vendu du coffre (+$sale or)", "neutral")
         return true
     }
 
@@ -3173,7 +3195,7 @@ object GameEngine {
     fun sellCommons(state: GameState): Int {
         val commons = state.inventory.filter { it.rarity == "common" && !it.locked }
         if (commons.isEmpty()) return 0
-        val gold = commons.sumOf { it.value }
+        val gold = commons.sumOf { itemSaleValue(it, state.floor) }
         state.inventory = state.inventory.filterNot { it.rarity == "common" && !it.locked }
         state.gold += gold
         state.journal = addJournal(state, "${commons.size} objet(s) commun(s) vendu(s) · +$gold or", "neutral")
