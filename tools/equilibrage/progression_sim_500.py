@@ -60,6 +60,7 @@ FUTURE_REWARDS = False
 # Variante B : suppression des plafonds de butin 6/12 et prix indexé sur la
 # puissance et l'or des monstres.
 FUTURE_ITEMS = False
+ITEM_POWER_CAP = 30.0
 MAX_STEPS_PER_DAY = 60_000
 MAX_RATIONS = int(TARGET["RATIONS_CAP"])
 MAX_SHARDS = int(CURRENT["SHARDS_CAP"])
@@ -608,8 +609,8 @@ def current_item_scale(floor: int) -> float:
 
 
 def future_item_scale(floor: int) -> float:
-    """Variante B : une seule courbe jusqu'à 500, plafond de sécurité ×30."""
-    return min(30.0, 1.0 + 0.055 * max(0, floor - 1))
+    """Variante B : une seule courbe jusqu'à 500, plafond paramétrable."""
+    return min(ITEM_POWER_CAP, 1.0 + 0.055 * max(0, floor - 1))
 
 
 def item_scale(floor: int) -> float:
@@ -1809,11 +1810,13 @@ def main() -> None:
     parser.add_argument("--gear-scaling", action="store_true")
     parser.add_argument("--future-rewards", action="store_true")
     parser.add_argument("--future-items", action="store_true")
+    parser.add_argument("--item-power-cap", type=float, default=30.0)
     args = parser.parse_args()
-    global GEAR_SCALING, FUTURE_REWARDS, FUTURE_ITEMS
+    global GEAR_SCALING, FUTURE_REWARDS, FUTURE_ITEMS, ITEM_POWER_CAP
     GEAR_SCALING = args.gear_scaling
     FUTURE_REWARDS = args.future_rewards
     FUTURE_ITEMS = args.future_items
+    ITEM_POWER_CAP = args.item_power_cap
     if args.early_hp is not None:
         TARGET["EARLY_HP_MAX"] = args.early_hp
     if args.early_atk is not None:

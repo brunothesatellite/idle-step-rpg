@@ -87,13 +87,41 @@ Agrégat :
   de 0,045 réduirait l'effet.
 - Les prix plus élevés n'empêchent pas les profils de terminer.
 
-## 5. Recommandation
+## 5. Réglage du plafond de puissance
+
+Le plafond de ×30 rend les hauts paliers trop confortables. Des passes
+complémentaires à ×24, ×20, ×16 et ×14 donnent :
+
+| Plafond | Jours médians | Replis médians |
+|---:|---:|---:|
+| ×12 (actuel) | 100,2 | 262 |
+| ×14 | 104,5 | 353 |
+| ×16 | 98,2 | 220 |
+| ×20 | 96,1 | 129 |
+| ×24 | 96,2 | 126 |
+| ×30 | 96,6 | 126 |
+
+Lecture :
+
+- ×30, ×24 et ×20 sont pratiquement équivalents : le seuil est entre ×12 et
+  ×20, pas entre 20 et 30.
+- ×16 reste proche du temps actuel (98,2 vs 100,2 jours) et conserve des
+  replis (220 vs 262), tout en donnant un vrai gain de puissance aux objets
+  de haut palier.
+- ×14 est trop instable sur cette passe (un outlier à 1 923 replis) et ne
+  restaure pas clairement la difficulté.
+- ×20 et au-delà suppriment une grande partie de l'attrition.
+
+## 6. Recommandation
 
 Adopter la variante B avec :
 
-- `powerScale = min(30 ; 1 + 0,055 × (f − 1))` ;
-- prix marchand indexé sur l'or des monstres ;
+- `powerScale = min(16 ; 1 + 0,055 × (f − 1))` ;
+- prix marchand indexé sur l'or des monstres, indépendant du plafond ;
 - niveaux d'amélioration continus 20 → 40.
 
-Surveiller ensuite les replis et le temps de progression sur appareil. Si le
-jeu devient trop facile, réduire le cap à ×24 avant de toucher aux prix.
+Le prix reste indexé sur la puissance et l'économie ; seul le plafond de
+combat est abaissé. Les paliers 1–200 restent inchangés.
+
+Alternative : ×18 si les objets de fin de jeu paraissent encore trop faibles.
+À confirmer sur 6 graines et sur appareil avant implémentation.
