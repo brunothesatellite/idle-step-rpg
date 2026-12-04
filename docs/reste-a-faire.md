@@ -60,6 +60,10 @@ manuel, widget, concurrence).
    d'équipement et du widget.
 6. **Nettoyage** : conserver `paper-doll-wip/` (scripts et maquettes) ; les
    anciens assets génériques restent utiles au rendu legacy.
+7. **Arme à deux mains + bouclier (backlog)** : l'équipement autorise encore
+   les deux ; le paper doll masque les gants avec une arme à deux mains mais
+   affiche quand même le bouclier. Cas visuel à traiter plus tard, sans bloquer
+   la validation du nouveau set.
 
 ---
 
