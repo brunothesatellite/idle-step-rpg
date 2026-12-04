@@ -729,7 +729,7 @@
     <string name="content_special_autel_title">AUTEL DE BRAISE</string>
     <string name="content_special_autel_text">Une flamme ancienne réclame deux éclats d\'âme.</string>
     <string name="content_special_autel_accept">OFFRIR 2 ÉCLATS</string>
-    <string name="content_special_autel_reward">+180 XP</string>
+    <string name="content_special_autel_reward">+%1$s XP</string>
     <string name="content_special_source_title">SOURCE CLAIRE</string>
     <string name="content_special_source_text">Une eau tiède miroite entre les dalles.</string>
     <string name="content_special_source_accept">BOIRE · 1 RATION</string>
@@ -739,12 +739,12 @@
     <string name="content_special_marchand_accept">ACHETER</string>
     <string name="content_special_statue_title">STATUE DU SERMENT</string>
     <string name="content_special_statue_text">La pierre garde la chaleur des serments tenus.</string>
-    <string name="content_special_statue_accept">PRIER · 100 OR</string>
-    <string name="content_special_statue_reward">+15 ferveur, +1 éclat</string>
+    <string name="content_special_statue_accept">PRIER · %1$s OR</string>
+    <string name="content_special_statue_reward">+15 ferveur, +1 éclat, +%1$s XP</string>
     <string name="content_special_risque_title">COFFRE SCELLÉ</string>
     <string name="content_special_risque_text">Une serrure sans clé. Le métal vibre faiblement.</string>
-    <string name="content_special_risque_accept">PARIER 100 OR</string>
-    <string name="content_special_risque_reward">300 or ou rien</string>
+    <string name="content_special_risque_accept">PARIER %1$s OR</string>
+    <string name="content_special_risque_reward">%1$s or ou rien</string>
     <string name="content_modifier_rapide">RAPIDE</string>
     <string name="content_modifier_blinde">BLINDÉ</string>
     <string name="content_modifier_berserk">BERSERK</string>

@@ -4,6 +4,8 @@ import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import com.brunothesatellite.idlesteprpg.R
+import com.brunothesatellite.idlesteprpg.engine.altarXp
+import com.brunothesatellite.idlesteprpg.engine.flatReward
 
 /* Catalogue de contenu généré depuis les modèles du moteur.
  * Les noms restent figés en français dans les sauvegardes ; ces tables
@@ -845,25 +847,33 @@ fun specialText(res: Resources, value: String): String = when (value) {
 @Composable
 fun specialTextRes(value: String): String = specialText(LocalContext.current.resources, value)
 
-fun specialAccept(res: Resources, value: String): String = when (value) {
+fun specialAccept(res: Resources, value: String, goldCost: Int = 0): String = when (value) {
     "autel" -> res.getString(R.string.content_special_autel_accept)
     "source" -> res.getString(R.string.content_special_source_accept)
     "marchand" -> res.getString(R.string.content_special_marchand_accept)
-    "statue" -> res.getString(R.string.content_special_statue_accept)
-    "risque" -> res.getString(R.string.content_special_risque_accept)
+    "statue" -> res.getString(R.string.content_special_statue_accept, formatCompact(goldCost))
+    "risque" -> res.getString(R.string.content_special_risque_accept, formatCompact(goldCost))
     else -> ""
 }
 
 @Composable
-fun specialAcceptRes(value: String): String = specialAccept(LocalContext.current.resources, value)
+fun specialAcceptRes(value: String, goldCost: Int = 0): String =
+    specialAccept(LocalContext.current.resources, value, goldCost)
 
-fun specialReward(res: Resources, value: String): String = when (value) {
-    "autel" -> res.getString(R.string.content_special_autel_reward)
+fun specialReward(res: Resources, value: String, goldCost: Int = 0, floor: Int = 1): String = when (value) {
+    "autel" -> res.getString(R.string.content_special_autel_reward, formatCompact(altarXp(floor)))
     "source" -> res.getString(R.string.content_special_source_reward)
-    "statue" -> res.getString(R.string.content_special_statue_reward)
-    "risque" -> res.getString(R.string.content_special_risque_reward)
+    "statue" -> res.getString(
+        R.string.content_special_statue_reward,
+        formatCompact(flatReward(50, floor))
+    )
+    "risque" -> res.getString(
+        R.string.content_special_risque_reward,
+        formatCompact(goldCost * 3)
+    )
     else -> ""
 }
 
 @Composable
-fun specialRewardRes(value: String): String = specialReward(LocalContext.current.resources, value)
+fun specialRewardRes(value: String, goldCost: Int = 0, floor: Int = 1): String =
+    specialReward(LocalContext.current.resources, value, goldCost, floor)

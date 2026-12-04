@@ -730,7 +730,7 @@
     <string name="content_special_autel_title">ALTAR OF EMBERS</string>
     <string name="content_special_autel_text">An ancient flame demands two soul shards.</string>
     <string name="content_special_autel_accept">OFFER 2 SHARDS</string>
-    <string name="content_special_autel_reward">+180 XP</string>
+    <string name="content_special_autel_reward">+%1$s XP</string>
     <string name="content_special_source_title">CLEAR SPRING</string>
     <string name="content_special_source_text">Warm water shimmers between the slabs.</string>
     <string name="content_special_source_accept">DRINK · 1 RATION</string>
@@ -740,12 +740,12 @@
     <string name="content_special_marchand_accept">BUY</string>
     <string name="content_special_statue_title">OATH STATUE</string>
     <string name="content_special_statue_text">The stone keeps the warmth of oaths kept.</string>
-    <string name="content_special_statue_accept">PRAY · 100 GOLD</string>
-    <string name="content_special_statue_reward">+15 fervour, +1 shard</string>
+    <string name="content_special_statue_accept">PRAY · %1$s GOLD</string>
+    <string name="content_special_statue_reward">+15 fervour, +1 shard, +%1$s XP</string>
     <string name="content_special_risque_title">SEALED CHEST</string>
     <string name="content_special_risque_text">A lock without a key. The metal trembles faintly.</string>
-    <string name="content_special_risque_accept">WAGER 100 GOLD</string>
-    <string name="content_special_risque_reward">300 gold or nothing</string>
+    <string name="content_special_risque_accept">WAGER %1$s GOLD</string>
+    <string name="content_special_risque_reward">%1$s gold or nothing</string>
     <string name="content_modifier_rapide">FAST</string>
     <string name="content_modifier_blinde">ARMORED</string>
     <string name="content_modifier_berserk">BERSERK</string>

@@ -3185,7 +3185,7 @@ fun SpecialDialog(
                     stringResource(R.string.overlay_special_reward) + if (special.type == "marchand") {
                         special.offer?.let { localizedItem(it) } ?: ""
                     } else {
-                        specialRewardRes(special.type)
+                        specialRewardRes(special.type, special.goldCost, state.floor)
                     },
                     fontSize = 6.8.sp,
                     color = GoldLight,
@@ -3193,7 +3193,7 @@ fun SpecialDialog(
                 )
                 Spacer(Modifier.height(10.dp))
                 OverlayAction(
-                    specialAcceptRes(special.type),
+                    specialAcceptRes(special.type, special.goldCost),
                     Modifier.fillMaxWidth(),
                     onAccept,
                     primary = affordable,
