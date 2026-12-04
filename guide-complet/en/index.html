@@ -342,6 +342,7 @@
     <li><a href="#faq">Frequently asked questions</a></li>
     <li><a href="#donnees">Data and privacy</a></li>
     <li><a href="#credits">Licences and credits</a></li>
+    <li><a href="#exploits-annexe">Appendix: Achievements</a></li>
     <li><a href="#codex-annexe">Appendix: Complete Codex</a></li>
     <li><a href="#equipment-appendix">Appendix: Equipment</a></li>
   </ol>
@@ -603,18 +604,77 @@
 
 <section id="serments">
   <h2>8. Daily oaths</h2>
-  <p>Three optional objectives, renewed at 00:00. Targets vary by date.</p>
-  <table>
-    <tr><th>Oath</th><th>Example target</th><th>Reward</th></tr>
-    <tr><td>Walk</td><td>2,500 to 4,000 steps</td><td>150 gold + 1 shard</td></tr>
-    <tr><td>Hunt</td><td>1 or 2 guardians</td><td>250 gold + 2 shards</td></tr>
-    <tr><td>Curiosity</td><td>1 or 2 chests</td><td>100 gold + 1 uncommon item</td></tr>
-  </table>
-  <ul>
-    <li>Rewards are <strong>automatic</strong> as soon as the target is reached.</li>
-    <li>An unfinished oath disappears at midnight with no penalty.</li>
-    <li>The walking streak and weekly steps are shown in the oaths card.</li>
-  </ul>
+  <!-- OATHS-START -->
+<p>Each day, <strong>3 oaths</strong> are drawn from a pool of <strong>24</strong> across 8 families. The draw is deterministic: the same day gives the same trio, even after a restart. Targets are frozen at draw time and rewards are automatic.</p>
+<h3>Draw rules</h3>
+<ul>
+<li>Three <strong>distinct</strong> oaths, in three <strong>different families</strong>.</li>
+<li>At least one <strong>Walk</strong> or <strong>Chests</strong> oath every day.</li>
+<li>No repeat of the exact previous day's trio; individual repeats remain possible.</li>
+<li>Oaths cannot be rerolled: they change at local midnight, via <code>ensureDay</code>.</li>
+<li>An unfinished oath disappears at midnight with no penalty.</li>
+<li>If an encounter oath is drawn, a special encounter is guaranteed that day.</li>
+<li>A <strong>perfect day</strong> = all 3 oaths claimed on the same day.</li>
+</ul>
+<h3>Rewards by family</h3>
+<p>Gold scales with the floor; values below are the floor 1 base.</p>
+<table>
+<tr><th>Family</th><th>Base gold</th><th>Shards</th><th>Item</th></tr>
+<tr><td>Walk</td><td>120</td><td>1</td><td>—</td></tr>
+<tr><td>Distance</td><td>150</td><td>1</td><td>—</td></tr>
+<tr><td>Guardians</td><td>220</td><td>2</td><td>—</td></tr>
+<tr><td>Hunt</td><td>200</td><td>2</td><td>—</td></tr>
+<tr><td>Chests</td><td>140</td><td>1</td><td>25% uncommon+</td></tr>
+<tr><td>Forge</td><td>150</td><td>1</td><td>20% uncommon+</td></tr>
+<tr><td>Camp</td><td>100</td><td>1</td><td>—</td></tr>
+<tr><td>Encounters</td><td>180</td><td>1</td><td>20% uncommon+</td></tr>
+</table>
+<h3>The 24 oaths</h3>
+<table>
+<tr><th>Family</th><th>Oath</th><th>Base target</th><th>Scaling</th></tr>
+<tr><td>Walk</td><td>3,000 steps</td><td>3,000 steps</td><td>steps ×1.00–1.25</td></tr>
+<tr><td>Walk</td><td>5,000 steps</td><td>5,000 steps</td><td>steps ×1.00–1.25</td></tr>
+<tr><td>Walk</td><td>8,000 steps</td><td>8,000 steps</td><td>steps ×1.00–1.25</td></tr>
+<tr><td>Distance</td><td>Gain 1 floor</td><td>1 floor</td><td>fixed</td></tr>
+<tr><td>Distance</td><td>Gain 2 floors</td><td>2 floors</td><td>fixed</td></tr>
+<tr><td>Distance</td><td>Gain 3 floors</td><td>3 floors</td><td>fixed</td></tr>
+<tr><td>Guardians</td><td>Defeat 1 guardian</td><td>1 guardian</td><td>fixed</td></tr>
+<tr><td>Guardians</td><td>Defeat 2 guardians</td><td>2 guardians</td><td>fixed</td></tr>
+<tr><td>Guardians</td><td>Defeat 3 guardians</td><td>3 guardians</td><td>fixed</td></tr>
+<tr><td>Hunt</td><td>Complete 1 Hunt</td><td>1 Hunt</td><td>fixed</td></tr>
+<tr><td>Hunt</td><td>Defeat 3 elites</td><td>3 elites</td><td>fixed</td></tr>
+<tr><td>Hunt</td><td>Defeat 5 elites</td><td>5 elites</td><td>fixed</td></tr>
+<tr><td>Chests</td><td>Open 1 chest</td><td>1 chest</td><td>fixed</td></tr>
+<tr><td>Chests</td><td>Open 2 chests</td><td>2 chests</td><td>fixed</td></tr>
+<tr><td>Chests</td><td>Open 3 chests</td><td>3 chests</td><td>fixed</td></tr>
+<tr><td>Forge</td><td>Fuse 1 item</td><td>1 fusion</td><td>fixed</td></tr>
+<tr><td>Forge</td><td>Fuse 2 items</td><td>2 fusions</td><td>fixed</td></tr>
+<tr><td>Forge</td><td>Upgrade 1 item</td><td>1 upgrade</td><td>fixed</td></tr>
+<tr><td>Camp</td><td>Rest once</td><td>1 rest</td><td>fixed</td></tr>
+<tr><td>Camp</td><td>Earn 500 gold</td><td>500 gold</td><td>gold ×1.00–2.50</td></tr>
+<tr><td>Camp</td><td>Spend 300 gold</td><td>300 gold</td><td>gold ×1.00–2.50</td></tr>
+<tr><td>Encounters</td><td>Resolve 1 encounter</td><td>1 encounter</td><td>fixed</td></tr>
+<tr><td>Encounters</td><td>Discover 1 creature</td><td>1 creature</td><td>fixed</td></tr>
+<tr><td>Encounters</td><td>Find 1 set piece</td><td>1 set piece</td><td>fixed</td></tr>
+</table>
+<h3>Target scaling</h3>
+<p>Walk and gold targets are frozen at draw time based on the floor band.</p>
+<table>
+<tr><th>Band</th><th>Factor</th><th>3,000 →</th><th>5,000 →</th><th>8,000 →</th></tr>
+<tr><td>1–49</td><td>×1.00</td><td>3,000</td><td>5,000</td><td>8,000</td></tr>
+<tr><td>50–199</td><td>×1.10</td><td>3,300</td><td>5,500</td><td>8,800</td></tr>
+<tr><td>200–399</td><td>×1.20</td><td>3,600</td><td>6,000</td><td>9,600</td></tr>
+<tr><td>400–500</td><td>×1.25</td><td>3,750</td><td>6,250</td><td>10,000</td></tr>
+</table>
+<table>
+<tr><th>Band</th><th>Factor</th><th>Earn 500 →</th><th>Spend 300 →</th></tr>
+<tr><td>1–49</td><td>×1.00</td><td>500</td><td>300</td></tr>
+<tr><td>50–199</td><td>×1.50</td><td>750</td><td>450</td></tr>
+<tr><td>200–399</td><td>×2.00</td><td>1,000</td><td>600</td></tr>
+<tr><td>400–500</td><td>×2.50</td><td>1,250</td><td>750</td></tr>
+</table>
+<p>The other families use fixed targets. Eligibility filters impossible oaths: Hunt not unlocked, collection complete, not enough gold, no item to upgrade, and so on.</p>
+<!-- OATHS-END -->
 </section>
 
 <section id="coffres">
@@ -992,6 +1052,15 @@
     <li><strong>Bestiary:</strong> number of kills per creature.</li>
     <li>Events are also summarised in the Stats tab.</li>
   </ul>
+  <h3>Achievements</h3>
+  <p>The <strong>ACHIEVEMENTS</strong> card on the dashboard shows the total and the latest feats. It opens a filterable popup: <strong>Recent / All / To do</strong>, with progress for each condition.</p>
+  <ul>
+    <li><strong>120 achievements</strong> in 6 categories, purely cosmetic: no power bonus.</li>
+    <li>An achievement unlocks only once; its date stays stable.</li>
+    <li>Saves made before tracking show <em>“earned before tracking”</em>.</li>
+    <li>The <strong>6 secrets</strong> stay <code>???</code> until unlocked; the <strong>12 capstones</strong> are marked ★.</li>
+    <li>The full list of 120 achievements is in the <a href="#exploits-annexe">Achievements appendix</a>.</li>
+  </ul>
   <h3>Codex</h3>
   <p>The Codex lives in <code>Stats → CODEX card → OPEN CODEX</code>. It tracks the collection across three tabs.</p>
   <div class="grid">
@@ -1267,6 +1336,183 @@
     <li>Details: <code>LICENSES.md</code>, <code>assets/CREDITS.md</code>, <code>assets/audio/LICENSE.txt</code>.</li>
   </ul>
   <p>Thank you for walking this far. Safe travels through the crypts.</p>
+</section>
+
+<section id="exploits-annexe">
+  <h2>Appendix — Achievements</h2>
+  <!-- ACHIEVEMENTS-START -->
+<p>The dashboard shows the latest achievements and the popup filters <strong>Recent / All / To do</strong>, with progress for each condition. An achievement unlocks only once; its date stays stable. Saves made before tracking show <em>“earned before tracking”</em>. The <strong>6 secrets</strong> stay <code>???</code> until unlocked and the <strong>12 capstones</strong> are marked ★.</p>
+<table>
+<tr><th>Category</th><th>Count</th></tr>
+<tr><td>Walking and floors</td><td>24</td></tr>
+<tr><td>Guardians and combat</td><td>20</td></tr>
+<tr><td>Loot and forge</td><td>22</td></tr>
+<tr><td>Exploration and Codex</td><td>22</td></tr>
+<tr><td>Oaths and daily</td><td>14</td></tr>
+<tr><td>Challenges and secrets</td><td>18</td></tr>
+<tr><th>Total</th><th>120</th></tr>
+</table>
+<h3>The 12 capstones</h3>
+<ul>
+<li>Floor 500</li>
+<li>All biomes</li>
+<li>One million steps</li>
+<li>Ten thousand creatures</li>
+<li>Fusion V</li>
+<li>100,000 gold earned</li>
+<li>Eight annexes</li>
+<li>All creatures</li>
+<li>All guardians</li>
+<li>The end of the road</li>
+<li>Master of sets <em>(secret)</em></li>
+<li>Legend of the March <em>(secret)</em></li>
+</ul>
+<h3>Walking and floors (24)</h3>
+<table>
+<tr><th>Achievement</th><th>Condition</th></tr>
+<tr><td>First floor cleared</td><td>Reach floor 2</td></tr>
+<tr><td>Floor 10</td><td>Reach floor 10</td></tr>
+<tr><td>Floor 25</td><td>Reach floor 25</td></tr>
+<tr><td>Floor 50</td><td>Reach floor 50</td></tr>
+<tr><td>Floor 100</td><td>Reach floor 100</td></tr>
+<tr><td>Floor 150</td><td>Reach floor 150</td></tr>
+<tr><td>Floor 200</td><td>Reach floor 200</td></tr>
+<tr><td>Floor 250</td><td>Reach floor 250</td></tr>
+<tr><td>Floor 300</td><td>Reach floor 300</td></tr>
+<tr><td>Floor 350</td><td>Reach floor 350</td></tr>
+<tr><td>Floor 400</td><td>Reach floor 400</td></tr>
+<tr><td>Floor 450</td><td>Reach floor 450</td></tr>
+<tr><td>Floor 500 ★</td><td>Reach floor 500</td></tr>
+<tr><td>Eight biomes</td><td>Discover 8 biomes</td></tr>
+<tr><td>Sixteen biomes</td><td>Discover 16 biomes</td></tr>
+<tr><td>Twenty-four biomes</td><td>Discover 24 biomes</td></tr>
+<tr><td>Thirty-two biomes</td><td>Discover 32 biomes</td></tr>
+<tr><td>Forty biomes</td><td>Discover 40 biomes</td></tr>
+<tr><td>All biomes ★</td><td>Discover 48 biomes</td></tr>
+<tr><td>50,000 steps</td><td>Walk 50,000 steps</td></tr>
+<tr><td>100,000 steps</td><td>Walk 100,000 steps</td></tr>
+<tr><td>250,000 steps</td><td>Walk 250,000 steps</td></tr>
+<tr><td>500,000 steps</td><td>Walk 500,000 steps</td></tr>
+<tr><td>One million steps ★</td><td>Walk 1,000,000 steps</td></tr>
+</table>
+<h3>Guardians and combat (20)</h3>
+<table>
+<tr><th>Achievement</th><th>Condition</th></tr>
+<tr><td>First guardian defeated</td><td>Defeat 1 guardians</td></tr>
+<tr><td>Ten guardians defeated</td><td>Defeat 10 guardians</td></tr>
+<tr><td>Twenty-five guardians defeated</td><td>Defeat 25 guardians</td></tr>
+<tr><td>Fifty guardians defeated</td><td>Defeat 50 guardians</td></tr>
+<tr><td>One hundred guardians defeated</td><td>Defeat 100 guardians</td></tr>
+<tr><td>One hundred fifty guardians defeated</td><td>Defeat 150 guardians</td></tr>
+<tr><td>195 guardians defeated</td><td>Defeat 195 guardians</td></tr>
+<tr><td>One hundred creatures</td><td>Defeat 100 creatures</td></tr>
+<tr><td>One thousand creatures</td><td>Defeat 1,000 creatures</td></tr>
+<tr><td>Five thousand creatures</td><td>Defeat 5,000 creatures</td></tr>
+<tr><td>Ten thousand creatures ★</td><td>Defeat 10,000 creatures</td></tr>
+<tr><td>Twenty-five elites</td><td>Defeat 25 elites</td></tr>
+<tr><td>One hundred elites</td><td>Defeat 100 elites</td></tr>
+<tr><td>Fifty floors without retreat</td><td>Gain 50 floors without retreat</td></tr>
+<tr><td>Last breath</td><td>Defeat a guardian with under 5% HP</td></tr>
+<tr><td>No potion</td><td>Defeat a guardian without potions</td></tr>
+<tr><td>Underleveled</td><td>Defeat a guardian at least 5 levels below</td></tr>
+<tr><td>Max tenacity</td><td>Reach 5 tenacity stacks</td></tr>
+<tr><td>Ten smites</td><td>Cast 10 Smites</td></tr>
+<tr><td>Quick kill</td><td>Defeat a guardian in under 10 s</td></tr>
+</table>
+<h3>Loot and forge (22)</h3>
+<table>
+<tr><th>Achievement</th><th>Condition</th></tr>
+<tr><td>First uncommon</td><td>Obtain a uncommon item</td></tr>
+<tr><td>First rare</td><td>Obtain a rare item</td></tr>
+<tr><td>First epic</td><td>Obtain a epic item</td></tr>
+<tr><td>First legendary</td><td>Obtain a legendary item</td></tr>
+<tr><td>Ten legendaries</td><td>Obtain 10 legendary items</td></tr>
+<tr><td>Fifty legendaries</td><td>Obtain 50 legendary items</td></tr>
+<tr><td>First complete set</td><td>Complete 1 set</td></tr>
+<tr><td>Five complete sets</td><td>Complete 5 sets</td></tr>
+<tr><td>Ten complete sets</td><td>Complete 10 sets</td></tr>
+<tr><td>Three shields</td><td>Find 3 shields</td></tr>
+<tr><td>Nine shields</td><td>Find 9 shields</td></tr>
+<tr><td>First fusion</td><td>Reach Fusion I</td></tr>
+<tr><td>Fusion II</td><td>Reach Fusion II</td></tr>
+<tr><td>Fusion III</td><td>Reach Fusion III</td></tr>
+<tr><td>Fusion V ★</td><td>Reach Fusion V</td></tr>
+<tr><td>Maxed item</td><td>Upgrade an item to its max level</td></tr>
+<tr><td>Fifty upgrades</td><td>Upgrade 50 items</td></tr>
+<tr><td>10,000 gold earned</td><td>Earn 10,000 gold</td></tr>
+<tr><td>100,000 gold earned ★</td><td>Earn 100,000 gold</td></tr>
+<tr><td>Full legendary gear</td><td>Equip 6 legendary items</td></tr>
+<tr><td>Camp: 10 levels</td><td>Reach 10 camp levels</td></tr>
+<tr><td>Ten sets started</td><td>Start 10 sets</td></tr>
+</table>
+<h3>Exploration and Codex (22)</h3>
+<table>
+<tr><th>Achievement</th><th>Condition</th></tr>
+<tr><td>Ten chests</td><td>Open 10 chests</td></tr>
+<tr><td>Fifty chests</td><td>Open 50 chests</td></tr>
+<tr><td>One hundred chests</td><td>Open 100 chests</td></tr>
+<tr><td>Two hundred fifty chests</td><td>Open 250 chests</td></tr>
+<tr><td>Five hundred chests</td><td>Open 500 chests</td></tr>
+<tr><td>Ten encounters</td><td>Resolve 10 encounters</td></tr>
+<tr><td>Twenty-five encounters</td><td>Resolve 25 encounters</td></tr>
+<tr><td>Fifty encounters</td><td>Resolve 50 encounters</td></tr>
+<tr><td>First prey</td><td>Complete 1 Hunts</td></tr>
+<tr><td>Ten prey</td><td>Complete 10 Hunts</td></tr>
+<tr><td>Twenty prey</td><td>Complete 20 Hunts</td></tr>
+<tr><td>First annex</td><td>Clear 1 annexes</td></tr>
+<tr><td>Four annexes</td><td>Clear 4 annexes</td></tr>
+<tr><td>Eight annexes ★</td><td>Clear 8 annexes</td></tr>
+<tr><td>50 creatures</td><td>Discover 50 creatures</td></tr>
+<tr><td>150 creatures</td><td>Discover 150 creatures</td></tr>
+<tr><td>300 creatures</td><td>Discover 300 creatures</td></tr>
+<tr><td>All creatures ★</td><td>Discover 430 creatures</td></tr>
+<tr><td>25 guardians in the Codex</td><td>Discover 25 guardians</td></tr>
+<tr><td>75 guardians in the Codex</td><td>Discover 75 guardians</td></tr>
+<tr><td>150 guardians in the Codex</td><td>Discover 150 guardians</td></tr>
+<tr><td>All guardians ★</td><td>Discover 195 guardians</td></tr>
+</table>
+<h3>Oaths and daily (14)</h3>
+<table>
+<tr><th>Achievement</th><th>Condition</th></tr>
+<tr><td>3-day streak</td><td>Reach a 3-day streak</td></tr>
+<tr><td>7-day streak</td><td>Reach a 7-day streak</td></tr>
+<tr><td>14-day streak</td><td>Reach a 14-day streak</td></tr>
+<tr><td>30-day streak</td><td>Reach a 30-day streak</td></tr>
+<tr><td>60-day streak</td><td>Reach a 60-day streak</td></tr>
+<tr><td>Ten oaths</td><td>Complete 10 oaths</td></tr>
+<tr><td>Fifty oaths</td><td>Complete 50 oaths</td></tr>
+<tr><td>One hundred oaths</td><td>Complete 100 oaths</td></tr>
+<tr><td>Two hundred fifty oaths</td><td>Complete 250 oaths</td></tr>
+<tr><td>Perfect day</td><td>Achieve 1 perfect days</td></tr>
+<tr><td>Ten perfect days</td><td>Achieve 10 perfect days</td></tr>
+<tr><td>10,000 steps in a day</td><td>Walk 10,000 steps in a day</td></tr>
+<tr><td>20,000 steps in a day</td><td>Walk 20,000 steps in a day</td></tr>
+<tr><td>70,000 steps in a week</td><td>Walk 70,000 steps in a week</td></tr>
+</table>
+<h3>Challenges and secrets (18)</h3>
+<table>
+<tr><th>Achievement</th><th>Condition</th></tr>
+<tr><td>The end of the road ★</td><td>Finish the story</td></tr>
+<tr><td>One hundred floors without retreat</td><td>Gain 100 floors without retreat</td></tr>
+<tr><td>Two hundred floors without retreat</td><td>Gain 200 floors without retreat</td></tr>
+<tr><td>One breath left</td><td>Win a fight with 1 HP</td></tr>
+<tr><td>No ration</td><td>Defeat a guardian without rations</td></tr>
+<tr><td>Ten guardians without healing</td><td>Defeat 10 guardians without healing</td></tr>
+<tr><td>Ten last-breath wins</td><td>Defeat 10 guardians with under 5% HP</td></tr>
+<tr><td>One hundred floors without potions</td><td>Gain 100 floors without potions</td></tr>
+<tr><td>One hundred floors without rations</td><td>Gain 100 floors without rations</td></tr>
+<tr><td>Ten retreats</td><td>Suffer 10 retreats</td></tr>
+<tr><td>All five encounters</td><td>Meet all 5 encounter types</td></tr>
+<tr><td>Bare hands</td><td>Defeat a guardian unarmed</td></tr>
+<tr><td>The chest keeper <em>(secret)</em></td><td>Open 750 chests</td></tr>
+<tr><td>Fortune of the March <em>(secret)</em></td><td>Earn 300,000 gold</td></tr>
+<tr><td>Soul harvester <em>(secret)</em></td><td>Defeat 15,000 creatures</td></tr>
+<tr><td>Eternal walker <em>(secret)</em></td><td>Walk 1,200,000 steps</td></tr>
+<tr><td>Master of sets ★ <em>(secret)</em></td><td>Complete 21 sets</td></tr>
+<tr><td>Legend of the March ★ <em>(secret)</em></td><td>Unlock 119 other achievements</td></tr>
+</table>
+<!-- ACHIEVEMENTS-END -->
+  <p class="top"><a href="#top">Back to top</a></p>
 </section>
 
 <section id="codex-annexe">

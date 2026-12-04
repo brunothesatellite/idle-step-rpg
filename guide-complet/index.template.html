@@ -342,6 +342,7 @@
     <li><a href="#faq">Questions fréquentes</a></li>
     <li><a href="#donnees">Données et confidentialité</a></li>
     <li><a href="#credits">Licences et crédits</a></li>
+    <li><a href="#exploits-annexe">Annexe : Exploits</a></li>
     <li><a href="#codex-annexe">Annexe : Codex complet</a></li>
     <li><a href="#equipement-annexe">Annexe : Équipement</a></li>
   </ol>
@@ -603,18 +604,77 @@
 
 <section id="serments">
   <h2>8. Serments journaliers</h2>
-  <p>Trois objectifs optionnels, renouvelés à 00:00. Les cibles varient selon la date.</p>
-  <table>
-    <tr><th>Serment</th><th>Exemple de cible</th><th>Récompense</th></tr>
-    <tr><td>Marche</td><td>2 500 à 4 000 pas</td><td>150 or + 1 éclat</td></tr>
-    <tr><td>Chasse</td><td>1 ou 2 gardiens</td><td>250 or + 2 éclats</td></tr>
-    <tr><td>Curiosité</td><td>1 ou 2 coffres</td><td>100 or + 1 objet inhabituel</td></tr>
-  </table>
-  <ul>
-    <li>Les récompenses sont <strong>automatiques</strong> dès la cible atteinte.</li>
-    <li>Un serment non accompli disparaît à minuit sans pénalité.</li>
-    <li>La série de jours de marche et les pas de la semaine sont affichés dans la carte des serments.</li>
-  </ul>
+  <!-- OATHS-START -->
+<p>Chaque jour, <strong>3 serments</strong> sont tirés dans un pool de <strong>24</strong>, répartis en 8 familles. Le tirage est déterministe : le même jour donne le même trio, même après redémarrage. Les cibles sont figées au tirage et les récompenses sont automatiques.</p>
+<h3>Règles du tirage</h3>
+<ul>
+<li>Trois serments <strong>distincts</strong>, dans trois <strong>familles différentes</strong>.</li>
+<li>Au moins un serment de <strong>Marche</strong> ou de <strong>Coffres</strong> chaque jour.</li>
+<li>Pas de répétition du trio exact de la veille ; les répétitions individuelles restent possibles.</li>
+<li>Les serments ne se rerollent pas : ils changent à minuit local, via <code>ensureDay</code>.</li>
+<li>Un serment non accompli disparaît à minuit, sans pénalité.</li>
+<li>Si un serment de rencontre est tiré, une rencontre spéciale est garantie dans la journée.</li>
+<li>Une <strong>journée parfaite</strong> = les 3 serments réclamés le même jour.</li>
+</ul>
+<h3>Récompenses par famille</h3>
+<p>L'or est indexé sur le palier ; les valeurs ci-dessous sont les bases au palier 1.</p>
+<table>
+<tr><th>Famille</th><th>Or de base</th><th>Éclats</th><th>Objet</th></tr>
+<tr><td>Marche</td><td>120</td><td>1</td><td>—</td></tr>
+<tr><td>Distance</td><td>150</td><td>1</td><td>—</td></tr>
+<tr><td>Gardiens</td><td>220</td><td>2</td><td>—</td></tr>
+<tr><td>Chasse</td><td>200</td><td>2</td><td>—</td></tr>
+<tr><td>Coffres</td><td>140</td><td>1</td><td>25 % inhabituel+</td></tr>
+<tr><td>Forge</td><td>150</td><td>1</td><td>20 % inhabituel+</td></tr>
+<tr><td>Camp</td><td>100</td><td>1</td><td>—</td></tr>
+<tr><td>Rencontres</td><td>180</td><td>1</td><td>20 % inhabituel+</td></tr>
+</table>
+<h3>Les 24 serments</h3>
+<table>
+<tr><th>Famille</th><th>Serment</th><th>Cible de base</th><th>Échelle</th></tr>
+<tr><td>Marche</td><td>3 000 pas</td><td>3 000 pas</td><td>pas ×1,00–1,25</td></tr>
+<tr><td>Marche</td><td>5 000 pas</td><td>5 000 pas</td><td>pas ×1,00–1,25</td></tr>
+<tr><td>Marche</td><td>8 000 pas</td><td>8 000 pas</td><td>pas ×1,00–1,25</td></tr>
+<tr><td>Distance</td><td>Gagner 1 palier</td><td>1 palier</td><td>fixe</td></tr>
+<tr><td>Distance</td><td>Gagner 2 paliers</td><td>2 paliers</td><td>fixe</td></tr>
+<tr><td>Distance</td><td>Gagner 3 paliers</td><td>3 paliers</td><td>fixe</td></tr>
+<tr><td>Gardiens</td><td>Vaincre 1 gardien</td><td>1 gardien</td><td>fixe</td></tr>
+<tr><td>Gardiens</td><td>Vaincre 2 gardiens</td><td>2 gardiens</td><td>fixe</td></tr>
+<tr><td>Gardiens</td><td>Vaincre 3 gardiens</td><td>3 gardiens</td><td>fixe</td></tr>
+<tr><td>Chasse</td><td>Réussir 1 Chasse</td><td>1 Chasse</td><td>fixe</td></tr>
+<tr><td>Chasse</td><td>Vaincre 3 élites</td><td>3 élites</td><td>fixe</td></tr>
+<tr><td>Chasse</td><td>Vaincre 5 élites</td><td>5 élites</td><td>fixe</td></tr>
+<tr><td>Coffres</td><td>Ouvrir 1 coffre</td><td>1 coffre</td><td>fixe</td></tr>
+<tr><td>Coffres</td><td>Ouvrir 2 coffres</td><td>2 coffres</td><td>fixe</td></tr>
+<tr><td>Coffres</td><td>Ouvrir 3 coffres</td><td>3 coffres</td><td>fixe</td></tr>
+<tr><td>Forge</td><td>Fusionner 1 objet</td><td>1 fusion</td><td>fixe</td></tr>
+<tr><td>Forge</td><td>Fusionner 2 objets</td><td>2 fusions</td><td>fixe</td></tr>
+<tr><td>Forge</td><td>Améliorer 1 pièce</td><td>1 amélioration</td><td>fixe</td></tr>
+<tr><td>Camp</td><td>Se reposer 1 fois</td><td>1 repos</td><td>fixe</td></tr>
+<tr><td>Camp</td><td>Gagner 500 or</td><td>500 or</td><td>or ×1,00–2,50</td></tr>
+<tr><td>Camp</td><td>Dépenser 300 or</td><td>300 or</td><td>or ×1,00–2,50</td></tr>
+<tr><td>Rencontres</td><td>Résoudre 1 rencontre</td><td>1 rencontre</td><td>fixe</td></tr>
+<tr><td>Rencontres</td><td>Découvrir 1 créature</td><td>1 créature</td><td>fixe</td></tr>
+<tr><td>Rencontres</td><td>Trouver 1 pièce de set</td><td>1 pièce de set</td><td>fixe</td></tr>
+</table>
+<h3>Échelle des cibles</h3>
+<p>Les cibles de marche et d'or sont figées au tirage selon la bande de palier.</p>
+<table>
+<tr><th>Bande</th><th>Facteur</th><th>3 000 →</th><th>5 000 →</th><th>8 000 →</th></tr>
+<tr><td>1–49</td><td>×1,00</td><td>3 000</td><td>5 000</td><td>8 000</td></tr>
+<tr><td>50–199</td><td>×1,10</td><td>3 300</td><td>5 500</td><td>8 800</td></tr>
+<tr><td>200–399</td><td>×1,20</td><td>3 600</td><td>6 000</td><td>9 600</td></tr>
+<tr><td>400–500</td><td>×1,25</td><td>3 750</td><td>6 250</td><td>10 000</td></tr>
+</table>
+<table>
+<tr><th>Bande</th><th>Facteur</th><th>Gagner 500 →</th><th>Dépenser 300 →</th></tr>
+<tr><td>1–49</td><td>×1,00</td><td>500</td><td>300</td></tr>
+<tr><td>50–199</td><td>×1,50</td><td>750</td><td>450</td></tr>
+<tr><td>200–399</td><td>×2,00</td><td>1 000</td><td>600</td></tr>
+<tr><td>400–500</td><td>×2,50</td><td>1 250</td><td>750</td></tr>
+</table>
+<p>Les autres familles ont des cibles fixes. L'éligibilité filtre les serments impossibles : Chasse non débloquée, collection complète, or insuffisant, aucune pièce à améliorer, etc.</p>
+<!-- OATHS-END -->
 </section>
 
 <section id="coffres">
@@ -992,6 +1052,15 @@
     <li><strong>Bestiaire :</strong> nombre de victimes par créature.</li>
     <li>Les événements sont aussi résumés dans l'onglet Stats.</li>
   </ul>
+  <h3>Exploits</h3>
+  <p>La carte <strong>EXPLOITS</strong> du tableau de bord affiche le total et les derniers hauts faits. Elle ouvre une popup filtrable <strong>Récents / Tous / À faire</strong>, avec la progression de chaque condition.</p>
+  <ul>
+    <li><strong>120 exploits</strong> en 6 catégories, purement cosmétiques : aucun bonus de puissance.</li>
+    <li>Un exploit ne se débloque qu'une fois ; sa date reste stable.</li>
+    <li>Les sauvegardes antérieures au suivi affichent <em>« acquis avant le suivi »</em>.</li>
+    <li>Les <strong>6 secrets</strong> restent <code>???</code> avant déblocage ; les <strong>12 capstones</strong> sont marqués ★.</li>
+    <li>La liste complète des 120 exploits est dans l'<a href="#exploits-annexe">annexe Exploits</a>.</li>
+  </ul>
   <h3>Codex</h3>
   <p>Le Codex se trouve dans <code>Stats → carte CODEX → OUVRIR LE CODEX</code>. Il suit la collection sur trois onglets.</p>
   <div class="grid">
@@ -1267,6 +1336,183 @@
     <li>Détails : <code>LICENSES.md</code>, <code>assets/CREDITS.md</code>, <code>assets/audio/LICENSE.txt</code>.</li>
   </ul>
   <p>Merci d'avoir marché jusqu'ici. Bonne route dans les cryptes.</p>
+</section>
+
+<section id="exploits-annexe">
+  <h2>Annexe — Exploits</h2>
+  <!-- ACHIEVEMENTS-START -->
+<p>Le tableau de bord affiche les derniers exploits et la popup permet de filtrer <strong>Récents / Tous / À faire</strong>, avec la progression de chaque condition. Un exploit ne se débloque qu'une fois ; sa date reste stable. Les sauvegardes antérieures au suivi sont marquées <em>« acquis avant le suivi »</em>. Les <strong>6 secrets</strong> restent <code>???</code> avant déblocage et les <strong>12 capstones</strong> sont marqués ★.</p>
+<table>
+<tr><th>Catégorie</th><th>Nombre</th></tr>
+<tr><td>Marche et paliers</td><td>24</td></tr>
+<tr><td>Gardiens et combat</td><td>20</td></tr>
+<tr><td>Butin et forge</td><td>22</td></tr>
+<tr><td>Exploration et Codex</td><td>22</td></tr>
+<tr><td>Serments et quotidien</td><td>14</td></tr>
+<tr><td>Défis et secrets</td><td>18</td></tr>
+<tr><th>Total</th><th>120</th></tr>
+</table>
+<h3>Les 12 capstones</h3>
+<ul>
+<li>Palier 500</li>
+<li>Tous les biomes</li>
+<li>Un million de pas</li>
+<li>Dix mille créatures</li>
+<li>Fusion V</li>
+<li>100 000 or gagné</li>
+<li>Huit annexes</li>
+<li>Toutes les créatures</li>
+<li>Tous les gardiens</li>
+<li>La fin du chemin</li>
+<li>Maître des ensembles <em>(secret)</em></li>
+<li>Légende de la Marche <em>(secret)</em></li>
+</ul>
+<h3>Marche et paliers (24)</h3>
+<table>
+<tr><th>Exploit</th><th>Condition</th></tr>
+<tr><td>Premier palier franchi</td><td>Atteindre le palier 2</td></tr>
+<tr><td>Palier 10</td><td>Atteindre le palier 10</td></tr>
+<tr><td>Palier 25</td><td>Atteindre le palier 25</td></tr>
+<tr><td>Palier 50</td><td>Atteindre le palier 50</td></tr>
+<tr><td>Palier 100</td><td>Atteindre le palier 100</td></tr>
+<tr><td>Palier 150</td><td>Atteindre le palier 150</td></tr>
+<tr><td>Palier 200</td><td>Atteindre le palier 200</td></tr>
+<tr><td>Palier 250</td><td>Atteindre le palier 250</td></tr>
+<tr><td>Palier 300</td><td>Atteindre le palier 300</td></tr>
+<tr><td>Palier 350</td><td>Atteindre le palier 350</td></tr>
+<tr><td>Palier 400</td><td>Atteindre le palier 400</td></tr>
+<tr><td>Palier 450</td><td>Atteindre le palier 450</td></tr>
+<tr><td>Palier 500 ★</td><td>Atteindre le palier 500</td></tr>
+<tr><td>Huit biomes</td><td>Découvrir 8 biomes</td></tr>
+<tr><td>Seize biomes</td><td>Découvrir 16 biomes</td></tr>
+<tr><td>Vingt-quatre biomes</td><td>Découvrir 24 biomes</td></tr>
+<tr><td>Trente-deux biomes</td><td>Découvrir 32 biomes</td></tr>
+<tr><td>Quarante biomes</td><td>Découvrir 40 biomes</td></tr>
+<tr><td>Tous les biomes ★</td><td>Découvrir 48 biomes</td></tr>
+<tr><td>50 000 pas</td><td>Marcher 50 000 pas</td></tr>
+<tr><td>100 000 pas</td><td>Marcher 100 000 pas</td></tr>
+<tr><td>250 000 pas</td><td>Marcher 250 000 pas</td></tr>
+<tr><td>500 000 pas</td><td>Marcher 500 000 pas</td></tr>
+<tr><td>Un million de pas ★</td><td>Marcher 1 000 000 pas</td></tr>
+</table>
+<h3>Gardiens et combat (20)</h3>
+<table>
+<tr><th>Exploit</th><th>Condition</th></tr>
+<tr><td>Premier gardien vaincu</td><td>Vaincre 1 gardiens</td></tr>
+<tr><td>Dix gardiens vaincus</td><td>Vaincre 10 gardiens</td></tr>
+<tr><td>Vingt-cinq gardiens vaincus</td><td>Vaincre 25 gardiens</td></tr>
+<tr><td>Cinquante gardiens vaincus</td><td>Vaincre 50 gardiens</td></tr>
+<tr><td>Cent gardiens vaincus</td><td>Vaincre 100 gardiens</td></tr>
+<tr><td>Cent cinquante gardiens vaincus</td><td>Vaincre 150 gardiens</td></tr>
+<tr><td>195 gardiens vaincus</td><td>Vaincre 195 gardiens</td></tr>
+<tr><td>Cent créatures</td><td>Vaincre 100 créatures</td></tr>
+<tr><td>Mille créatures</td><td>Vaincre 1 000 créatures</td></tr>
+<tr><td>Cinq mille créatures</td><td>Vaincre 5 000 créatures</td></tr>
+<tr><td>Dix mille créatures ★</td><td>Vaincre 10 000 créatures</td></tr>
+<tr><td>Vingt-cinq élites</td><td>Vaincre 25 élites</td></tr>
+<tr><td>Cent élites</td><td>Vaincre 100 élites</td></tr>
+<tr><td>Cinquante paliers sans repli</td><td>Gagner 50 paliers sans repli</td></tr>
+<tr><td>Dernier souffle</td><td>Vaincre un gardien avec moins de 5 % de PV</td></tr>
+<tr><td>Sans potion</td><td>Vaincre un gardien sans potion</td></tr>
+<tr><td>Défi de niveau</td><td>Vaincre un gardien avec au moins 5 niveaux de moins</td></tr>
+<tr><td>Ténacité maximale</td><td>Atteindre 5 cumuls de ténacité</td></tr>
+<tr><td>Dix châtiments</td><td>Lancer 10 Châtiments</td></tr>
+<tr><td>Exécution rapide</td><td>Vaincre un gardien en moins de 10 s</td></tr>
+</table>
+<h3>Butin et forge (22)</h3>
+<table>
+<tr><th>Exploit</th><th>Condition</th></tr>
+<tr><td>Premier inhabituel</td><td>Obtenir un objet inhabituel</td></tr>
+<tr><td>Premier rare</td><td>Obtenir un objet rare</td></tr>
+<tr><td>Premier épique</td><td>Obtenir un objet épique</td></tr>
+<tr><td>Premier légendaire</td><td>Obtenir un objet légendaire</td></tr>
+<tr><td>Dix légendaires</td><td>Obtenir 10 objets légendaires</td></tr>
+<tr><td>Cinquante légendaires</td><td>Obtenir 50 objets légendaires</td></tr>
+<tr><td>Premier set complet</td><td>Compléter 1 set</td></tr>
+<tr><td>Cinq sets complets</td><td>Compléter 5 sets</td></tr>
+<tr><td>Dix sets complets</td><td>Compléter 10 sets</td></tr>
+<tr><td>Trois boucliers</td><td>Trouver 3 boucliers</td></tr>
+<tr><td>Neuf boucliers</td><td>Trouver 9 boucliers</td></tr>
+<tr><td>Première fusion</td><td>Atteindre Fusion I</td></tr>
+<tr><td>Fusion II</td><td>Atteindre Fusion II</td></tr>
+<tr><td>Fusion III</td><td>Atteindre Fusion III</td></tr>
+<tr><td>Fusion V ★</td><td>Atteindre Fusion V</td></tr>
+<tr><td>Pièce au maximum</td><td>Améliorer une pièce à son niveau maximum</td></tr>
+<tr><td>Cinquante améliorations</td><td>Améliorer 50 pièces</td></tr>
+<tr><td>10 000 or gagné</td><td>Gagner 10 000 or</td></tr>
+<tr><td>100 000 or gagné ★</td><td>Gagner 100 000 or</td></tr>
+<tr><td>Équipement légendaire complet</td><td>Équiper 6 pièces légendaires</td></tr>
+<tr><td>Camp : 10 niveaux</td><td>Atteindre 10 niveaux de camp</td></tr>
+<tr><td>Dix sets entamés</td><td>Commencer 10 sets</td></tr>
+</table>
+<h3>Exploration et Codex (22)</h3>
+<table>
+<tr><th>Exploit</th><th>Condition</th></tr>
+<tr><td>Dix coffres</td><td>Ouvrir 10 coffres</td></tr>
+<tr><td>Cinquante coffres</td><td>Ouvrir 50 coffres</td></tr>
+<tr><td>Cent coffres</td><td>Ouvrir 100 coffres</td></tr>
+<tr><td>Deux cent cinquante coffres</td><td>Ouvrir 250 coffres</td></tr>
+<tr><td>Cinq cents coffres</td><td>Ouvrir 500 coffres</td></tr>
+<tr><td>Dix rencontres</td><td>Résoudre 10 rencontres</td></tr>
+<tr><td>Vingt-cinq rencontres</td><td>Résoudre 25 rencontres</td></tr>
+<tr><td>Cinquante rencontres</td><td>Résoudre 50 rencontres</td></tr>
+<tr><td>Première proie</td><td>Réussir 1 Chasses</td></tr>
+<tr><td>Dix proies</td><td>Réussir 10 Chasses</td></tr>
+<tr><td>Vingt proies</td><td>Réussir 20 Chasses</td></tr>
+<tr><td>Première annexe</td><td>Terminer 1 annexes</td></tr>
+<tr><td>Quatre annexes</td><td>Terminer 4 annexes</td></tr>
+<tr><td>Huit annexes ★</td><td>Terminer 8 annexes</td></tr>
+<tr><td>50 créatures</td><td>Découvrir 50 créatures</td></tr>
+<tr><td>150 créatures</td><td>Découvrir 150 créatures</td></tr>
+<tr><td>300 créatures</td><td>Découvrir 300 créatures</td></tr>
+<tr><td>Toutes les créatures ★</td><td>Découvrir 430 créatures</td></tr>
+<tr><td>25 gardiens au Codex</td><td>Découvrir 25 gardiens</td></tr>
+<tr><td>75 gardiens au Codex</td><td>Découvrir 75 gardiens</td></tr>
+<tr><td>150 gardiens au Codex</td><td>Découvrir 150 gardiens</td></tr>
+<tr><td>Tous les gardiens ★</td><td>Découvrir 195 gardiens</td></tr>
+</table>
+<h3>Serments et quotidien (14)</h3>
+<table>
+<tr><th>Exploit</th><th>Condition</th></tr>
+<tr><td>Série de 3 jours</td><td>Atteindre une série de 3 jours</td></tr>
+<tr><td>Série de 7 jours</td><td>Atteindre une série de 7 jours</td></tr>
+<tr><td>Série de 14 jours</td><td>Atteindre une série de 14 jours</td></tr>
+<tr><td>Série de 30 jours</td><td>Atteindre une série de 30 jours</td></tr>
+<tr><td>Série de 60 jours</td><td>Atteindre une série de 60 jours</td></tr>
+<tr><td>Dix serments</td><td>Accomplir 10 serments</td></tr>
+<tr><td>Cinquante serments</td><td>Accomplir 50 serments</td></tr>
+<tr><td>Cent serments</td><td>Accomplir 100 serments</td></tr>
+<tr><td>Deux cent cinquante serments</td><td>Accomplir 250 serments</td></tr>
+<tr><td>Journée parfaite</td><td>Réaliser 1 journées parfaites</td></tr>
+<tr><td>Dix journées parfaites</td><td>Réaliser 10 journées parfaites</td></tr>
+<tr><td>10 000 pas en un jour</td><td>Marcher 10 000 pas en un jour</td></tr>
+<tr><td>20 000 pas en un jour</td><td>Marcher 20 000 pas en un jour</td></tr>
+<tr><td>70 000 pas en une semaine</td><td>Marcher 70 000 pas en une semaine</td></tr>
+</table>
+<h3>Défis et secrets (18)</h3>
+<table>
+<tr><th>Exploit</th><th>Condition</th></tr>
+<tr><td>La fin du chemin ★</td><td>Terminer l&#x27;histoire</td></tr>
+<tr><td>Cent paliers sans repli</td><td>Gagner 100 paliers sans repli</td></tr>
+<tr><td>Deux cents paliers sans repli</td><td>Gagner 200 paliers sans repli</td></tr>
+<tr><td>À un souffle</td><td>Gagner un combat à 1 PV</td></tr>
+<tr><td>Sans ration</td><td>Vaincre un gardien sans ration</td></tr>
+<tr><td>Dix gardiens sans soin</td><td>Vaincre 10 gardiens sans soin</td></tr>
+<tr><td>Dix victoires à un souffle</td><td>Vaincre 10 gardiens avec moins de 5 % de PV</td></tr>
+<tr><td>Cent paliers sans potion</td><td>Gagner 100 paliers sans potion</td></tr>
+<tr><td>Cent paliers sans ration</td><td>Gagner 100 paliers sans ration</td></tr>
+<tr><td>Dix replis</td><td>Subir 10 replis</td></tr>
+<tr><td>Les cinq rencontres</td><td>Rencontrer les 5 types de rencontres</td></tr>
+<tr><td>Mains nues</td><td>Vaincre un gardien sans arme</td></tr>
+<tr><td>Le gardien des coffres <em>(secret)</em></td><td>Ouvrir 750 coffres</td></tr>
+<tr><td>Fortune de la Marche <em>(secret)</em></td><td>Gagner 300 000 or</td></tr>
+<tr><td>Moissonneur d&#x27;âmes <em>(secret)</em></td><td>Vaincre 15 000 créatures</td></tr>
+<tr><td>Marcheur d&#x27;éternité <em>(secret)</em></td><td>Marcher 1 200 000 pas</td></tr>
+<tr><td>Maître des ensembles ★ <em>(secret)</em></td><td>Compléter 21 sets</td></tr>
+<tr><td>Légende de la Marche ★ <em>(secret)</em></td><td>Débloquer 119 autres exploits</td></tr>
+</table>
+<!-- ACHIEVEMENTS-END -->
+  <p class="top"><a href="#top">Haut de page</a></p>
 </section>
 
 <section id="codex-annexe">
