@@ -267,6 +267,37 @@ def glove_sprite(icon: str, rarity: str, side: str = "right") -> str:
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
+@lru_cache(maxsize=None)
+def buckler_sprite(shield_layer: str, icon: str, rarity: str) -> str:
+    """Rondache : palette simplifiée, plus un cerclage et des rivets pour la ferrée."""
+    base = _recolor_layer(shield_layer, icon, rarity, True, True).copy()
+    if base.size != (96, 96):
+        base = base.resize((96, 96), Image.Resampling.NEAREST)
+    if icon.lower().startswith("buckler2"):
+        tones = _icon_palette(icon, 7)
+        metal = tones[-1]
+        if rarity and rarity != "common":
+            accent = tuple(int(RARITY_COLOR[rarity][i:i + 2], 16) for i in (1, 3, 5))
+            metal = tuple(round(0.35 * accent[j] + 0.65 * metal[j]) for j in range(3))
+        metal = (*metal, 255)
+        mask = Image.open(assets / "hero" / (shield_layer + ".png")).convert("RGBA").getchannel("A")
+        eroded = mask.filter(ImageFilter.MinFilter(3))
+        rim = ImageChops.subtract(mask, eroded)
+        detail = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+        px = detail.load()
+        rp = rim.load()
+        for y in range(32):
+            for x in range(32):
+                if rp[x, y]:
+                    px[x, y] = metal
+        for x, y in ((24, 15), (26, 15), (24, 19), (26, 19), (25, 17)):
+            px[x, y] = metal
+        base.alpha_composite(detail.resize((96, 96), Image.Resampling.NEAREST))
+    buf = io.BytesIO()
+    base.save(buf, "PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+
 def _tint_image(image: Image.Image, rarity: str | None, strength: float = 0.4) -> Image.Image:
     """Teinte les tons clairs d'une image importée (corps iconique)."""
     if not rarity or rarity == "common":
@@ -334,11 +365,6 @@ def talisman_sprite(icon: str, rarity: str) -> str:
 
     canvas = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
     px = canvas.load()
-    # Chaîne et attache.
-    for y in range(7, 11):
-        px[16, y] = (*shadow, 255)
-    px[15, 6] = (*shadow, 255)
-    px[17, 6] = (*shadow, 255)
 
     outer = [
         (16, 11),
@@ -788,8 +814,12 @@ def palette_html(items, default_fusion=0, fusions=None, shape_rarity=None):
         arm = by_slot.get("ARME")
         blocked = bool(arm and is_two_handed(arm[1], arm[0], arm[2]))
         if shield:
-            buckler = hicon.lower().startswith("buckler")
-            add(shield, hicon, hrarity, clean=buckler, saturated=buckler)
+            if hicon.lower().startswith("buckler"):
+                out.append(
+                    f'<img class="wear" src="{buckler_sprite(shield, hicon, hrarity)}" alt="">'
+                )
+            else:
+                add(shield, hicon, hrarity)
         elif not blocked:
             out.append(f'<img class="wear" src="{glove_sprite(hicon, hrarity, "right")}" alt="">')
     weapon = by_slot.get("ARME")
