@@ -1,5 +1,14 @@
 # Journal des versions
 
+## v0.29.1
+- **Objets 1→500** : suppression de la frontière 101 et des plafonds ×6/×12 ; courbe unique plafonnée ×16. Paliers 1–200 inchangés, objets 500 renforcés.
+- **Prix** : prix marchand indexé sur la puissance de l’objet et l’or des monstres ; valeur de vente cohérente et affichée dans les fiches.
+- **Amélioration** : niveaux continus 20 → 40, sans saut au palier 101.
+- **Pari** : mise indexée sur l’or d’un monstre normal, gain = 3 × mise, chance 45 %.
+- **Correctif** : la popup de l’autel affiche l’XP scalée au lieu de 180 XP fixes.
+- **Règles** : rencontres spéciales et autres événements de marche documentés.
+- **Tests** : **282 / 282**, lint OK.
+
 ## v0.29.0
 - **Exploits** : 120 hauts faits cosmétiques, 6 catégories, 12 grands objectifs et 6 secrets ; carte « derniers exploits », popup filtrable avec critères, progression et dates, toast et journal.
 - **Backfill** : les exploits déjà remplis sur une sauvegarde existante sont débloqués avec la mention « acquis avant le suivi ».
