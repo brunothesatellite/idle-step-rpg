@@ -49,48 +49,49 @@ plus fort qu'un objet 200.
 ## 3. Simulation
 
 Matrice : `passif_plus`, `passif_auto_game`, `normal`, `optimise`, `hyper`
-× 5 000 / 15 000 pas × 3 graines. La baseline utilise l'échelle de butin
-actuelle du jeu (×6 avant 101, ×12 après), corrigée dans le simulateur.
+× 5 000 / 15 000 pas × **6 graines**. La baseline utilise l'échelle de butin
+actuelle du jeu (×6 avant 101, ×12 après), corrigée dans le simulateur. La
+variante B est testée avec le plafond ×16.
 
 | Profil | Pas/j | Jours avant | Jours après | Replis avant | Replis après |
 |---|---:|---:|---:|---:|---:|
-| Passif + coffres | 5 000 | 150,2 | **137,6** | 324 | **120** |
-| Passif + coffres | 15 000 | 47,8 | **46,5** | 286 | **196** |
-| Passif + auto-jeu | 5 000 | 147,7 | **134,4** | 313 | **68** |
-| Passif + auto-jeu | 15 000 | 52,1 | **47,1** | 540 | **222** |
-| Normal | 5 000 | 181,1 | **137,7** | 953 | **120** |
-| Normal | 15 000 | 59,0 | **46,9** | 907 | **206** |
-| Optimise | 5 000 | 167,0 | **147,9** | 272 | **50** |
-| Optimise | 15 000 | 55,5 | **50,1** | 349 | **94** |
-| Hyper | 5 000 | 174,5 | **171,1** | 99 | **22** |
-| Hyper | 15 000 | 57,9 | 58,1 | 145 | **44** |
+| Passif + coffres | 5 000 | 147,5 | **139,4** | 348,5 | **170,5** |
+| Passif + coffres | 15 000 | 53,3 | **47,2** | 642 | **274** |
+| Passif + auto-jeu | 5 000 | 156,3 | **139,4** | 507,5 | **173,5** |
+| Passif + auto-jeu | 15 000 | 51,0 | **48,4** | 491 | **339** |
+| Normal | 5 000 | 197,9 | **155,5** | 1 170 | **412** |
+| Normal | 15 000 | 59,1 | **51,2** | 910 | **416** |
+| Optimise | 5 000 | 175,2 | **152,5** | 384 | **130** |
+| Optimise | 15 000 | 56,1 | **51,0** | 373 | **164** |
+| Hyper | 5 000 | 174,7 | **172,9** | 80 | **16** |
+| Hyper | 15 000 | 58,5 | 58,5 | 150,5 | **66** |
 
 Agrégat :
 
-- **30/30 parties terminées** avant et après ;
+- **56/60 parties terminées avant, 60/60 après** ;
 - palier médian à J30 : 188 → 186 ;
-- palier médian à J60 : 356 → 363 ;
-- palier médian à J100 : 436 → 436 ;
-- progression plus rapide de **2 à 24 %** selon le profil ;
-- replis réduits de **50 à 90 %** ;
+- palier médian à J60 : 324 → 316 ;
+- palier médian à J100 : 424 → 420 ;
+- progression plus rapide de **4 à 21 %** selon le profil ;
+- replis encore réduits de **50 à 80 %** ;
 - or gagné légèrement inférieur, car moins de combats de farm.
 
 ## 4. Lecture
 
 - L'early/mid game est pratiquement inchangé.
-- La variante B accélère surtout les profils qui souffraient de l'attrition
-  (`normal`, `passif_plus`, `passif_auto_game`).
-- La réduction des replis est le gain principal : les objets de haut palier
-  redeviennent utiles.
-- Le risque est inverse : le jeu peut devenir trop simple à haut palier. Le
-  cap de puissance à ×30 est le levier principal ; un cap à ×24 ou une pente
-  de 0,045 réduirait l'effet.
-- Les prix plus élevés n'empêchent pas les profils de terminer.
+- La variante B ×16 termine les 60 parties, contre 56/60 avant.
+- Elle accélère surtout les profils qui souffraient de l'attrition
+  (`normal`, `optimise`, `passif_plus`, `passif_auto_game`).
+- Les replis restent présents : 412 pour `normal` contre 1 170 avant, 130 pour
+  `optimise` contre 384, 170 pour `passif_plus` contre 348.
+- `hyper` reste très confortable (16 replis), mais c'est déjà le profil qui
+  cassait le moins.
+- Le cap ×16 est le compromis retenu ; ×20 et au-delà suppriment trop
+  d'attrition.
 
 ## 5. Réglage du plafond de puissance
 
-Le plafond de ×30 rend les hauts paliers trop confortables. Des passes
-complémentaires à ×24, ×20, ×16 et ×14 donnent :
+Le plafond de ×30 rend les hauts paliers trop confortables. Des passes exploratoires à 3 graines sur ×24, ×20, ×16 et ×14 donnent :
 
 | Plafond | Jours médians | Replis médians |
 |---:|---:|---:|
@@ -124,4 +125,4 @@ Le prix reste indexé sur la puissance et l'économie ; seul le plafond de
 combat est abaissé. Les paliers 1–200 restent inchangés.
 
 Alternative : ×18 si les objets de fin de jeu paraissent encore trop faibles.
-À confirmer sur 6 graines et sur appareil avant implémentation.
+La passe 6 graines confirme ×16 ; il reste à valider sur appareil.
