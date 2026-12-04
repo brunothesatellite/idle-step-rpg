@@ -1,16 +1,65 @@
 # La Marche des Âmes — reste à faire
 
-> **État au 24/11/2026 — v0.21.2** (`versionCode 60`, branche `main`).
-> Les lots 1 à 10 sont livrés, le **lot 5 est calibré** et la **pitié/potion arbitrées**.
-> Reste le playtest.
+> **État au 04/12/2026 — v0.29.1** (`versionCode 80`, branche `main`).
+> Le paper doll par objet est implémenté : voir la **section 0**.
+> Le backlog des sections 1 à 9 date de v0.21.2 et reste à reprendre après
+> validation du chantier paper doll.
 >
-> Rappels à jour : absence = **30 % des pas du jour** (réglable 0–30 % ou 0–5 000 pas),
-> **4 min simulées** ; tests = **151 unitaires** + 7 tests UI existants ; lint OK.
+> Rappels : absence = **30 % des pas du jour** (réglable), **4 min simulées** ;
+> suite unitaire verte ; lint complet à repasser avant release.
 > Équilibrage : [`plan-equilibrage.md`](plan-equilibrage.md), [`equilibrage.md`](equilibrage.md)
 > et [`validation-equilibrage.md`](validation-equilibrage.md).
 > Localisation : [`langue.md`](langue.md).
 
 Légende effort : **S** < 1 h · **M** 1–3 h · **L** 3–8 h · **XL** plusieurs jours.
+
+---
+
+## 0. Paper doll par objet — état au 04/12/2026
+
+### Livré
+
+- **315 sprites portables** générés par objet et rareté dans
+  `android/app/src/main/assets/hero/items/` (clé `nom_icône_slot_rareté`).
+- **Rendu par objet** activé dans `HeroLook.kt` ; l'ancien rendu à couches
+  génériques est conservé derrière `USE_LEGACY_PAPER_DOLL` (actuellement `false`).
+  Passer le drapeau à `true` réactive l'ancien paper doll sans redéploiement.
+- **Widget** : il utilise les nouveaux sprites et se met à jour dès qu'un
+  équipement change (signature basée sur le sprite réel).
+- **Équipement manuel protégé** : les slots équipés à la main sont mémorisés
+  (`manualEquipSlots`) et l'auto-optimisation ne les remplace plus.
+  « Équiper le meilleur » et la réactivation de l'auto-optimisation remettent
+  l'optimisation en charge de tous les slots.
+- **Correctif de concurrence** dans `GameRepository` : un tick pouvait écraser
+  un changement d'équipement ; les mutations lisent désormais l'état sous le
+  mutex. Sauvegarde immédiate après changement d'équipement.
+- **Guide** : annexe « Équipement » ajoutée après le Codex en FR et EN, avec la
+  planche complète et la colonne renommée **0.29.1**.
+- **Tests** : suite unitaire verte, dont un test dédié à l'exemption des slots
+  équipés manuellement.
+- **APK debug** installé sur le téléphone (`com.brunothesatellite.idlesteprpg.debug`).
+
+Commits de référence : `136616d` (paper doll + annexe), `51541dc` (équipement
+manuel, widget, concurrence).
+
+### Reste à faire
+
+1. **Validation téléphone (priorité)** : avec l'auto-optimisation active,
+   équiper successivement chaque slot et vérifier que le paper doll et le
+   widget changent immédiatement, puis que le choix survit à un redémarrage.
+2. **Guide en ligne** : contrôler l'annexe sur
+   <https://brunothesatellite.github.io/idle-step-rpg/guide-complet/> et la
+   version EN après déploiement Pages ; vérifier l'iframe sur mobile.
+   Si l'iframe est trop limitante, intégrer la planche directement dans le guide.
+3. **Release** : construire l'AAB/APK release, incrémenter `versionCode` et
+   `versionName`, rédiger les notes, taguer et publier. Les AAB v0.29.0 et
+   v0.29.1 non suivis à la racine sont à archiver ou supprimer.
+4. **UX auto-optimisation** : vérifier que l'exemption des slots manuels est
+   compréhensible ; ajouter une mention dans les réglages si nécessaire.
+5. **Qualité** : lint complet et, si le temps le permet, test UI du changement
+   d'équipement et du widget.
+6. **Nettoyage** : conserver `paper-doll-wip/` (scripts et maquettes) ; les
+   anciens assets génériques restent utiles au rendu legacy.
 
 ---
 
