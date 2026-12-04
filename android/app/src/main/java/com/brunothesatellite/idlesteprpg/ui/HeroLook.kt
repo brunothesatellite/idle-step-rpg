@@ -4,6 +4,29 @@ import com.brunothesatellite.idlesteprpg.engine.GameState
 import com.brunothesatellite.idlesteprpg.engine.Item
 import com.brunothesatellite.idlesteprpg.engine.equipped
 import com.brunothesatellite.idlesteprpg.engine.isShield
+import java.text.Normalizer
+
+/**
+ * Rendu historique du paper doll (couches génériques).
+ * Passer à true pour le réactiver si le rendu par objet ne convient pas.
+ */
+internal const val USE_LEGACY_PAPER_DOLL = false
+
+/** Sprite portable pré-généré pour un objet et sa rareté. */
+internal fun heroItemSprite(item: Item?): String? {
+    if (item == null) return null
+    val baseName = item.name.substringBefore(" · ")
+    val iconStem = item.icon.substringAfterLast('/').substringBeforeLast('.')
+    return "hero/items/${slugify(baseName)}_${iconStem}_${item.slot}_${item.rarity}.png"
+}
+
+private fun slugify(value: String): String {
+    val normalized = Normalizer.normalize(value.lowercase(), Normalizer.Form.NFD)
+    return normalized
+        .replace(Regex("\\p{Mn}+"), "")
+        .replace(Regex("[^a-z0-9]+"), "_")
+        .trim('_')
+}
 
 internal fun heroBodyLayer(body: Item?): String? {
     if (body == null) return null
@@ -93,11 +116,11 @@ internal fun heroLegsLayer(body: Item?): String? {
     }
 }
 
-internal fun heroWeaponLayer(weapon: Item?): String? {
+internal fun heroWeaponLayerAt(weapon: Item?, rarity: String): String? {
     if (weapon == null) return null
     val name = weapon.name.lowercase()
     val icon = weapon.icon.lowercase()
-    val high = weapon.rarity == "rare" || weapon.rarity == "epic" || weapon.rarity == "legendary"
+    val high = rarity == "rare" || rarity == "epic" || rarity == "legendary"
     return when {
         icon.contains("staff") || name.contains("bâton") || name.contains("sceptre") ->
             "hero/weapon_staff.png"
@@ -114,6 +137,16 @@ internal fun heroWeaponLayer(weapon: Item?): String? {
         high -> "hero/long_sword_slant.png"
         else -> "hero/broadsword.png"
     }
+}
+
+internal fun heroWeaponLayer(weapon: Item?): String? =
+    weapon?.let { heroWeaponLayerAt(it, it.rarity) }
+
+private fun isTwoHandedWeapon(weapon: Item?): Boolean {
+    val layer = heroWeaponLayerAt(weapon, "rare") ?: return false
+    return layer == "hero/weapon_greatsword.png" ||
+        layer == "hero/weapon_staff.png" ||
+        layer == "hero/weapon_spear.png"
 }
 
 
@@ -149,5 +182,26 @@ internal fun heroLookLayers(state: GameState): List<String> {
         heroHeadLayer(head)?.let(::add)
         heroShieldLayer(hands)?.let(::add)
         heroWeaponLayer(weapon)?.let(::add)
+    }
+}
+
+/** Rendu par objet : sprites portables pré-générés, un par objet et rareté. */
+internal fun heroLookLayersNew(state: GameState): List<String> {
+    val weapon = equipped(state, "weapon")
+    val body = equipped(state, "body")
+    val head = equipped(state, "head")
+    val feet = equipped(state, "feet")
+    val hands = equipped(state, "hands")
+    val talisman = equipped(state, "talisman")
+    return buildList {
+        add("hero/human_m.png")
+        heroItemSprite(body)?.let(::add)
+        heroItemSprite(feet)?.let(::add)
+        heroItemSprite(head)?.let(::add)
+        if (hands != null && (isShield(hands) || !isTwoHandedWeapon(weapon))) {
+            heroItemSprite(hands)?.let(::add)
+        }
+        heroItemSprite(weapon)?.let(::add)
+        heroItemSprite(talisman)?.let(::add)
     }
 }

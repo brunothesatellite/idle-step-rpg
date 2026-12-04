@@ -1943,17 +1943,11 @@ private fun HeroUnit(
     modifier: Modifier = Modifier
 ) {
     val stats = statsOf(state)
-    val weapon = equipped(state, "weapon")
-    val body = equipped(state, "body")
-    val head = equipped(state, "head")
-    val feet = equipped(state, "feet")
-    val hands = equipped(state, "hands")
-    val bodyLayer = heroBodyLayer(body)
-    val headLayer = heroHeadLayer(head)
-    val bootsLayer = heroBootsLayer(feet)
-    val legsLayer = heroLegsLayer(body)
-    val shieldLayer = heroShieldLayer(hands)
-    val weaponLayer = heroWeaponLayer(weapon)
+    val layers = if (USE_LEGACY_PAPER_DOLL) {
+        heroLookLayers(state)
+    } else {
+        heroLookLayersNew(state)
+    }
     val context = LocalContext.current
     val floats = remember { mutableStateListOf<FloatFx>() }
     var previousHp by remember { mutableStateOf(state.hp) }
@@ -2054,13 +2048,7 @@ private fun HeroUnit(
                         animate = !reducedMotion
                     )
                 }
-                AssetImage("hero/human_m.png", Modifier.fillMaxSize())
-                bodyLayer?.let { AssetImage(it, Modifier.fillMaxSize()) }
-                legsLayer?.let { AssetImage(it, Modifier.fillMaxSize()) }
-                bootsLayer?.let { AssetImage(it, Modifier.fillMaxSize()) }
-                headLayer?.let { AssetImage(it, Modifier.fillMaxSize()) }
-                shieldLayer?.let { AssetImage(it, Modifier.fillMaxSize()) }
-                weaponLayer?.let { AssetImage(it, Modifier.fillMaxSize()) }
+                layers.forEach { AssetImage(it, Modifier.fillMaxSize()) }
             }
             floats.forEach { fx ->
                 key(fx.id) {

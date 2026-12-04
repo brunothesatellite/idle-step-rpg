@@ -198,8 +198,20 @@ def _icon_palette(icon: str, count: int = 7):
     return _boost_contrast(colors) if colors else [(120, 120, 120)]
 
 
+def _png_data(image: Image.Image) -> str:
+    buf = io.BytesIO()
+    image.save(buf, "PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def _fit96(image: Image.Image) -> Image.Image:
+    if image.size == (96, 96):
+        return image
+    return image.resize((96, 96), Image.Resampling.NEAREST)
+
+
 @lru_cache(maxsize=None)
-def glove_sprite(icon: str, rarity: str, side: str = "right") -> str:
+def glove_image(icon: str, rarity: str, side: str = "right") -> Image.Image:
     """Gant/gantelet dessiné sur la main libre.
 
     Petit gantelet pixel : manchette évasée, paume, doigts suggérés par deux
@@ -262,13 +274,16 @@ def glove_sprite(icon: str, rarity: str, side: str = "right") -> str:
 
     if side == "left":
         sprite = sprite.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-    buf = io.BytesIO()
-    sprite.save(buf, "PNG")
-    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+    return sprite
 
 
 @lru_cache(maxsize=None)
-def buckler_sprite(shield_layer: str, icon: str, rarity: str) -> str:
+def glove_sprite(icon: str, rarity: str, side: str = "right") -> str:
+    return _png_data(glove_image(icon, rarity, side))
+
+
+@lru_cache(maxsize=None)
+def buckler_image(shield_layer: str, icon: str, rarity: str) -> Image.Image:
     """Rondache : palette simplifiée, plus un cerclage et des rivets pour la ferrée."""
     base = _recolor_layer(shield_layer, icon, rarity, True, True).copy()
     if base.size != (96, 96):
@@ -293,9 +308,12 @@ def buckler_sprite(shield_layer: str, icon: str, rarity: str) -> str:
         for x, y in ((24, 15), (26, 15), (24, 19), (26, 19), (25, 17)):
             px[x, y] = metal
         base.alpha_composite(detail.resize((96, 96), Image.Resampling.NEAREST))
-    buf = io.BytesIO()
-    base.save(buf, "PNG")
-    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+    return base
+
+
+@lru_cache(maxsize=None)
+def buckler_sprite(shield_layer: str, icon: str, rarity: str) -> str:
+    return _png_data(buckler_image(shield_layer, icon, rarity))
 
 
 def _tint_image(image: Image.Image, rarity: str | None, strength: float = 0.4) -> Image.Image:
@@ -326,7 +344,7 @@ def _tint_image(image: Image.Image, rarity: str | None, strength: float = 0.4) -
 
 
 @lru_cache(maxsize=None)
-def body_icon_sprite(icon: str, rarity: str, mask: str = "body_plate") -> str:
+def body_icon_image(icon: str, rarity: str, mask: str = "body_plate") -> Image.Image:
     """Carapace : l'icône de l'objet moulée sur la silhouette du torse."""
     im = Image.open(assets / "item" / icon).convert("RGBA")
     bbox = im.getbbox()
@@ -343,13 +361,16 @@ def body_icon_sprite(icon: str, rarity: str, mask: str = "body_plate") -> str:
         alpha = ImageChops.multiply(scaled.getchannel("A"), mc.getchannel("A"))
         scaled.putalpha(alpha)
         canvas.alpha_composite(scaled, (mbox[0], mbox[1]))
-    buf = io.BytesIO()
-    canvas.save(buf, "PNG")
-    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+    return canvas
 
 
 @lru_cache(maxsize=None)
-def talisman_sprite(icon: str, rarity: str) -> str:
+def body_icon_sprite(icon: str, rarity: str, mask: str = "body_plate") -> str:
+    return _png_data(body_icon_image(icon, rarity, mask))
+
+
+@lru_cache(maxsize=None)
+def talisman_image(icon: str, rarity: str) -> Image.Image:
     """Talisman simplifié : pendentif 32 px, épais et lisible une fois agrandi."""
     tones = _icon_palette(icon, 5)
     dark, mid, light = tones[0], tones[len(tones) // 2], tones[-1]
@@ -390,21 +411,23 @@ def talisman_sprite(icon: str, rarity: str) -> str:
         px[x, y] = (*shadow, 255)
     for x, y in [(15, 13), (16, 12)]:
         px[x, y] = (*light, 255)
-
-    buf = io.BytesIO()
-    canvas.save(buf, "PNG")
-    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+    return canvas
 
 
 @lru_cache(maxsize=None)
-def spiked_helm_sprite(icon: str, rarity: str) -> str:
+def talisman_sprite(icon: str, rarity: str) -> str:
+    return _png_data(talisman_image(icon, rarity))
+
+
+@lru_cache(maxsize=None)
+def spiked_helm_image(icon: str, rarity: str) -> Image.Image:
     """Heaume gravé : petit heaume à piques, dessiné en 32 px."""
     img = _recolor_layer("head_helm_gray", icon, rarity).copy()
     if img.size != (32, 32):
         img = img.resize((32, 32), Image.Resampling.NEAREST)
     values = sorted((p[:3] for p in img.getdata() if p[3] > 0), key=_luma)
     if not values:
-        return palette_swap("head_helm_gray", icon, rarity)
+        return img
     dark, mid, light = values[0], values[len(values) // 2], values[-1]
     px = img.load()
     # Piques latéraux aux tempes et crête sommitale.
@@ -417,9 +440,12 @@ def spiked_helm_sprite(icon: str, rarity: str) -> str:
     px[16, 0] = (*light, 255)
     px[14, 1] = (*mid, 255)
     px[17, 1] = (*mid, 255)
-    buf = io.BytesIO()
-    img.save(buf, "PNG")
-    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+    return img
+
+
+@lru_cache(maxsize=None)
+def spiked_helm_sprite(icon: str, rarity: str) -> str:
+    return _png_data(spiked_helm_image(icon, rarity))
 
 
 @lru_cache(maxsize=None)
@@ -836,6 +862,49 @@ def palette_html(items, default_fusion=0, fusions=None, shape_rarity=None):
         if ticon:
             out.append(f'<img class="wear" src="{talisman_sprite(ticon, trarity)}" alt="">')
     return "\n".join(out)
+
+
+def _layer_image(layer: str, icon: str, rarity: str, clean: bool = False) -> Image.Image:
+    return _fit96(_recolor_layer(layer, icon, rarity, clean))
+
+
+def body_image(name: str, icon: str, rarity: str) -> Image.Image:
+    out = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
+    out.alpha_composite(_layer_image(current_legs(name, icon), icon, rarity))
+    if icon == CARAPACE_ICON:
+        out.alpha_composite(body_icon_image(icon, rarity, "body_plate"))
+    else:
+        layer = SHAPE_OVERRIDE.get(icon) or current_body(name, icon, "rare")
+        out.alpha_composite(_layer_image(layer, icon, rarity))
+    return out
+
+
+def head_image(name: str, icon: str, rarity: str) -> Image.Image:
+    if "gravé" in name.lower():
+        return _fit96(spiked_helm_image(icon, rarity))
+    layer = (
+        SHAPE_OVERRIDE_NAMES.get(name.lower())
+        or SHAPE_OVERRIDE.get(icon)
+        or current_head(name, icon, "rare")
+    )
+    return _layer_image(layer, icon, rarity, icon in CLEAN_ICONS)
+
+
+def feet_image(name: str, icon: str, rarity: str) -> Image.Image:
+    return _layer_image(current_boots(name, icon, "rare"), icon, rarity)
+
+
+def weapon_image(name: str, icon: str, rarity: str) -> Image.Image:
+    return _layer_image(current_weapon(name, icon, "rare"), icon, rarity)
+
+
+def hands_image(icon: str, rarity: str) -> Image.Image:
+    shield = current_shield(icon)
+    if shield:
+        if icon.lower().startswith("buckler"):
+            return buckler_image(shield, icon, rarity)
+        return _layer_image(shield, icon, rarity)
+    return glove_image(icon, rarity)
 
 
 def item_slot_html(slot, icon, name, rarity, fusion=0):
