@@ -26,5 +26,5 @@ python "D:\VS Code\idle-step-rpg\paper-doll-wip\build_planche.py"
 - Tête : même silhouette pour toutes les raretés d'une ligne (référence « rare »), seules les couleurs changent.
 - Gants/gantelets : gantelet pixel étroit sur la main libre ; ignoré avec un bouclier ou une arme à deux mains.
 - Boucliers : couches du paper doll recolorées ; les rondaches utilisent une palette simplifiée.
-- Talismans : petit pendentif pixel au torse.
-- Pièces trop détaillées : heaume elfique et masque de gnoll simplifiés en trois tons avec liseré sombre ; carapace d'abîme moulée depuis son icône sur le torse.
+- Talismans : petit pendentif pixel 32 px au torse.
+- Pièces trop détaillées : heaume elfique et masque de gnoll simplifiés en trois tons ; carapace d'abîme moulée depuis son icône sur le torse ; heaume gravé avec de petites piques.

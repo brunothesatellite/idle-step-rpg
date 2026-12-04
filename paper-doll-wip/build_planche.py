@@ -102,7 +102,7 @@ h2{{margin:20px 0 8px;color:var(--gold);font-size:11px;letter-spacing:.12em;text
   <span><b>Rareté :</b></span><span><i class="sw" style="background:#b9b3ad"></i>Commun</span><span><i class="sw" style="background:#8ed39b"></i>Inhabituel</span><span><i class="sw" style="background:#6fb7ff"></i>Rare</span><span><i class="sw" style="background:#c79bff"></i>Épique</span><span><i class="sw" style="background:#ffd36e"></i>Légendaire</span>
 </div>
 {sections}
-<div class="note"><b>Lecture.</b> La rareté est une <b>teinte discrète sur les reflets</b> de la pièce. Les boucliers restent les couches du paper doll recolorées ; les pièces trop détaillées (heaume elfique, masque de gnoll) sont simplifiées en trois tons avec un liseré sombre. La carapace d’abîme reprend l’icône moulée sur le torse, et les talismans sont des pendentifs pixel. La fusion n’a plus de marqueur visuel. Aucun commit.</div>
+<div class="note"><b>Lecture.</b> La rareté est une <b>teinte discrète sur les reflets</b> de la pièce. Les boucliers restent les couches du paper doll recolorées ; les pièces trop détaillées (heaume elfique, masque de gnoll) sont simplifiées en trois tons. La carapace d’abîme reprend l’icône moulée sur le torse, les talismans sont des pendentifs 32 px et le heaume gravé porte de petites piques. La fusion n’a plus de marqueur visuel. Aucun commit.</div>
 </div>
 </body>
 </html>'''

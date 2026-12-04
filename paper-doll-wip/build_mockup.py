@@ -115,18 +115,6 @@ def _rarity_tint(colors, rarity, strength=0.45):
     return colors
 
 
-def _outline(image, color=(8, 6, 12, 255)):
-    alpha = image.getchannel("A")
-    grown = alpha.filter(ImageFilter.MaxFilter(3))
-    edge = ImageChops.subtract(grown, alpha)
-    line = Image.new("RGBA", image.size, color)
-    line.putalpha(edge)
-    out = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    out.alpha_composite(line)
-    out.alpha_composite(image)
-    return out
-
-
 @lru_cache(maxsize=None)
 def _recolor_layer(
     layer: str,
@@ -137,8 +125,8 @@ def _recolor_layer(
 ) -> Image.Image:
     """Recolore une couche du paper doll avec la palette d'une icône d'objet.
 
-    `clean` utilise une palette de trois tons et un liseré sombre fin pour les
-    pièces dont l'icône est trop détaillée (heaume elfique, masque de gnoll).
+    `clean` utilise une palette de trois tons pour les pièces dont l'icône est
+    trop détaillée (heaume elfique, masque de gnoll, rondaches).
     """
     base = Image.open(assets / "hero" / (layer + ".png")).convert("RGBA")
     ico = Image.open(assets / "item" / icon).convert("RGBA")
@@ -175,7 +163,6 @@ def _recolor_layer(
             op[x, y] = (nr, ng, nb, a)
     if clean:
         out = out.resize((96, 96), Image.Resampling.NEAREST)
-        out = _outline(out)
     return out
 
 
@@ -332,49 +319,80 @@ def body_icon_sprite(icon: str, rarity: str, mask: str = "body_plate") -> str:
 
 @lru_cache(maxsize=None)
 def talisman_sprite(icon: str, rarity: str) -> str:
-    """Talisman simplifié : petit pendentif pixel au centre du torse."""
+    """Talisman simplifié : pendentif 32 px, épais et lisible une fois agrandi."""
     tones = _icon_palette(icon, 5)
     dark, mid, light = tones[0], tones[len(tones) // 2], tones[-1]
+
+    def mix(a, b, k):
+        return tuple(round(a[j] + (b[j] - a[j]) * k) for j in range(3))
+
     if rarity and rarity != "common":
         accent = tuple(int(RARITY_COLOR[rarity][i:i + 2], 16) for i in (1, 3, 5))
-        blend = lambda c, k: tuple(round(k * accent[j] + (1 - k) * c[j]) for j in range(3))
-        mid = blend(mid, 0.4)
-        light = blend(light, 0.4)
-    outline = tuple(max(0, round(v * 0.35)) for v in dark)
-    chain = tuple(max(0, round(v * 0.55)) for v in dark)
+        mid = mix(mid, accent, 0.45)
+        light = mix(light, accent, 0.45)
+    shadow = mix(mid, dark, 0.45)
 
-    canvas = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
+    canvas = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
     px = canvas.load()
-    for y in range(29, 32):
-        px[48, y] = (*chain, 255)
+    # Chaîne et attache.
+    for y in range(7, 11):
+        px[16, y] = (*shadow, 255)
+    px[15, 6] = (*shadow, 255)
+    px[17, 6] = (*shadow, 255)
 
     outer = [
-        (48, 32),
-        (47, 33), (48, 33), (49, 33),
-        (46, 34), (47, 34), (48, 34), (49, 34), (50, 34),
-        (45, 35), (46, 35), (47, 35), (48, 35), (49, 35), (50, 35), (51, 35),
-        (45, 36), (46, 36), (47, 36), (48, 36), (49, 36), (50, 36), (51, 36),
-        (46, 37), (47, 37), (48, 37), (49, 37), (50, 37),
-        (47, 38), (48, 38), (49, 38),
-        (48, 39),
+        (16, 11),
+        (15, 12), (16, 12), (17, 12),
+        (14, 13), (15, 13), (16, 13), (17, 13), (18, 13),
+        (14, 14), (15, 14), (16, 14), (17, 14), (18, 14),
+        (14, 15), (15, 15), (16, 15), (17, 15), (18, 15),
+        (15, 16), (16, 16), (17, 16),
+        (16, 17),
     ]
     inner = [
-        (48, 33),
-        (47, 34), (48, 34), (49, 34),
-        (46, 35), (47, 35), (48, 35), (49, 35), (50, 35),
-        (46, 36), (47, 36), (48, 36), (49, 36), (50, 36),
-        (47, 37), (48, 37), (49, 37),
-        (48, 38),
+        (16, 12),
+        (15, 13), (16, 13), (17, 13),
+        (15, 14), (16, 14), (17, 14),
+        (15, 15), (16, 15), (17, 15),
+        (16, 16),
     ]
     for x, y in outer:
-        px[x, y] = (*outline, 255)
+        px[x, y] = (*dark, 255)
     for x, y in inner:
         px[x, y] = (*mid, 255)
-    px[47, 35] = (*light, 255)
-    px[48, 34] = (*light, 255)
+    for x, y in [(17, 15), (16, 16), (17, 14)]:
+        px[x, y] = (*shadow, 255)
+    for x, y in [(15, 13), (16, 12)]:
+        px[x, y] = (*light, 255)
 
     buf = io.BytesIO()
     canvas.save(buf, "PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+@lru_cache(maxsize=None)
+def spiked_helm_sprite(icon: str, rarity: str) -> str:
+    """Heaume gravé : petit heaume à piques, dessiné en 32 px."""
+    img = _recolor_layer("head_helm_gray", icon, rarity).copy()
+    if img.size != (32, 32):
+        img = img.resize((32, 32), Image.Resampling.NEAREST)
+    values = sorted((p[:3] for p in img.getdata() if p[3] > 0), key=_luma)
+    if not values:
+        return palette_swap("head_helm_gray", icon, rarity)
+    dark, mid, light = values[0], values[len(values) // 2], values[-1]
+    px = img.load()
+    # Piques latéraux aux tempes et crête sommitale.
+    for y in (4, 5):
+        px[12, y] = (*mid, 255)
+        px[11, y] = (*light, 255)
+        px[19, y] = (*mid, 255)
+        px[20, y] = (*light, 255)
+    px[15, 0] = (*light, 255)
+    px[16, 0] = (*light, 255)
+    px[14, 1] = (*mid, 255)
+    px[17, 1] = (*mid, 255)
+    buf = io.BytesIO()
+    img.save(buf, "PNG")
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
@@ -757,7 +775,12 @@ def palette_html(items, default_fusion=0, fusions=None, shape_rarity=None):
             or SHAPE_OVERRIDE.get(hicon)
             or current_head(hname, hicon, shape(hrarity))
         )
-        add(layer, hicon, hrarity)
+        if "gravé" in hname.lower():
+            out.append(
+                f'<img class="wear" src="{spiked_helm_sprite(hicon, hrarity)}" alt="">'
+            )
+        else:
+            add(layer, hicon, hrarity)
     hands = by_slot.get("MAINS")
     if hands:
         hicon, hname, hrarity = hands
