@@ -277,6 +277,21 @@ private val RULES: List<Rule> = listOf(
     Rule(Regex("""^Série de (\d+) jours de marche$""")) { r, m ->
         r.getString(R.string.journal_streak, m.groupValues[1].toInt())
     },
+    Rule(Regex("""^Offrande acceptée · \+(\d+) XP$""")) { r, m ->
+        r.getString(R.string.msg_offering_xp, m.groupValues[1].toInt())
+    },
+    Rule(Regex("""^Ferveur \+15 · \+1 éclat · \+(\d+) XP$""")) { r, m ->
+        r.getString(R.string.msg_statue_xp, m.groupValues[1].toInt())
+    },
+    Rule(Regex("""^Pari gagné · \+(\d+) or$""")) { r, m ->
+        r.getString(R.string.msg_bet_won_amount, m.groupValues[1].toInt())
+    },
+    Rule(Regex("""^Pari perdu · −(\d+) or$""")) { r, m ->
+        r.getString(R.string.msg_bet_lost_amount, m.groupValues[1].toInt())
+    },
+    Rule(Regex("""^(\d+) or requis\.$""")) { r, m ->
+        r.getString(R.string.msg_gold_required, m.groupValues[1].toInt())
+    },
     Rule(Regex("""^Rencontre : (.+)$""")) { r, m ->
         r.getString(R.string.journal_encounter, specialTitleFrom(r, m.groupValues[1]))
     },
