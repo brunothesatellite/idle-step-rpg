@@ -1411,11 +1411,17 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun withdrawStash() {
+    fun withdrawStash(ids: Set<String>? = null) {
         viewModelScope.launch {
             var moved = 0
             val stashWasEmpty = game.value.stash.isEmpty()
-            container.gameRepository.mutate { moved = GameEngine.withdrawStash(it) }
+            container.gameRepository.mutate {
+                moved = if (ids == null) {
+                    GameEngine.withdrawStash(it)
+                } else {
+                    GameEngine.withdrawStashItems(it, ids)
+                }
+            }
             _toasts.emit(
                 when {
                     moved > 0 -> tr(R.string.toast_stash_taken, moved)

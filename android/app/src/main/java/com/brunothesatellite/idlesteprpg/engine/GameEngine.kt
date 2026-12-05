@@ -3564,11 +3564,21 @@ object GameEngine {
         }
     }
 
-    fun withdrawStash(state: GameState): Int {
-        if (state.stash.isEmpty() || state.stash.size > freeInventorySlots(state)) return 0
-        val moved = state.stash.size
-        state.inventory = state.inventory + state.stash
-        state.stash = emptyList()
+    fun withdrawStash(state: GameState): Int =
+        withdrawStashItems(state, state.stash.map { it.id }.toSet())
+
+    /**
+     * Reprend uniquement les objets du coffre dont l'identifiant est dans [ids].
+     * Le transfert est tout-ou-rien : si l'inventaire ne peut pas accueillir
+     * toute la sélection, rien ne bouge.
+     */
+    fun withdrawStashItems(state: GameState, ids: Set<String>): Int {
+        if (ids.isEmpty()) return 0
+        val selected = state.stash.filter { it.id in ids }
+        if (selected.isEmpty() || selected.size > freeInventorySlots(state)) return 0
+        val moved = selected.size
+        state.inventory = state.inventory + selected
+        state.stash = state.stash.filterNot { it.id in ids }
         state.journal = addJournal(state, "$moved objet(s) repris au coffre de camp", "neutral")
         return moved
     }

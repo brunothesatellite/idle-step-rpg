@@ -222,7 +222,7 @@ Icône de catégorie : `ach/secret`.
 | `ach_secret_gold_300k` | Fortune de la Marche | Fortune of the March | `goldEarned` | ≥ 300 000 |
 | `ach_secret_kills_15k` | Moissonneur d'âmes | Soul harvester | `kills` | ≥ 15 000 |
 | `ach_secret_steps_1_2m` | Marcheur d'éternité | Eternal walker | `totalSteps` | ≥ 1 200 000 |
-| `ach_secret_all_sets` ★ | Maître des ensembles | Master of sets | `setsComplete` | ≥ 21 |
+| `ach_secret_all_sets` ★ | Maître des ensembles | Master of sets | `setsComplete` | ≥ 26 |
 | `ach_meta_100` ★ | Légende de la Marche | Legend of the March | `otherAchievementsUnlocked` | ≥ 119 |
 
 ## 9. Serments — 24 définitions
@@ -369,8 +369,8 @@ du jour ou de la semaine.
 - Aucun identifiant dupliqué.
 - Chaque condition utilise un compteur ou un drapeau listé en section 2.
 - Les 12 capstones sont présents : palier 500, 48 biomes, 201 gardiens au Codex (uniques), 10 000 créatures, 1 M de pas, 100 000 or, Fusion V, 8 annexes, 438 créatures, fin, tous les sets, méta 100 %.
-- Les 6 secrets : 750 coffres, 300 000 or, 15 000 kills, 1 200 000 pas, 21 sets, 119 exploits.
-- Vérifié dans le code et les données : 438 créatures, 201 gardiens, 48 biomes, 21 sets, 9 boucliers, 5 types de rencontres, ténacité max 5.
+- Les 6 secrets : 750 coffres, 300 000 or, 15 000 kills, 1 200 000 pas, 26 sets, 119 exploits.
+- Vérifié dans le code et les données : 438 créatures, 201 gardiens, 48 biomes, 26 sets, 9 boucliers, 5 types de rencontres, ténacité max 5.
 - Les textes FR/EN sont fournis pour les 120 exploits et les 24 serments.
 
 ## 11. Validation avant Phase 2
@@ -388,7 +388,7 @@ du jour ou de la semaine.
 
 | Donnée | Règle |
 |---|---|
-| `setsStarted` | Nombre de sets avec au moins un slot dans `setPiecesDiscovered` (21 sets). |
+| `setsStarted` | Nombre de sets avec au moins un slot dans `setPiecesDiscovered` (26 sets). |
 | `setsComplete` | Nombre de sets dont tous les slots sont dans `setPiecesDiscovered`. |
 | `campLevels` | `upgrades.blade + upgrades.breath + upgrades.swift`. |
 | `legendaryEquipped` | Nombre de slots d'équipement (6) contenant un objet légendaire. |

@@ -6,11 +6,21 @@ Notes courtes « Nouveautés » à coller dans la Play Console. Une entrée par 
 
 ### FR
 
-Depuis la 0.29.0 : objets rééquilibrés sur une courbe unique 1→500 (plafond ×16, prix et vente indexés, pari et coffre sur l'or réel), paper doll par objet avec 315 sprites et slots manuels protégés, puis le Trône des Âmes en trois actes (71–100) avec 20 créatures, 8 échos, le Héraut, le Vice-roi et Asmodée au 100, cartes narratives, musiques par acte et Codex à 438 créatures / 201 gardiens. Sauvegarde compatible.
+Depuis la 0.29.0 : objets sur une courbe unique 1→500 (plafond ×16, prix indexés), paper doll 315 sprites, Trône des Âmes en trois actes (71–100, 20 créatures, 8 échos, Héraut/Vice-roi/Asmodée), cartes et musiques par acte, puis filtres rareté/emplacement/ensemble sans clavier et cinq sets 101–500. Codex : 438 créatures / 201 gardiens, 26 sets. Sauvegarde compatible.
 
 ### EN
 
-Since 0.29.0: items rebalanced on a single 1→500 curve (×16 cap, power-based prices and sale values, bets and sealed chest on real gold), per-item paper doll with 315 sprites and protected manual slots, then the Throne of Souls in three acts (71–100) with 20 creatures, 8 echoes, the Herald, the Fallen Viceroy and Asmodeus at 100, narrative cards, per-act music and a Codex of 438 creatures / 201 guardians. Save compatible.
+Since 0.29.0: single 1→500 item curve (×16 cap, indexed prices), 315-sprite paper doll, Throne of Souls in three acts (71–100, 20 creatures, 8 echoes, Herald/Viceroy/Asmodeus), per-act cards and music, then keyboard-free rarity/slot/set filters and five 101–500 sets. Codex: 438 creatures / 201 guardians, 26 sets. Save compatible.
+
+## v0.32.0
+
+### FR
+
+Filtres d'inventaire et de coffre sans clavier : rareté, emplacement, ensemble, tri nom/ensemble et prise filtrée. Cinq nouveaux sets 101–500, Codex des ensembles avec badge « trouvé puis absent », 26 sets au total. 438 créatures et 201 gardiens.
+
+### EN
+
+Keyboard-free bag and stash filters: rarity, slot, set, Name/Set sorting and filtered bulk take. Five new 101–500 sets, Sets Codex with a "found then lost" badge, 26 sets total. 438 creatures and 201 guardians.
 
 ## v0.31.1
 

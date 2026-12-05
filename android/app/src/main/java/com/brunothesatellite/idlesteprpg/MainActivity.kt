@@ -380,7 +380,7 @@ private fun GameRoot(vm: GameViewModel) {
                             onRest = vm::rest,
                             onShard = vm::shardHeal,
                             onFreeRest = vm::freeRest,
-                            onWithdrawStash = vm::withdrawStash,
+                            onWithdrawStash = { vm.withdrawStash() },
                             onOpenJournal = vm::openJournal,
                             onOpenInventory = {
                                 vm.closeCamp()

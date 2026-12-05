@@ -5,6 +5,11 @@ import com.brunothesatellite.idlesteprpg.engine.BIOME_SETS
 import com.brunothesatellite.idlesteprpg.engine.BIOMES
 import com.brunothesatellite.idlesteprpg.engine.ANNEXES
 import com.brunothesatellite.idlesteprpg.engine.HUNT_ONLY_MOBS
+import com.brunothesatellite.idlesteprpg.engine.ITEM_SETS
+import com.brunothesatellite.idlesteprpg.engine.setBonusDescription
+import com.brunothesatellite.idlesteprpg.engine.setLabel
+import com.brunothesatellite.idlesteprpg.engine.ownedSetSlots
+import com.brunothesatellite.idlesteprpg.engine.discoveredSetSlots
 import com.brunothesatellite.idlesteprpg.engine.biomeRuleFor
 import com.brunothesatellite.idlesteprpg.engine.CONSUMABLES
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
@@ -98,6 +103,44 @@ class ModelTest {
     fun chapterCardsSeenSurvivesDeepCopy() {
         val state = GameState(chapterCardsSeen = setOf("act71", "boss:Asmodée"))
         assertEquals(state.chapterCardsSeen, state.deepCopy().chapterCardsSeen)
+    }
+
+    @Test
+    fun newHighLevelSetsAreComplete() {
+        val newSets = listOf("mangrove", "maree", "prisme", "zenith", "eternite")
+        assertEquals(26, ITEM_SETS.size)
+        newSets.forEach { key ->
+            assertTrue("label $key", setLabel(key).isNotBlank())
+            assertTrue("2 pieces $key", setBonusDescription(key, 2).isNotBlank())
+            assertTrue("4 pieces $key", setBonusDescription(key, 4).isNotBlank())
+            assertTrue("6 pieces $key", setBonusDescription(key, 6).isNotBlank())
+            assertTrue("drops $key", BIOME_SETS.values.any { key in it })
+        }
+        assertEquals(listOf("mangrove"), BIOME_SETS["fosses_de_vase"])
+        assertEquals(listOf("mangrove"), BIOME_SETS["cavernes_fongiques"])
+        assertEquals(listOf("maree"), BIOME_SETS["hauts_fonds"])
+        assertEquals(listOf("maree"), BIOME_SETS["cathedrale_des_marees"])
+        assertEquals(listOf("prisme"), BIOME_SETS["cavernes_de_cristal"])
+        assertEquals(listOf("prisme"), BIOME_SETS["laboratoire_interdit"])
+        assertEquals(listOf("zenith"), BIOME_SETS["ziggurat"])
+        assertEquals(listOf("zenith"), BIOME_SETS["desert_de_verre"])
+        assertEquals(listOf("eternite"), BIOME_SETS["trone_brise"])
+        assertEquals(listOf("eternite"), BIOME_SETS["trone_de_l_ultra"])
+    }
+
+    @Test
+    fun ownedSetSlotsDistinguishesAbsentPiece() {
+        val state = GameState()
+        state.equipment = listOf(
+            Item("w", "Arme", "weapon", "rare", "item/long_sword3.png", 100, setName = "eternite")
+        )
+        state.inventory = listOf(
+            Item("h", "Tête", "head", "rare", "item/helmet3.png", 100, setName = "eternite")
+        )
+        state.setPiecesDiscovered = mapOf("eternite" to listOf("weapon", "head", "body"))
+
+        assertEquals(setOf("weapon", "head"), ownedSetSlots(state, "eternite"))
+        assertEquals(setOf("weapon", "head", "body"), discoveredSetSlots(state, "eternite"))
     }
 
     @Test

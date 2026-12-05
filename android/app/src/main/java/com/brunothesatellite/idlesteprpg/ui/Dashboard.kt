@@ -1,5 +1,6 @@
 package com.brunothesatellite.idlesteprpg.ui
 
+import android.content.res.Resources
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -36,9 +37,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Density
@@ -69,6 +75,7 @@ import com.brunothesatellite.idlesteprpg.engine.equipped
 import com.brunothesatellite.idlesteprpg.engine.itemScore
 import com.brunothesatellite.idlesteprpg.engine.powerOf
 import com.brunothesatellite.idlesteprpg.engine.discoveredSetSlots
+import com.brunothesatellite.idlesteprpg.engine.ownedSetSlots
 import com.brunothesatellite.idlesteprpg.engine.rankLabel
 import com.brunothesatellite.idlesteprpg.engine.statsOf
 import com.brunothesatellite.idlesteprpg.engine.upgradeCost
@@ -93,7 +100,7 @@ fun Dashboard(
     onSelectItem: (Item) -> Unit,
     onSellCommons: () -> Unit,
     onEquipBest: () -> Unit,
-    onWithdrawStash: () -> Unit,
+    onWithdrawStash: (Set<String>?) -> Unit,
     onWithdrawStashItem: (Item) -> Unit,
     onSelectStashItem: (Item) -> Unit,
     onUseConsumable: (String) -> Unit,
@@ -891,21 +898,33 @@ private fun InventoryTab(
     onSelectItem: (Item) -> Unit,
     onSellCommons: () -> Unit,
     onEquipBest: () -> Unit,
-    onWithdrawStash: () -> Unit,
+    onWithdrawStash: (Set<String>?) -> Unit,
     onWithdrawStashItem: (Item) -> Unit,
     onSelectStashItem: (Item) -> Unit,
     onUseConsumable: (String) -> Unit
 ) {
     var sort by rememberSaveable { mutableStateOf("score") }
     var slotFilter by rememberSaveable { mutableStateOf("all") }
+    var rarityFilter by rememberSaveable { mutableStateOf("all") }
+    var setFilter by rememberSaveable { mutableStateOf("all") }
+    var setPickerOpen by remember { mutableStateOf(false) }
     var fusionOnly by rememberSaveable { mutableStateOf(false) }
     var stashOpen by remember { mutableStateOf(false) }
     var invSection by rememberSaveable { mutableStateOf("gear") }
     val consumableCount = state.consumables.values.sum()
     val freeSlots = GameEngine.freeInventorySlots(state)
     val emptySlot = stringResource(R.string.dashboard_empty_slot)
+    val res = LocalContext.current.resources
+
+    fun matchesFilters(item: Item): Boolean {
+        if (slotFilter != "all" && item.slot != slotFilter) return false
+        if (rarityFilter != "all" && item.rarity != rarityFilter) return false
+        if (setFilter != "all" && (!item.identified || item.setName != setFilter)) return false
+        return true
+    }
+
     val filtered = state.inventory
-        .filter { slotFilter == "all" || it.slot == slotFilter }
+        .filter(::matchesFilters)
         .filter { !fusionOnly || GameEngine.canFuse(state, it) }
         .sortedWith(
             when (sort) {
@@ -913,9 +932,37 @@ private fun InventoryTab(
                     .thenByDescending { itemScore(it) }
                 "level" -> compareByDescending<Item> { it.level }
                     .thenByDescending { itemScore(it) }
+                "name" -> compareBy<Item> { itemName(res, it).lowercase() }
+                    .thenByDescending { itemScore(it) }
+                "set" -> compareBy<Item> { setLabelRes(res, it.setName).ifBlank { "zzz" } }
+                    .thenBy { itemName(res, it).lowercase() }
                 else -> compareByDescending { itemScore(it) }
             }
         )
+    val visibleStash = state.stash.filter(::matchesFilters)
+    val stashFiltered = slotFilter != "all" || rarityFilter != "all" || setFilter != "all"
+    val availableSets = (state.inventory + state.stash)
+        .asSequence()
+        .filter { it.identified && it.setName.isNotBlank() }
+        .map { it.setName }
+        .distinct()
+        .sortedBy { setLabelRes(res, it) }
+        .toList()
+    val selectedSetLabel = if (setFilter == "all") {
+        stringResource(R.string.dashboard_all_sets)
+    } else {
+        setLabelRes(setFilter)
+    }
+    val setCounts = availableSets.associateWith { key ->
+        discoveredSetSlots(state, key).size to ownedSetSlots(state, key).size
+    }
+
+    fun resetFilters() {
+        slotFilter = "all"
+        rarityFilter = "all"
+        setFilter = "all"
+        fusionOnly = false
+    }
 
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.dashboard_equipment), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Parchment)
@@ -987,6 +1034,8 @@ private fun InventoryTab(
         MiniChip(stringResource(R.string.dashboard_sort_score), sort == "score") { sort = "score" }
         MiniChip(stringResource(R.string.dashboard_sort_rarity), sort == "rarity") { sort = "rarity" }
         MiniChip(stringResource(R.string.dashboard_sort_level), sort == "level") { sort = "level" }
+        MiniChip(stringResource(R.string.dashboard_sort_name), sort == "name") { sort = "name" }
+        MiniChip(stringResource(R.string.dashboard_sort_set), sort == "set") { sort = "set" }
         MiniChip(stringResource(R.string.dashboard_fusion), fusionOnly) { fusionOnly = !fusionOnly }
     }
     Spacer(Modifier.height(4.dp))
@@ -1005,6 +1054,46 @@ private fun InventoryTab(
         ).forEach { (slot, label) ->
             MiniChip(label, slotFilter == slot) { slotFilter = slot }
         }
+    }
+    Spacer(Modifier.height(4.dp))
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        MiniChip(stringResource(R.string.dashboard_all), rarityFilter == "all") { rarityFilter = "all" }
+        listOf("common", "uncommon", "rare", "epic", "legendary").forEach { rarity ->
+            MiniChip(rarityLabelRes(rarity), rarityFilter == rarity) { rarityFilter = rarity }
+        }
+    }
+    Spacer(Modifier.height(4.dp))
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(4.dp))
+            .background(Panel)
+            .border(1.dp, Line, RoundedCornerShape(4.dp))
+            .clickable { setPickerOpen = true }
+            .padding(horizontal = 7.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            stringResource(R.string.dashboard_set_filter, selectedSetLabel),
+            fontSize = 6.5.sp,
+            color = if (setFilter == "all") Muted else GoldLight,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Text("▾", fontSize = 9.sp, color = Gold)
+    }
+    if (setPickerOpen) {
+        SetFilterDialog(
+            sets = availableSets,
+            counts = setCounts,
+            selected = setFilter,
+            onSelect = { setFilter = it },
+            onDismiss = { setPickerOpen = false }
+        )
     }
     Spacer(Modifier.height(9.dp))
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -1049,7 +1138,11 @@ private fun InventoryTab(
                 Column(Modifier.weight(1f)) {
                     SectionLabel(stringResource(R.string.dashboard_camp_stash))
                     Text(
-                        stringResource(R.string.dashboard_stash_count, state.stash.size),
+                        if (stashFiltered) {
+                            stringResource(R.string.dashboard_stash_count_filtered, state.stash.size, visibleStash.size)
+                        } else {
+                            stringResource(R.string.dashboard_stash_count, state.stash.size)
+                        },
                         fontSize = 6.5.sp,
                         color = Muted
                     )
@@ -1067,37 +1160,67 @@ private fun InventoryTab(
                 )
             }
             if (stashOpen) {
-                Spacer(Modifier.height(6.dp))
-                state.stash.forEach { item ->
+                if (stashFiltered) {
                     Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .clickable { onSelectStashItem(item) }
-                            .padding(vertical = 2.dp),
+                        Modifier.fillMaxWidth().padding(top = 3.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        AssetIcon(item.icon, 18.dp)
-                        Spacer(Modifier.width(5.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                if (item.identified) localizedItem(item) else stringResource(R.string.dashboard_mysterious_item),
-                                fontSize = 6.5.sp,
-                                color = Parchment,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                rarityLabelRes(item.rarity) + if (item.locked) stringResource(R.string.dashboard_locked_suffix) else "",
-                                fontSize = 5.2.sp,
-                                color = if (item.locked) Ember else rarityColor(item.rarity)
+                        Text(
+                            stringResource(R.string.dashboard_filter_active),
+                            fontSize = 5.8.sp,
+                            color = Muted,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            stringResource(R.string.dashboard_show_all),
+                            fontSize = 5.8.sp,
+                            color = Gold,
+                            modifier = Modifier.clickable { resetFilters() }
+                        )
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+                if (visibleStash.isEmpty()) {
+                    Text(
+                        stringResource(R.string.dashboard_no_filtered_items),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                        fontSize = 7.sp,
+                        color = Muted2,
+                        textAlign = TextAlign.Center
+                    )
+                } else {
+                    visibleStash.forEach { item ->
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable { onSelectStashItem(item) }
+                                .padding(vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            AssetIcon(item.icon, 18.dp)
+                            Spacer(Modifier.width(5.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    if (item.identified) localizedItem(item) else stringResource(R.string.dashboard_mysterious_item),
+                                    fontSize = 6.5.sp,
+                                    color = Parchment,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    stashMeta(item, res),
+                                    fontSize = 5.2.sp,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            SmallAction(
+                                stringResource(R.string.dashboard_take),
+                                Modifier.width(74.dp),
+                                onClick = { onWithdrawStashItem(item) },
+                                enabled = freeSlots > 0
                             )
                         }
-                        SmallAction(
-                            stringResource(R.string.dashboard_take),
-                            Modifier.width(74.dp),
-                            onClick = { onWithdrawStashItem(item) },
-                            enabled = freeSlots > 0
-                        )
                     }
                 }
                 if (freeSlots == 0) {
@@ -1109,22 +1232,37 @@ private fun InventoryTab(
                         textAlign = TextAlign.Center
                     )
                 }
-                Spacer(Modifier.height(4.dp))
-                SmallAction(
-                    stringResource(R.string.dashboard_take_all),
-                    Modifier.fillMaxWidth(),
-                    onWithdrawStash,
-                    primary = true,
-                    enabled = state.stash.size <= freeSlots
-                )
-                if (state.stash.size > freeSlots) {
-                    Text(
-                        stringResource(R.string.dashboard_take_all_blocked, state.stash.size - freeSlots),
-                        modifier = Modifier.fillMaxWidth().padding(top = 3.dp),
-                        fontSize = 5.8.sp,
-                        color = Ember,
-                        textAlign = TextAlign.Center
+                val takeCount = if (stashFiltered) visibleStash.size else state.stash.size
+                if (takeCount > 0) {
+                    Spacer(Modifier.height(4.dp))
+                    SmallAction(
+                        if (stashFiltered) {
+                            stringResource(R.string.dashboard_take_filtered, takeCount)
+                        } else {
+                            stringResource(R.string.dashboard_take_all)
+                        },
+                        Modifier.fillMaxWidth(),
+                        onClick = {
+                            onWithdrawStash(
+                                if (stashFiltered) visibleStash.map { it.id }.toSet() else null
+                            )
+                        },
+                        primary = true,
+                        enabled = takeCount <= freeSlots
                     )
+                    if (takeCount > freeSlots) {
+                        Text(
+                            stringResource(
+                                if (stashFiltered) R.string.dashboard_take_filtered_blocked
+                                else R.string.dashboard_take_all_blocked,
+                                takeCount - freeSlots
+                            ),
+                            modifier = Modifier.fillMaxWidth().padding(top = 3.dp),
+                            fontSize = 5.8.sp,
+                            color = Ember,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
             }
         }
@@ -1256,6 +1394,160 @@ private fun ConsumablesSection(state: GameState, onUse: (String) -> Unit) {
         lineHeight = 8.sp
     )
 }
+
+@Composable
+private fun SetFilterDialog(
+    sets: List<String>,
+    counts: Map<String, Pair<Int, Int>>,
+    selected: String,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val res = LocalContext.current.resources
+    val baseSets = sets.filter { it in BASE_SET_KEYS }.sortedBy { setLabelRes(res, it) }
+    val extensionSets = sets.filterNot { it in BASE_SET_KEYS }.sortedBy { setLabelRes(res, it) }
+    AppDialog(onDismissRequest = onDismiss) {
+        PixelCard(
+            Modifier
+                .fillMaxWidth()
+                .padding(18.dp),
+            borderColor = Gold.copy(alpha = 0.55f)
+        ) {
+            SectionLabel(stringResource(R.string.dashboard_sets_title))
+            Spacer(Modifier.height(5.dp))
+            Column(
+                Modifier
+                    .heightIn(max = 400.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                SetOptionRow(
+                    stringResource(R.string.dashboard_all_sets),
+                    selected == "all"
+                ) {
+                    onSelect("all")
+                    onDismiss()
+                }
+                if (baseSets.isNotEmpty()) {
+                    SectionLabel(
+                        stringResource(R.string.dashboard_set_band_base),
+                        Modifier.padding(top = 6.dp, bottom = 2.dp),
+                        color = Muted2
+                    )
+                    baseSets.forEach { key ->
+                        val (discovered, owned) = counts[key] ?: (0 to 0)
+                        SetOptionRow(
+                            setLabelRes(key),
+                            selected == key,
+                            stringResource(R.string.dashboard_set_picker_counts, discovered, owned)
+                        ) {
+                            onSelect(key)
+                            onDismiss()
+                        }
+                    }
+                }
+                if (extensionSets.isNotEmpty()) {
+                    SectionLabel(
+                        stringResource(R.string.dashboard_set_band_extension),
+                        Modifier.padding(top = 8.dp, bottom = 2.dp),
+                        color = Muted2
+                    )
+                    extensionSets.forEach { key ->
+                        val (discovered, owned) = counts[key] ?: (0 to 0)
+                        SetOptionRow(
+                            setLabelRes(key),
+                            selected == key,
+                            stringResource(R.string.dashboard_set_picker_counts, discovered, owned)
+                        ) {
+                            onSelect(key)
+                            onDismiss()
+                        }
+                    }
+                }
+                if (sets.isEmpty()) {
+                    Text(
+                        stringResource(R.string.dashboard_no_filtered_items),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
+                        fontSize = 6.5.sp,
+                        color = Muted2,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            SmallAction(
+                stringResource(R.string.dashboard_close),
+                Modifier.fillMaxWidth(),
+                onDismiss
+            )
+        }
+    }
+}
+
+@Composable
+private fun SetOptionRow(
+    label: String,
+    selected: Boolean,
+    subtitle: String? = null,
+    onClick: () -> Unit
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(3.dp))
+            .background(if (selected) Gold.copy(alpha = 0.10f) else Color.Transparent)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 7.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                label,
+                fontSize = 7.sp,
+                color = if (selected) GoldLight else Parchment,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (subtitle != null) {
+                Text(
+                    subtitle,
+                    fontSize = 5.4.sp,
+                    color = Muted2,
+                    maxLines = 1
+                )
+            }
+        }
+        if (selected) {
+            Text("✓", fontSize = 9.sp, color = Gold)
+        }
+    }
+}
+
+@Composable
+private fun stashMeta(item: Item, res: Resources): AnnotatedString {
+    val unidentified = stringResource(R.string.dashboard_unidentified_tag)
+    val lockedSuffix = stringResource(R.string.dashboard_locked_suffix)
+    return buildAnnotatedString {
+        if (!item.identified) {
+            withStyle(SpanStyle(color = Ember)) { append(unidentified) }
+        } else {
+            withStyle(SpanStyle(color = rarityColor(item.rarity))) {
+                append(rarityLabelRes(res, item.rarity))
+            }
+            if (item.setName.isNotBlank()) {
+                withStyle(SpanStyle(color = Muted2)) { append(" · ") }
+                withStyle(SpanStyle(color = Gold)) { append(setLabelRes(res, item.setName)) }
+            }
+            if (item.locked) {
+                withStyle(SpanStyle(color = Ember)) { append(lockedSuffix) }
+            }
+        }
+    }
+}
+
+private val BASE_SET_KEYS = setOf(
+    "veilleur", "braise", "givre", "os", "toile", "cendre",
+    "forge", "serment", "bois", "abysse", "trone"
+)
 
 @Composable
 private fun MiniChip(label: String, active: Boolean, onClick: () -> Unit) {

@@ -131,7 +131,7 @@ Un ensemble s'active dès **2 pièces** équipées. Le rang dépend du nombre de
 | 4–5 | 2 | ×2 |
 | 6 | 3 | ×3 |
 
-Les 21 ensembles et leurs bonus par rang :
+Les 26 ensembles et leurs bonus par rang :
 
 | Ensemble | Bonus au rang 1 |
 |---|---|
@@ -156,6 +156,11 @@ Les 21 ensembles et leurs bonus par rang :
 | enfer | +5 % ATQ, +6 % dégâts gardiens |
 | vide | +2 % critique, +4 % vol de vie |
 | aube | +4 % PV, +0,3 PV/s |
+| mangrove | +4 % VIT |
+| maree | +4 % PV |
+| prisme | +2 % critique |
+| zenith | +4 % ATQ |
+| eternite | +4 % ATQ, +4 % PV |
 
 Chaque bonus est multiplié par le rang (1, 2 ou 3).
 
@@ -645,7 +650,7 @@ L'or est multiplié par `flatReward` selon le palier. Chaque serment donne aussi
 
 **Quotidien (14)** : séries 3, 7, 14, 30, 60 ; serments 10, 50, 100, 250 ; journées parfaites 1, 10 ; 10 000 et 20 000 pas en un jour ; 70 000 pas en une semaine.
 
-**Défis et secrets (18)** : fin de l'histoire ; 100 et 200 paliers sans repli ; victoire à 1 PV ; gardien sans ration ; 10 gardiens sans soin ; 10 gardiens à moins de 5 % PV ; 100 paliers sans potion ; 100 paliers sans ration ; 10 replis ; les 5 types de rencontres ; gardien sans arme ; secrets à 750 coffres, 300 000 or, 15 000 créatures, 1 200 000 pas, 21 sets et 119 autres exploits.
+**Défis et secrets (18)** : fin de l'histoire ; 100 et 200 paliers sans repli ; victoire à 1 PV ; gardien sans ration ; 10 gardiens sans soin ; 10 gardiens à moins de 5 % PV ; 100 paliers sans potion ; 100 paliers sans ration ; 10 replis ; les 5 types de rencontres ; gardien sans arme ; secrets à 750 coffres, 300 000 or, 15 000 créatures, 1 200 000 pas, 26 sets et 119 autres exploits.
 
 ### 12.3 Déblocage
 

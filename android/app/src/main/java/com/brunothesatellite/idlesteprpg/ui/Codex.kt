@@ -79,6 +79,7 @@ import com.brunothesatellite.idlesteprpg.engine.biomeRuleFor
 import com.brunothesatellite.idlesteprpg.engine.bossAbilityFor
 import com.brunothesatellite.idlesteprpg.engine.discoveredItemNames
 import com.brunothesatellite.idlesteprpg.engine.discoveredSetSlots
+import com.brunothesatellite.idlesteprpg.engine.ownedSetSlots
 import com.brunothesatellite.idlesteprpg.engine.equippedSetSlots
 import com.brunothesatellite.idlesteprpg.engine.lootTemplatesFor
 import com.brunothesatellite.idlesteprpg.engine.setBonusDescription
@@ -1131,13 +1132,21 @@ private fun SetsCodex(state: GameState) {
                     color = Muted,
                     lineHeight = 9.sp
                 )
+                Text(
+                    stringResource(R.string.codex_set_absent_hint),
+                    fontSize = 6.0.sp,
+                    color = Blood,
+                    lineHeight = 8.5.sp
+                )
             }
             Spacer(Modifier.height(8.dp))
         }
         items(ITEM_SETS, key = { it }, contentType = { "set" }) { set ->
             val collected = discoveredSetSlots(state, set)
+            val owned = ownedSetSlots(state, set)
             val equipped = equippedSetSlots(state, set)
             val collectedCount = collected.size
+            val ownedCount = owned.size
             val equippedCount = equipped.size
             val next = when {
                 equippedCount < 2 -> 2
@@ -1149,7 +1158,8 @@ private fun SetsCodex(state: GameState) {
                 Modifier.fillMaxWidth(),
                 borderColor = when {
                     equippedCount >= 2 -> Gold.copy(alpha = 0.45f)
-                    collectedCount >= 2 -> Gold.copy(alpha = 0.22f)
+                    ownedCount >= 2 -> Gold.copy(alpha = 0.28f)
+                    collectedCount >= 2 -> Gold.copy(alpha = 0.18f)
                     else -> Line
                 }
             ) {
@@ -1160,32 +1170,34 @@ private fun SetsCodex(state: GameState) {
                             else stringResource(R.string.codex_unknown_set)
                         )
                         Text(
-                            stringResource(R.string.codex_set_line, collectedCount, equippedCount),
+                            stringResource(R.string.codex_set_line_owned, collectedCount, ownedCount, equippedCount),
                             fontSize = 7.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (collectedCount >= 2) GoldLight else Muted
                         )
                     }
-                    Text(
-                        when {
-                            equippedCount >= 2 -> stringResource(R.string.codex_set_active)
-                            collectedCount >= 2 -> stringResource(R.string.codex_set_equip)
-                            else -> stringResource(R.string.codex_set_collect)
-                        },
-                        fontFamily = Press,
-                        fontSize = 5.sp,
-                        color = when {
-                            equippedCount >= 2 -> Green
-                            collectedCount >= 2 -> Gold
-                            else -> Muted2
-                        }
-                    )
                 }
+                Text(
+                    when {
+                        equippedCount >= 2 -> stringResource(R.string.codex_set_active)
+                        collectedCount >= 2 -> stringResource(R.string.codex_set_equip)
+                        else -> stringResource(R.string.codex_set_collect)
+                    },
+                    fontFamily = Press,
+                    fontSize = 5.sp,
+                    color = when {
+                        equippedCount >= 2 -> Green
+                        collectedCount >= 2 -> Gold
+                        else -> Muted2
+                    }
+                )
                 Spacer(Modifier.height(5.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                     listOf("weapon", "head", "body", "hands", "feet", "talisman").forEach { slot ->
                         val has = slot in collected
                         val on = slot in equipped
+                        val stillOwned = slot in owned
+                        val absent = has && !stillOwned
                         Box(
                             Modifier
                                 .weight(1f)
@@ -1194,7 +1206,8 @@ private fun SetsCodex(state: GameState) {
                                 .background(
                                     when {
                                         on -> Gold.copy(alpha = 0.28f)
-                                        has -> Gold.copy(alpha = 0.10f)
+                                        absent -> Blood.copy(alpha = 0.10f)
+                                        stillOwned -> Gold.copy(alpha = 0.10f)
                                         else -> Panel3
                                     }
                                 )
@@ -1202,7 +1215,8 @@ private fun SetsCodex(state: GameState) {
                                     1.dp,
                                     when {
                                         on -> Gold
-                                        has -> Gold.copy(alpha = 0.45f)
+                                        absent -> Blood.copy(alpha = 0.6f)
+                                        stillOwned -> Gold.copy(alpha = 0.45f)
                                         else -> Line
                                     },
                                     RoundedCornerShape(3.dp)
@@ -1214,11 +1228,33 @@ private fun SetsCodex(state: GameState) {
                                 fontSize = 4.5.sp,
                                 color = when {
                                     on -> GoldLight
-                                    has -> Gold
+                                    absent -> Blood
+                                    stillOwned -> Gold
                                     else -> Muted2
                                 },
                                 maxLines = 1
                             )
+                            if (absent) {
+                                Canvas(
+                                    Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(2.dp)
+                                        .size(8.dp)
+                                ) {
+                                    val stroke = 1.dp.toPx()
+                                    drawCircle(
+                                        color = Blood,
+                                        radius = size.minDimension / 2f - stroke / 2f,
+                                        style = Stroke(stroke)
+                                    )
+                                    drawLine(
+                                        color = Blood,
+                                        start = Offset(size.width * 0.22f, size.height * 0.22f),
+                                        end = Offset(size.width * 0.78f, size.height * 0.78f),
+                                        strokeWidth = stroke
+                                    )
+                                }
+                            }
                         }
                     }
                 }

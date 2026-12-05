@@ -1436,6 +1436,18 @@ class GameEngineTest {
     }
 
     @Test
+    fun highLevelSetBonusesAreApplied() {
+        val state = GameState()
+        state.equipment = state.equipment.map { it.copy(setName = "eternite") }
+        val before = statsOf(GameState())
+        val after = statsOf(state)
+        assertTrue(after.atk > before.atk)
+        assertTrue(after.maxHp > before.maxHp)
+        assertTrue(after.damageReduction > before.damageReduction)
+        assertTrue(after.critDamage > before.critDamage)
+    }
+
+    @Test
     fun setBonusesApply() {
         val state = GameState()
         state.equipment = state.equipment.map {
@@ -1745,6 +1757,37 @@ class GameEngineTest {
         assertEquals(3, GameEngine.withdrawStash(state))
         assertEquals(24, state.inventory.size)
         assertTrue(state.stash.isEmpty())
+    }
+
+    @Test
+    fun takeFilteredStashOnlyMovesSelectedItems() {
+        val state = GameState()
+        state.inventory = emptyList()
+        state.stash = listOf(
+            Item("w1", "Arme 1", "weapon", "rare", "item/mace2.png", 1, value = 10),
+            Item("h1", "Tête 1", "head", "rare", "item/helmet3.png", 1, value = 10),
+            Item("w2", "Arme 2", "weapon", "rare", "item/mace2.png", 1, value = 10)
+        )
+
+        assertEquals(2, GameEngine.withdrawStashItems(state, setOf("w1", "w2")))
+        assertEquals(listOf("w1", "w2"), state.inventory.map { it.id })
+        assertEquals(listOf("h1"), state.stash.map { it.id })
+    }
+
+    @Test
+    fun takeFilteredStashIsAllOrNothing() {
+        val state = GameState()
+        state.inventory = (1..23).map {
+            Item("fill_$it", "Objet $it", "talisman", "common", "item/ring-regen.png", 1, value = 1)
+        }
+        state.stash = listOf(
+            Item("w1", "Arme 1", "weapon", "rare", "item/mace2.png", 1, value = 10),
+            Item("w2", "Arme 2", "weapon", "rare", "item/mace2.png", 1, value = 10)
+        )
+
+        assertEquals(0, GameEngine.withdrawStashItems(state, setOf("w1", "w2")))
+        assertEquals(23, state.inventory.size)
+        assertEquals(listOf("w1", "w2"), state.stash.map { it.id })
     }
 
     @Test

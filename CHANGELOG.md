@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## v0.32.0 — 5 décembre 2026
+- **Filtres** : rareté, emplacement et ensemble partagés entre l'inventaire et le coffre de camp, tri par nom ou ensemble, compteurs et prise filtrée. Aucun champ texte, aucun clavier.
+- **Coffre de camp** : nom complet de l'ensemble sous la rareté ; action adaptée aux objets affichés.
+- **Codex des ensembles** : distinction possédé / trouvé puis absent (badge rouge barré) et compteurs de collection.
+- **Cinq sets 101–500** : Mangrove, Marée noire, Prisme, Zénith et Éternité, avec bonus progressifs et nouvelles répartitions de drops.
+- **Exploit** : « Maître des ensembles » passe à **26 sets**.
+
 ## v0.31.1 — 5 décembre 2026
 - **Correctif de publication Play** : AAB reconstruit depuis la variante `play`, sans `REQUEST_INSTALL_PACKAGES`, avec `versionCode 83`. Aucun changement de gameplay.
 

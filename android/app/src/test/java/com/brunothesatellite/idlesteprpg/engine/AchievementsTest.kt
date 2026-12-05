@@ -22,6 +22,7 @@ class AchievementsTest {
         assertTrue(Achievements.ALL.all { it.id.startsWith("ach_") })
         assertEquals(438, Achievements.byId["ach_creatures_430"]?.target)
         assertEquals(201, Achievements.byId["ach_codex_guardians_195"]?.target)
+        assertEquals(26, Achievements.byId["ach_secret_all_sets"]?.target)
     }
 
     @Test

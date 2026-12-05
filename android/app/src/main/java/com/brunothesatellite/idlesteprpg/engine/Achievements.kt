@@ -220,7 +220,7 @@ object Achievements {
         d("ach_secret_gold_300k", AchievementCategory.SECRET, "Fortune de la Marche", "Fortune of the March", AchievementMetric.GOLD_EARNED, 300_000, hidden = true),
         d("ach_secret_kills_15k", AchievementCategory.SECRET, "Moissonneur d'âmes", "Soul harvester", AchievementMetric.KILLS, 15_000, hidden = true),
         d("ach_secret_steps_1_2m", AchievementCategory.SECRET, "Marcheur d'éternité", "Eternal walker", AchievementMetric.TOTAL_STEPS, 1_200_000, hidden = true),
-        d("ach_secret_all_sets", AchievementCategory.SECRET, "Maître des ensembles", "Master of sets", AchievementMetric.SETS_COMPLETE, 21, capstone = true, hidden = true),
+        d("ach_secret_all_sets", AchievementCategory.SECRET, "Maître des ensembles", "Master of sets", AchievementMetric.SETS_COMPLETE, 26, capstone = true, hidden = true),
         d("ach_meta_100", AchievementCategory.SECRET, "Légende de la Marche", "Legend of the March", AchievementMetric.OTHER_ACHIEVEMENTS, 119, capstone = true, hidden = true)
     )
 

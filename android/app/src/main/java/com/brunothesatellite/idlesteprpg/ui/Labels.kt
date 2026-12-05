@@ -43,21 +43,29 @@ fun rarityLabelRes(res: Resources, rarity: String): String = res.getString(
 @Composable
 fun rarityLabelRes(rarity: String): String = rarityLabelRes(LocalContext.current.resources, rarity)
 
-@Composable
-fun setLabelRes(name: String): String = when (name) {
-    "veilleur" -> stringResource(R.string.dashboard_set_veilleur)
-    "braise" -> stringResource(R.string.dashboard_set_braise)
-    "givre" -> stringResource(R.string.dashboard_set_givre)
-    "os" -> stringResource(R.string.dashboard_set_os)
-    "toile" -> stringResource(R.string.dashboard_set_toile)
-    "cendre" -> stringResource(R.string.dashboard_set_cendre)
-    "forge" -> stringResource(R.string.dashboard_set_forge)
-    "serment" -> stringResource(R.string.dashboard_set_serment)
-    "bois" -> stringResource(R.string.dashboard_set_bois)
-    "abysse" -> stringResource(R.string.dashboard_set_abysse)
-    "trone" -> stringResource(R.string.dashboard_set_trone)
+fun setLabelRes(res: Resources, name: String): String = when (name) {
+    "veilleur" -> res.getString(R.string.dashboard_set_veilleur)
+    "braise" -> res.getString(R.string.dashboard_set_braise)
+    "givre" -> res.getString(R.string.dashboard_set_givre)
+    "os" -> res.getString(R.string.dashboard_set_os)
+    "toile" -> res.getString(R.string.dashboard_set_toile)
+    "cendre" -> res.getString(R.string.dashboard_set_cendre)
+    "forge" -> res.getString(R.string.dashboard_set_forge)
+    "serment" -> res.getString(R.string.dashboard_set_serment)
+    "bois" -> res.getString(R.string.dashboard_set_bois)
+    "abysse" -> res.getString(R.string.dashboard_set_abysse)
+    "trone" -> res.getString(R.string.dashboard_set_trone)
+    "mangrove" -> res.getString(R.string.dashboard_set_mangrove)
+    "maree" -> res.getString(R.string.dashboard_set_maree)
+    "prisme" -> res.getString(R.string.dashboard_set_prisme)
+    "zenith" -> res.getString(R.string.dashboard_set_zenith)
+    "eternite" -> res.getString(R.string.dashboard_set_eternite)
     else -> setLabel(name)
 }
+
+@Composable
+fun setLabelRes(name: String): String =
+    setLabelRes(LocalContext.current.resources, name)
 
 @Composable
 fun tierLabelRes(ferveur: Int): String = when {
