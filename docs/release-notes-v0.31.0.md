@@ -50,7 +50,7 @@
 - **APK** : `La-Marche-des-Ames-v0.31.0.apk` (Android 14+).
 - **AAB** : `La-Marche-des-Ames-v0.31.0.aab` pour la distribution Play.
 - SHA-256 APK : `a553b5dec81dd56acd09bf0990237b83d751ffef5442523e72605d28c4181d72`
-- SHA-256 AAB : `2ea3cb7aebc9c67b7bbdad9e334a80c04a1ba99e788c600d1f775602535604b1`
+- SHA-256 AAB : `16a91e7110f38ab750724f413c62e69482d91e7cd43d58e640baca962cd45fd3`
 - Application sideloadée, sans publicité, sans achat intégré, sans serveur éditeur.
 - Manuel du joueur : [FR](https://brunothesatellite.github.io/idle-step-rpg/manuel/) · [EN](https://brunothesatellite.github.io/idle-step-rpg/manuel/en/)
 
