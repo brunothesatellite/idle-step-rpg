@@ -201,7 +201,8 @@ tests et le résultat du lint.
 Si l'interface, les règles ou les écrans changent, mets à jour le manuel
 (`manuel/index.template.html`, `manuel/index.en.template.html`) et, si demandé,
 le guide complet. Pour un lot Play, mets à jour
-`playstore/03-textes/notes-version.txt` et les captures/textes concernés.
+`playstore/notes-version.md` (FR/EN, résumé depuis la 0.29.0 et entrée de la
+version) et les captures/textes concernés.
 
 Si une règle, une formule, un calcul, un seuil ou un système de jeu change,
 mets à jour **les deux fichiers** `docs/règles.md` et `docs/règles.html`. Ils
@@ -403,7 +404,7 @@ est celui de la release (ou le fichier local signé identique).
 ## Phase 9 — Play Store (optionnel, sur demande)
 
 - Upload de l'AAB dans la piste choisie (test interne, fermée, production).
-- Notes de version FR/EN dans `playstore/03-textes/notes-version.txt`.
+- Notes de version FR/EN dans `playstore/notes-version.md`.
 - Déploiement progressif, jamais un `versionCode` inférieur à celui déjà
   publié.
 - Ne jamais ajouter l'installateur d'APK ni l'updater GitHub à la variante

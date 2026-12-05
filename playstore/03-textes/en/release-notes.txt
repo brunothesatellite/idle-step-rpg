@@ -1,1 +1,0 @@
-Since 0.29.0: items now follow a single power curve up to floor 500, with merchant prices and sale values based on their power and normal-monster gold. The sealed-chest bet scales with progression, the altar popup shows its real XP, and upgrade levels progress smoothly without the floor-101 jump. Saves and settings are preserved.

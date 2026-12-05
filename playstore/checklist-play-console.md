@@ -23,7 +23,7 @@ Cocher au fur et à mesure. Les points marqués ⚠️ demandent une décision o
 - [ ] Nom : `DungeonStep — Marche des Âmes` (29 caractères).
 - [ ] Description courte : `Vos pas ouvrent les donjons. Libérez les âmes maudites, un palier à la fois.` (76 caractères) — `03-textes/description-courte.txt`.
 - [ ] Description complète : `03-textes/description-complete.txt`.
-- [ ] Notes de version : `03-textes/notes-version.txt`.
+- [ ] Notes de version : `notes-version.md` (FR + EN).
 - [ ] Feature graphic : `04-feature-graphic/feature-graphic-1024x500.png`.
 - [ ] Captures téléphone : les 5 fichiers de `02-captures/` (2 à 8 exigées). À rafraîchir : elles datent d'une version antérieure.
 
@@ -32,7 +32,7 @@ Cocher au fur et à mesure. Les points marqués ⚠️ demandent une décision o
 - [ ] Name: `DungeonStep - March of Souls` (28 characters) — `03-textes/en/title.txt`.
 - [ ] Short description: `Your steps open the dungeons. Free cursed souls, one floor at a time.` (69 characters) — `03-textes/en/short-description.txt`.
 - [ ] Full description: `03-textes/en/full-description.txt` (uses **Health Connect**, not "Santé Connect").
-- [ ] Release notes: `03-textes/en/release-notes.txt`.
+- [ ] Release notes: `notes-version.md` (FR + EN).
 - [ ] Feature graphic: `04-feature-graphic/en/feature-graphic-1024x500.png`.
 - [ ] Phone screenshots: the 5 files in `02-captures/en/` (2 to 8 required).
 

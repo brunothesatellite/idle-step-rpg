@@ -1,1 +1,0 @@
-Depuis la 0.29.0 : les objets suivent enfin une courbe unique jusqu'au palier 500, avec des prix et une valeur de vente indexés sur leur puissance et l'or des monstres. Le pari du coffre scellé s'adapte au palier, la popup de l'autel affiche l'XP réelle, et les niveaux d'amélioration progressent sans saut au palier 101. Sauvegarde compatible, réglages conservés.

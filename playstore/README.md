@@ -8,6 +8,7 @@ Tout ce qui est nécessaire pour créer la fiche Play Store, **sans APK**. Le pa
 playstore/
 ├── README.md
 ├── checklist-play-console.md
+├── notes-version.md                  notes FR/EN par version depuis 0.29.0
 ├── 01-icone/
 │   ├── icon-1024.png                 master (1024×1024)
 │   ├── icon-512.png                  icône Play (512×512)
@@ -34,7 +35,6 @@ playstore/
 │       ├── short-description.txt
 │       ├── full-description.txt
 │       ├── lore.md
-│       ├── release-notes.txt
 │       └── keywords.txt
 ├── 04-feature-graphic/
 │   ├── feature-graphic-1024x500.png        FR
@@ -55,7 +55,7 @@ playstore/
 | Titre EN | `DungeonStep - March of Souls` | 30 caractères (28 ici) |
 | Description courte | 76 caractères (FR), 69 (EN) | 80 |
 | Description complète | ~1 900 caractères | 4 000 |
-| Notes de version | ~350 caractères | 500 |
+| Notes de version | ≤ 500 caractères par langue | 500 |
 
 ## Icône
 
@@ -81,7 +81,8 @@ Captures réelles de l'application, pas des rendus marketing. Les accroches sont
 À copier tel quel dans la Play Console, par langue.
 
 - **FR** : `03-textes/` — titre 29 caractères ; ne pas rajouter « La » devant « Marche des Âmes », la limite serait dépassée (32).
-- **EN** : `03-textes/en/` — titre 28 caractères, descriptions, mots-clés et notes de version.
+- **EN** : `03-textes/en/` — titre 28 caractères, descriptions et mots-clés.
+- **Notes de version** : `notes-version.md` — bilingue, un résumé global et une entrée par version depuis la 0.29.0.
 - Le lore long reste dans `lore.md` (FR) et `lore.md` (EN), hors fiche Play.
 
 ## Distribution

@@ -2,6 +2,16 @@
 
 Notes courtes « Nouveautés » à coller dans la Play Console. Une entrée par version depuis la **0.29.0**. Limite Google Play : **500 caractères par langue**.
 
+## Résumé depuis la 0.29.0
+
+### FR
+
+Depuis la 0.29.0 : objets rééquilibrés sur une courbe unique 1→500 (plafond ×16, prix et vente indexés, pari et coffre sur l'or réel), paper doll par objet avec 315 sprites et slots manuels protégés, puis le Trône des Âmes en trois actes (71–100) avec 20 créatures, 8 échos, le Héraut, le Vice-roi et Asmodée au 100, cartes narratives, musiques par acte et Codex à 438 créatures / 201 gardiens. Sauvegarde compatible.
+
+### EN
+
+Since 0.29.0: items rebalanced on a single 1→500 curve (×16 cap, power-based prices and sale values, bets and sealed chest on real gold), per-item paper doll with 315 sprites and protected manual slots, then the Throne of Souls in three acts (71–100) with 20 creatures, 8 echoes, the Herald, the Fallen Viceroy and Asmodeus at 100, narrative cards, per-act music and a Codex of 438 creatures / 201 guardians. Save compatible.
+
 ## v0.31.0
 
 ### FR
