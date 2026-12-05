@@ -87,7 +87,7 @@ class ModelTest {
         assertEquals(mobPoolFor(70).bosses[1].name, bossFor(70).name)
         assertEquals("Héraut du Trône", bossFor(80).name)
         assertEquals("Vice-roi déchu", bossFor(90).name)
-        assertEquals("Antée, le Seuil", bossFor(100).name)
+        assertEquals("Asmodée", bossFor(100).name)
         assertEquals("Géryon, le Triple", bossFor(200).name)
         assertEquals("Tiamat, la Mère", bossFor(300).name)
         assertEquals("Lom Lobon, le Vent", bossFor(400).name)
@@ -105,11 +105,11 @@ class ModelTest {
 
     @Test
     fun megaBossesAtHundredStepAreMilestones() {
-        assertEquals(100, specialBossFloor("Antée, le Seuil"))
+        assertEquals(100, specialBossFloor("Asmodée"))
         assertEquals(200, specialBossFloor("Géryon, le Triple"))
         assertEquals(300, specialBossFloor("Tiamat, la Mère"))
         assertEquals(400, specialBossFloor("Lom Lobon, le Vent"))
-        assertEquals("Antée, le Seuil", bossFor(100).name)
+        assertEquals("Asmodée", bossFor(100).name)
         assertEquals("Géryon, le Triple", bossFor(200).name)
         assertEquals("Tiamat, la Mère", bossFor(300).name)
         assertEquals("Lom Lobon, le Vent", bossFor(400).name)
@@ -267,6 +267,7 @@ class ModelTest {
         assertTrue(bosses.any { it.name == "Mère des Abysses" })
         assertTrue(bosses.any { it.name == "L'Âme Première" })
         assertTrue(bosses.any { it.name == "Antée, le Seuil" })
+        assertTrue(bosses.any { it.name == "Asmodée" })
         assertTrue(bosses.any { it.name == "Géryon, le Triple" })
         assertTrue(bosses.any { it.name == "Tiamat, la Mère" })
         assertTrue(bosses.any { it.name == "Lom Lobon, le Vent" })

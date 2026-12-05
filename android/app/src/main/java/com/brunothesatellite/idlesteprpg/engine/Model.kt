@@ -1922,6 +1922,8 @@ fun bossAbilityFor(name: String, floor: Int): BossAbility {
             BossAbility("rupture", "RUPTURE DU TRÔNE")
         n.contains("héraut du trône") -> BossAbility("edit", "ÉDIT DU TRÔNE")
         n.contains("vice-roi déchu") -> BossAbility("serment", "SERMENT BRISÉ")
+        floor >= 100 && n.contains("asmod") ->
+            BossAbility("verdict", "VERDICT DU TRÔNE")
         n.contains("antée") -> BossAbility("jugement", "JUGEMENT DU SEUIL")
         n.contains("liche") || n.contains("roi des cryptes") ->
             BossAbility("drain", "DRAIN D'ÂME")
@@ -2208,7 +2210,7 @@ val THRONE_POOL = MobPool(
     ),
     bosses = listOf(
         BossTemplate("Dispater", "mon/dispater.png"),
-        BossTemplate("Asmodée", "mon/asmodeus.png"),
+        BossTemplate("Antée, le Seuil", "mon/antaeus.png"),
         BossTemplate("Éreshkigal", "mon/ereshkigal.png"),
         BossTemplate("Gloorx Vloq", "mon/gloorx_vloq.png"),
         BossTemplate("Mnoleg", "mon/mnoleg.png")
@@ -2230,7 +2232,7 @@ val SPECIAL_BOSSES = listOf(
     BossTemplate("Mère des Abysses", "mon/jormungandr_mother.png"),
     BossTemplate("Héraut du Trône", "mon/throne_heraut.png"),
     BossTemplate("Vice-roi déchu", "mon/throne_vice_roi.png"),
-    BossTemplate("Antée, le Seuil", "mon/antaeus.png"),
+    BossTemplate("Asmodée", "mon/asmodeus.png"),
     BossTemplate("Géryon, le Triple", "mon/geryon_new.png"),
     BossTemplate("Tiamat, la Mère", "mon/tiamat.png"),
     BossTemplate("Lom Lobon, le Vent", "mon/lom_lobon.png"),
@@ -2242,7 +2244,7 @@ fun specialBossFloor(name: String): Int? = when (name) {
     "Mère des Abysses" -> 25
     "Héraut du Trône" -> 80
     "Vice-roi déchu" -> 90
-    "Antée, le Seuil" -> 100
+    "Asmodée" -> 100
     "Géryon, le Triple" -> 200
     "Tiamat, la Mère" -> 300
     "Lom Lobon, le Vent" -> 400
@@ -3111,7 +3113,7 @@ fun bossFor(floor: Int): BossTemplate = when {
     floor == 400 -> BossTemplate("Lom Lobon, le Vent", "mon/lom_lobon.png")
     floor == 300 -> BossTemplate("Tiamat, la Mère", "mon/tiamat.png")
     floor == 200 -> BossTemplate("Géryon, le Triple", "mon/geryon_new.png")
-    floor == 100 -> BossTemplate("Antée, le Seuil", "mon/antaeus.png")
+    floor == 100 -> BossTemplate("Asmodée", "mon/asmodeus.png")
     floor == 90 -> BossTemplate("Vice-roi déchu", "mon/throne_vice_roi.png")
     floor == 80 -> BossTemplate("Héraut du Trône", "mon/throne_heraut.png")
     floor % 50 == 0 -> BossTemplate("Dragon de givre", "mon/ice_dragon.png")

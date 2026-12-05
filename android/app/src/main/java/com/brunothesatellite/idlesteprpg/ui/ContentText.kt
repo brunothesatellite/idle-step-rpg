@@ -652,6 +652,10 @@ fun localizedAbility(raw: String): String {
         "PRESSION" -> R.string.dashboard_ability_pressure
         "RUPTURE DU TRÔNE" -> R.string.dashboard_ability_rupture
         "FRAPPE LOURDE" -> R.string.dashboard_ability_slam
+        "ÉDIT DU TRÔNE" -> R.string.dashboard_ability_edit
+        "SERMENT BRISÉ" -> R.string.dashboard_ability_serment
+        "JUGEMENT DU SEUIL" -> R.string.dashboard_ability_jugement
+        "VERDICT DU TRÔNE" -> R.string.dashboard_ability_verdict
         else -> null
     }
     return key?.let { res.getString(it) } ?: raw

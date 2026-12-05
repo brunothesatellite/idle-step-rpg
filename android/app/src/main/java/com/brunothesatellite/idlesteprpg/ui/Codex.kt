@@ -846,6 +846,7 @@ private fun bossAbilityDescription(id: String): String = when (id) {
     "edit" -> stringResource(R.string.codex_ability_edit)
     "serment" -> stringResource(R.string.codex_ability_serment)
     "jugement" -> stringResource(R.string.codex_ability_jugement)
+    "verdict" -> stringResource(R.string.codex_ability_verdict)
     else -> stringResource(R.string.codex_ability_hit)
 }
 

@@ -2115,7 +2115,7 @@ object GameEngine {
     internal fun bossModifierPool(abilityId: String): List<String> {
         val heavy = abilityId in setOf(
             "slam", "breath", "drain", "pressure", "rupture",
-            "edit", "serment", "jugement"
+            "edit", "serment", "jugement", "verdict"
         )
         return buildList {
             add("")
@@ -2182,6 +2182,7 @@ object GameEngine {
         "edit" -> Balance.Target.BOSS_DIV_SHIELD
         "serment" -> Balance.Target.BOSS_DIV_DRAIN
         "jugement" -> Balance.Target.BOSS_DIV_RUPTURE
+        "verdict" -> Balance.Target.BOSS_DIV_RUPTURE
         "breath" -> Balance.Target.BOSS_DIV_BREATH
         "pressure" -> Balance.Target.BOSS_DIV_PRESSURE
         "rupture" -> Balance.Target.BOSS_DIV_RUPTURE
@@ -2322,32 +2323,38 @@ object GameEngine {
         f.elapsedMs += dtMs
         f.abilityFlashMs = (f.abilityFlashMs - dtMs).coerceAtLeast(0.0)
 
-        if (f.isBoss && !f.phase2 &&
+        val chapterBoss = state.floor == 100
+        val finalBoss = state.floor >= Balance.Target.ENDGAME_FINAL_FLOOR
+        if (f.isBoss && !f.phase2 && !chapterBoss &&
             state.floor < Balance.Target.ENDGAME_FINAL_FLOOR &&
             f.enemyHp < f.enemyMaxHp * Balance.BOSS_PHASE_THRESHOLD
         ) {
             f.phase2 = true
             state.journal = addJournal(state, "Le gardien entre en phase 2", "bad")
         }
-        if (f.isBoss && state.floor >= Balance.Target.ENDGAME_FINAL_FLOOR) {
+        if (f.isBoss && (finalBoss || chapterBoss)) {
             if (f.finalPhase == 0 && f.enemyHp < f.enemyMaxHp * 0.66) {
                 f.finalPhase = 1
-                f.enemyAtk *= 1.08
-                f.specialMs = min(f.specialMs, 2_500.0)
+                if (finalBoss) {
+                    f.enemyAtk *= 1.08
+                    f.specialMs = min(f.specialMs, 2_500.0)
+                }
                 f.abilityFlashMs = 1_400.0
                 state.journal = addJournal(
                     state,
-                    "L'Âme Première fissure le Trône — sa garde s'embrase",
+                    "${f.enemyName} fissure le Trône — sa garde s'embrase",
                     "bad"
                 )
             } else if (f.finalPhase == 1 && f.enemyHp < f.enemyMaxHp * 0.33) {
                 f.finalPhase = 2
-                f.enemyAtk *= 1.12
-                f.specialMs = min(f.specialMs, 1_500.0)
+                if (finalBoss) {
+                    f.enemyAtk *= 1.12
+                    f.specialMs = min(f.specialMs, 1_500.0)
+                }
                 f.abilityFlashMs = 1_400.0
                 state.journal = addJournal(
                     state,
-                    "L'Âme Première brûle ses derniers serments — phase finale",
+                    "${f.enemyName} brûle ses derniers serments — phase finale",
                     "bad"
                 )
             }
@@ -2413,7 +2420,7 @@ object GameEngine {
                 )
                 state.ferveur = max(0, state.ferveur - 8)
             }
-            "jugement" -> when (f.finalPhase) {
+            "jugement", "verdict" -> when (f.finalPhase) {
                 0 -> damage(2.0)
                 1 -> {
                     damage(1.5)

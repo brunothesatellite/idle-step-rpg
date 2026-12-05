@@ -476,6 +476,7 @@
     <string name="dashboard_ability_edit">THRONE EDICT</string>
     <string name="dashboard_ability_serment">BROKEN OATH</string>
     <string name="dashboard_ability_jugement">THRESHOLD JUDGMENT</string>
+    <string name="dashboard_ability_verdict">THRONE VERDICT</string>
     <string name="dashboard_context_combat">COMBAT</string>
     <string name="dashboard_context_camp">CAMP</string>
     <string name="dashboard_context_both">CAMP &amp; COMBAT</string>
@@ -621,6 +622,7 @@
     <string name="content_creature_dragon_de_givre">Frost Dragon</string>
     <string name="content_creature_dispater">Dispater</string>
     <string name="content_creature_asmodee">Asmodeus</string>
+    <string name="content_creature_antee">Antaeus, the Threshold</string>
     <string name="content_creature_ereshkigal">Ereshkigal</string>
     <string name="content_creature_gloorx_vloq">Gloorx Vloq</string>
     <string name="content_creature_mnoleg">Mnoleg</string>
@@ -1126,6 +1128,7 @@
     <string name="codex_ability_edit" formatted="false">Throne edict: 2.5 s shield, 0.9× damage and −6 fervour.</string>
     <string name="codex_ability_serment" formatted="false">Broken oath: 1.5× damage, heal for 50% of damage +1% max HP and −8 fervour.</string>
     <string name="codex_ability_jugement" formatted="false">Threshold judgment: 2.0× blow, then 1.5× pressure (−8 fervour), then 1.8× rupture (−12 fervour, 1.5% heal).</string>
+    <string name="codex_ability_verdict" formatted="false">Throne verdict: 2.0× blow, then 1.5× pressure (−8 fervour), then 1.8× rupture (−12 fervour, 1.5% heal).</string>
     <string name="codex_ability_drain" formatted="false">Soul drain: deals 150% of ATK and heals the guardian for 80% of the damage.</string>
     <string name="codex_ability_regen" formatted="false">Regeneration: recovers 7% of maximum HP.</string>
     <string name="codex_ability_shield" formatted="false">Armor: reduces damage taken by 65% for 4.5 s.</string>

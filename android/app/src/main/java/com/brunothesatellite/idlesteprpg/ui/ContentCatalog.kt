@@ -154,6 +154,7 @@ fun creatureName(res: Resources, value: String): String = when (value) {
     "Dragon de givre" -> res.getString(R.string.content_creature_dragon_de_givre)
     "Dispater" -> res.getString(R.string.content_creature_dispater)
     "Asmodée" -> res.getString(R.string.content_creature_asmodee)
+    "Antée, le Seuil" -> res.getString(R.string.content_creature_antee)
     "Éreshkigal" -> res.getString(R.string.content_creature_ereshkigal)
     "Gloorx Vloq" -> res.getString(R.string.content_creature_gloorx_vloq)
     "Mnoleg" -> res.getString(R.string.content_creature_mnoleg)

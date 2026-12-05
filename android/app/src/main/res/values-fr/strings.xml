@@ -475,6 +475,7 @@
     <string name="dashboard_ability_edit">ÉDIT DU TRÔNE</string>
     <string name="dashboard_ability_serment">SERMENT BRISÉ</string>
     <string name="dashboard_ability_jugement">JUGEMENT DU SEUIL</string>
+    <string name="dashboard_ability_verdict">VERDICT DU TRÔNE</string>
     <string name="dashboard_context_combat">COMBAT</string>
     <string name="dashboard_context_camp">CAMP</string>
     <string name="dashboard_context_both">CAMP &amp; COMBAT</string>
@@ -620,6 +621,7 @@
     <string name="content_creature_dragon_de_givre">Dragon de givre</string>
     <string name="content_creature_dispater">Dispater</string>
     <string name="content_creature_asmodee">Asmodée</string>
+    <string name="content_creature_antee">Antée, le Seuil</string>
     <string name="content_creature_ereshkigal">Éreshkigal</string>
     <string name="content_creature_gloorx_vloq">Gloorx Vloq</string>
     <string name="content_creature_mnoleg">Mnoleg</string>
@@ -1125,6 +1127,7 @@
     <string name="codex_ability_edit" formatted="false">Édit du Trône : bouclier de 2,5 s, dégâts ×0,9 et ferveur −6.</string>
     <string name="codex_ability_serment" formatted="false">Serment brisé : dégâts ×1,5, soin de 50 % des dégâts +1 % PV max et ferveur −8.</string>
     <string name="codex_ability_jugement" formatted="false">Jugement du Seuil : frappe ×2,0, puis pression ×1,5 (−8 ferveur), puis rupture ×1,8 (−12 ferveur, soin 1,5 %).</string>
+    <string name="codex_ability_verdict" formatted="false">Verdict du Trône : frappe ×2,0, puis pression ×1,5 (−8 ferveur), puis rupture ×1,8 (−12 ferveur, soin 1,5 %).</string>
     <string name="codex_ability_drain" formatted="false">Drain d\'âme : inflige 150 % de l\'ATQ et soigne le gardien de 80 % des dégâts.</string>
     <string name="codex_ability_regen" formatted="false">Régénération : récupère 7 % de ses PV maximum.</string>
     <string name="codex_ability_shield" formatted="false">Blindage : réduit les dégâts subis de 65 % pendant 4,5 s.</string>

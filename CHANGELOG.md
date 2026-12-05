@@ -1,10 +1,11 @@
 # Journal des versions
 
 ## Unreleased
-- **Trône des Âmes** : 71–100 en trois actes, 20 monstres (dont 8 échos des biomes précédents), Héraut du Trône au 80, Vice-roi déchu au 90, Antée au 100.
+- **Trône des Âmes** : 71–100 en trois actes, 20 monstres (dont 8 échos des biomes précédents), Héraut du Trône au 80, Vice-roi déchu au 90, Asmodée au 100 ; Antée rejoint le pool du Trône.
 - **Codex et exploits** : 438 créatures et 201 gardiens ; capstones « Toutes les créatures » et « Tous les gardiens » ajustés.
 - **Règles, guide complet et manuel** : détail des trois actes, des échos, des capacités mélangées et du cap du 100.
 - **Équilibrage** : budgets moyens des variantes quasi neutres, règles 81–90 et 91–100 en miroir, aucun bonus de puissance au 100.
+- **Boss du 100** : Asmodée utilise le Verdict du Trône ; le combat change de phase (frappe, pression, rupture) sans gagner d'ATQ ni accélérer ses capacités.
 
 ## v0.30.0
 - **Paper doll par objet** : 315 sprites (63 silhouettes × 5 raretés), rendu dans la scène et le widget ; l'ancien rendu reste disponible derrière `USE_LEGACY_PAPER_DOLL`.

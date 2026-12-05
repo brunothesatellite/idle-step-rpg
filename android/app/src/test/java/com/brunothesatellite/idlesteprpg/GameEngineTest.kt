@@ -2125,6 +2125,37 @@ class GameEngineTest {
     }
 
     @Test
+    fun chapterBossPhasesTriggerWithoutEndgamePowerSpike() {
+        val state = GameState().apply {
+            floor = 100
+            mode = "boss"
+            hp = 100.0
+            fight = FightData(
+                enemyName = "Asmodée",
+                enemyIcon = "x",
+                enemyLevel = 101,
+                enemyHp = 65.0,
+                enemyMaxHp = 100.0,
+                enemyAtk = 10.0,
+                enemyIntervalMs = 60_000L,
+                gold = 0,
+                xp = 0,
+                isBoss = true,
+                heroTimerMs = 60_000.0,
+                enemyTimerMs = 60_000.0
+            )
+        }
+        GameEngine.tick(state, 16.0)
+        assertEquals(1, state.fight!!.finalPhase)
+        assertEquals(10.0, state.fight!!.enemyAtk, 1e-9)
+        assertTrue(state.journal.any { it.text.contains("Asmodée") })
+        state.fight!!.enemyHp = 32.0
+        GameEngine.tick(state, 16.0)
+        assertEquals(2, state.fight!!.finalPhase)
+        assertEquals(10.0, state.fight!!.enemyAtk, 1e-9)
+    }
+
+    @Test
     fun finalBossGearScalingRewardsStrongerHeroesWithMoreHp() {
         val weak = GameState().apply {
             floor = 500

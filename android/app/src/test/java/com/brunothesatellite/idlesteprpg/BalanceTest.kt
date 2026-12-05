@@ -237,7 +237,8 @@ class BalanceTest {
         assertEquals("rupture", bossAbilityFor("L'Âme Première", 500).id)
         assertEquals("edit", bossAbilityFor("Héraut du Trône", 80).id)
         assertEquals("serment", bossAbilityFor("Vice-roi déchu", 90).id)
-        assertEquals("jugement", bossAbilityFor("Antée, le Seuil", 100).id)
+        assertEquals("verdict", bossAbilityFor("Asmodée", 100).id)
+        assertEquals("jugement", bossAbilityFor("Antée, le Seuil", 85).id)
     }
 
     @Test

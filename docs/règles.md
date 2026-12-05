@@ -311,8 +311,8 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 
 - **30 paliers**, découpés en trois actes : **71–80 Les Marches**, **81–90 Le Trône brisé — Échos**, **91–100 Le Seuil**.
 - **20 monstres** : 6 faciles, 7 moyens, 7 difficiles. Huit sont des **échos** de biomes précédents (Goule du Trône, Araignée de braise, Golem de scories, Tréant noirci, Horreur du Trône, Éfrit du Trône, Ogre du Trône, Griffon des cimes). Leurs multiplicateurs de PV/ATQ/intervalle sont des échanges légers, à moyenne quasi neutre par strate.
-- **Boss** : Mère des Abysses au 75, Héraut du Trône au 80, pool du Trône au 85 et 95, Vice-roi déchu au 90, Antée le Seuil au 100.
-- **Capacités** : Héraut = Blindage + Pression réduits ; Vice-roi = Drain + Rupture réduits ; Antée = Frappe → Pression → Rupture selon les phases.
+- **Boss** : Mère des Abysses au 75, Héraut du Trône au 80, pool du Trône au 85 et 95, Vice-roi déchu au 90, Asmodée au 100.
+- **Capacités** : Héraut = Blindage + Pression réduits ; Vice-roi = Drain + Rupture réduits ; Asmodée = Frappe → Pression → Rupture selon les phases (sans bonus de puissance au 100).
 - **Cap du 100** : récompense de jalon habituelle, légende et transition cosmétique vers le Chapitre II. Aucun bonus de puissance supplémentaire.
 
 ### 5.4 Génération d'un gardien
@@ -345,8 +345,9 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 | Édit du Trône | bouclier 2,5 s, dégâts ×0,9 et ferveur −6 |
 | Serment brisé | dégâts ×1,5, soin de 50 % des dégâts +1 % PV max, ferveur −8 |
 | Jugement du Seuil | phase 1 : Frappe ×2,0 ; phase 2 : Pression ×1,5 et ferveur −8 ; phase 3 : Rupture ×1,8, ferveur −12 et soin 1,5 % |
+| Verdict du Trône | même séquence que le Jugement du Seuil ; boss du palier 100, sans bonus de puissance |
 
-Première capacité à **6,5 s**, puis toutes les **7 s** ; le blindage revient toutes les 8 s. Le boss final accélère à 6,5 s puis 5,8 s selon sa phase.
+Première capacité à **6,5 s**, puis toutes les **7 s** ; le blindage revient toutes les 8 s. Le boss de chapitre (100) change de phase sans gagner d’ATQ ; le boss final (500) accélère à 6,5 s puis 5,8 s selon sa phase.
 
 ### 5.6 Modificateurs de gardien
 

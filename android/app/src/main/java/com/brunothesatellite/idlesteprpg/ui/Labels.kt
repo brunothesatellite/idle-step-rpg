@@ -296,6 +296,7 @@ fun abilityLabelRes(id: String): String = when (id) {
     "edit" -> stringResource(R.string.dashboard_ability_edit)
     "serment" -> stringResource(R.string.dashboard_ability_serment)
     "jugement" -> stringResource(R.string.dashboard_ability_jugement)
+    "verdict" -> stringResource(R.string.dashboard_ability_verdict)
     else -> stringResource(R.string.dashboard_ability_slam)
 }
 
