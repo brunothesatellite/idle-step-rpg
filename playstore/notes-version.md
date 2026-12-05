@@ -12,6 +12,16 @@ Depuis la 0.29.0 : objets rééquilibrés sur une courbe unique 1→500 (plafond
 
 Since 0.29.0: items rebalanced on a single 1→500 curve (×16 cap, power-based prices and sale values, bets and sealed chest on real gold), per-item paper doll with 315 sprites and protected manual slots, then the Throne of Souls in three acts (71–100) with 20 creatures, 8 echoes, the Herald, the Fallen Viceroy and Asmodeus at 100, narrative cards, per-act music and a Codex of 438 creatures / 201 guardians. Save compatible.
 
+## v0.31.1
+
+### FR
+
+Le Trône des Âmes s'ouvre en trois actes (71–100) : 20 créatures dont 8 échos, le Héraut au 80, le Vice-roi au 90 et Asmodée au 100. Cartes narratives, musiques et ambiances par acte. Codex : 438 créatures et 201 gardiens. Version de publication Play corrigée, sans changement de gameplay.
+
+### EN
+
+The Throne of Souls opens in three acts (71–100): 20 creatures including 8 echoes, the Herald at 80, the Fallen Viceroy at 90 and Asmodeus at 100. Narrative cards, per-act music and ambience. Codex: 438 creatures and 201 guardians. Corrected Play release, with no gameplay change.
+
 ## v0.31.0
 
 ### FR
