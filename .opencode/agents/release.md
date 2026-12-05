@@ -62,6 +62,8 @@ et t'arrêter juste avant le push, le tag ou la publication.
   → `android/app/build/outputs/apk/github/release/app-github-release.apk`.
 - Variante Play : `:app:bundlePlayRelease`
   → `android/app/build/outputs/bundle/playRelease/app-play-release.aab`.
+- **Ne jamais publier sur Play l'AAB de la variante `github`** : il contient
+  `REQUEST_INSTALL_PACKAGES` et l'updater. Seul `bundlePlayRelease` est valide.
 - La variante Play a `BuildConfig.PLAY_DISTRIBUTION = true` : pas d'updater,
   pas d'installation d'APK.
 - L'updater intégré lit
@@ -258,6 +260,17 @@ Le certificat doit être celui de la release, avec l'empreinte connue du projet
 ```powershell
 jarsigner -verify -verbose -certs "app\build\outputs\bundle\playRelease\app-play-release.aab"
 ```
+
+Contrôle obligatoire de la variante Play : l'AAB ne doit **jamais** contenir
+`REQUEST_INSTALL_PACKAGES`.
+
+```powershell
+python -c "import zipfile; z=zipfile.ZipFile('app/build/outputs/bundle/playRelease/app-play-release.aab'); m=z.read('base/manifest/AndroidManifest.xml'); print('REQUEST_INSTALL_PACKAGES:', b'REQUEST_INSTALL_PACKAGES' in m)"
+```
+
+La sortie doit être `REQUEST_INSTALL_PACKAGES: False`. Si elle est `True`,
+c'est le mauvais AAB : reconstruis avec `:app:bundlePlayRelease` et ne publie
+rien.
 
 Calcule les empreintes :
 
