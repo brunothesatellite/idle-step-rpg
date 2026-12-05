@@ -2047,9 +2047,9 @@ object GameEngine {
         val hpScale = mobHpScale(state.floor)
         val atkScale = mobAtkScale(state.floor)
         val hp = (Balance.MOB_HP_BASE + Balance.MOB_HP_PER_LEVEL * (level - 1)) *
-            (if (elite) Balance.ELITE_HP_MULT else 1.0)
+            (if (elite) Balance.ELITE_HP_MULT else 1.0) * t.hpMult
         val atk = (Balance.MOB_ATK_BASE + Balance.MOB_ATK_PER_LEVEL * (level - 1)) *
-            (if (elite) Balance.ELITE_ATK_MULT else 1.0)
+            (if (elite) Balance.ELITE_ATK_MULT else 1.0) * t.atkMult
         val reward = min(Balance.REWARD_MOB_CAP, sqrt(depthMultiplier(state.floor)))
         val gold = ((6 + 3 * level) * (if (elite) 1.6 else 1.0) * reward).roundToInt()
         val xp = mobXpReward(level, state.floor, state.level, elite)
@@ -2062,7 +2062,7 @@ object GameEngine {
             enemyMaxHp = hp * hpScale * rule.enemyHpMult * gapMult * earlyHp,
             enemyAtk = atk * atkScale * rule.enemyAtkMult * gapMult * earlyAtk,
             enemyIntervalMs = ((if (elite) Balance.ELITE_INTERVAL_MS else Balance.MOB_INTERVAL_MS) *
-                rule.enemyIntervalMult).roundToLong(),
+                rule.enemyIntervalMult * t.intervalMult).roundToLong(),
             gold = gold,
             xp = xp,
             elite = elite,
@@ -2089,8 +2089,8 @@ object GameEngine {
         val level = max(1, state.floor + offset)
         val hpScale = mobHpScale(state.floor)
         val atkScale = mobAtkScale(state.floor)
-        val hp = Balance.MOB_HP_BASE + Balance.MOB_HP_PER_LEVEL * (level - 1)
-        val atk = Balance.MOB_ATK_BASE + Balance.MOB_ATK_PER_LEVEL * (level - 1)
+        val hp = (Balance.MOB_HP_BASE + Balance.MOB_HP_PER_LEVEL * (level - 1)) * mob.hpMult
+        val atk = (Balance.MOB_ATK_BASE + Balance.MOB_ATK_PER_LEVEL * (level - 1)) * mob.atkMult
         return FightData(
             enemyName = mob.name,
             enemyIcon = mob.icon,
@@ -2099,7 +2099,7 @@ object GameEngine {
             enemyHp = hp * hpScale * rule.enemyHpMult * gapMult * earlyHp,
             enemyMaxHp = hp * hpScale * rule.enemyHpMult * gapMult * earlyHp,
             enemyAtk = atk * atkScale * rule.enemyAtkMult * gapMult * earlyAtk,
-            enemyIntervalMs = (Balance.MOB_INTERVAL_MS * rule.enemyIntervalMult).roundToLong(),
+            enemyIntervalMs = (Balance.MOB_INTERVAL_MS * rule.enemyIntervalMult * mob.intervalMult).roundToLong(),
             gold = 0,
             xp = 0,
             tier = tier,
@@ -2113,7 +2113,10 @@ object GameEngine {
      * réaction et la gate reste lisible.
      */
     internal fun bossModifierPool(abilityId: String): List<String> {
-        val heavy = abilityId in setOf("slam", "breath", "drain", "pressure", "rupture")
+        val heavy = abilityId in setOf(
+            "slam", "breath", "drain", "pressure", "rupture",
+            "edit", "serment", "jugement"
+        )
         return buildList {
             add("")
             add("")
@@ -2176,6 +2179,9 @@ object GameEngine {
 
     private fun bossAtkDivisor(abilityId: String): Double = when (abilityId) {
         "shield" -> Balance.Target.BOSS_DIV_SHIELD
+        "edit" -> Balance.Target.BOSS_DIV_SHIELD
+        "serment" -> Balance.Target.BOSS_DIV_DRAIN
+        "jugement" -> Balance.Target.BOSS_DIV_RUPTURE
         "breath" -> Balance.Target.BOSS_DIV_BREATH
         "pressure" -> Balance.Target.BOSS_DIV_PRESSURE
         "rupture" -> Balance.Target.BOSS_DIV_RUPTURE
@@ -2264,9 +2270,11 @@ object GameEngine {
         val earlyHp = earlyThreatMultiplier(state.floor, Balance.Target.EARLY_HP_MAX)
         val earlyAtk = earlyThreatMultiplier(state.floor, Balance.Target.EARLY_ATK_MAX)
         val hp = (Balance.MOB_HP_BASE + Balance.MOB_HP_PER_LEVEL * (level - 1)) *
-            Balance.FARM_HP_MULT * rule.enemyHpMult * levelGapMultiplier(state) * earlyHp
+            Balance.FARM_HP_MULT * rule.enemyHpMult * levelGapMultiplier(state) * earlyHp *
+            t.hpMult
         val atk = (Balance.MOB_ATK_BASE + Balance.MOB_ATK_PER_LEVEL * (level - 1)) *
-            Balance.FARM_ATK_MULT * rule.enemyAtkMult * levelGapMultiplier(state) * earlyAtk
+            Balance.FARM_ATK_MULT * rule.enemyAtkMult * levelGapMultiplier(state) * earlyAtk *
+            t.atkMult
         return FightData(
             enemyName = t.name,
             enemyIcon = t.icon,
@@ -2275,7 +2283,7 @@ object GameEngine {
             enemyHp = hp,
             enemyMaxHp = hp,
             enemyAtk = atk,
-            enemyIntervalMs = (Balance.MOB_INTERVAL_MS * rule.enemyIntervalMult).roundToLong(),
+            enemyIntervalMs = (Balance.MOB_INTERVAL_MS * rule.enemyIntervalMult * t.intervalMult).roundToLong(),
             gold = ((6 + 3 * level) * 0.5).roundToInt(),
             xp = (mobXpReward(level, state.floor, state.level, false) * Balance.FARM_XP_MULT).roundToInt(),
             farm = true,
@@ -2392,6 +2400,31 @@ object GameEngine {
         }
         when (f.ability) {
             "slam" -> damage(2.4)
+            "edit" -> {
+                f.shieldMs = 2_500.0
+                damage(0.9)
+                state.ferveur = max(0, state.ferveur - 6)
+            }
+            "serment" -> {
+                val dmg = damage(1.5)
+                f.enemyHp = min(
+                    f.enemyMaxHp,
+                    f.enemyHp + dmg * 0.5 + f.enemyMaxHp * 0.01
+                )
+                state.ferveur = max(0, state.ferveur - 8)
+            }
+            "jugement" -> when (f.finalPhase) {
+                0 -> damage(2.0)
+                1 -> {
+                    damage(1.5)
+                    state.ferveur = max(0, state.ferveur - 8)
+                }
+                else -> {
+                    damage(1.8)
+                    state.ferveur = max(0, state.ferveur - 12)
+                    f.enemyHp = min(f.enemyMaxHp, f.enemyHp + f.enemyMaxHp * 0.015)
+                }
+            }
             "drain" -> {
                 val dmg = damage(1.5)
                 f.enemyHp = min(f.enemyMaxHp, f.enemyHp + dmg * 0.8)
@@ -2661,6 +2694,13 @@ object GameEngine {
                         "Fin du sentier — le Trône est brisé · mode sans fin débloqué",
                         "good"
                     )
+                }
+                if (clearedFloor == 100) {
+                    val text = "Le Seuil est franchi — Chapitre II"
+                    if (state.legend.none { it.text == text }) {
+                        addLegend(state, text)
+                        state.journal = addJournal(state, text, "good")
+                    }
                 }
                 if (clearedFloor % 10 == 0 && !noLoot) {
                     state.shards = min(MAX_SHARDS, state.shards + Balance.MILESTONE_SHARDS)

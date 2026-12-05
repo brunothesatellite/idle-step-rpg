@@ -3,6 +3,7 @@ package com.brunothesatellite.idlesteprpg.ui
 import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import com.brunothesatellite.idlesteprpg.R
 import com.brunothesatellite.idlesteprpg.engine.CONSUMABLES
 import com.brunothesatellite.idlesteprpg.engine.Item
@@ -354,6 +355,9 @@ private val RULES: List<Rule> = listOf(
             m.groupValues[2].toInt()
         )
     },
+    Rule(Regex("""^Le Seuil est franchi — Chapitre II$""")) { r, _ ->
+        r.getString(R.string.journal_chapter_two)
+    },
     Rule(Regex("""^Jalon · palier (\d+) franchi — (.+) · \+[58] éclats$""")) { r, m ->
         r.getString(
             R.string.journal_milestone_floor,
@@ -666,6 +670,14 @@ fun localizedSetBonus(text: String): String =
 @Composable
 fun localizedBiomeName(raw: String): String =
     biomeNameRes(LocalContext.current.resources, raw)
+
+@Composable
+fun throneActSuffixRes(floor: Int): String = when (floor) {
+    in 71..80 -> stringResource(R.string.dashboard_act_throne_steps)
+    in 81..90 -> stringResource(R.string.dashboard_act_throne_echoes)
+    in 91..100 -> stringResource(R.string.dashboard_act_throne_threshold)
+    else -> ""
+}
 
 @Composable
 fun localizedBiomeText(raw: String): String {

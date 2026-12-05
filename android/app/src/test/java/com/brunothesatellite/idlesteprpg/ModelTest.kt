@@ -85,7 +85,8 @@ class ModelTest {
         assertEquals("Dragon de givre", bossFor(50).name)
         assertEquals(mobPoolFor(60).bosses[1].name, bossFor(60).name)
         assertEquals(mobPoolFor(70).bosses[1].name, bossFor(70).name)
-        assertEquals(mobPoolFor(80).bosses[4].name, bossFor(80).name)
+        assertEquals("Héraut du Trône", bossFor(80).name)
+        assertEquals("Vice-roi déchu", bossFor(90).name)
         assertEquals("Antée, le Seuil", bossFor(100).name)
         assertEquals("Géryon, le Triple", bossFor(200).name)
         assertEquals("Tiamat, la Mère", bossFor(300).name)
@@ -120,6 +121,17 @@ class ModelTest {
         assertEquals("Marcheur de Marais putride", titleFor(101))
         assertEquals("Marcheur de Trône de l'Ultra", titleFor(499))
         assertEquals("Légende des Âmes", titleFor(500))
+    }
+
+    @Test
+    fun throneEchoVariantsKeepAverageBudget() {
+        val pool = mobPoolFor(71)
+        assertTrue(pool.easy.map { it.hpMult }.average() in 0.97..1.03)
+        assertTrue(pool.easy.map { it.atkMult }.average() in 0.97..1.03)
+        assertTrue(pool.mid.map { it.hpMult }.average() in 0.97..1.03)
+        assertTrue(pool.mid.map { it.atkMult }.average() in 0.97..1.03)
+        assertTrue(pool.hard.map { it.hpMult }.average() in 0.97..1.03)
+        assertTrue(pool.hard.map { it.atkMult }.average() in 0.97..1.03)
     }
 
     @Test
@@ -258,14 +270,16 @@ class ModelTest {
         assertTrue(bosses.any { it.name == "Géryon, le Triple" })
         assertTrue(bosses.any { it.name == "Tiamat, la Mère" })
         assertTrue(bosses.any { it.name == "Lom Lobon, le Vent" })
+        assertTrue(bosses.any { it.name == "Héraut du Trône" })
+        assertTrue(bosses.any { it.name == "Vice-roi déchu" })
     }
 
     @Test
     fun mobNamesAreUniqueAcrossPools() {
         val all = BIOME_POOLS.values.flatMap { it.easy + it.mid + it.hard }
-        assertEquals(430, all.size)
-        assertEquals(430, all.distinctBy { it.name }.size)
-        assertEquals(199, allBossTemplates().size)
+        assertEquals(438, all.size)
+        assertEquals(438, all.distinctBy { it.name }.size)
+        assertEquals(201, allBossTemplates().size)
     }
 
     @Test

@@ -1802,7 +1802,7 @@ private fun TopHud(state: GameState, onCamp: () -> Unit, modifier: Modifier = Mo
         }
         Spacer(Modifier.width(6.dp))
         Text(
-            localizedBiomeName(biomeFor(state.floor)),
+            localizedBiomeName(biomeFor(state.floor)) + throneActSuffixRes(state.floor),
             modifier = Modifier.weight(1f),
             textAlign = TextAlign.Center,
             fontSize = 6.5.sp,

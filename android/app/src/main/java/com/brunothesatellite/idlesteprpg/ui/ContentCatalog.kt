@@ -637,6 +637,16 @@ fun creatureName(res: Resources, value: String): String = when (value) {
     "Grinder" -> res.getString(R.string.content_creature_ext_grinder)
     "Grinder cleaver" -> res.getString(R.string.content_creature_ext_grinder_cleaver)
     "Grum" -> res.getString(R.string.content_creature_ext_grum)
+    "Goule du Trône" -> res.getString(R.string.content_creature_throne_goule)
+    "Araignée de braise" -> res.getString(R.string.content_creature_throne_araignee)
+    "Golem de scories" -> res.getString(R.string.content_creature_throne_golem)
+    "Tréant noirci" -> res.getString(R.string.content_creature_throne_treant)
+    "Horreur du Trône" -> res.getString(R.string.content_creature_throne_horreur)
+    "Éfrit du Trône" -> res.getString(R.string.content_creature_throne_efrit)
+    "Ogre du Trône" -> res.getString(R.string.content_creature_throne_ogre)
+    "Griffon des cimes" -> res.getString(R.string.content_creature_throne_griffon)
+    "Héraut du Trône" -> res.getString(R.string.content_creature_throne_heraut)
+    "Vice-roi déchu" -> res.getString(R.string.content_creature_throne_vice_roi)
     else -> value
 }
 

@@ -432,6 +432,9 @@
     <string name="dashboard_title_abyss_walker">Walker of the Abyss</string>
     <string name="dashboard_title_throne_sovereign">Sovereign of the Throne</string>
     <string name="dashboard_title_soul_legend">Legend of Souls</string>
+    <string name="dashboard_act_throne_steps"> · The Steps</string>
+    <string name="dashboard_act_throne_echoes"> · Echoes</string>
+    <string name="dashboard_act_throne_threshold"> · The Threshold</string>
     <string name="dashboard_rule_crypts_label">Crypt vigil</string>
     <string name="dashboard_rule_crypts_desc" formatted="false">+3% crit versus weakened enemies</string>
     <string name="dashboard_rule_catacombs_label">Narrow passages</string>
@@ -450,6 +453,10 @@
     <string name="dashboard_rule_throne_desc" formatted="false">+12% guardian damage, -8% max HP, empowered enemies</string>
     <string name="dashboard_rule_trone_broken_label">Broken Throne</string>
     <string name="dashboard_rule_trone_broken_desc" formatted="false">+15% to +35% enemy HP and ATK, reinforced Throne guardians</string>
+    <string name="dashboard_rule_echoes_label">Broken Throne — Echoes</string>
+    <string name="dashboard_rule_echoes_desc" formatted="false">+6% hero ATK · +6% enemy HP · reinforced guardians</string>
+    <string name="dashboard_rule_threshold_label">The Threshold</string>
+    <string name="dashboard_rule_threshold_desc" formatted="false">+6% hero HP · +6% enemy ATK · reinforced guardians</string>
     <string name="dashboard_upgrade_blade_name">Honed blade</string>
     <string name="dashboard_upgrade_blade_desc" formatted="false">+1.5% ATK per level</string>
     <string name="dashboard_upgrade_breath_name">Ancient breath</string>
@@ -466,6 +473,9 @@
     <string name="dashboard_ability_shield">ARMOR</string>
     <string name="dashboard_ability_pressure">PRESSURE</string>
     <string name="dashboard_ability_slam">HEAVY BLOW</string>
+    <string name="dashboard_ability_edit">THRONE EDICT</string>
+    <string name="dashboard_ability_serment">BROKEN OATH</string>
+    <string name="dashboard_ability_jugement">THRESHOLD JUDGMENT</string>
     <string name="dashboard_context_combat">COMBAT</string>
     <string name="dashboard_context_camp">CAMP</string>
     <string name="dashboard_context_both">CAMP &amp; COMBAT</string>
@@ -780,6 +790,7 @@
     <string name="journal_kill_farm_floor">%1$s defeated — floor %2$d kept (farm)</string>
     <string name="journal_kill_floor">%1$s defeated — floor %2$d</string>
     <string name="journal_milestone_floor">Milestone · floor %1$d cleared — %2$s · +5 shards</string>
+    <string name="journal_chapter_two">The Threshold is crossed — Chapter II</string>
     <string name="journal_farm_heal">Farm · %1$s defeated · +%2$d HP</string>
     <string name="journal_retreat_end">Retreat over — the path resumes</string>
     <string name="journal_kill_gold">%1$s defeated · +%2$d gold</string>
@@ -1112,6 +1123,9 @@
     <string name="codex_biomes_note">Each biome has its rule, creatures, guardians and items.</string>
     <string name="codex_understood">GOT IT</string>
     <string name="codex_ability_slam" formatted="false">Heavy blow: deals 240% of ATK.</string>
+    <string name="codex_ability_edit" formatted="false">Throne edict: 2.5 s shield, 0.9× damage and −6 fervour.</string>
+    <string name="codex_ability_serment" formatted="false">Broken oath: 1.5× damage, heal for 50% of damage +1% max HP and −8 fervour.</string>
+    <string name="codex_ability_jugement" formatted="false">Threshold judgment: 2.0× blow, then 1.5× pressure (−8 fervour), then 1.8× rupture (−12 fervour, 1.5% heal).</string>
     <string name="codex_ability_drain" formatted="false">Soul drain: deals 150% of ATK and heals the guardian for 80% of the damage.</string>
     <string name="codex_ability_regen" formatted="false">Regeneration: recovers 7% of maximum HP.</string>
     <string name="codex_ability_shield" formatted="false">Armor: reduces damage taken by 65% for 4.5 s.</string>
@@ -1930,6 +1944,16 @@
     <string name="content_creature_ext_grinder">Grinder</string>
     <string name="content_creature_ext_grinder_cleaver">Grinder Cleaver</string>
     <string name="content_creature_ext_grum">Grum</string>
+    <string name="content_creature_throne_goule">Throne Ghoul</string>
+    <string name="content_creature_throne_araignee">Ember Spider</string>
+    <string name="content_creature_throne_golem">Slag Golem</string>
+    <string name="content_creature_throne_treant">Blackened Treant</string>
+    <string name="content_creature_throne_horreur">Throne Horror</string>
+    <string name="content_creature_throne_efrit">Throne Efreet</string>
+    <string name="content_creature_throne_ogre">Throne Ogre</string>
+    <string name="content_creature_throne_griffon">Peak Griffon</string>
+    <string name="content_creature_throne_heraut">Herald of the Throne</string>
+    <string name="content_creature_throne_vice_roi">Fallen Viceroy</string>
     <string name="biome_splash_marais_putride">The march continues through Marais Putride.</string>
     <string name="biome_splash_hauts_fonds">The march continues through Hauts Fonds.</string>
     <string name="biome_splash_nid_de_serpents">The march continues through Nid De Serpents.</string>

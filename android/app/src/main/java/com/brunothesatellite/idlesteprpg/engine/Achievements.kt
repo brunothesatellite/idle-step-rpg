@@ -181,11 +181,11 @@ object Achievements {
         d("ach_creatures_50", AchievementCategory.EXPLORE, "50 créatures", "50 creatures", AchievementMetric.CREATURES_FOUND, 50),
         d("ach_creatures_150", AchievementCategory.EXPLORE, "150 créatures", "150 creatures", AchievementMetric.CREATURES_FOUND, 150),
         d("ach_creatures_300", AchievementCategory.EXPLORE, "300 créatures", "300 creatures", AchievementMetric.CREATURES_FOUND, 300),
-        d("ach_creatures_430", AchievementCategory.EXPLORE, "Toutes les créatures", "All creatures", AchievementMetric.CREATURES_FOUND, 430, capstone = true),
+        d("ach_creatures_430", AchievementCategory.EXPLORE, "Toutes les créatures", "All creatures", AchievementMetric.CREATURES_FOUND, 438, capstone = true),
         d("ach_codex_guardians_25", AchievementCategory.EXPLORE, "25 gardiens au Codex", "25 guardians in the Codex", AchievementMetric.GUARDIANS_FOUND, 25),
         d("ach_codex_guardians_75", AchievementCategory.EXPLORE, "75 gardiens au Codex", "75 guardians in the Codex", AchievementMetric.GUARDIANS_FOUND, 75),
         d("ach_codex_guardians_150", AchievementCategory.EXPLORE, "150 gardiens au Codex", "150 guardians in the Codex", AchievementMetric.GUARDIANS_FOUND, 150),
-        d("ach_codex_guardians_195", AchievementCategory.EXPLORE, "Tous les gardiens", "All guardians", AchievementMetric.GUARDIANS_FOUND, 199, capstone = true),
+        d("ach_codex_guardians_195", AchievementCategory.EXPLORE, "Tous les gardiens", "All guardians", AchievementMetric.GUARDIANS_FOUND, 201, capstone = true),
 
         // Serments et quotidien (14)
         d("ach_streak_3", AchievementCategory.OATH, "Série de 3 jours", "3-day streak", AchievementMetric.STREAK, 3),

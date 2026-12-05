@@ -303,8 +303,8 @@ val generateFullGuide by tasks.registering {
             "ABYSS" to "abyss",
             "THRONE" to "throne"
         )
-        val mobRegex = Regex("MobTemplate\\(\"([^\"]+)\",\\s*\"([^\"]+)\"\\)")
-        val bossRegex = Regex("BossTemplate\\(\"([^\"]+)\",\\s*\"([^\"]+)\"\\)")
+        val mobRegex = Regex("MobTemplate\\(\\s*\"([^\"]+)\",\\s*\"([^\"]+)\"[^)]*\\)")
+        val bossRegex = Regex("BossTemplate\\(\\s*\"([^\"]+)\",\\s*\"([^\"]+)\"[^)]*\\)")
         val poolRegex = Regex(
             "val ([A-Z]+)_POOL = MobPool\\(\\s*" +
                 "easy = listOf\\((.*?)\\n    \\),\\s*" +

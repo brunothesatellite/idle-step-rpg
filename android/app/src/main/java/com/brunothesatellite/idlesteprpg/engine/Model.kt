@@ -831,7 +831,13 @@ data class Stats(
         get() = (atk * 2 + maxHp / 4.0 + vit * 20 + crit + regen * 10).roundToInt()
 }
 
-data class MobTemplate(val name: String, val icon: String) {
+data class MobTemplate(
+    val name: String,
+    val icon: String,
+    val hpMult: Double = 1.0,
+    val atkMult: Double = 1.0,
+    val intervalMult: Double = 1.0
+) {
     /** Identifiant stable, indépendant de la langue et du nom affiché. */
     val id: String get() = icon.substringAfterLast('/').substringBeforeLast('.')
 }
@@ -1844,14 +1850,29 @@ fun biomeRuleFor(floor: Int): BiomeRule {
             bossAtkMult = Balance.Target.ENDGAME_BOSS_ATK_MULT
         )
     }
+    if (floor >= 91) {
+        val mult = endgameEnemyMult(floor)
+        val pct = ((mult - 1.0) * 100).roundToInt()
+        return BiomeRule(
+            "seuil",
+            "Le Seuil",
+            "+$pct % PV et ATQ ennemis · +6 % PV héros · +6 % ATQ ennemis",
+            hpPct = 0.06,
+            enemyHpMult = mult,
+            enemyAtkMult = mult * 1.06,
+            bossHpMult = Balance.Target.ENDGAME_BOSS_HP_MULT,
+            bossAtkMult = Balance.Target.ENDGAME_BOSS_ATK_MULT
+        )
+    }
     return if (floor >= Balance.Target.ENDGAME_RAMP_START) {
         val mult = endgameEnemyMult(floor)
         val pct = ((mult - 1.0) * 100).roundToInt()
         BiomeRule(
-            "trone_broken",
-            "Trône brisé",
-            "+$pct % PV et ATQ ennemis · gardiens du Trône renforcés",
-            enemyHpMult = mult,
+            "trone_echoes",
+            "Trône brisé — Échos",
+            "+$pct % PV et ATQ ennemis · +6 % ATQ héros · +6 % PV ennemis",
+            atkPct = 0.06,
+            enemyHpMult = mult * 1.06,
             enemyAtkMult = mult,
             bossHpMult = Balance.Target.ENDGAME_BOSS_HP_MULT,
             bossAtkMult = Balance.Target.ENDGAME_BOSS_ATK_MULT
@@ -1899,6 +1920,9 @@ fun bossAbilityFor(name: String, floor: Int): BossAbility {
     return when {
         floor >= Balance.Target.ENDGAME_FINAL_FLOOR && n.contains("âme première") ->
             BossAbility("rupture", "RUPTURE DU TRÔNE")
+        n.contains("héraut du trône") -> BossAbility("edit", "ÉDIT DU TRÔNE")
+        n.contains("vice-roi déchu") -> BossAbility("serment", "SERMENT BRISÉ")
+        n.contains("antée") -> BossAbility("jugement", "JUGEMENT DU SEUIL")
         n.contains("liche") || n.contains("roi des cryptes") ->
             BossAbility("drain", "DRAIN D'ÂME")
         n.contains("hydre") -> BossAbility("regen", "RÉGÉNÉRATION")
@@ -2136,19 +2160,51 @@ val THRONE_POOL = MobPool(
         MobTemplate("Diablotin de braise", "mon/crimson_imp_ember.png"),
         MobTemplate("Diablotin d'ombre", "mon/shadow_imp.png"),
         MobTemplate("Diablotin de fer", "mon/iron_imp.png"),
-        MobTemplate("Ufetubus", "mon/ufetubus.png")
+        MobTemplate("Ufetubus", "mon/ufetubus.png"),
+        MobTemplate(
+            "Goule du Trône", "mon/throne_goule.png",
+            hpMult = 1.12, atkMult = 0.92, intervalMult = 1.04
+        ),
+        MobTemplate(
+            "Araignée de braise", "mon/throne_araignee.png",
+            hpMult = 0.88, atkMult = 1.05, intervalMult = 0.92
+        )
     ),
     mid = listOf(
         MobTemplate("Légionnaire des abysses", "mon/hellion_abyss.png"),
         MobTemplate("Sentinelle du trône", "mon/hell_sentinel_throne.png"),
         MobTemplate("Diable de lave", "mon/ice_devil_lava.png"),
-        MobTemplate("Balrug de la fosse", "mon/balrug_pit.png")
+        MobTemplate("Balrug de la fosse", "mon/balrug_pit.png"),
+        MobTemplate(
+            "Golem de scories", "mon/throne_golem.png",
+            hpMult = 1.18, atkMult = 0.88, intervalMult = 1.10
+        ),
+        MobTemplate(
+            "Tréant noirci", "mon/throne_treant.png",
+            hpMult = 1.10, atkMult = 0.94, intervalMult = 1.02
+        ),
+        MobTemplate(
+            "Horreur du Trône", "mon/throne_horreur.png",
+            hpMult = 0.82, atkMult = 1.18, intervalMult = 0.95
+        )
     ),
     hard = listOf(
         MobTemplate("Bourreau", "mon/executioner.png"),
         MobTemplate("Faucheur", "mon/reaper.png"),
         MobTemplate("Mangeur d'âmes", "mon/soul_eater.png"),
-        MobTemplate("Géant de fer", "mon/iron_giant.png")
+        MobTemplate("Géant de fer", "mon/iron_giant.png"),
+        MobTemplate(
+            "Éfrit du Trône", "mon/throne_efrit.png",
+            hpMult = 0.88, atkMult = 1.10, intervalMult = 0.95
+        ),
+        MobTemplate(
+            "Ogre du Trône", "mon/throne_ogre.png",
+            hpMult = 1.18, atkMult = 1.05, intervalMult = 1.20
+        ),
+        MobTemplate(
+            "Griffon des cimes", "mon/throne_griffon.png",
+            hpMult = 0.94, atkMult = 0.92, intervalMult = 0.89
+        )
     ),
     bosses = listOf(
         BossTemplate("Dispater", "mon/dispater.png"),
@@ -2172,16 +2228,20 @@ val BIOME_POOLS = mapOf(
 
 val SPECIAL_BOSSES = listOf(
     BossTemplate("Mère des Abysses", "mon/jormungandr_mother.png"),
-    BossTemplate("L'Âme Première", "mon/cerebov.png"),
+    BossTemplate("Héraut du Trône", "mon/throne_heraut.png"),
+    BossTemplate("Vice-roi déchu", "mon/throne_vice_roi.png"),
     BossTemplate("Antée, le Seuil", "mon/antaeus.png"),
     BossTemplate("Géryon, le Triple", "mon/geryon_new.png"),
     BossTemplate("Tiamat, la Mère", "mon/tiamat.png"),
-    BossTemplate("Lom Lobon, le Vent", "mon/lom_lobon.png")
+    BossTemplate("Lom Lobon, le Vent", "mon/lom_lobon.png"),
+    BossTemplate("L'Âme Première", "mon/cerebov.png")
 )
 
 /** Palier de référence des gardiens de jalon qui n'appartiennent à aucun pool. */
 fun specialBossFloor(name: String): Int? = when (name) {
     "Mère des Abysses" -> 25
+    "Héraut du Trône" -> 80
+    "Vice-roi déchu" -> 90
     "Antée, le Seuil" -> 100
     "Géryon, le Triple" -> 200
     "Tiamat, la Mère" -> 300
@@ -3048,10 +3108,12 @@ fun biomeBossFor(floor: Int): BossTemplate {
 
 fun bossFor(floor: Int): BossTemplate = when {
     floor == 500 -> BossTemplate("L'Âme Première", "mon/cerebov.png")
-    floor == 100 -> BossTemplate("Antée, le Seuil", "mon/antaeus.png")
-    floor == 200 -> BossTemplate("Géryon, le Triple", "mon/geryon_new.png")
-    floor == 300 -> BossTemplate("Tiamat, la Mère", "mon/tiamat.png")
     floor == 400 -> BossTemplate("Lom Lobon, le Vent", "mon/lom_lobon.png")
+    floor == 300 -> BossTemplate("Tiamat, la Mère", "mon/tiamat.png")
+    floor == 200 -> BossTemplate("Géryon, le Triple", "mon/geryon_new.png")
+    floor == 100 -> BossTemplate("Antée, le Seuil", "mon/antaeus.png")
+    floor == 90 -> BossTemplate("Vice-roi déchu", "mon/throne_vice_roi.png")
+    floor == 80 -> BossTemplate("Héraut du Trône", "mon/throne_heraut.png")
     floor % 50 == 0 -> BossTemplate("Dragon de givre", "mon/ice_dragon.png")
     floor % 25 == 0 -> BossTemplate("Mère des Abysses", "mon/jormungandr_mother.png")
     else -> biomeBossFor(floor)

@@ -50,12 +50,12 @@ Deux évolutions :
 
 Justification :
 
-- Le jeu complet représente **500 paliers**, soit au minimum **500 000 pas** (100 m × 10 pas/m), et 48 biomes, 199 gardiens, 430 créatures.
+- Le jeu complet représente **500 paliers**, soit au minimum **500 000 pas** (100 m × 10 pas/m), et 48 biomes, 201 gardiens, 438 créatures.
 - À 8 000–10 000 pas/jour, une partie complète dure **50 à 70 jours** ; avec le farm, les annexes et la Chasse, plutôt **2 à 3 mois**.
 - 120 exploits donnent environ **2 exploits par jour** en moyenne, avec des grappes aux jalons et des objectifs longs pour la fin.
 - 100 serait un peu court pour occuper les 2 derniers mois ; 150 risque de devenir une liste de grind. **120 est le bon compromis.**
 
-Variante : 100 si l'on veut un challenge plus léger, 150 si l'on accepte plus de grind. La structure doit rester **par paliers**, pas un exploit par créature ou par gardien (430 + 199 entrées seraient ingérables).
+Variante : 100 si l'on veut un challenge plus léger, 150 si l'on accepte plus de grind. La structure doit rester **par paliers**, pas un exploit par créature ou par gardien (438 + 201 entrées seraient ingérables).
 
 ### 3.2 Répartition proposée
 
@@ -64,7 +64,7 @@ Variante : 100 si l'on veut un challenge plus léger, 150 si l'on accepte plus d
 | Marche et paliers | 24 | palier 10/50/100/250/500, 8/24/48 biomes, 100k/500k/1M pas |
 | Gardiens et combat | 20 | 1/25/100/195 gardiens, 100/1k/10k kills, 50 paliers sans défaite |
 | Butin et forge | 22 | premier épique, premier légendaire, 1/5/10 sets complets, 9 boucliers, Fusion II/III/V |
-| Exploration et Codex | 22 | 10/50/250 coffres, 8 annexes, 20 proies, 50/150/300/430 créatures |
+| Exploration et Codex | 22 | 10/50/250 coffres, 8 annexes, 20 proies, 50/150/300/438 créatures |
 | Serments et quotidien | 14 | série 7/30/60 jours, 10/50/100/250 serments, journée parfaite |
 | Défis et secrets | 18 | finir le palier 500, gardien sous-level, victoire à 1 PV, secrets |
 | **Total** | **120** | |
@@ -103,8 +103,8 @@ Variante : 100 si l'on veut un challenge plus léger, 150 si l'on accepte plus d
 - 10, 25 et 50 rencontres spéciales résolues.
 - 1, 10 et 20 proies de Chasse.
 - 1, 4 et 8 annexes.
-- 50, 150, 300 et 430 créatures découvertes.
-- 25, 75, 150 et 199 gardiens découverts.
+- 50, 150, 300 et 438 créatures découvertes.
+- 25, 75, 150 et 201 gardiens découverts.
 - Les 48 biomes du Codex.
 
 **Serments et quotidien**
@@ -129,8 +129,8 @@ Douze exploits doivent servir de grands objectifs de complétion :
 
 1. Palier 500.
 2. Les 48 biomes.
-3. Les 199 gardiens uniques (Codex).
-4. Les 430 créatures.
+3. Les 201 gardiens uniques (Codex).
+4. Les 438 créatures.
 5. Tous les sets.
 6. 1 000 000 de pas.
 7. 100 000 or gagné.

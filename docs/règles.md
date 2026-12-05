@@ -301,9 +301,19 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 | Cimes | +8 % VIT, −5 % PV max | intervalle ×0,90 |
 | Bois | +0,5 PV/s | PV ×0,95, ATQ ×1,05 |
 | Abîme | +12 % ATQ, −5 % PV max | PV ×0,90, ATQ ×1,10 |
-| Trône | +12 % dégâts gardiens, −8 % PV max | PV ×1,10, ATQ ×1,10 |
+| Trône (71–80) | +12 % dégâts gardiens, −8 % PV max | PV ×1,10, ATQ ×1,10 |
+| Trône — Échos (81–90) | +6 % ATQ, +12 % dégâts gardiens, −8 % PV max | PV et ATQ de fin de jeu · PV +6 % |
+| Trône — Le Seuil (91–100) | +6 % PV max, +12 % dégâts gardiens, −8 % PV max | PV et ATQ de fin de jeu · ATQ +6 % |
 
 À partir du palier 101, le biome étendu applique le multiplicateur de fin de jeu (+15 % à +35 % PV/ATQ) et les gardiens ×1,10 PV / ×1,05 ATQ.
+
+#### Le Trône des Âmes (71–100)
+
+- **30 paliers**, découpés en trois actes : **71–80 Les Marches**, **81–90 Le Trône brisé — Échos**, **91–100 Le Seuil**.
+- **20 monstres** : 6 faciles, 7 moyens, 7 difficiles. Huit sont des **échos** de biomes précédents (Goule du Trône, Araignée de braise, Golem de scories, Tréant noirci, Horreur du Trône, Éfrit du Trône, Ogre du Trône, Griffon des cimes). Leurs multiplicateurs de PV/ATQ/intervalle sont des échanges légers, à moyenne quasi neutre par strate.
+- **Boss** : Mère des Abysses au 75, Héraut du Trône au 80, pool du Trône au 85 et 95, Vice-roi déchu au 90, Antée le Seuil au 100.
+- **Capacités** : Héraut = Blindage + Pression réduits ; Vice-roi = Drain + Rupture réduits ; Antée = Frappe → Pression → Rupture selon les phases.
+- **Cap du 100** : récompense de jalon habituelle, légende et transition cosmétique vers le Chapitre II. Aucun bonus de puissance supplémentaire.
 
 ### 5.4 Génération d'un gardien
 
@@ -332,6 +342,9 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 | Acide | dégâts ×1,4 et vulnérabilité +15 % pendant 6 s |
 | Pression | dégâts ×1,8 et ferveur −10 |
 | Rupture du Trône | dégâts ×2,3, ferveur −20 et soin ennemi de 3 % |
+| Édit du Trône | bouclier 2,5 s, dégâts ×0,9 et ferveur −6 |
+| Serment brisé | dégâts ×1,5, soin de 50 % des dégâts +1 % PV max, ferveur −8 |
+| Jugement du Seuil | phase 1 : Frappe ×2,0 ; phase 2 : Pression ×1,5 et ferveur −8 ; phase 3 : Rupture ×1,8, ferveur −12 et soin 1,5 % |
 
 Première capacité à **6,5 s**, puis toutes les **7 s** ; le blindage revient toutes les 8 s. Le boss final accélère à 6,5 s puis 5,8 s selon sa phase.
 
@@ -622,11 +635,11 @@ L'or est multiplié par `flatReward` selon le palier. Chaque serment donne aussi
 
 **Marche (24)** : paliers 2, 10, 25, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500 ; biomes 8, 16, 24, 32, 40, 48 ; pas 50 000, 100 000, 250 000, 500 000, 1 000 000.
 
-**Combat (20)** : gardiens 1, 10, 25, 50, 100, 150, 195 ; créatures 100, 1 000, 5 000, 10 000 ; élites 25, 100 ; 50 paliers sans repli ; 1 victoire à moins de 5 % PV ; 1 gardien sans potion ; 1 gardien sous-level ; ténacité 5 ; 10 Châtiments ; 1 gardien en moins de 10 s.
+**Combat (20)** : gardiens 1, 10, 25, 50, 100, 150, 195 (seuil de victoires ; 201 uniques au Codex) ; créatures 100, 1 000, 5 000, 10 000 ; élites 25, 100 ; 50 paliers sans repli ; 1 victoire à moins de 5 % PV ; 1 gardien sans potion ; 1 gardien sous-level ; ténacité 5 ; 10 Châtiments ; 1 gardien en moins de 10 s.
 
 **Butin (22)** : rareté 2/3/4/5 ; 10 et 50 légendaires ; 1, 5 et 10 sets complets ; 3 et 9 boucliers ; Fusion I, II, III, V ; 1 pièce au niveau maximum ; 50 améliorations ; 10 000 et 100 000 or gagnés ; 6 pièces légendaires équipées ; 10 niveaux de camp ; 10 sets entamés.
 
-**Exploration (22)** : coffres 10, 50, 100, 250, 500 ; rencontres 10, 25, 50 ; proies 1, 10, 20 ; annexes 1, 4, 8 ; créatures 50, 150, 300, 430 ; gardiens au Codex 25, 75, 150, 199.
+**Exploration (22)** : coffres 10, 50, 100, 250, 500 ; rencontres 10, 25, 50 ; proies 1, 10, 20 ; annexes 1, 4, 8 ; créatures 50, 150, 300, 438 ; gardiens au Codex 25, 75, 150, 201.
 
 **Quotidien (14)** : séries 3, 7, 14, 30, 60 ; serments 10, 50, 100, 250 ; journées parfaites 1, 10 ; 10 000 et 20 000 pas en un jour ; 70 000 pas en une semaine.
 

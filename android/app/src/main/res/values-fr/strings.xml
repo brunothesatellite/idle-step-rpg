@@ -431,6 +431,9 @@
     <string name="dashboard_title_abyss_walker">Marcheur de l\'Abîme</string>
     <string name="dashboard_title_throne_sovereign">Souverain du Trône</string>
     <string name="dashboard_title_soul_legend">Légende des Âmes</string>
+    <string name="dashboard_act_throne_steps"> · Les Marches</string>
+    <string name="dashboard_act_throne_echoes"> · Échos</string>
+    <string name="dashboard_act_throne_threshold"> · Le Seuil</string>
     <string name="dashboard_rule_crypts_label">Veillée des cryptes</string>
     <string name="dashboard_rule_crypts_desc" formatted="false">+3 % critique à ennemis fragilisés</string>
     <string name="dashboard_rule_catacombs_label">Passages étroits</string>
@@ -448,7 +451,11 @@
     <string name="dashboard_rule_throne_label">Pression des âmes</string>
     <string name="dashboard_rule_throne_desc" formatted="false">+12 % dégâts gardiens à -8 % PV max à ennemis renforcés</string>
     <string name="dashboard_rule_trone_broken_label">Trône brisé</string>
-    <string name="dashboard_rule_trone_broken_desc" formatted="false">+15 à +35 % PV et ATQ ennemis à gardiens du Trône renforcés</string>
+    <string name="dashboard_rule_trone_broken_desc" formatted="false">+15 à +35 % PV et ATQ ennemis · gardiens du Trône renforcés</string>
+    <string name="dashboard_rule_echoes_label">Trône brisé — Échos</string>
+    <string name="dashboard_rule_echoes_desc" formatted="false">+6 % ATQ héros · +6 % PV ennemis · gardiens renforcés</string>
+    <string name="dashboard_rule_threshold_label">Le Seuil</string>
+    <string name="dashboard_rule_threshold_desc" formatted="false">+6 % PV héros · +6 % ATQ ennemis · gardiens renforcés</string>
     <string name="dashboard_upgrade_blade_name">Lame affûtée</string>
     <string name="dashboard_upgrade_blade_desc" formatted="false">+1,5 % ATQ par niveau</string>
     <string name="dashboard_upgrade_breath_name">Souffle ancien</string>
@@ -465,6 +472,9 @@
     <string name="dashboard_ability_shield">BLINDAGE</string>
     <string name="dashboard_ability_pressure">PRESSION</string>
     <string name="dashboard_ability_slam">FRAPPE LOURDE</string>
+    <string name="dashboard_ability_edit">ÉDIT DU TRÔNE</string>
+    <string name="dashboard_ability_serment">SERMENT BRISÉ</string>
+    <string name="dashboard_ability_jugement">JUGEMENT DU SEUIL</string>
     <string name="dashboard_context_combat">COMBAT</string>
     <string name="dashboard_context_camp">CAMP</string>
     <string name="dashboard_context_both">CAMP &amp; COMBAT</string>
@@ -779,6 +789,7 @@
     <string name="journal_kill_farm_floor">%1$s vaincu — palier %2$d conservé (farm)</string>
     <string name="journal_kill_floor">%1$s vaincu — palier %2$d</string>
     <string name="journal_milestone_floor">Jalon · palier %1$d franchi — %2$s · +5 éclats</string>
+    <string name="journal_chapter_two">Le Seuil est franchi — Chapitre II</string>
     <string name="journal_farm_heal">Farm · %1$s vaincu · +%2$d PV</string>
     <string name="journal_retreat_end">Fin du repli — le sentier reprend</string>
     <string name="journal_kill_gold">%1$s vaincu · +%2$d or</string>
@@ -1111,6 +1122,9 @@
     <string name="codex_biomes_note">Chaque biome a sa règle, ses créatures, ses gardiens et ses objets.</string>
     <string name="codex_understood">COMPRIS</string>
     <string name="codex_ability_slam" formatted="false">Frappe lourde : inflige 240 % de l\'ATQ.</string>
+    <string name="codex_ability_edit" formatted="false">Édit du Trône : bouclier de 2,5 s, dégâts ×0,9 et ferveur −6.</string>
+    <string name="codex_ability_serment" formatted="false">Serment brisé : dégâts ×1,5, soin de 50 % des dégâts +1 % PV max et ferveur −8.</string>
+    <string name="codex_ability_jugement" formatted="false">Jugement du Seuil : frappe ×2,0, puis pression ×1,5 (−8 ferveur), puis rupture ×1,8 (−12 ferveur, soin 1,5 %).</string>
     <string name="codex_ability_drain" formatted="false">Drain d\'âme : inflige 150 % de l\'ATQ et soigne le gardien de 80 % des dégâts.</string>
     <string name="codex_ability_regen" formatted="false">Régénération : récupère 7 % de ses PV maximum.</string>
     <string name="codex_ability_shield" formatted="false">Blindage : réduit les dégâts subis de 65 % pendant 4,5 s.</string>
@@ -1929,6 +1943,16 @@
     <string name="content_creature_ext_grinder">Grinder</string>
     <string name="content_creature_ext_grinder_cleaver">Grinder cleaver</string>
     <string name="content_creature_ext_grum">Grum</string>
+    <string name="content_creature_throne_goule">Goule du Trône</string>
+    <string name="content_creature_throne_araignee">Araignée de braise</string>
+    <string name="content_creature_throne_golem">Golem de scories</string>
+    <string name="content_creature_throne_treant">Tréant noirci</string>
+    <string name="content_creature_throne_horreur">Horreur du Trône</string>
+    <string name="content_creature_throne_efrit">Éfrit du Trône</string>
+    <string name="content_creature_throne_ogre">Ogre du Trône</string>
+    <string name="content_creature_throne_griffon">Griffon des cimes</string>
+    <string name="content_creature_throne_heraut">Héraut du Trône</string>
+    <string name="content_creature_throne_vice_roi">Vice-roi déchu</string>
     <string name="biome_splash_marais_putride">La marche continue dans marais putride.</string>
     <string name="biome_splash_hauts_fonds">La marche continue dans hauts-fonds.</string>
     <string name="biome_splash_nid_de_serpents">La marche continue dans nid de serpents.</string>

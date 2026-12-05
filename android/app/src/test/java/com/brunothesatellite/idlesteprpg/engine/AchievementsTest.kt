@@ -20,6 +20,8 @@ class AchievementsTest {
         assertEquals(12, Achievements.ALL.count { it.capstone })
         assertEquals(6, Achievements.ALL.count { it.hidden })
         assertTrue(Achievements.ALL.all { it.id.startsWith("ach_") })
+        assertEquals(438, Achievements.byId["ach_creatures_430"]?.target)
+        assertEquals(201, Achievements.byId["ach_codex_guardians_195"]?.target)
     }
 
     @Test

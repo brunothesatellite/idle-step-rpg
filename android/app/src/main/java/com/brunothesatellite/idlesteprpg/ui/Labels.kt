@@ -235,8 +235,9 @@ fun biomeRuleLabelRes(id: String): String = when (id) {
     "woods" -> stringResource(R.string.dashboard_rule_woods_label)
     "abyss" -> stringResource(R.string.dashboard_rule_abyss_label)
     "extension" -> "Marche lointaine"
+    "trone_echoes" -> stringResource(R.string.dashboard_rule_echoes_label)
+    "seuil" -> stringResource(R.string.dashboard_rule_threshold_label)
     "trone_broken" -> stringResource(R.string.dashboard_rule_trone_broken_label)
-    "extension" -> "Marche lointaine"
     else -> {
         val fr = LocalConfiguration.current.locales[0].language == "fr"
         if (fr) EXTENSION_RULE_LABELS[id] ?: stringResource(R.string.dashboard_rule_throne_label)
@@ -255,8 +256,9 @@ fun biomeRuleDescRes(id: String): String = when (id) {
     "peaks" -> stringResource(R.string.dashboard_rule_peaks_desc)
     "woods" -> stringResource(R.string.dashboard_rule_woods_desc)
     "abyss" -> stringResource(R.string.dashboard_rule_abyss_desc)
+    "trone_echoes" -> stringResource(R.string.dashboard_rule_echoes_desc)
+    "seuil" -> stringResource(R.string.dashboard_rule_threshold_desc)
     "trone_broken" -> stringResource(R.string.dashboard_rule_trone_broken_desc)
-    "extension" -> "La marche s'éloigne : PV et ATQ ennemis augmentent avec l'arc."
     "extension" -> "La marche s'éloigne : PV et ATQ ennemis augmentent avec l'arc."
     else -> {
         val fr = LocalConfiguration.current.locales[0].language == "fr"
@@ -291,6 +293,9 @@ fun abilityLabelRes(id: String): String = when (id) {
     "shield" -> stringResource(R.string.dashboard_ability_shield)
     "pressure" -> stringResource(R.string.dashboard_ability_pressure)
     "rupture" -> stringResource(R.string.dashboard_ability_rupture)
+    "edit" -> stringResource(R.string.dashboard_ability_edit)
+    "serment" -> stringResource(R.string.dashboard_ability_serment)
+    "jugement" -> stringResource(R.string.dashboard_ability_jugement)
     else -> stringResource(R.string.dashboard_ability_slam)
 }
 

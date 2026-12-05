@@ -215,22 +215,29 @@ class BalanceTest {
     }
 
     @Test
-    fun brokenThroneRuleIsHarderThanSoulPressure() {
+    fun throneActsUseMirrorRules() {
         val throne = biomeRuleFor(80)
-        val broken = biomeRuleFor(81)
-        assertEquals("trone_broken", broken.id)
-        assertTrue(broken.enemyHpMult > throne.enemyHpMult)
-        assertTrue(broken.enemyAtkMult > throne.enemyAtkMult)
-        assertTrue(broken.bossHpMult > 1.0)
-        assertTrue(broken.bossAtkMult > 1.0)
+        val echoes = biomeRuleFor(81)
+        val seuil = biomeRuleFor(91)
+        assertEquals("trone_echoes", echoes.id)
+        assertEquals("seuil", seuil.id)
+        assertTrue(echoes.enemyHpMult > throne.enemyHpMult)
+        assertTrue(echoes.enemyAtkMult > throne.enemyAtkMult)
+        assertEquals(0.06, echoes.atkPct, 0.0001)
+        assertEquals(0.06, seuil.hpPct, 0.0001)
+        assertTrue(seuil.enemyAtkMult > echoes.enemyAtkMult)
+        assertTrue(echoes.bossHpMult > 1.0)
+        assertTrue(echoes.bossAtkMult > 1.0)
         assertEquals(1.0, throne.bossHpMult, 0.0001)
-        assertTrue(biomeRuleFor(100).enemyHpMult > broken.enemyHpMult)
     }
 
     @Test
     fun finalGuardianUsesThroneRupture() {
         assertEquals("pressure", bossAbilityFor("L'Âme Première", 499).id)
         assertEquals("rupture", bossAbilityFor("L'Âme Première", 500).id)
+        assertEquals("edit", bossAbilityFor("Héraut du Trône", 80).id)
+        assertEquals("serment", bossAbilityFor("Vice-roi déchu", 90).id)
+        assertEquals("jugement", bossAbilityFor("Antée, le Seuil", 100).id)
     }
 
     @Test
