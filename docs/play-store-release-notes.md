@@ -1,0 +1,43 @@
+# Notes de version Google Play — FR / EN
+
+Notes courtes « Nouveautés » à coller dans la Play Console. Une entrée par version depuis la **0.29.0**. Limite Google Play : **500 caractères par langue**.
+
+## v0.31.0
+
+### FR
+
+Le Trône des Âmes s'ouvre en trois actes (71–100) : 20 créatures dont 8 échos, le Héraut au 80, le Vice-roi au 90 et Asmodée au 100. Nouvelles cartes narratives, musiques et ambiances par acte. Codex : 438 créatures et 201 gardiens. Le cap du 100 ouvre le Chapitre II, sans bonus de puissance.
+
+### EN
+
+The Throne of Souls opens in three acts (71–100): 20 creatures including 8 echoes, the Herald at 80, the Fallen Viceroy at 90 and Asmodeus at 100. New narrative cards, per-act music and ambience. Codex: 438 creatures and 201 guardians. The floor-100 cap opens Chapter II, with no power bonus.
+
+## v0.30.0
+
+### FR
+
+Le paper doll par objet arrive : 315 sprites, l'équipement visible dans la scène et le widget, des slots manuels protégés et une sauvegarde immédiate. Guide complet enrichi : 48 biomes, 120 exploits, 24 serments. Codex : 199 gardiens.
+
+### EN
+
+Per-item paper doll arrives: 315 sprites, equipment visible in the scene and widget, protected manual slots and immediate saving. Expanded guide: 48 biomes, 120 feats, 24 oaths. Codex: 199 guardians.
+
+## v0.29.1
+
+### FR
+
+Objets de haut palier rééquilibrés : courbe unique 1→500, plafond ×16, prix marchand et vente indexés sur la puissance. Le pari et le coffre scellé suivent l'or réel. Sauvegarde inchangée.
+
+### EN
+
+High-floor items rebalanced: single 1→500 curve, ×16 cap, merchant and sale prices indexed on power. Bets and the sealed chest follow real gold. Save unchanged.
+
+## v0.29.0
+
+### FR
+
+120 exploits cosmétiques, 12 grands objectifs et 6 secrets, avec une popup filtrable. 24 serments du jour, 3 tirés chaque jour. Écran de fin et export HTML enrichis. Sauvegarde v13 migrée automatiquement.
+
+### EN
+
+120 cosmetic feats, 12 capstones and 6 secrets, with a filterable popup. 24 daily oaths, 3 drawn each day. Enhanced ending screen and HTML export. Save v13 migrates automatically.

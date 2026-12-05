@@ -64,7 +64,7 @@ Le keystore ne doit jamais être commité. Sauvegardez-le hors du dépôt.
 - [ ] Captures récentes.
 - [ ] Déclaration « Sécurité des données » remplie.
 - [ ] Test interne sur Pixel 7a.
-- [ ] Notes de version.
+- [ ] Notes de version : voir [play-store-release-notes.md](play-store-release-notes.md).
 
 ## Alternative sans Play Store
 
