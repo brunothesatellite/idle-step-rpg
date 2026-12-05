@@ -27,3 +27,9 @@ __pycache__/
 *.keystore
 keystore.properties
 tools/equilibrage/progression_025_econ_full.json
+
+# Fichiers aab pour le Google Play Store
+La-Marche-des-Ames-v*.aab
+
+# Maquette de l'application
+mockups/
