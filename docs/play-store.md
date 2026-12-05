@@ -10,18 +10,21 @@ publication éventuelle sur Google Play.
 - Politique de confidentialité publiée (voir `docs/privacy.md`).
 - Signature Play App Signing.
 
-## Build Android App Bundle
+## Build Android App Bundle (variante Play)
 
 ```bash
 cd android
-./gradlew :app:bundleRelease
+./gradlew :app:bundlePlayRelease
 ```
 
 Sortie :
 
 ```
-app/build/outputs/bundle/release/app-release.aab
+app/build/outputs/bundle/playRelease/app-play-release.aab
 ```
+
+Ne jamais publier sur Play l'AAB de la variante `github` : elle embarque
+`REQUEST_INSTALL_PACKAGES` et l'updater GitHub.
 
 ## Signature
 
