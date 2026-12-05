@@ -1,6 +1,8 @@
 # Journal des versions
 
 ## Unreleased
+
+## v0.31.0 — 5 décembre 2026
 - **Trône des Âmes** : 71–100 en trois actes, 20 monstres (dont 8 échos des biomes précédents), Héraut du Trône au 80, Vice-roi déchu au 90, Asmodée au 100 ; Antée rejoint le pool du Trône.
 - **Codex et exploits** : 438 créatures et 201 gardiens ; capstones « Toutes les créatures » et « Tous les gardiens » ajustés.
 - **Règles, guide complet et manuel** : détail des trois actes, des échos, des capacités mélangées et du cap du 100.
