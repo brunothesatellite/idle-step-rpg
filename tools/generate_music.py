@@ -12,6 +12,7 @@ from __future__ import annotations
 import math
 import os
 import random
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -113,6 +114,17 @@ for _i, _key in enumerate(EXTENSION_KEYS):
         _EXT_AMBIENT[_i % len(_EXT_AMBIENT)],
         lead_octave=(0 if _i % 3 == 0 else 1),
     ))
+
+# Musiques propres aux trois actes du Trône des Âmes (71-100).
+# Clés de piste, pas de biomes : elles ne changent pas les règles du jeu.
+BIOMES.extend([
+    Biome("throne_marches", 45, PHRYGIAN, 52, "saw", "square", "saw", "pulse",
+          [[0, 1, 0, 4], [0, 4, 1, 0]], "heart", "throne", lead_octave=1),
+    Biome("throne_echoes", 43, MINOR, 46, "triangle", "pulse", "square", "pulse",
+          [[0, 5, 3, 4], [0, 3, 5, 4]], "bone", "throne", lead_octave=1),
+    Biome("throne_seuil", 50, LYDIAN, 40, "sine", "triangle", "sine", "sine",
+          [[0, 4, 5, 2], [0, 5, 3, 2]], "soft", "wind", lead_octave=1),
+])
 
 
 def note(midi: float) -> float:
@@ -398,7 +410,10 @@ def make_track(biome: Biome, variant: int, seed: int) -> np.ndarray:
 def main() -> None:
     for directory in OUTPUTS:
         directory.mkdir(parents=True, exist_ok=True)
+    only = {key for key in sys.argv[1:] if key}
     for biome in BIOMES:
+        if only and biome.key not in only:
+            continue
         for variant in (1, 2):
             seed = 1000 + BIOMES.index(biome) * 100 + variant
             track = make_track(biome, variant - 1, seed)

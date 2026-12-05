@@ -6,6 +6,9 @@
 - **Règles, guide complet et manuel** : détail des trois actes, des échos, des capacités mélangées et du cap du 100.
 - **Équilibrage** : budgets moyens des variantes quasi neutres, règles 81–90 et 91–100 en miroir, aucun bonus de puissance au 100.
 - **Boss du 100** : Asmodée utilise le Verdict du Trône ; le combat change de phase (frappe, pression, rupture) sans gagner d'ATQ ni accélérer ses capacités.
+- **Cartes de chapitre** : ouvertures d'acte 71/81/91, premières rencontres des gardiens 75/80/90/100, cap du 100 et transition vers le Chapitre II. Sobres, une seule fois par sauvegarde, sans formules ni roster, et la marche est suspendue pendant la lecture.
+- **Ambiance par acte** : palettes, particules et musiques dédiées aux Marches, aux Échos et au Seuil ; effets de capacité colorés (Édit, Serment, Verdict).
+- **Sprites** : Héraut du Trône et Vice-roi déchu retravaillés pour plus de contraste et de relief.
 
 ## v0.30.0
 - **Paper doll par objet** : 315 sprites (63 silhouettes × 5 raretés), rendu dans la scène et le widget ; l'ancien rendu reste disponible derrière `USE_LEGACY_PAPER_DOLL`.

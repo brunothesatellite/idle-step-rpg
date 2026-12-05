@@ -747,6 +747,8 @@ data class GameState(
     var telemetry: BalanceTelemetry = BalanceTelemetry(),
     var endingSeen: Boolean = false,
     var endingPending: Boolean = false,
+    /** Cartes de chapitre déjà lues (actes, boss, cap 100), pour ne les montrer qu'une fois. */
+    var chapterCardsSeen: Set<String> = emptySet(),
     var mobsSinceRare: Int = 0,
     var bossesSinceSet: Int = 0,
     var lootSinceUnidentified: Int = 0,
@@ -1805,6 +1807,14 @@ fun biomeDefFor(floor: Int): BiomeDefinition =
 fun biomeKeyFor(floor: Int): String = biomeDefFor(floor).key
 
 fun biomeFor(floor: Int): String = biomeDefFor(floor).name
+
+/** Piste musicale : trois actes distincts dans le Trône des Âmes. */
+fun musicKeyFor(floor: Int): String = when {
+    floor in 71..80 -> "throne_marches"
+    floor in 81..90 -> "throne_echoes"
+    floor in 91..100 -> "throne_seuil"
+    else -> biomeKeyFor(floor)
+}
 
 data class BiomeRule(
     val id: String,
@@ -3201,6 +3211,7 @@ fun GameState.deepCopy(): GameState = copy(
     chestQueue = chestQueue.map { it.copy() },
     stash = stash.toList(),
     legend = legend.toList(),
+    chapterCardsSeen = chapterCardsSeen.toSet(),
     bestiary = bestiary.toMap(),
     setPiecesDiscovered = setPiecesDiscovered.mapValues { it.value.toList() },
     consumables = consumables.toMap(),

@@ -51,6 +51,7 @@ import com.brunothesatellite.idlesteprpg.ui.CampOverlay
 import com.brunothesatellite.idlesteprpg.ui.AchievementsOverlay
 import com.brunothesatellite.idlesteprpg.ui.AppDialog
 import com.brunothesatellite.idlesteprpg.ui.BiomeSplashOverlay
+import com.brunothesatellite.idlesteprpg.ui.ChapterCardOverlay
 import com.brunothesatellite.idlesteprpg.ui.ChestDialog
 import com.brunothesatellite.idlesteprpg.ui.ConsumablesOverlay
 import com.brunothesatellite.idlesteprpg.ui.CodexOverlay
@@ -195,6 +196,7 @@ private fun GameRoot(vm: GameViewModel) {
         when (backAction) {
             // Une seule source d'ordre : la dernière couche bloquante de la
             // pile. Plus de `when` qui peut diverger de l'ordre d'affichage.
+            BackAction.ChapterCard -> vm.dismissChapterCard()
             BackAction.BiomeSplash -> vm.dismissBiomeSplash()
             BackAction.HuntResult -> vm.dismissHuntResult()
             BackAction.HuntAbandon -> vm.cancelHuntAbandon()
@@ -601,6 +603,12 @@ private fun GameRoot(vm: GameViewModel) {
                             splash = route.splash,
                             reducedMotion = ui.reducedMotion,
                             onDone = vm::dismissBiomeSplash
+                        )
+
+                        is Route.ChapterCard -> ChapterCardOverlay(
+                            card = route.card,
+                            reducedMotion = ui.reducedMotion,
+                            onDone = vm::dismissChapterCard
                         )
                     }
                 }

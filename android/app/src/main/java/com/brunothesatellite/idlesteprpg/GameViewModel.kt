@@ -14,7 +14,9 @@ import com.brunothesatellite.idlesteprpg.data.SaveSummary
 import com.brunothesatellite.idlesteprpg.engine.Achievements
 import com.brunothesatellite.idlesteprpg.engine.ForgeOutcome
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
+import com.brunothesatellite.idlesteprpg.engine.GameState
 import com.brunothesatellite.idlesteprpg.engine.Item
+import com.brunothesatellite.idlesteprpg.engine.bossFor
 import com.brunothesatellite.idlesteprpg.engine.MAX_SHARDS
 import android.annotation.SuppressLint
 import android.os.VibrationEffect
@@ -22,6 +24,7 @@ import android.os.Vibrator
 import com.brunothesatellite.idlesteprpg.engine.SpecialOutcome
 import com.brunothesatellite.idlesteprpg.engine.Upgrades
 import com.brunothesatellite.idlesteprpg.engine.biomeKeyFor
+import com.brunothesatellite.idlesteprpg.engine.musicKeyFor
 import com.brunothesatellite.idlesteprpg.notify.GameNotifications
 import com.brunothesatellite.idlesteprpg.steps.StepFetch
 import com.brunothesatellite.idlesteprpg.steps.StepSourceType
@@ -61,6 +64,14 @@ private const val RESUME_SYNC_BUDGET_MS = 3_000L
 /** Au-delà, un import tardif est abandonné plutôt que d'attendre indéfiniment. */
 private const val RESUME_LATE_SYNC_MAX_MS = 60_000L
 
+/** Boss qui reçoivent une carte de première rencontre. */
+private val NAMED_BOSS_CARDS = setOf(
+    "Mère des Abysses",
+    "Héraut du Trône",
+    "Vice-roi déchu",
+    "Asmodée"
+)
+
 /** Étape affichée par l'écran de reprise. */
 enum class ResumePhase { SIMULATING, SYNCING }
 
@@ -75,6 +86,18 @@ data class BiomeSplashUi(
     val biomeKey: String,
     /** Vrai pour le tout premier biome d'une nouvelle partie. */
     val first: Boolean = false
+)
+
+/** Carte narrative : acte, boss, cap du 100 ou ouverture du chapitre II. */
+enum class ChapterCardKind { ACT, BOSS, CAP, CHAPTER_TWO }
+
+data class ChapterCardUi(
+    val id: String,
+    val kind: ChapterCardKind,
+    val act: Int = 0,
+    val bossName: String = "",
+    val bossIcon: String = "",
+    val bossFloor: Int = 0
 )
 
 data class UiState(
@@ -148,6 +171,7 @@ data class UiState(
     val postUpdateTag: String? get() = nav.find<Route.PostUpdate>()?.tag
     val postUpdateUrl: String? get() = nav.find<Route.PostUpdate>()?.url
     val biomeSplash: BiomeSplashUi? get() = nav.find<Route.BiomeSplash>()?.splash
+    val chapterCard: ChapterCardUi? get() = nav.find<Route.ChapterCard>()?.card
     val resume: ResumeUi? get() = nav.find<Route.Resume>()?.ui
 }
 
@@ -168,6 +192,8 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     private var pendingImportText: String? = null
     private var lastKnownDay: String = ""
     private var lastBiomeKey: String = ""
+    private var lastMusicKey: String = ""
+    private val chapterCardsHandled = mutableSetOf<String>()
     private var lastAutosaveAt: Long = 0L
     private var lastSavedFloor: Int = -1
     private var lastSavedLevel: Int = -1
@@ -212,9 +238,10 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         }
         lastKnownDay = game.value.day
         lastBiomeKey = biomeKeyFor(game.value.floor)
+        lastMusicKey = musicKeyFor(game.value.floor)
         lastSavedFloor = game.value.floor
         lastSavedLevel = game.value.level
-        container.ambientMusic.setBiome(lastBiomeKey)
+        container.ambientMusic.setBiome(lastMusicKey)
         refreshGarmin()
         viewModelScope.launch {
             while (isActive) {
@@ -222,6 +249,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                 var stepMs = 500L
                 val uiNow = _ui.value
                 if (visible && !resuming && !uiNow.paused && uiNow.biomeSplash == null &&
+                    uiNow.chapterCard == null &&
                     !uiNow.nav.hasGameScreens() && !reportOpen &&
                     !game.value.endingPending
                 ) {
@@ -269,12 +297,19 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                     }
                 }
                 lastKnownDay = today
+                val currentMusic = musicKeyFor(game.value.floor)
+                if (currentMusic != lastMusicKey) {
+                    lastMusicKey = currentMusic
+                    container.ambientMusic.setBiome(currentMusic)
+                }
                 val currentBiome = biomeKeyFor(game.value.floor)
                 if (currentBiome != lastBiomeKey) {
                     lastBiomeKey = currentBiome
-                    container.ambientMusic.setBiome(currentBiome)
-                    if (!reportOpen && !resuming) queueBiomeSplash(currentBiome)
+                    if (!reportOpen && !resuming && chapterCardFor(game.value) == null) {
+                        queueBiomeSplash(currentBiome)
+                    }
                 }
+                maybeQueueChapterCard()
                 delay(stepMs)
             }
         }
@@ -328,7 +363,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         }
         if (resumeActive) return
 
-        val canSimulate = elapsed >= RESUME_SIM_MIN_MS && !_ui.value.paused
+        val canSimulate = elapsed >= RESUME_SIM_MIN_MS && !_ui.value.paused && _ui.value.chapterCard == null
         val canSync = _ui.value.onboardingDone && shouldSyncOnResume()
 
         resumeActive = true
@@ -500,6 +535,74 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         _ui.update { it.copy(nav = it.nav.remove(RouteKind.BiomeSplash)) }
     }
 
+    /** Carte de chapitre due pour l'état courant, ou null. */
+    private fun chapterCardFor(state: GameState): ChapterCardUi? {
+        val seen = state.chapterCardsSeen + chapterCardsHandled
+        if (state.mode == "gate") {
+            val boss = bossFor(state.floor)
+            val id = "boss:${boss.name}"
+            if (boss.name in NAMED_BOSS_CARDS && id !in seen) {
+                return ChapterCardUi(
+                    id,
+                    ChapterCardKind.BOSS,
+                    bossName = boss.name,
+                    bossIcon = boss.icon,
+                    bossFloor = state.floor
+                )
+            }
+        }
+        val canNarrate = state.mode == "walk" && state.fight == null &&
+            state.special == null && state.hunt == null
+        if (!canNarrate) return null
+        val act = when {
+            state.floor in 71..80 && "act71" !in seen -> 1
+            state.floor in 81..90 && "act81" !in seen -> 2
+            state.floor in 91..100 && "act91" !in seen -> 3
+            else -> 0
+        }
+        if (act > 0) {
+            val id = when (act) {
+                1 -> "act71"
+                2 -> "act81"
+                else -> "act91"
+            }
+            return ChapterCardUi(id, ChapterCardKind.ACT, act = act)
+        }
+        if (state.floor in 101..110 && "cap100" !in seen && hasChapterTwoLegend(state)) {
+            return ChapterCardUi("cap100", ChapterCardKind.CAP)
+        }
+        if (state.floor in 101..110 && "chapter2" !in seen && "cap100" in seen) {
+            return ChapterCardUi("chapter2", ChapterCardKind.CHAPTER_TWO)
+        }
+        return null
+    }
+
+    private fun hasChapterTwoLegend(state: GameState): Boolean =
+        state.legend.any { it.text == "Le Seuil est franchi — Chapitre II" }
+
+    private fun maybeQueueChapterCard() {
+        if (!visible || resuming) return
+        val ui = _ui.value
+        if (!ui.onboardingDone || ui.paused || ui.resume != null) return
+        if (ui.nav.has(RouteKind.ChapterCard) || ui.nav.has(RouteKind.BiomeSplash)) return
+        if (ui.nav.hasGameScreens()) return
+        if (game.value.offlineReport?.acknowledgedAt == 0L) return
+        val card = chapterCardFor(game.value) ?: return
+        _ui.update { it.copy(nav = it.nav.push(Route.ChapterCard(card))) }
+    }
+
+    fun dismissChapterCard() {
+        val card = _ui.value.nav.find<Route.ChapterCard>()?.card ?: return
+        chapterCardsHandled += card.id
+        _ui.update { it.copy(nav = it.nav.remove(RouteKind.ChapterCard)) }
+        viewModelScope.launch {
+            container.gameRepository.mutate {
+                it.chapterCardsSeen = it.chapterCardsSeen + card.id
+            }
+            container.gameRepository.save()
+        }
+    }
+
     /** Affiche le splash après un court délai (pour laisser mourir le gardien). */
     private fun queueBiomeSplash(biomeKey: String, delayMs: Long = 500L) {
         biomeSplashJob?.cancel()
@@ -513,7 +616,8 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     /** Affiche immédiatement le splash (nouvelle partie, import). */
     private fun showBiomeSplashNow(biomeKey: String, first: Boolean = false) {
         lastBiomeKey = biomeKey
-        container.ambientMusic.setBiome(biomeKey)
+        lastMusicKey = musicKeyFor(game.value.floor)
+        container.ambientMusic.setBiome(lastMusicKey)
         biomeSplashJob?.cancel()
         if (!visible) return
         _ui.update {
@@ -985,6 +1089,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     fun clearProgress() {
         viewModelScope.launch {
             container.gameRepository.reset()
+            chapterCardsHandled.clear()
             _ui.update {
                 it.copy(
                     nav = it.nav.remove(
@@ -1059,6 +1164,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
             val ok = container.gameRepository.importJson(text)
             pendingImportText = null
             if (ok) {
+                chapterCardsHandled.clear()
                 _ui.update {
                     it.copy(
                         nav = it.nav

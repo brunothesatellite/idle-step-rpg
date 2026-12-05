@@ -31,7 +31,10 @@ class AmbientMusic(
     private var fadeRunnable: Runnable? = null
     private var visible = false
     private var started = false
-    private val baseBiomes = listOf("crypts", "catacombs", "ash", "forge", "peaks", "woods", "abyss", "throne")
+    private val baseBiomes = listOf(
+        "crypts", "catacombs", "ash", "forge", "peaks", "woods", "abyss", "throne",
+        "throne_marches", "throne_echoes", "throne_seuil"
+    )
     private var currentBiome = "crypts"
     private var currentTrackBiome = ""
     private var currentVariant = 0

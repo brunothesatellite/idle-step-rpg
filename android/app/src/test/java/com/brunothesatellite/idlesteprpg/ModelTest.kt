@@ -9,6 +9,7 @@ import com.brunothesatellite.idlesteprpg.engine.biomeRuleFor
 import com.brunothesatellite.idlesteprpg.engine.CONSUMABLES
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
 import com.brunothesatellite.idlesteprpg.engine.GameState
+import com.brunothesatellite.idlesteprpg.engine.deepCopy
 import com.brunothesatellite.idlesteprpg.engine.Item
 import com.brunothesatellite.idlesteprpg.engine.SHIELD_LOOT
 import com.brunothesatellite.idlesteprpg.engine.isShield
@@ -17,6 +18,8 @@ import com.brunothesatellite.idlesteprpg.ui.heroLookLayers
 import com.brunothesatellite.idlesteprpg.ui.heroShieldLayer
 import com.brunothesatellite.idlesteprpg.engine.LOOT_TEMPLATES
 import com.brunothesatellite.idlesteprpg.engine.biomeKeyFor
+import com.brunothesatellite.idlesteprpg.engine.musicKeyFor
+import com.brunothesatellite.idlesteprpg.ui.sceneKeyFor
 import com.brunothesatellite.idlesteprpg.engine.isMobDiscovered
 import com.brunothesatellite.idlesteprpg.engine.discoveredSetSlots
 import com.brunothesatellite.idlesteprpg.engine.lootTemplatesFor
@@ -74,6 +77,27 @@ class ModelTest {
         assertNotEquals(crypt, catacomb)
         assertNotEquals(catacomb, woods)
         assertNotEquals(woods, abyss)
+    }
+
+    @Test
+    fun throneActsHaveOwnMusicAndScenery() {
+        assertEquals("throne_marches", musicKeyFor(71))
+        assertEquals("throne_marches", musicKeyFor(80))
+        assertEquals("throne_echoes", musicKeyFor(81))
+        assertEquals("throne_echoes", musicKeyFor(90))
+        assertEquals("throne_seuil", musicKeyFor(91))
+        assertEquals("throne_seuil", musicKeyFor(100))
+        assertEquals("marais_putride", musicKeyFor(101))
+        assertEquals("throne_marches", sceneKeyFor(75, "throne"))
+        assertEquals("throne_echoes", sceneKeyFor(85, "throne"))
+        assertEquals("throne_seuil", sceneKeyFor(95, "throne"))
+        assertEquals("abyss", sceneKeyFor(70, "abyss"))
+    }
+
+    @Test
+    fun chapterCardsSeenSurvivesDeepCopy() {
+        val state = GameState(chapterCardsSeen = setOf("act71", "boss:Asmodée"))
+        assertEquals(state.chapterCardsSeen, state.deepCopy().chapterCardsSeen)
     }
 
     @Test
@@ -405,6 +429,10 @@ class ModelTest {
                 paths += "music/${biome}_1.ogg"
                 paths += "music/${biome}_2.ogg"
             }
+        listOf("throne_marches", "throne_echoes", "throne_seuil").forEach { key ->
+            paths += "music/${key}_1.ogg"
+            paths += "music/${key}_2.ogg"
+        }
         val missing = paths.filter { !File(root, it).isFile }
         assertTrue("missing assets: $missing", missing.isEmpty())
     }

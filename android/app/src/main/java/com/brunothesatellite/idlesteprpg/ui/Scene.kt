@@ -462,11 +462,43 @@ private val EXTENSION_PALETTES: Map<String, BiomePalette> = mapOf(
         floorTop = Color(0xFF352e2d), floorBottom = Color(0xFF151212),
         groundEdge = Color(0xFF4a4a4a), groundEdgeDeep = Color(0xFF282828), groundLine = Color(0xFF656565),
         ambient = Color(0xFFb6b6b6), ambientCount = 14
+    ),
+    "throne_marches" to BiomePalette(
+        top = Color(0xFF120508), mid = Color(0xFF2c0c0d), bottom = Color(0xFF090304),
+        wallTint = Color(0xFF8a3a24),
+        torch = Color(0xFFFF7A3D), torchLight = Color(0xFFFFC27A), torchDeep = Color(0xFF6B2410),
+        floorTop = Color(0xFF2a1210), floorBottom = Color(0xFF0b0405),
+        groundEdge = Color(0xFF7a3a26), groundEdgeDeep = Color(0xFF3e1a12), groundLine = Color(0xFFB45E3A),
+        ambient = Color(0xFFFFA36A), ambientCount = 46
+    ),
+    "throne_echoes" to BiomePalette(
+        top = Color(0xFF08060b), mid = Color(0xFF180a18), bottom = Color(0xFF050308),
+        wallTint = Color(0xFF6a2a52),
+        torch = Color(0xFFC34D7A), torchLight = Color(0xFFFFB8D4), torchDeep = Color(0xFF51142f),
+        floorTop = Color(0xFF1c0d1a), floorBottom = Color(0xFF070309),
+        groundEdge = Color(0xFF62304c), groundEdgeDeep = Color(0xFF301526), groundLine = Color(0xFF9E527a),
+        ambient = Color(0xFFE19AC0), ambientCount = 40
+    ),
+    "throne_seuil" to BiomePalette(
+        top = Color(0xFF0b090b), mid = Color(0xFF1d1716), bottom = Color(0xFF070507),
+        wallTint = Color(0xFFBBA57A),
+        torch = Color(0xFFFFE0A8), torchLight = Color(0xFFFFF3D2), torchDeep = Color(0xFF8A6A2E),
+        floorTop = Color(0xFF241d18), floorBottom = Color(0xFF0a0706),
+        groundEdge = Color(0xFF8a7550), groundEdgeDeep = Color(0xFF463a28), groundLine = Color(0xFFCBB27E),
+        ambient = Color(0xFFFFF0C8), ambientCount = 34
     )
 )
 
 internal fun biomePalette(key: String): BiomePalette =
     EXTENSION_PALETTES[key] ?: biomePaletteBase(EXTENSION_VISUAL_BASE[key] ?: key)
+
+/** Clé de décor : distingue les trois actes du Trône sans changer la clé de biome. */
+internal fun sceneKeyFor(floor: Int, biomeKey: String): String = when {
+    biomeKey == "throne" && floor in 71..80 -> "throne_marches"
+    biomeKey == "throne" && floor in 81..90 -> "throne_echoes"
+    biomeKey == "throne" && floor in 91..100 -> "throne_seuil"
+    else -> biomeKey
+}
 
 private fun biomePaletteBase(key: String): BiomePalette = when (key) {
     "crypts" -> BiomePalette(
@@ -855,6 +887,33 @@ private val EXTENSION_VISUALS: Map<String, BiomeVisuals> = mapOf(
         props = listOf("env/ext_trone_de_l_ultra_p0.png", "env/ext_trone_de_l_ultra_p1.png", "env/crumbled_column_1.png"),
         weather = "dust",
         gate = "closed"
+    ),
+    "throne_marches" to BiomeVisuals(
+        walls = listOf("env/hell01.png", "env/hell02.png", "env/hell03.png"),
+        floors = listOf("env/demonic_red2.png", "env/demonic_red3.png", "env/black_cobalt04.png"),
+        statues = listOf("env/statue_cerebov.png", "env/statue_demonic_bust.png", "env/statue_iron.png"),
+        props = listOf("env/blood_fountain.png", "env/crumbled_column_4.png", "env/dry_fountain.png"),
+        weather = "embers",
+        gate = "sealed",
+        fireClouds = true
+    ),
+    "throne_echoes" to BiomeVisuals(
+        walls = listOf("env/hell01.png", "env/hell02.png", "env/hell03.png"),
+        floors = listOf("env/demonic_red2.png", "env/demonic_red3.png", "env/black_cobalt04.png"),
+        statues = listOf("env/statue_cerebov.png", "env/statue_demonic_bust.png", "env/statue_iron.png"),
+        props = listOf("env/blood_fountain.png", "env/crumbled_column_4.png", "env/dry_fountain.png"),
+        weather = "sparks",
+        gate = "sealed",
+        fireClouds = true
+    ),
+    "throne_seuil" to BiomeVisuals(
+        walls = listOf("env/hell01.png", "env/hell02.png", "env/hell03.png"),
+        floors = listOf("env/demonic_red2.png", "env/demonic_red3.png", "env/black_cobalt04.png"),
+        statues = listOf("env/statue_cerebov.png", "env/statue_demonic_bust.png", "env/statue_iron.png"),
+        props = listOf("env/blood_fountain.png", "env/crumbled_column_4.png", "env/dry_fountain.png"),
+        weather = "dust",
+        gate = "sealed",
+        fireClouds = false
     )
 )
 
@@ -1585,8 +1644,9 @@ private fun SceneBackground(
     scrollMeters: Float
 ) {
     val biomeKey = biomeKeyFor(state.floor)
-    val palette = biomePalette(biomeKey)
-    val visuals = biomeVisuals(biomeKey)
+    val sceneKey = sceneKeyFor(state.floor, biomeKey)
+    val palette = biomePalette(sceneKey)
+    val visuals = biomeVisuals(sceneKey)
     val walls = rememberAssets(visuals.walls)
     val floors = rememberAssets(visuals.floors)
     val statues = rememberAssets(visuals.statues)
@@ -2106,6 +2166,13 @@ private fun EnemyUnit(
         }
     }
 
+    val abilityFlashing = fight.abilityFlashMs > 0.0 && fight.abilityLabel.isNotBlank()
+    LaunchedEffect(abilityFlashing, fight.ability) {
+        if (abilityFlashing) {
+            SoundFx.play(context, abilitySound(fight.ability), 0.7f)
+        }
+    }
+
     LaunchedEffect(fight.enemyHp) {
         val damage = previousHp - fight.enemyHp
         previousHp = fight.enemyHp
@@ -2157,7 +2224,7 @@ private fun EnemyUnit(
                         .align(Alignment.TopCenter)
                         .padding(top = 2.dp)
                         .clip(RoundedCornerShape(3.dp))
-                        .background(Blood.copy(alpha = 0.88f))
+                        .background(abilityFlashColor(fight.ability).copy(alpha = 0.88f))
                         .padding(horizontal = 6.dp, vertical = 3.dp)
                 ) {
                     Text(
@@ -2477,7 +2544,7 @@ private fun GateView(
     modifier: Modifier = Modifier
 ) {
     val active = state.distance >= 90 || state.fight?.isBoss == true
-    val gateStyle = biomeVisuals(biomeKeyFor(state.floor)).gate
+    val gateStyle = biomeVisuals(sceneKeyFor(state.floor, biomeKeyFor(state.floor))).gate
     val gatePrefix = when (gateStyle) {
         "runed" -> "env/gate_runed"
         "sealed" -> "env/gate_sealed"
@@ -3195,3 +3262,22 @@ fun FlameIcon(modifier: Modifier = Modifier) {
     }
 }
 
+
+private fun abilityFlashColor(id: String): Color = when (id) {
+    "edit" -> Gold
+    "serment" -> Color(0xFFC34D7A)
+    "jugement", "verdict" -> Ember
+    "shield" -> GoldDeep
+    "drain", "rupture" -> Blood
+    "acid" -> Green
+    "breath" -> Blue
+    else -> Blood
+}
+
+private fun abilitySound(id: String): String = when (id) {
+    "edit" -> "spell_bell"
+    "serment" -> "spell_ice"
+    "jugement", "verdict", "rupture" -> "crit"
+    "shield" -> "spell_bell"
+    else -> "boss"
+}

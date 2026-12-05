@@ -203,6 +203,22 @@ class NavigationTest {
     }
 
     @Test
+    fun chapterCardSitsAboveTheGateAndClosesOnBack() {
+        val gate = GameState().copy(mode = "gate")
+        val ui = UiState().copy(
+            nav = NavState().push(
+                Route.ChapterCard(ChapterCardUi("boss:Héraut du Trône", ChapterCardKind.BOSS))
+            )
+        )
+
+        assertEquals(
+            listOf(RouteKind.ChapterCard),
+            ui.navigationLayers(gate).map { it.kind }
+        )
+        assertEquals(BackAction.ChapterCard, ui.backAction(gate))
+    }
+
+    @Test
     fun onboardingSitsAboveScreens() {
         val ui = UiState(onboardingDone = false).withPreferencesOpen()
 
@@ -278,7 +294,8 @@ class NavigationTest {
                 "HuntBanner",
                 "HuntAbandonConfirm",
                 "HuntResult",
-                "BiomeSplash"
+                "BiomeSplash",
+                "ChapterCard"
             ),
             RouteKind.entries.map { it.name }
         )

@@ -833,7 +833,7 @@ private fun buildBossPreview(state: GameState, boss: BossTemplate): BossPreview 
 }
 
 @Composable
-private fun bossAbilityDescription(id: String): String = when (id) {
+internal fun bossAbilityDescription(id: String): String = when (id) {
     "slam" -> stringResource(R.string.codex_ability_slam)
     "drain" -> stringResource(R.string.codex_ability_drain)
     "regen" -> stringResource(R.string.codex_ability_regen)

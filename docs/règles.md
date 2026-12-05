@@ -314,6 +314,7 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 - **Boss** : Mère des Abysses au 75, Héraut du Trône au 80, pool du Trône au 85 et 95, Vice-roi déchu au 90, Asmodée au 100.
 - **Capacités** : Héraut = Blindage + Pression réduits ; Vice-roi = Drain + Rupture réduits ; Asmodée = Frappe → Pression → Rupture selon les phases (sans bonus de puissance au 100).
 - **Cap du 100** : récompense de jalon habituelle, légende et transition cosmétique vers le Chapitre II. Aucun bonus de puissance supplémentaire.
+- **Présentation** : cartes narratives d'acte et de première rencontre (une seule fois par sauvegarde), palettes, particules et musiques par acte. Les cartes n'ont aucun effet mécanique et suspendent la marche et le combat pendant leur lecture.
 
 ### 5.4 Génération d'un gardien
 

@@ -39,7 +39,8 @@ enum class RouteKind(val blocking: Boolean = true) {
     HuntBanner(false),
     HuntAbandonConfirm,
     HuntResult,
-    BiomeSplash
+    BiomeSplash,
+    ChapterCard
 }
 
 /**
@@ -153,6 +154,10 @@ sealed interface Route {
 
     data class BiomeSplash(val splash: BiomeSplashUi) : Route {
         override val kind = RouteKind.BiomeSplash
+    }
+
+    data class ChapterCard(val card: ChapterCardUi) : Route {
+        override val kind = RouteKind.ChapterCard
     }
 }
 
@@ -268,6 +273,7 @@ fun UiState.navigationLayers(state: GameState): List<Route> {
 
 /** Action exacte de la touche Retour pour l'état courant. */
 enum class BackAction {
+    ChapterCard,
     BiomeSplash,
     HuntResult,
     HuntAbandon,
@@ -299,6 +305,7 @@ enum class BackAction {
 fun UiState.backAction(state: GameState): BackAction {
     val top = navigationLayers(state).lastOrNull { it.blocking }
     return when (top) {
+        is Route.ChapterCard -> BackAction.ChapterCard
         is Route.BiomeSplash -> BackAction.BiomeSplash
         Route.HuntResult -> BackAction.HuntResult
         Route.HuntAbandonConfirm -> BackAction.HuntAbandon
