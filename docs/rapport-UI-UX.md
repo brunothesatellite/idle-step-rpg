@@ -1,0 +1,345 @@
+# Rapport UI/UX — taille du texte et ergonomie
+
+> **État au 06/12/2026 — v0.32.0** (`versionCode 84`, branche `main`).
+> Audit réalisé **sans modification de code**. Toutes les références sont de la
+> forme `fichier:ligne` et pointent vers
+> `android/app/src/main/java/com/brunothesatellite/idlesteprpg/`.
+>
+> Documents liés : [`specifications-fonctionnelles.md`](specifications-fonctionnelles.md),
+> [`langue.md`](langue.md), [`reste-a-faire.md`](reste-a-faire.md).
+
+---
+
+## 1. Objectif et méthode
+
+Objectif : vérifier que chaque IHM respecte le réglage **Taille du texte**,
+identifier les débordements probables à l'échelle maximale **2,2**, puis lister
+les erreurs d'ergonomie flagrantes et un plan de correction priorisé.
+
+Méthode :
+
+1. inventaire de tous les points d'application de l'échelle (`fontScale`,
+   `LocalDensity`, `WithAppFontScale`, `MAX_FONT_SCALE`) ;
+2. relevé des conteneurs à dimensions figées (`width`, `height`, `size`,
+   `heightIn`, `widthIn`) et des textes contraints (`maxLines`, `overflow`) ;
+3. relevé des zones défilantes (`verticalScroll`, `LazyColumn`, `horizontalScroll`) ;
+4. simulation du pire cas : réglage app **2,0** × échelle Android **1,1** = **2,2**,
+   en portrait et en paysage (l'application n'impose aucune orientation) ;
+5. contrôle des écrans hors Compose (Manuel, Justification Santé, widget).
+
+---
+
+## 2. Mécanique de mise à l'échelle
+
+### 2.1 Chaîne de calcul
+
+| Élément | Valeur | Référence |
+|---|---|---|
+| Plafond global | `MAX_FONT_SCALE = 2.2f` | `ui/Theme.kt:47` |
+| Calcul dans l'activité | `(fontScaleAndroid × textScaleApp).coerceAtMost(2.2)` | `ui/Theme.kt:93-101` |
+| Miroir pour les dialogues | `AppTypography.fontScale` | `ui/Theme.kt:55-58` |
+| Réapplication dans les dialogues | `WithAppFontScale` / `AppDialog` | `ui/Common.kt:445-464` |
+| Valeurs proposées | 1,0 / 1,35 / 1,6 / 2,0 | `ui/Settings.kt:131-135` |
+| Défaut | 1,6 (nouvelle install), 1,35 (install existante) | `data/SettingsStore.kt:18-29` |
+| Bornes stockées | 1,0 → 2,0 | `data/SettingsStore.kt:25,36` |
+
+### 2.2 Pourquoi 2,2
+
+L'application offre **2,0** au maximum, mais le facteur Android de l'utilisateur
+se **cumule** : 2,0 × 1,1 = 2,2. Le plafond 2,2 protège uniquement contre les
+cumuls supérieurs. Autrement dit :
+
+- réglage « Maximal » seul → l'UI est à **2,0** ;
+- « Maximal » + police Android « Grand » (≥ 1,1) → **2,2** ;
+- c'est donc **2,2 qui doit servir de référence de test**, pas 2,0.
+
+### 2.3 Le piège structurel `dp` / `sp`
+
+Toutes les tailles de police sont en `sp` (donc multipliées), alors que les
+largeurs, hauteurs, marges et **positions absolues** sont en `dp` (donc figées).
+Plus de **560 `fontSize` explicites** sont déclarées, majoritairement entre
+**5 et 8 sp**. Plus l'échelle monte, plus le texte grossit dans des boîtes qui,
+elles, ne bougent pas : c'est la cause commune de la majorité des défauts
+ci-dessous.
+
+---
+
+## 3. Synthèse par IHM
+
+| IHM | Applique l'échelle | Défilement | Risque à 2,2 |
+|---|---|---|---|
+| Scène / HUD (`ui/Scene.kt`) | Oui | **Non (positions absolues)** | **Élevé** |
+| Dashboard (`ui/Dashboard.kt`) | Oui, **sauf onglets plafonnés à 1,35** | Oui | Moyen à élevé |
+| Codex (`ui/Codex.kt`) | Oui | Oui (`LazyColumn`) | Moyen (onglets) |
+| Inventaire / Coffre | Oui | Oui | Moyen |
+| Camp (`ui/Overlays.kt`) | Oui | Oui | Faible |
+| Réglages (`ui/Settings.kt`) | Oui | Oui | Faible |
+| Succès (`ui/AchievementsScreen.kt`) | Oui | Oui | Faible |
+| Journal / Consommables | Oui | Oui | Faible |
+| Garmin (`ui/Overlays.kt`) | Oui | Oui | Moyen (+ clavier) |
+| Onboarding (`ui/Onboarding.kt`) | Oui | Oui | Faible |
+| Fin (`ui/Ending.kt`) | Oui | Oui | Moyen (ligne gardiens) |
+| Cartes de chapitre (`ui/ChapterCards.kt`) | Oui | Scroll interne | Moyen |
+| **Carte de biome (`ui/BiomeSplash.kt`)** | Oui | **Non** | **Élevé** |
+| Offline / Resume / Import / SyncDiag | Oui | Oui (`heightIn` + scroll) | Faible |
+| **Coffre, Portail, Spécial, Chasse, MàJ** | Oui | **Non** | **Élevé** (paysage / petit écran) |
+| Manuel (activité WebView) | **Partiel : plafonné à 1,7** | Oui | Moyen |
+| Justification Santé | **Non (aucune lecture du réglage)** | Oui | Moyen |
+| Widget | **Non (échelle système uniquement)** | Non | Moyen |
+
+---
+
+## 4. Débordements probables à 2,2
+
+### 4.1 Scène — le point le plus cassé
+
+Le HUD est posé en **position absolue** avec des décalages `dp` qui supposent la
+taille « normale ».
+
+| Défaut | Détail | Référence |
+|---|---|---|
+| `TopHud` / `ProgressHeader` | `ProgressHeader` est à `top = 38.dp` ; `TopHud` fait ~30 dp à 1,0 mais **~45–52 dp à 2,2** → chevauchement | `ui/Scene.kt:1119-1120`, `1824-1875` |
+| Chaîne d'offsets | `SyncButton` 58, `ChestChip` 92, `PauseButton` 104, `BossBanner` 122, `LevelUpBanner` 152 : tout est figé | `ui/Scene.kt:1125-1240` |
+| `BottomHud` | `unitBottom = 58.dp` réserve la place d'un HUD qui mesure **~62–66 dp à 2,2** → plaques héros/ennemi qui mordent | `ui/Scene.kt:1105`, `2841-2900` |
+| `SpellButton` | **46 × 46 dp** avec icône 24 dp + coût + statut ; le `clip` coupe le texte dès 1,6 | `ui/Scene.kt:3068-3105` |
+| `UnitPlate` | Largeur fixe **124 dp** (héros) / **154 dp** (boss) → noms tronqués à 2,2 | `ui/Scene.kt:1941-1990`, `2130-2133` |
+| `TopHud` biome | Libellé `weight(1f)` coincé entre le chip de palier et le chip d'or non pondéré → ellipse à 2–3 caractères | `ui/Scene.kt:1859-1875` |
+| Nombres flottants | La taille est **réduite** jusqu'à 6,5 sp pour tenir dans la boîte : l'inverse du réglage demandé | `ui/Scene.kt:2373-2379` |
+
+### 4.2 Onglets
+
+- **Codex** : `CodexTab` = `fontSize 6.5.sp`, `maxLines = 1`, **sans
+  `overflow = Ellipsis`** (`ui/Codex.kt:223-247`). « ENSEMBLES » à
+  6,5 × 2,2 ≈ 14,3 sp ne tient pas dans 1/3 de largeur → **coupé net**, sans
+  indication.
+- **Dashboard** : onglets **plafonnés à 1,35** (`ui/Dashboard.kt:264-278`) pour
+  éviter que « Améliorations » déborde. Résultat : à « Maximal », les onglets
+  sont **plus petits que le reste** (≈ 14,2 sp contre 23 sp) et, en paysage
+  (Dashboard = 42 % de la largeur), « Améliorations » reste **tronqué**.
+
+### 4.3 Grilles et boutons à largeur figée
+
+| Défaut | Détail | Référence |
+|---|---|---|
+| Inventaire 3 colonnes | Nom sur 2 lignes (ok), mais **rareté/ensemble `maxLines = 1` sans ellipse** → « ÉPIQUE · MANGROUVE » coupé | `ui/Dashboard.kt:1122`, `1611-1618` |
+| Équipement 6 colonnes | Libellés `4,8.sp` dans ~50 dp → « TALISMAN » rogné | `ui/Dashboard.kt:992-1020` |
+| Boutons d'action | Largeurs figées **70 / 74 / 88 / 104 dp** : « UTILISER », « PRENDRE », « ACTIVER » passent sur 2 lignes → hauteurs de rangée irrégulières | `ui/Dashboard.kt:509`, `1158`, `1219`, `1379`, `1795` |
+| Ligne des gardiens (Fin) | Colonne palier **28 dp** et « victoires/essais » **42 dp** avec `6,2.sp` **sans `maxLines`** → texte coupé | `ui/Ending.kt:736-779` |
+| En-tête Dashboard | Colonne devises + 2 boutons non pondérée : elle prend la place du nom/niveau à grande échelle | `ui/Dashboard.kt:227-258` |
+
+### 4.4 Dialogues sans filet de sécurité
+
+Pas de `heightIn` ni de `verticalScroll` :
+
+| Écran | Référence |
+|---|---|
+| Coffre | `ui/Overlays.kt:1606` |
+| Portail du gardien | `ui/Overlays.kt:1429` |
+| Événement spécial | `ui/Overlays.kt:3120` |
+| Résultat de chasse | `ui/Overlays.kt:3294` |
+| Mise à jour | `ui/Update.kt:32-110` |
+| **Carte de biome** | `ui/BiomeSplash.kt:133-233` |
+
+En portrait à 2,2, c'est limite ; **en paysage, c'est un débordement certain** :
+le bouton d'action sort de l'écran et rien ne défile. La carte de biome est
+**centrée verticalement sans scroll** : à 2,2, titre, texte et bouton peuvent
+sortir **par le haut et par le bas** en même temps.
+
+### 4.5 Bug d'ordre des modificateurs (indépendant de la taille)
+
+`ItemDialog` et `StashItemDialog` appliquent `verticalScroll` **avant**
+`clip` / `background` (`ui/Overlays.kt:213-218` et `625-630`). Le fond et la
+bordure sont donc **à l'intérieur** de la zone défilante : quand le contenu
+dépasse l'écran, **la carte elle-même défile** dans une zone transparente.
+Les autres dialogues (`Codex`, `Offline`, `SyncDiag`) ont le bon ordre
+(`heightIn → clip → background → scroll → padding`).
+
+---
+
+## 5. Erreurs UI/UX flagrantes
+
+### P0 — à corriger avant la prochaine release
+
+1. **Champ texte + clavier dans Garmin** : `OutlinedTextField` pour le jeton
+   d'API (`ui/Overlays.kt:2359`). Contradiction directe avec la règle « plus
+   aucun champ texte, plus de clavier », et saisie manuelle d'un secret.
+2. **Tailles de base illisibles** : 11 déclarations ≤ 4,6 sp, dont un statut de
+   sort à **3,0 sp** (`ui/Scene.kt:3107`). À « Normal », 4,5–5 sp sont
+   difficilement lisibles ; à « Maximal », ces textes plafonnent à **~10 sp**,
+   toujours sous le minimum recommandé.
+3. **Scène en positions absolues** : chevauchements `TopHud`/`ProgressHeader`,
+   `BottomHud`/plaques, boutons de sort rognés (voir §4.1).
+4. **Widget** : `minHeight = 80dp` pour 4 lignes (9 + 20 + 9 + 8 sp) → débordement
+   dès que la police système monte ; il **ignore le réglage de l'app**
+   (`res/layout/widget_marche.xml`, `res/xml/widget_marche_info.xml`).
+
+### P1 — cohérence et accessibilité
+
+5. **Le Manuel plafonne à 1,7** (`ManualActivity.kt:24-26`) alors que l'app va à
+   2,0/2,2 ; son titre (`textSize = 16f`) et sa croix (24 sp dans 38 dp) **ne
+   suivent pas le réglage applicatif**.
+6. **Justification Santé** : tous les `textSize` sont fixes et aucune lecture de
+   `text_scale` (`HealthRationaleActivity.kt:39-72`).
+7. **Incohérence de plafonnement** : seuls le Dashboard (1,35) et le Manuel (1,7)
+   plafonnent ; tout le reste suit. L'utilisateur voit des onglets plus petits
+   que leur contenu.
+8. **Changement de réglage sans aperçu** : les 4 boutons se redimensionnent sous
+   le doigt et l'écran se réagence ; aucune phrase n'explique que l'échelle
+   Android se cumule (2,0 + système = jusqu'à 2,2).
+9. **Cartes de chapitre** : le scroll est **à l'intérieur** de la carte, sans
+   indication ; à 2,2 le bouton « Continuer » est sous la ligne de flottaison.
+10. **Croix de fermeture** : glyphe dimensionné en `sp` dans une boîte `dp`
+    fixe (`ui/Common.kt:468-477`, Manuel/Santé 38 dp) → glyphe rogné en grande
+    police.
+
+### P2 — finitions
+
+11. **Onglets Codex** sans ellipse (voir §4.2).
+12. **Ligne de rareté de l'inventaire** sans ellipse (voir §4.3).
+13. **Pas d'indication « valeur effective »** dans les Réglages : « Maximal »
+    affiche 2,0 alors que le rendu peut aller à 2,2.
+14. **Aucun réglage de secours** : pas de « Revenir à la taille par défaut »
+    explicite.
+
+### Points positifs à conserver
+
+- Filtres en `horizontalScroll` : aucun champ texte, aucun clavier.
+- `Codex`, `Offline`, `SyncDiag` avec `heightIn` + `verticalScroll`.
+- `contentDescription` sur les boutons icônes.
+- Dialogues Codex déjà bornés et défilants.
+- Aucun `TextField` ailleurs que dans Garmin.
+
+---
+
+## 6. Plan de correction (sans code)
+
+Légende effort : **S** < 1 h · **M** 1–3 h · **L** 3–8 h · **XL** plusieurs jours.
+
+### Phase 1 — Rendre la Scène robuste (P0)
+
+| # | Action | Effort |
+|---|---|---|
+| 1.1 | Remplacer les décalages absolus `top = 38/58/92/104/122/152 dp` par un **empilement en flux** (Column avec poids/`Arrangement`) ou des positions calculées à partir de la hauteur **mesurée** du `TopHud` | L |
+| 1.2 | Dériver `unitBottom` et les marges basses de la hauteur réelle du `BottomHud` (mesure ou `fontScale` borné), plus de constante 58 dp | M |
+| 1.3 | `SpellButton` en `widthIn`/`minHeight` (ou icône seule + libellé hors boîte) ; plaques d'unité en `widthIn(min = 124.dp)` avec largeur max proportionnelle à l'écran | M |
+| 1.4 | Mode « compact » au-delà de 1,8 : masquer les libellés secondaires du HUD et garder l'essentiel | M |
+
+**Critère d'acceptation** : à 2,2, en portrait **et** en paysage, aucun
+chevauchement `TopHud`/`ProgressHeader`, `BottomHud`/plaques, et aucun texte de
+sort rogné.
+
+### Phase 2 — Onglets et grilles (P0/P1)
+
+| # | Action | Effort |
+|---|---|---|
+| 2.1 | Supprimer le plafond 1,35 des onglets Dashboard : libellé court (« Améliorer »), 2 lignes autorisées, hauteur d'onglet élastique | M |
+| 2.2 | Codex : ellipse + 2 lignes, ou libellés courts (BESTIAIRE / SETS / BIOMES) | S |
+| 2.3 | Inventaire : 3 → **2 colonnes** au-delà de 1,6 ; ligne de rareté avec ellipse | M |
+| 2.4 | Emplacements équipés : 6 colonnes → **3 × 2** ou rangée défilante au-delà de 1,6 | M |
+| 2.5 | Boutons à largeur fixe : `weight`/`widthIn(min)` + `maxLines = 2` + ellipse ; hauteur de rangée homogène | M |
+| 2.6 | Fin : ligne des gardiens avec colonnes pondérées + `maxLines` | S |
+
+**Critère d'acceptation** : à 2,2, aucun libellé d'onglet, de rareté ou
+d'emplacement n'est coupé sans ellipse ; les rangées de boutons restent alignées.
+
+### Phase 3 — Dialogues et plein écran (P0)
+
+| # | Action | Effort |
+|---|---|---|
+| 3.1 | Créer un **conteneur de dialogue unique** : `widthIn(max)`, `heightIn(max = 80 % écran)`, `verticalScroll`, ordre `clip → background → border → scroll → padding` | M |
+| 3.2 | Appliquer ce conteneur à Coffre, Portail, Spécial, Chasse, MàJ, et à la carte de biome | L |
+| 3.3 | Ajouter un scroll à la carte de biome et **ne pas la fermer automatiquement** tant que le texte n'a pas pu être lu | S |
+| 3.4 | Corriger l'ordre des modificateurs dans `ItemDialog` / `StashItemDialog` | S |
+
+**Critère d'acceptation** : en paysage et à 2,2, le bouton principal de chaque
+dialogue reste atteignable ; le fond d'une carte ne défile jamais.
+
+### Phase 4 — Cohérence du réglage (P1)
+
+| # | Action | Effort |
+|---|---|---|
+| 4.1 | Manuel : appliquer la même échelle que l'app (jusqu'à 2,0) au titre et à la croix ; `textZoom` max 200 % | M |
+| 4.2 | Justification Santé : lire `text_scale` et l'appliquer, ou assumer un écran système (à documenter) | S |
+| 4.3 | Widget : calculer les tailles en `sp` depuis le réglage applicatif et passer `minHeight` à 2 cellules au-delà de 1,3 ; sinon version courte (titre + pas) | L |
+| 4.4 | Relever les planchers typographiques : plus aucun texte < 6 sp ; viser 8–9 sp pour le secondaire, 11–12 sp pour le principal | L |
+| 4.5 | Réglages : ajouter un **aperçu** (« Exemple de texte ») et la mention « s'ajoute à la taille Android, jusqu'à 2,2 » | M |
+| 4.6 | Garmin : supprimer le champ — « Coller le jeton » (presse-papiers) + lien + validation, ou sortir la saisie du jeu | L |
+
+**Critère d'acceptation** : un même réglage produit un rendu cohérent entre
+l'app, le Manuel et le widget ; aucun écran ne nécessite le clavier.
+
+---
+
+## 7. Checklist de validation sur appareil
+
+1. `adb shell settings put system font_scale 1.1` + app « Maximal » →
+   **2,2 effectif**.
+2. Captures : Scène portrait **et paysage**, Dashboard paysage (colonne 42 %),
+   Codex, Coffre, Portail, Spécial, carte de biome, Fin.
+3. Vérifier visuellement les chevauchements `TopHud`/`ProgressHeader` et
+   `BottomHud`/plaques.
+4. Tester la carte de biome et le dialogue de coffre en **paysage** : le bouton
+   doit rester atteignable.
+5. Ouvrir un objet depuis le sac et faire défiler : le fond de la carte ne doit
+   pas se déplacer.
+6. Comparer 1,6 vs 2,2 sur les onglets Dashboard et Codex (aucun texte coupé
+   sans ellipse).
+7. Widget en 1 cellule avec police système « Grand » : aucune ligne coupée.
+8. Contrôle TalkBack des boutons icônes (les `contentDescription` existants
+   doivent rester à jour).
+
+---
+
+## 8. Annexe A — points de plafonnement
+
+| Emplacement | Plafond | Référence |
+|---|---|---|
+| Global | 2,2 | `ui/Theme.kt:47,96` |
+| Réglage applicatif | 2,0 | `data/SettingsStore.kt:25,36` |
+| Onglets Dashboard | 1,35 | `ui/Dashboard.kt:277` |
+| Manuel (WebView) | 1,7 | `ManualActivity.kt:26` |
+| Justification Santé | aucun (échelle système seule) | `HealthRationaleActivity.kt:39-72` |
+| Widget | aucun (échelle système seule) | `res/layout/widget_marche.xml` |
+
+---
+
+## 9. Annexe B — répartition des tailles de police (UI Compose)
+
+Relevé des `fontSize = …sp` explicites (toutes occurrences confondues) :
+
+| Taille | Occurrences |
+|---|---|
+| 3 sp | 1 |
+| 4,2 – 4,8 sp | 13 |
+| 5 – 5,9 sp | 97 |
+| 6 – 6,8 sp | 201 |
+| 7 – 7,8 sp | 102 |
+| 8 – 8,5 sp | 54 |
+| 9 – 9,5 sp | 31 |
+| 10 – 12 sp | 38 |
+| 14 sp et + | 27 |
+
+Lecture : **312 textes** sont sous 7 sp (soit plus de la moitié). Même à 2,2, ils
+plafonnent à **~15 sp**, et les plus petits (≤ 4,6 sp) restent sous **10 sp**.
+
+---
+
+## 10. Fichiers de référence
+
+| Fichier | Rôle |
+|---|---|
+| `ui/Theme.kt` | Échelle de texte, `MAX_FONT_SCALE` |
+| `ui/Common.kt` | `WithAppFontScale`, `AppDialog`, composants partagés |
+| `ui/Dashboard.kt` | Onglets, inventaire, coffre, filtres, boutons figés |
+| `ui/Scene.kt` | HUD en positions absolues, plaques, sorts |
+| `ui/Overlays.kt` | Dialogues, camp, Garmin, chasse |
+| `ui/Codex.kt` | Onglets et grille des sets |
+| `ui/BiomeSplash.kt` | Carte de biome sans scroll |
+| `ui/ChapterCards.kt` | Cartes narratives |
+| `ui/Ending.kt` | Écran de fin, ligne des gardiens |
+| `ui/Settings.kt` | Réglage de taille du texte |
+| `ui/Update.kt` | Dialogue de mise à jour |
+| `ManualActivity.kt` | Manuel WebView (plafond 1,7) |
+| `HealthRationaleActivity.kt` | Justification Santé (hors échelle) |
+| `res/layout/widget_marche.xml` | Widget (échelle système seule) |
+| `res/values-fr/strings.xml` | Longueurs des libellés FR |
