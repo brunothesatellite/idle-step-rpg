@@ -44,6 +44,9 @@ class MarcheWidgetProvider : AppWidgetProvider() {
             val prefs = context.getSharedPreferences("widget", Context.MODE_PRIVATE)
             val steps = prefs.getInt("steps", 0)
             val bank = prefs.getInt("bank", 0).coerceAtLeast(0)
+            val level = prefs.getInt("level", 1)
+            val floor = prefs.getInt("floor", 1)
+            val gold = prefs.getInt("gold", 0)
             val views = RemoteViews(context.packageName, R.layout.widget_marche)
             val format = NumberFormat.getIntegerInstance(AppLocale.current)
 
@@ -57,50 +60,64 @@ class MarcheWidgetProvider : AppWidgetProvider() {
             val density = context.resources.displayMetrics.density
             fun px(base: Float) = base * effective * density
 
-            views.setTextViewTextSize(R.id.widget_title, TypedValue.COMPLEX_UNIT_PX, px(9f))
-            views.setTextViewTextSize(R.id.widget_steps, TypedValue.COMPLEX_UNIT_PX, px(20f))
-            views.setTextViewTextSize(R.id.widget_steps_label, TypedValue.COMPLEX_UNIT_PX, px(8f))
+            views.setTextViewTextSize(R.id.widget_floor, TypedValue.COMPLEX_UNIT_PX, px(8f))
+            views.setTextViewTextSize(R.id.widget_steps, TypedValue.COMPLEX_UNIT_PX, px(16f))
+            views.setTextViewTextSize(R.id.widget_steps_label, TypedValue.COMPLEX_UNIT_PX, px(7f))
+            views.setTextViewTextSize(R.id.widget_level_gold, TypedValue.COMPLEX_UNIT_PX, px(8f))
+            views.setTextViewTextSize(R.id.widget_today, TypedValue.COMPLEX_UNIT_PX, px(7.5f))
 
-            // Au-delà de 1,3, on libère la largeur : le héros disparaît et le
-            // libellé passe en version courte. À 1,7, le titre laisse la place
-            // au nombre ; le widget reste lisible à 2,2 dans 2 cellules.
-            val dense = effective > 1.3f
-            if (!dense) {
-                val heroSig = prefs.getString("hero_sig", "").orEmpty()
-                val pngSig = prefs.getString("hero_png_sig", null)
-                val cachedHero = if (pngSig != null && pngSig == heroSig) {
-                    WidgetHero.load(context)
-                } else {
-                    null
-                }
-                val hero = cachedHero ?: WidgetHero.renderLayers(
-                    context,
-                    prefs.getString("hero_layers", "")
-                        .orEmpty()
-                        .split("|")
-                        .filter { it.isNotBlank() }
-                )
-                if (hero != null) {
-                    views.setImageViewBitmap(R.id.widget_hero, hero)
-                    views.setViewVisibility(R.id.widget_hero, View.VISIBLE)
-                } else {
-                    views.setViewVisibility(R.id.widget_hero, View.GONE)
-                }
+            // Les informations bonus (niveau/or, pas du jour) restent visibles
+            // jusqu'à « Grand ». Au-delà, on garde l'essentiel : palier, réserve
+            // et paper doll, qui doivent rester lisibles.
+            val showBonus = effective <= 1.6f
+            views.setViewVisibility(
+                R.id.widget_level_gold,
+                if (showBonus) View.VISIBLE else View.GONE
+            )
+            views.setViewVisibility(
+                R.id.widget_today,
+                if (showBonus) View.VISIBLE else View.GONE
+            )
+
+            val heroSig = prefs.getString("hero_sig", "").orEmpty()
+            val pngSig = prefs.getString("hero_png_sig", null)
+            val cachedHero = if (pngSig != null && pngSig == heroSig) {
+                WidgetHero.load(context)
+            } else {
+                null
+            }
+            val hero = cachedHero ?: WidgetHero.renderLayers(
+                context,
+                prefs.getString("hero_layers", "")
+                    .orEmpty()
+                    .split("|")
+                    .filter { it.isNotBlank() }
+            )
+            if (hero != null) {
+                views.setImageViewBitmap(R.id.widget_hero, hero)
+                views.setViewVisibility(R.id.widget_hero, View.VISIBLE)
             } else {
                 views.setViewVisibility(R.id.widget_hero, View.GONE)
             }
-            views.setViewVisibility(
-                R.id.widget_title,
-                if (effective > 1.7f) View.GONE else View.VISIBLE
-            )
 
             // Les textes du layout sont résolus par le lanceur (locale système) :
             // on les repose ici avec les ressources de l'app pour suivre sa langue.
-            views.setTextViewText(R.id.widget_title, context.getString(R.string.widget_title))
+            views.setTextViewText(
+                R.id.widget_floor,
+                context.getString(R.string.widget_floor, floor)
+            )
             views.setTextViewText(R.id.widget_steps, format.format(bank))
             views.setTextViewText(
                 R.id.widget_steps_label,
-                context.getString(R.string.widget_reserve_short)
+                context.getString(R.string.widget_reserve)
+            )
+            views.setTextViewText(
+                R.id.widget_level_gold,
+                context.getString(R.string.widget_level_gold, level, format.format(gold))
+            )
+            views.setTextViewText(
+                R.id.widget_today,
+                context.getString(R.string.widget_today, format.format(steps))
             )
 
             val intent = Intent(context, MainActivity::class.java).apply {
