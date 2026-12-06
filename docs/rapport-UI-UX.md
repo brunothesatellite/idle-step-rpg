@@ -40,6 +40,7 @@ Méthode :
 | Miroir pour les dialogues | `AppTypography.fontScale` | `ui/Theme.kt:55-58` |
 | Réapplication dans les dialogues | `WithAppFontScale` / `AppDialog` | `ui/Common.kt:445-464` |
 | Valeurs proposées | 1,0 / 1,35 / 1,6 / 2,0 | `ui/Settings.kt:131-135` |
+| Base de conception | **1,35 – 1,6** (défaut 1,6 neuve / 1,35 existante) | `data/SettingsStore.kt:18-29` |
 | Défaut | 1,6 (nouvelle install), 1,35 (install existante) | `data/SettingsStore.kt:18-29` |
 | Bornes stockées | 1,0 → 2,0 | `data/SettingsStore.kt:25,36` |
 
@@ -61,6 +62,27 @@ Plus de **560 `fontSize` explicites** sont déclarées, majoritairement entre
 **5 et 8 sp**. Plus l'échelle monte, plus le texte grossit dans des boîtes qui,
 elles, ne bougent pas : c'est la cause commune de la majorité des défauts
 ci-dessous.
+
+### 2.4 Le niveau « Normal » n'est pas la référence de conception
+
+L'interface a été dessinée et validée autour de **1,35–1,6** (défaut 1,6 sur
+installation neuve, 1,35 sur installation existante). Le niveau « Normal »
+proposé dans les Réglages vaut **1,0** : il réduit donc toute l'interface de
+**~37 % par rapport à la référence**, sans que le bas de l'échelle ait été
+revalidé lors de l'ajout des 4 niveaux.
+
+Conséquences :
+
+- un texte de 6 sp conçu pour être lu à 1,6 tombe à **6 sp réels** à « Normal » ;
+  un texte de 4,5 sp tombe à **4,5 sp**, sous tout seuil de lisibilité mobile ;
+- « Normal » est en pratique un niveau **« Petit »** mal nommé ;
+- le rendu perçu dépend en plus de l'échelle Android : « Normal » + système 1,3
+  rend à 1,3, ce qui masque le problème chez certains utilisateurs seulement ;
+- le plafond des onglets Dashboard (1,35) ne compense pas : `min(1,0 ; 1,35)`
+  reste 1,0.
+
+La correction ne peut donc pas se limiter à « monter les tailles » : il faut
+**réétalonner l'échelle et ses libellés** (voir Phase 4.1).
 
 ---
 
@@ -172,33 +194,38 @@ Les autres dialogues (`Codex`, `Offline`, `SyncDiag`) ont le bon ordre
 4. **Widget** : `minHeight = 80dp` pour 4 lignes (9 + 20 + 9 + 8 sp) → débordement
    dès que la police système monte ; il **ignore le réglage de l'app**
    (`res/layout/widget_marche.xml`, `res/xml/widget_marche_info.xml`).
+5. **Échelle mal étalonnée** : « Normal » = 1,0 alors que la référence de
+   conception est **1,35–1,6**. Le niveau réduit l'UI de ~37 % et rend les
+   textes de 5–6 sp illisibles ; le libellé « Normal » est trompeur (voir §2.4).
+   C'est le point qui explique le plus directement le ressenti « Normal =
+   illisible ».
 
 ### P1 — cohérence et accessibilité
 
-5. **Le Manuel plafonne à 1,7** (`ManualActivity.kt:24-26`) alors que l'app va à
+6. **Le Manuel plafonne à 1,7** (`ManualActivity.kt:24-26`) alors que l'app va à
    2,0/2,2 ; son titre (`textSize = 16f`) et sa croix (24 sp dans 38 dp) **ne
    suivent pas le réglage applicatif**.
-6. **Justification Santé** : tous les `textSize` sont fixes et aucune lecture de
+7. **Justification Santé** : tous les `textSize` sont fixes et aucune lecture de
    `text_scale` (`HealthRationaleActivity.kt:39-72`).
-7. **Incohérence de plafonnement** : seuls le Dashboard (1,35) et le Manuel (1,7)
+8. **Incohérence de plafonnement** : seuls le Dashboard (1,35) et le Manuel (1,7)
    plafonnent ; tout le reste suit. L'utilisateur voit des onglets plus petits
    que leur contenu.
-8. **Changement de réglage sans aperçu** : les 4 boutons se redimensionnent sous
+9. **Changement de réglage sans aperçu** : les 4 boutons se redimensionnent sous
    le doigt et l'écran se réagence ; aucune phrase n'explique que l'échelle
    Android se cumule (2,0 + système = jusqu'à 2,2).
-9. **Cartes de chapitre** : le scroll est **à l'intérieur** de la carte, sans
-   indication ; à 2,2 le bouton « Continuer » est sous la ligne de flottaison.
-10. **Croix de fermeture** : glyphe dimensionné en `sp` dans une boîte `dp`
+10. **Cartes de chapitre** : le scroll est **à l'intérieur** de la carte, sans
+    indication ; à 2,2 le bouton « Continuer » est sous la ligne de flottaison.
+11. **Croix de fermeture** : glyphe dimensionné en `sp` dans une boîte `dp`
     fixe (`ui/Common.kt:468-477`, Manuel/Santé 38 dp) → glyphe rogné en grande
     police.
 
 ### P2 — finitions
 
-11. **Onglets Codex** sans ellipse (voir §4.2).
-12. **Ligne de rareté de l'inventaire** sans ellipse (voir §4.3).
-13. **Pas d'indication « valeur effective »** dans les Réglages : « Maximal »
+12. **Onglets Codex** sans ellipse (voir §4.2).
+13. **Ligne de rareté de l'inventaire** sans ellipse (voir §4.3).
+14. **Pas d'indication « valeur effective »** dans les Réglages : « Maximal »
     affiche 2,0 alors que le rendu peut aller à 2,2.
-14. **Aucun réglage de secours** : pas de « Revenir à la taille par défaut »
+15. **Aucun réglage de secours** : pas de « Revenir à la taille par défaut »
     explicite.
 
 ### Points positifs à conserver
@@ -215,7 +242,7 @@ Les autres dialogues (`Codex`, `Offline`, `SyncDiag`) ont le bon ordre
 
 Légende effort : **S** < 1 h · **M** 1–3 h · **L** 3–8 h · **XL** plusieurs jours.
 
-### Phase 1 — Rendre la Scène robuste (P0)
+### 6.1 Phase 1 — Rendre la Scène robuste (P0)
 
 | # | Action | Effort |
 |---|---|---|
@@ -228,7 +255,7 @@ Légende effort : **S** < 1 h · **M** 1–3 h · **L** 3–8 h · **XL** plusie
 chevauchement `TopHud`/`ProgressHeader`, `BottomHud`/plaques, et aucun texte de
 sort rogné.
 
-### Phase 2 — Onglets et grilles (P0/P1)
+### 6.2 Phase 2 — Onglets et grilles (P0/P1)
 
 | # | Action | Effort |
 |---|---|---|
@@ -242,7 +269,7 @@ sort rogné.
 **Critère d'acceptation** : à 2,2, aucun libellé d'onglet, de rareté ou
 d'emplacement n'est coupé sans ellipse ; les rangées de boutons restent alignées.
 
-### Phase 3 — Dialogues et plein écran (P0)
+### 6.3 Phase 3 — Dialogues et plein écran (P0)
 
 | # | Action | Effort |
 |---|---|---|
@@ -254,23 +281,95 @@ d'emplacement n'est coupé sans ellipse ; les rangées de boutons restent align�
 **Critère d'acceptation** : en paysage et à 2,2, le bouton principal de chaque
 dialogue reste atteignable ; le fond d'une carte ne défile jamais.
 
-### Phase 4 — Cohérence du réglage (P1)
+### 6.4 Phase 4 — Cohérence du réglage (P1)
 
 | # | Action | Effort |
 |---|---|---|
-| 4.1 | Manuel : appliquer la même échelle que l'app (jusqu'à 2,0) au titre et à la croix ; `textZoom` max 200 % | M |
-| 4.2 | Justification Santé : lire `text_scale` et l'appliquer, ou assumer un écran système (à documenter) | S |
-| 4.3 | Widget : calculer les tailles en `sp` depuis le réglage applicatif et passer `minHeight` à 2 cellules au-delà de 1,3 ; sinon version courte (titre + pas) | L |
-| 4.4 | Relever les planchers typographiques : plus aucun texte < 6 sp ; viser 8–9 sp pour le secondaire, 11–12 sp pour le principal | L |
-| 4.5 | Réglages : ajouter un **aperçu** (« Exemple de texte ») et la mention « s'ajoute à la taille Android, jusqu'à 2,2 » | M |
-| 4.6 | Garmin : supprimer le champ — « Coller le jeton » (presse-papiers) + lien + validation, ou sortir la saisie du jeu | L |
+| 4.1 | **Réétalonner l'échelle et les libellés** : « Normal » = 1,35 (référence de conception), minimum 1,15, conserver 1,6 et 2,0 ; ou renommer les niveaux (Petit / Normal / Grand / Maximal) | M |
+| 4.2 | Manuel : appliquer la même échelle que l'app (jusqu'à 2,0) au titre et à la croix ; `textZoom` max 200 % | M |
+| 4.3 | Justification Santé : lire `text_scale` et l'appliquer, ou assumer un écran système (à documenter) | S |
+| 4.4 | Widget : calculer les tailles en `sp` depuis le réglage applicatif et passer `minHeight` à 2 cellules au-delà de 1,3 ; sinon version courte (titre + pas) | L |
+| 4.5 | Relever les planchers typographiques : plus aucun texte < 6 sp ; viser 8–9 sp pour le secondaire, 11–12 sp pour le principal | L |
+| 4.6 | Réglages : ajouter un **aperçu** (« Exemple de texte ») et la mention « s'ajoute à la taille Android, jusqu'à 2,2 » | M |
+| 4.7 | Garmin : supprimer le champ — « Coller le jeton » (presse-papiers) + lien + validation, ou sortir la saisie du jeu | L |
 
-**Critère d'acceptation** : un même réglage produit un rendu cohérent entre
-l'app, le Manuel et le widget ; aucun écran ne nécessite le clavier.
+**Critère d'acceptation** : à « Normal » (recalibré), aucun texte n'est sous le
+seuil de lisibilité ; un même réglage produit un rendu cohérent entre l'app, le
+Manuel et le widget ; aucun écran ne nécessite le clavier.
+
+### 6.5 Découpage en lots de mise en œuvre
+
+Le chantier est découpé en 4 lots, chacun livrable et testable séparément
+(build + tests + matrice de captures + go/no-go). Il **ne sera lancé que plus
+tard**, après arbitrage des décisions listées en §7.6.
+
+| Lot | Contenu | Phases | Effort indicatif |
+|---|---|---|---|
+| **L1 — Scène** | Offsets absolus, `BottomHud`, sorts, plaques, mode compact | 1 | L |
+| **L2 — Onglets et grilles** | Dashboard, Codex, inventaire, équipement, fin | 2 | M–L |
+| **L3 — Dialogues** | Conteneur unique, biome, ordre des modificateurs | 3 | L |
+| **L4 — Cohérence** | Échelle/libellés, Manuel, Santé, widget, Garmin, planchers | 4 | L–XL |
+
+Chaque lot doit être validé sur la matrice §7.2 **avant** de passer au suivant,
+et ne doit pas modifier la courbe, la sauvegarde ni les contenus.
 
 ---
 
-## 7. Checklist de validation sur appareil
+## 7. Validation sur appareil
+
+### 7.1 Principe
+
+- Le build **debug** (`com.brunothesatellite.idlesteprpg.debug`, `0.32.0-debug`)
+  coexiste avec la release installée : sauvegarde et données séparées, pas de
+  conflit d'installation.
+- Le réglage applicatif se pilote par l'UI (4 boutons, sans clavier) ; l'échelle
+  Android se règle par `adb`. Le cumul des deux donne l'échelle effective.
+- La validation se fait par **lot** (§6.5), pas en une passe : build, tests
+  unitaires, lint, puis captures et vérifications de la matrice §7.2.
+- « Non-régression totale » ne peut pas être garantie par des captures : elles
+  prouvent l'absence de débordement, pas la qualité perçue. Une validation
+  visuelle humaine reste nécessaire sur les écrans clés.
+
+### 7.2 Matrice d'échelles
+
+| App | Android | Effectif | Usage |
+|---|---|---|---|
+| 1,0 | 1,0 | **1,0** | Reproduire le « Normal illisible » |
+| 1,35 | 1,0 | **1,35** | Référence de conception (install existante) |
+| 1,6 | 1,0 | **1,6** | Référence de conception (install neuve) |
+| 2,0 | 1,0 | **2,0** | « Maximal » seul |
+| 2,0 | 1,1 | **2,2** | **Cible principale** |
+| 1,6 | 1,3 | **2,08** | Cas réel « Grand » système |
+| 2,0 | 1,3 | **2,2** | Plafond atteint (2,6 borné) |
+| 1,0 | 1,3 | **1,3** | « Normal » sauvé par le système |
+
+Les échelles 1,0 / 1,35 / 1,6 / 2,0 / **2,2** sont les cinq points de contrôle
+obligatoires ; les autres servent à vérifier les effets de bord du cumul.
+
+### 7.3 Outillage `adb`
+
+| Commande | Usage |
+|---|---|
+| `adb devices -l` | Vérifier que le téléphone est vu (actuellement **aucun**) |
+| `adb shell settings put system font_scale 1.1` | Régler l'échelle Android |
+| `adb shell settings put system accelerometer_rotation 0` puis `user_rotation 1` | Forcer le paysage (0 = portrait) |
+| `adb exec-out screencap -p > ecran.png` | Capture par écran et par palier |
+| `adb shell uiautomator dump` | Vérifier les bornes des textes, les nœuds à 0 largeur, les boutons atteignables |
+| `adb logcat` | Détecter exceptions, avertissements de mesure, jank |
+
+### 7.4 Limites du test automatisé
+
+- Ce qui dépend de l'environnement (Garmin, Santé Connect, notifications, widget
+  sur le launcher, TalkBack, sons, vibrations, pas réels) n'est que
+  **partiellement** testable.
+- Les animations, le rendu des polices et le ressenti tactile demandent un
+  contrôle humain.
+- Le volume est important : 19 écrans × 8 combinaisons × 2 orientations ≈ 300
+  captures. Prioriser Scène, Dashboard, Codex, dialogues, cartes, Fin, widget.
+- Certaines corrections relèvent d'un **choix produit** (Garmin, widget,
+  planchers, libellés d'onglets) et doivent être tranchées avant de coder.
+
+### 7.5 Checklist
 
 1. `adb shell settings put system font_scale 1.1` + app « Maximal » →
    **2,2 effectif**.
@@ -282,11 +381,27 @@ l'app, le Manuel et le widget ; aucun écran ne nécessite le clavier.
    doit rester atteignable.
 5. Ouvrir un objet depuis le sac et faire défiler : le fond de la carte ne doit
    pas se déplacer.
-6. Comparer 1,6 vs 2,2 sur les onglets Dashboard et Codex (aucun texte coupé
-   sans ellipse).
+6. Comparer **1,0 vs 1,35 vs 2,2** : le niveau « Normal » doit devenir lisible
+   après réétalonnage ; aucun texte coupé sans ellipse sur les onglets Dashboard
+   et Codex.
 7. Widget en 1 cellule avec police système « Grand » : aucune ligne coupée.
 8. Contrôle TalkBack des boutons icônes (les `contentDescription` existants
    doivent rester à jour).
+9. Vérifier qu'aucun écran ne fait apparaître le clavier (Garmin inclus).
+
+### 7.6 Prérequis et décisions à prendre avant le chantier
+
+- **Téléphone** : branché, déverrouillé, débogage USB autorisé. `adb devices`
+  ne détecte actuellement qu'un émulateur `offline`.
+- **Arbitrages produit** : Garmin (coller / lien / hors jeu), widget (1 ou 2
+  cellules), échelle cible (Normal = 1,35 ?), planchers typographiques,
+  libellés d'onglets.
+- **Périmètre** : valider le découpage en 4 lots (§6.5) et l'ordre de livraison.
+- **Contraintes** : aucune modification de la courbe, de la sauvegarde ni des
+  contenus ; tests et lint verts à chaque lot.
+
+Le chantier est **reporté** : ce document sert de référence pour le lancer plus
+tard.
 
 ---
 
@@ -321,6 +436,8 @@ Relevé des `fontSize = …sp` explicites (toutes occurrences confondues) :
 
 Lecture : **312 textes** sont sous 7 sp (soit plus de la moitié). Même à 2,2, ils
 plafonnent à **~15 sp**, et les plus petits (≤ 4,6 sp) restent sous **10 sp**.
+À « Normal » (1,0), ils restent à leur taille nominale (3–6 sp), ce qui explique
+directement l'illisibilité constatée sur ce niveau.
 
 ---
 
