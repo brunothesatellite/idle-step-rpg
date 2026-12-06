@@ -114,7 +114,7 @@ La correction ne peut donc pas se limiter à « monter les tailles » : il faut
 | **Coffre, Portail, Spécial, Chasse, MàJ** | Oui | **Non** | **Élevé** (paysage / petit écran) |
 | Manuel (activité WebView) | **Partiel : plafonné à 1,7** | Oui | Moyen |
 | Justification Santé | **Non (aucune lecture du réglage)** | Oui | Moyen |
-| Widget | **Oui (app × système, plafond 2,2)** | — | Faible |
+| Widget | **Non (échelle système seule, comme avant)** | — | Faible |
 
 ---
 
@@ -203,9 +203,9 @@ Les autres dialogues (`Codex`, `Offline`, `SyncDiag`) ont le bon ordre
 4. **Widget** : `minHeight = 80dp` pour 4 lignes (9 + 20 + 9 + 8 sp) → débordement
    dès que la police système monte ; il **ignore le réglage de l'app**
    (`res/layout/widget_marche.xml`, `res/xml/widget_marche_info.xml`).
-   **Corrigé au lot 4b** : widget 3×2, échelle app × système plafonnée à 2,2.
-   Il conserve le palier, la réserve et le paper doll ; niveau/or et pas du
-   jour restent affichés jusqu'à « Grand », puis sont masqués.
+   **Décision utilisateur (06/12/2026)** : le widget **3×1 historique** est
+   restauré tel quel, indépendant du facteur d'échelle de l'app (il suit
+   seulement la police système). La version 3×2 riche a été abandonnée.
 5. **Échelle mal étalonnée** : « Normal » = 1,0 alors que la référence de
    conception est **1,35–1,6**. Le niveau réduit l'UI de ~37 % et rend les
    textes de 5–6 sp illisibles ; le libellé « Normal » est trompeur (voir §2.4).
@@ -398,7 +398,7 @@ plus que d'anciennes sauvegardes migrées.
 6. Comparer **1,0 vs 1,35 vs 2,2** : le niveau « Normal » doit devenir lisible
    après réétalonnage ; aucun texte coupé sans ellipse sur les onglets Dashboard
    et Codex.
-7. Widget 3×2 : aucune ligne coupée à 1,15 / 1,55 / 2,2 (échelle app + système).
+7. Widget 3×1 historique : aucune ligne coupée avec la police système « Grand ».
 8. Contrôle TalkBack des boutons icônes (les `contentDescription` existants
    doivent rester à jour).
 9. Vérifier qu'aucun écran ne fait apparaître le clavier, **sauf le champ du
@@ -428,7 +428,7 @@ tard.
 | Onglets Dashboard | aucun (échelle complète) | `ui/Dashboard.kt` |
 | Manuel (WebView) | 2,0 (échelle app) | `ManualActivity.kt:24-26` |
 | Justification Santé | 2,0 (échelle app) | `HealthRationaleActivity.kt:25-29` |
-| Widget | 2,2 (app × système) | `widget/MarcheWidgetProvider.kt` |
+| Widget | aucun (échelle système seule) | `res/layout/widget_marche.xml` |
 
 ---
 
@@ -472,7 +472,7 @@ directement l'illisibilité constatée sur ce niveau.
 | `ui/Update.kt` | Dialogue de mise à jour |
 | `ManualActivity.kt` | Manuel WebView (suit l'échelle de l'app jusqu'à 2,0) |
 | `HealthRationaleActivity.kt` | Justification Santé (suit l'échelle de l'app) |
-| `widget/MarcheWidgetProvider.kt` + `res/layout/widget_marche.xml` | Widget 3×2 à l'échelle app (plafond 2,2) |
+| `widget/MarcheWidgetProvider.kt` + `res/layout/widget_marche.xml` | Widget 3×1 historique (échelle système) |
 | `res/values-fr/strings.xml` | Longueurs des libellés FR |
 
 ---
@@ -487,12 +487,12 @@ directement l'illisibilité constatée sur ce niveau.
 | L2 — Onglets et grilles | `d2ce934` | onglets sans plafond, « Améliorer », inventaire 2 colonnes, équipement 3×2, boutons `widthIn`, fin | 1,84 et 2,2 |
 | L3 — Dialogues | `fccbf5d` | `DialogFrame` plafonné + défilant, appliqué à 7 dialogues, biome défilant | ItemDialog à 2,2 ; autres via le composant commun |
 | L4a — Réglage et lisibilité | `18416d9` | **Petit 1,15 / Normal 1,35 / Grand 1,6 / Maximal 2,0**, défaut 1,35, plancher **6 sp**, Manuel et Santé à l'échelle, aperçu | 1,55 et 2,2 |
-| L4b — Widget | `ac4739e` | widget **3×2** : palier, réserve et paper doll toujours visibles ; niveau/or + pas du jour en bonus jusqu'à 1,6 ; échelle app × système plafonnée à 2,2 | données debug vérifiées ; validation visuelle launcher avec la variante « dev » à faire |
+| L4b — Widget | `7633fdd` | retour au widget **3×1 historique**, indépendant du facteur d'échelle de l'app ; palier, réserve, niveau/or, pas du jour et paper doll comme avant | validé visuellement (identique à la release) |
 
 **Décisions appliquées** : « Normal » = 1,35 ; minimum 1,15 ; plancher
 typographique 6 sp (la cible 8–9 / 11–12 reste un objectif ultérieur) ; widget
-3×2 à l'échelle de l'app, plafonné à 2,2, palier/réserve/paper doll toujours
-visibles, bonus masqués au-delà de 1,6.
+**3×1 historique**, indépendant de l'échelle de l'app (décision utilisateur du
+06/12/2026, la version 3×2 riche est abandonnée).
 
 **Exception acceptée (06/12/2026)** : le jeton Garmin conserve son champ texte
 et le clavier, pour la saisie ou le collage. Les autres champs texte restent
@@ -505,11 +505,20 @@ proscrits.
 2. **Finitions P2** : « AMÉLIORER · … » tronqué dans `ItemDialog`, légende de
    fin, suppression de `settings_text_xlarge` devenu inutilisé.
 3. **Validation naturelle** : carte de biome, portail, coffre, mise à jour,
-   justification Santé, et widget sur le launcher.
+   justification Santé.
 
 **Widget de test** : l'app debug s'appelle « La Marche des Âmes · dev » dans le
 sélecteur ; le widget release porte le même nom sans suffixe et affiche la
-sauvegarde release. Choisir la variante « dev ».
+sauvegarde release. Le widget dev est identique au release (3×1 historique) ;
+choisir la variante « dev » pour voir la sauvegarde de test.
+
+**Incident sauvegarde (06/12/2026)** : l'édition du JSON de sauvegarde via la
+console Windows a décodé les accents en CP850 puis réécrit le texte en UTF-8,
+provoquant du mojibake dans les noms d'objets (et l'affichage vide de l'objet
+équipé). Restauré depuis `game_state.before-gate.json`, copie prise avant
+l'édition ; le fichier corrompu est conservé en `game_state.mojibake.json`.
+Ne plus éditer une sauvegarde via une chaîne décodée par la console : passer par
+des octets UTF-8 ou un outil JSON.
 
 **Validation combat de boss** : Dispater (Palier 71, 241 k PV) engagé avec
 3 effets actifs — **ÉCORCE 18 s**, **BERSERK 19 s**, **FRAGILE 19 s** — et le
