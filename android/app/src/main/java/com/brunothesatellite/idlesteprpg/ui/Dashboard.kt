@@ -985,24 +985,20 @@ private fun InventoryTab(
         return
     }
     Spacer(Modifier.height(5.dp))
-    val slotColumns = if (largeText) 3 else 6
-    val slotRows = listOf("weapon", "head", "body", "hands", "feet", "talisman")
-        .chunked(slotColumns)
-    slotRows.forEachIndexed { index, slots ->
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            slots.forEach { slot ->
-                val item = equipped(state, slot)
-                EquippedSlotCell(
-                    item = item,
-                    slotLabel = slotLabelRes(slot),
-                    emptyLabel = emptySlot,
-                    onClick = { item?.let(onSelectItem) },
-                    modifier = Modifier.weight(1f)
-                )
-            }
-            repeat(slotColumns - slots.size) { Spacer(Modifier.weight(1f)) }
+    val abbreviateTalisman = LocalDensity.current.fontScale >= 1.95f
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        listOf("weapon", "head", "body", "hands", "feet", "talisman").forEach { slot ->
+            val item = equipped(state, slot)
+            val fullLabel = slotLabelRes(slot)
+            EquippedSlotCell(
+                item = item,
+                slotLabel = fullLabel,
+                displayLabel = if (abbreviateTalisman && slot == "talisman") "TALI." else fullLabel,
+                emptyLabel = emptySlot,
+                onClick = { item?.let(onSelectItem) },
+                modifier = Modifier.weight(1f)
+            )
         }
-        if (index < slotRows.lastIndex) Spacer(Modifier.height(4.dp))
     }
     Spacer(Modifier.height(7.dp))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -1551,6 +1547,7 @@ private fun MiniChip(label: String, active: Boolean, onClick: () -> Unit) {
 private fun EquippedSlotCell(
     item: Item?,
     slotLabel: String,
+    displayLabel: String = slotLabel,
     emptyLabel: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -1558,7 +1555,7 @@ private fun EquippedSlotCell(
     val itemLabel = item?.let { localizedItem(it) }
     Column(
         modifier
-            .heightIn(min = 64.dp)
+            .heightIn(min = 52.dp)
             .clip(RoundedCornerShape(4.dp))
             .background(Panel)
             .border(
@@ -1570,7 +1567,7 @@ private fun EquippedSlotCell(
             .semantics {
                 contentDescription = "$slotLabel : ${itemLabel ?: emptyLabel}"
             }
-            .padding(3.dp),
+            .padding(horizontal = 1.dp, vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -1580,7 +1577,7 @@ private fun EquippedSlotCell(
             Text("+", fontSize = 12.sp, color = Muted2)
         }
         Text(
-            slotLabel,
+            displayLabel,
             fontSize = 6.sp,
             color = Muted,
             maxLines = 1,
