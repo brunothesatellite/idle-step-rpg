@@ -2993,18 +2993,17 @@ object GameEngine {
         return true
     }
 
-    /** Prix d'un consommable au marchand de camp, indexé sur le palier. */
+    /** Prix d'un consommable au marchand de camp, indexé sur l'or d'un mob. */
     fun campConsumablePrice(state: GameState, id: String): Int {
-        val base = when (id) {
-            "potion_soin" -> 60
-            "ecorce_fer" -> 90
-            "potion_force" -> 120
-            "elixir_veilleur" -> 200
-            else -> 0
+        val (base, fraction) = when (id) {
+            "potion_soin" -> 60 to 0.15
+            "ecorce_fer" -> 90 to 0.20
+            "potion_force" -> 120 to 0.25
+            "elixir_veilleur" -> 200 to 0.40
+            else -> return 0
         }
-        if (base <= 0) return 0
-        val factor = 1.0 + 0.02 * (state.floor - 1).coerceAtLeast(0)
-        return (ceil(base * factor / 5.0) * 5).toInt()
+        val raw = max(base.toDouble(), fraction * normalMobGold(state.floor))
+        return (ceil(raw / 5.0) * 5).toInt()
     }
 
     fun buyCampConsumable(state: GameState, id: String): Boolean {

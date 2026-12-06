@@ -2049,7 +2049,8 @@ fun CampOverlay(
                 listOf(
                     Triple("potion_soin", "item/cons_potion_red.png", "soin"),
                     Triple("ecorce_fer", "item/cons_shield.png", "def"),
-                    Triple("potion_force", "item/i-might.png", "atk")
+                    Triple("potion_force", "item/i-might.png", "atk"),
+                    Triple("elixir_veilleur", "item/cons_elixir.png", "heal")
                 ).forEach { (id, icon, _) ->
                     val price = GameEngine.campConsumablePrice(state, id)
                     CampAction(
