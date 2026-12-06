@@ -39,10 +39,14 @@ Méthode :
 | Calcul dans l'activité | `(fontScaleAndroid × textScaleApp).coerceAtMost(2.2)` | `ui/Theme.kt:93-101` |
 | Miroir pour les dialogues | `AppTypography.fontScale` | `ui/Theme.kt:55-58` |
 | Réapplication dans les dialogues | `WithAppFontScale` / `AppDialog` | `ui/Common.kt:445-464` |
-| Valeurs proposées | 1,0 / 1,35 / 1,6 / 2,0 | `ui/Settings.kt:131-135` |
-| Base de conception | **1,35 – 1,6** (défaut 1,6 neuve / 1,35 existante) | `data/SettingsStore.kt:18-29` |
-| Défaut | 1,6 (nouvelle install), 1,35 (install existante) | `data/SettingsStore.kt:18-29` |
-| Bornes stockées | 1,0 → 2,0 | `data/SettingsStore.kt:25,36` |
+| Valeurs proposées | 1,15 / 1,35 / 1,6 / 2,0 (Petit / Normal / Grand / Maximal) | `ui/Settings.kt:131-135` |
+| Base de conception | **1,35 – 1,6** (défaut 1,35) | `data/SettingsStore.kt:18-37` |
+| Défaut | 1,35 | `data/SettingsStore.kt:18-37` |
+| Bornes stockées | 1,15 → 2,0 | `data/SettingsStore.kt:24-37` |
+
+> **Depuis le lot 4a** : l'échelle est **Petit 1,15 / Normal 1,35 / Grand 1,6 /
+> Maximal 2,0**, le défaut est 1,35 et le plancher typographique est **6 sp**
+> (voir §11).
 
 ### 2.2 Pourquoi 2,2
 
@@ -83,6 +87,9 @@ Conséquences :
 
 La correction ne peut donc pas se limiter à « monter les tailles » : il faut
 **réétalonner l'échelle et ses libellés** (voir Phase 4.1).
+
+> **Corrigé au lot 4a** : « Normal » = 1,35, minimum 1,15, libellés
+> Petit / Normal / Grand / Maximal.
 
 ---
 
@@ -418,7 +425,7 @@ tard.
 
 ---
 
-## 9. Annexe B — répartition des tailles de police (UI Compose)
+## 9. Annexe B — répartition des tailles de police (UI Compose, avant lot 4a)
 
 Relevé des `fontSize = …sp` explicites (toutes occurrences confondues) :
 
@@ -446,17 +453,40 @@ directement l'illisibilité constatée sur ce niveau.
 | Fichier | Rôle |
 |---|---|
 | `ui/Theme.kt` | Échelle de texte, `MAX_FONT_SCALE` |
-| `ui/Common.kt` | `WithAppFontScale`, `AppDialog`, composants partagés |
-| `ui/Dashboard.kt` | Onglets, inventaire, coffre, filtres, boutons figés |
-| `ui/Scene.kt` | HUD en positions absolues, plaques, sorts |
+| `ui/Common.kt` | `WithAppFontScale`, `AppDialog`, `DialogFrame`, composants partagés |
+| `ui/Dashboard.kt` | Onglets, inventaire, coffre, filtres, boutons adaptatifs |
+| `ui/Scene.kt` | HUD en flux adaptatif, plaques, sorts |
 | `ui/Overlays.kt` | Dialogues, camp, Garmin, chasse |
 | `ui/Codex.kt` | Onglets et grille des sets |
-| `ui/BiomeSplash.kt` | Carte de biome sans scroll |
+| `ui/BiomeSplash.kt` | Carte de biome défilante |
 | `ui/ChapterCards.kt` | Cartes narratives |
 | `ui/Ending.kt` | Écran de fin, ligne des gardiens |
-| `ui/Settings.kt` | Réglage de taille du texte |
+| `ui/Settings.kt` | Réglage de taille du texte et aperçu |
 | `ui/Update.kt` | Dialogue de mise à jour |
-| `ManualActivity.kt` | Manuel WebView (plafond 1,7) |
-| `HealthRationaleActivity.kt` | Justification Santé (hors échelle) |
+| `ManualActivity.kt` | Manuel WebView (suit l'échelle de l'app jusqu'à 2,0) |
+| `HealthRationaleActivity.kt` | Justification Santé (suit l'échelle de l'app) |
 | `res/layout/widget_marche.xml` | Widget (échelle système seule) |
 | `res/values-fr/strings.xml` | Longueurs des libellés FR |
+
+---
+
+## 11. Suivi de mise en œuvre
+
+> **État au 06/12/2026 — branche `evol-ui-ux`.**
+
+| Lot | Commit | Livré | Validation |
+|---|---|---|---|
+| L1 — Scène | `4ac40e3` | HUD en flux, marge basse mesurée, plaques élargies, sorts flexibles, mode compact | 1,0 / 1,84 / 2,2, portrait + paysage |
+| L2 — Onglets et grilles | `d2ce934` | onglets sans plafond, « Améliorer », inventaire 2 colonnes, équipement 3×2, boutons `widthIn`, fin | 1,84 et 2,2 |
+| L3 — Dialogues | `fccbf5d` | `DialogFrame` plafonné + défilant, appliqué à 7 dialogues, biome défilant | ItemDialog à 2,2 ; autres via le composant commun |
+| L4a — Réglage et lisibilité | `18416d9` | **Petit 1,15 / Normal 1,35 / Grand 1,6 / Maximal 2,0**, défaut 1,35, plancher **6 sp**, Manuel et Santé à l'échelle, aperçu | 1,55 et 2,2 |
+
+**Décisions appliquées** : « Normal » = 1,35 ; minimum 1,15 ; plancher
+typographique 6 sp (la cible 8–9 / 11–12 reste un objectif ultérieur).
+
+**Reste en L4b** : champ Garmin (suppression au profit du presse-papiers),
+widget (échelle applicative + 2 cellules), cible typographique 8–9 / 11–12 sp.
+
+**Non exercé sur appareil** : carte de biome, portail, coffre, mise à jour et
+justification Santé (déclenchement difficile) ; le socle commun est compilé et
+linté.
