@@ -105,7 +105,7 @@ La correction ne peut donc pas se limiter à « monter les tailles » : il faut
 | Réglages (`ui/Settings.kt`) | Oui | Oui | Faible |
 | Succès (`ui/AchievementsScreen.kt`) | Oui | Oui | Faible |
 | Journal / Consommables | Oui | Oui | Faible |
-| Garmin (`ui/Overlays.kt`) | Oui | Oui | Moyen (+ clavier) |
+| Garmin (`ui/Overlays.kt`) | Oui | Oui | Moyen (+ champ jeton, exception) |
 | Onboarding (`ui/Onboarding.kt`) | Oui | Oui | Faible |
 | Fin (`ui/Ending.kt`) | Oui | Oui | Moyen (ligne gardiens) |
 | Cartes de chapitre (`ui/ChapterCards.kt`) | Oui | Scroll interne | Moyen |
@@ -192,6 +192,8 @@ Les autres dialogues (`Codex`, `Offline`, `SyncDiag`) ont le bon ordre
 1. **Champ texte + clavier dans Garmin** : `OutlinedTextField` pour le jeton
    d'API (`ui/Overlays.kt:2359`). Contradiction directe avec la règle « plus
    aucun champ texte, plus de clavier », et saisie manuelle d'un secret.
+   **Exception acceptée (06/12/2026)** : le champ et le clavier sont tolérés
+   pour saisir ou coller le jeton ; ce point n'est plus bloquant.
 2. **Tailles de base illisibles** : 11 déclarations ≤ 4,6 sp, dont un statut de
    sort à **3,0 sp** (`ui/Scene.kt:3107`). À « Normal », 4,5–5 sp sont
    difficilement lisibles ; à « Maximal », ces textes plafonnent à **~10 sp**,
@@ -298,7 +300,7 @@ dialogue reste atteignable ; le fond d'une carte ne défile jamais.
 | 4.4 | Widget : calculer les tailles en `sp` depuis le réglage applicatif et passer `minHeight` à 2 cellules au-delà de 1,3 ; sinon version courte (titre + pas) | L |
 | 4.5 | Relever les planchers typographiques : plus aucun texte < 6 sp ; viser 8–9 sp pour le secondaire, 11–12 sp pour le principal | L |
 | 4.6 | Réglages : ajouter un **aperçu** (« Exemple de texte ») et la mention « s'ajoute à la taille Android, jusqu'à 2,2 » | M |
-| 4.7 | Garmin : supprimer le champ — « Coller le jeton » (presse-papiers) + lien + validation, ou sortir la saisie du jeu | L |
+| 4.7 | Garmin : **exception acceptée** — conserver le champ texte pour le jeton (clavier toléré) ; éventuellement bouton « Coller » et bascule afficher/masquer. Ne pas supprimer. | S |
 
 **Critère d'acceptation** : à « Normal » (recalibré), aucun texte n'est sous le
 seuil de lisibilité ; un même réglage produit un rendu cohérent entre l'app, le
@@ -315,7 +317,7 @@ tard**, après arbitrage des décisions listées en §7.6.
 | **L1 — Scène** | Offsets absolus, `BottomHud`, sorts, plaques, mode compact | 1 | L |
 | **L2 — Onglets et grilles** | Dashboard, Codex, inventaire, équipement, fin | 2 | M–L |
 | **L3 — Dialogues** | Conteneur unique, biome, ordre des modificateurs | 3 | L |
-| **L4 — Cohérence** | Échelle/libellés, Manuel, Santé, widget, Garmin, planchers | 4 | L–XL |
+| **L4 — Cohérence** | Échelle/libellés, Manuel, Santé, widget, Garmin (exception champ), planchers | 4 | L–XL |
 
 Chaque lot doit être validé sur la matrice §7.2 **avant** de passer au suivant,
 et ne doit pas modifier la courbe, la sauvegarde ni les contenus.
@@ -352,6 +354,8 @@ et ne doit pas modifier la courbe, la sauvegarde ni les contenus.
 
 Les échelles 1,0 / 1,35 / 1,6 / 2,0 / **2,2** sont les cinq points de contrôle
 obligatoires ; les autres servent à vérifier les effets de bord du cumul.
+Depuis le lot 4a, le minimum applicatif est **1,15** : la ligne 1,0 ne concerne
+plus que d'anciennes sauvegardes migrées.
 
 ### 7.3 Outillage `adb`
 
@@ -394,15 +398,15 @@ obligatoires ; les autres servent à vérifier les effets de bord du cumul.
 7. Widget en 1 cellule avec police système « Grand » : aucune ligne coupée.
 8. Contrôle TalkBack des boutons icônes (les `contentDescription` existants
    doivent rester à jour).
-9. Vérifier qu'aucun écran ne fait apparaître le clavier (Garmin inclus).
+9. Vérifier qu'aucun écran ne fait apparaître le clavier, **sauf le champ du
+   jeton Garmin** (exception acceptée).
 
 ### 7.6 Prérequis et décisions à prendre avant le chantier
 
 - **Téléphone** : branché, déverrouillé, débogage USB autorisé. `adb devices`
   ne détecte actuellement qu'un émulateur `offline`.
-- **Arbitrages produit** : Garmin (coller / lien / hors jeu), widget (1 ou 2
-  cellules), échelle cible (Normal = 1,35 ?), planchers typographiques,
-  libellés d'onglets.
+- **Arbitrages produit** : Garmin = exception acceptée (champ conservé) ;
+  widget (1 ou 2 cellules) ; planchers typographiques ; libellés d'onglets.
 - **Périmètre** : valider le découpage en 4 lots (§6.5) et l'ordre de livraison.
 - **Contraintes** : aucune modification de la courbe, de la sauvegarde ni des
   contenus ; tests et lint verts à chaque lot.
@@ -418,9 +422,9 @@ tard.
 |---|---|---|
 | Global | 2,2 | `ui/Theme.kt:47,96` |
 | Réglage applicatif | 2,0 | `data/SettingsStore.kt:25,36` |
-| Onglets Dashboard | 1,35 | `ui/Dashboard.kt:277` |
-| Manuel (WebView) | 1,7 | `ManualActivity.kt:26` |
-| Justification Santé | aucun (échelle système seule) | `HealthRationaleActivity.kt:39-72` |
+| Onglets Dashboard | aucun (échelle complète) | `ui/Dashboard.kt` |
+| Manuel (WebView) | 2,0 (échelle app) | `ManualActivity.kt:24-26` |
+| Justification Santé | 2,0 (échelle app) | `HealthRationaleActivity.kt:25-29` |
 | Widget | aucun (échelle système seule) | `res/layout/widget_marche.xml` |
 
 ---
@@ -484,9 +488,17 @@ directement l'illisibilité constatée sur ce niveau.
 **Décisions appliquées** : « Normal » = 1,35 ; minimum 1,15 ; plancher
 typographique 6 sp (la cible 8–9 / 11–12 reste un objectif ultérieur).
 
-**Reste en L4b** : champ Garmin (suppression au profit du presse-papiers),
-widget (échelle applicative + 2 cellules), cible typographique 8–9 / 11–12 sp.
+**Exception acceptée (06/12/2026)** : le jeton Garmin conserve son champ texte
+et le clavier, pour la saisie ou le collage. Les autres champs texte restent
+proscrits.
 
-**Non exercé sur appareil** : carte de biome, portail, coffre, mise à jour et
-justification Santé (déclenchement difficile) ; le socle commun est compilé et
-linté.
+**Reste à faire (L4b et après)**
+
+1. **Widget** : appliquer l'échelle de l'app et passer `minHeight` à 2 cellules
+   au-delà de 1,3, ou afficher une version courte (titre + pas).
+2. **Typographie cible** : monter les textes secondaires à 8–9 sp et les
+   principaux à 11–12 sp, écran par écran (le plancher 6 sp est fait).
+3. **Finitions P2** : « AMÉLIORER · … » tronqué dans `ItemDialog`, légende de
+   fin, suppression de `settings_text_xlarge` devenu inutilisé.
+4. **Validation naturelle** : carte de biome, portail, coffre, mise à jour,
+   justification Santé.
