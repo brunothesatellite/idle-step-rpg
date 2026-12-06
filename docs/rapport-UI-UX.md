@@ -525,3 +525,13 @@ des octets UTF-8 ou un outil JSON.
 toast « Fiole de rage · ATQ +50 % · dégâts subis +50 % » (captures 99 et 100).
 Le combat est perdu (boss trop puissant), mais l'affichage des effets et des
 temps restants est validé.
+
+**Ajustements du 06/12/2026**
+
+- **Consommables de camp** : `prix = max(base, arrondi5(fraction × normalMobGold(palier)))`,
+  fractions 0,15 / 0,20 / 0,25 / 0,40 et bases 60 / 90 / 120 / 200. L'**Élixir
+  du veilleur** est ajouté à la boutique. Au palier 71 : **270 / 355 / 445 /
+  710 or** (au lieu de 145 / 220 / 290).
+- **Équipement** : les **6 emplacements tiennent sur une ligne** à toutes les
+  échelles ; cellule compacte de 52 dp, padding réduit ; libellé **TALI.**
+  au-delà de 1,95 (les 5 autres noms restent entiers).
