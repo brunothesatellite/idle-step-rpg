@@ -114,7 +114,7 @@ La correction ne peut donc pas se limiter à « monter les tailles » : il faut
 | **Coffre, Portail, Spécial, Chasse, MàJ** | Oui | **Non** | **Élevé** (paysage / petit écran) |
 | Manuel (activité WebView) | **Partiel : plafonné à 1,7** | Oui | Moyen |
 | Justification Santé | **Non (aucune lecture du réglage)** | Oui | Moyen |
-| Widget | **Non (échelle système uniquement)** | Non | Moyen |
+| Widget | **Oui (app × système, plafond 2,2)** | — | Faible |
 
 ---
 
@@ -203,6 +203,8 @@ Les autres dialogues (`Codex`, `Offline`, `SyncDiag`) ont le bon ordre
 4. **Widget** : `minHeight = 80dp` pour 4 lignes (9 + 20 + 9 + 8 sp) → débordement
    dès que la police système monte ; il **ignore le réglage de l'app**
    (`res/layout/widget_marche.xml`, `res/xml/widget_marche_info.xml`).
+   **Corrigé au lot 4b** : widget 3×2, échelle app × système plafonnée à 2,2,
+   lignes secondaires retirées, héros et titre masqués aux grandes échelles.
 5. **Échelle mal étalonnée** : « Normal » = 1,0 alors que la référence de
    conception est **1,35–1,6**. Le niveau réduit l'UI de ~37 % et rend les
    textes de 5–6 sp illisibles ; le libellé « Normal » est trompeur (voir §2.4).
@@ -395,7 +397,7 @@ plus que d'anciennes sauvegardes migrées.
 6. Comparer **1,0 vs 1,35 vs 2,2** : le niveau « Normal » doit devenir lisible
    après réétalonnage ; aucun texte coupé sans ellipse sur les onglets Dashboard
    et Codex.
-7. Widget en 1 cellule avec police système « Grand » : aucune ligne coupée.
+7. Widget 3×2 : aucune ligne coupée à 1,15 / 1,55 / 2,2 (échelle app + système).
 8. Contrôle TalkBack des boutons icônes (les `contentDescription` existants
    doivent rester à jour).
 9. Vérifier qu'aucun écran ne fait apparaître le clavier, **sauf le champ du
@@ -425,7 +427,7 @@ tard.
 | Onglets Dashboard | aucun (échelle complète) | `ui/Dashboard.kt` |
 | Manuel (WebView) | 2,0 (échelle app) | `ManualActivity.kt:24-26` |
 | Justification Santé | 2,0 (échelle app) | `HealthRationaleActivity.kt:25-29` |
-| Widget | aucun (échelle système seule) | `res/layout/widget_marche.xml` |
+| Widget | 2,2 (app × système) | `widget/MarcheWidgetProvider.kt` |
 
 ---
 
@@ -469,7 +471,7 @@ directement l'illisibilité constatée sur ce niveau.
 | `ui/Update.kt` | Dialogue de mise à jour |
 | `ManualActivity.kt` | Manuel WebView (suit l'échelle de l'app jusqu'à 2,0) |
 | `HealthRationaleActivity.kt` | Justification Santé (suit l'échelle de l'app) |
-| `res/layout/widget_marche.xml` | Widget (échelle système seule) |
+| `widget/MarcheWidgetProvider.kt` + `res/layout/widget_marche.xml` | Widget 3×2 à l'échelle app (plafond 2,2) |
 | `res/values-fr/strings.xml` | Longueurs des libellés FR |
 
 ---
@@ -484,21 +486,22 @@ directement l'illisibilité constatée sur ce niveau.
 | L2 — Onglets et grilles | `d2ce934` | onglets sans plafond, « Améliorer », inventaire 2 colonnes, équipement 3×2, boutons `widthIn`, fin | 1,84 et 2,2 |
 | L3 — Dialogues | `fccbf5d` | `DialogFrame` plafonné + défilant, appliqué à 7 dialogues, biome défilant | ItemDialog à 2,2 ; autres via le composant commun |
 | L4a — Réglage et lisibilité | `18416d9` | **Petit 1,15 / Normal 1,35 / Grand 1,6 / Maximal 2,0**, défaut 1,35, plancher **6 sp**, Manuel et Santé à l'échelle, aperçu | 1,55 et 2,2 |
+| L4b — Widget | `2990d00` | widget **3×2**, échelle app × système plafonnée à 2,2, lignes secondaires retirées, héros masqué > 1,3, titre > 1,7, libellé court | compilé/linté ; validation visuelle launcher à faire |
 
 **Décisions appliquées** : « Normal » = 1,35 ; minimum 1,15 ; plancher
-typographique 6 sp (la cible 8–9 / 11–12 reste un objectif ultérieur).
+typographique 6 sp (la cible 8–9 / 11–12 reste un objectif ultérieur) ; widget
+3×2 à l'échelle de l'app, plafonné à 2,2, héros et titre masqués aux grandes
+échelles.
 
 **Exception acceptée (06/12/2026)** : le jeton Garmin conserve son champ texte
 et le clavier, pour la saisie ou le collage. Les autres champs texte restent
 proscrits.
 
-**Reste à faire (L4b et après)**
+**Reste à faire (après L4b)**
 
-1. **Widget** : appliquer l'échelle de l'app et passer `minHeight` à 2 cellules
-   au-delà de 1,3, ou afficher une version courte (titre + pas).
-2. **Typographie cible** : monter les textes secondaires à 8–9 sp et les
+1. **Typographie cible** : monter les textes secondaires à 8–9 sp et les
    principaux à 11–12 sp, écran par écran (le plancher 6 sp est fait).
-3. **Finitions P2** : « AMÉLIORER · … » tronqué dans `ItemDialog`, légende de
+2. **Finitions P2** : « AMÉLIORER · … » tronqué dans `ItemDialog`, légende de
    fin, suppression de `settings_text_xlarge` devenu inutilisé.
-4. **Validation naturelle** : carte de biome, portail, coffre, mise à jour,
-   justification Santé.
+3. **Validation naturelle** : carte de biome, portail, coffre, mise à jour,
+   justification Santé, et widget sur le launcher.
