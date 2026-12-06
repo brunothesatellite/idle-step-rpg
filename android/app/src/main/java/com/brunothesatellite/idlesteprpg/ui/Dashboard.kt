@@ -53,7 +53,10 @@ import com.brunothesatellite.idlesteprpg.UiState
 import com.brunothesatellite.idlesteprpg.R
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
 import com.brunothesatellite.idlesteprpg.engine.OathEngine
+import com.brunothesatellite.idlesteprpg.engine.OathDef
 import com.brunothesatellite.idlesteprpg.engine.OathFamily
+import com.brunothesatellite.idlesteprpg.engine.OathMetric
+import com.brunothesatellite.idlesteprpg.engine.OathScale
 import com.brunothesatellite.idlesteprpg.engine.GameState
 import com.brunothesatellite.idlesteprpg.engine.INVENTORY_CAP
 import com.brunothesatellite.idlesteprpg.engine.Balance
@@ -722,7 +725,7 @@ private fun OathsCard(state: GameState) {
             selected.forEach { (def, progress) ->
                 val current = OathEngine.progress(def, state).coerceAtMost(progress.target)
                 OathRow(
-                    def.title(language),
+                    oathTitle(def, progress.target, language),
                     "${formatInt(current)} / ${formatInt(progress.target)}",
                     progress.claimed,
                     oathRewardLabel(def.family, fr, state.floor),
@@ -730,6 +733,20 @@ private fun OathsCard(state: GameState) {
                 )
             }
         }
+    }
+}
+
+private fun oathTitle(def: OathDef, target: Int, language: String): String {
+    val fr = language == "fr"
+    return when {
+        def.scale == OathScale.NONE -> def.title(language)
+        def.metric == OathMetric.STEPS ->
+            if (fr) "${formatInt(target)} pas" else "${formatInt(target)} steps"
+        def.metric == OathMetric.GOLD_EARNED ->
+            if (fr) "Gagner ${formatInt(target)} or" else "Earn ${formatInt(target)} gold"
+        def.metric == OathMetric.GOLD_SPENT ->
+            if (fr) "Dépenser ${formatInt(target)} or" else "Spend ${formatInt(target)} gold"
+        else -> def.title(language)
     }
 }
 
