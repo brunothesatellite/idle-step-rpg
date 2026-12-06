@@ -8,33 +8,33 @@ import com.brunothesatellite.idlesteprpg.engine.OFFLINE_MAX_STEPS
 import com.brunothesatellite.idlesteprpg.engine.OfflineMode
 import com.brunothesatellite.idlesteprpg.engine.OfflinePolicy
 
+const val TEXT_SCALE_MIN = 1.15f
+const val TEXT_SCALE_MAX = 2.0f
+
 class SettingsStore(context: Context) {
 
     private val prefs = context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
 
     /**
-     * Nouvelle installation : « Très grand » par défaut (1.6f).
-     * Une installation existante sans réglage explicite conserve l'ancien
-     * défaut (1.35f) pour ne pas agrandir brutalement son interface.
+     * Échelle de référence : « Normal » = 1,35. Le minimum 1,15 remplace
+     * l'ancien « Normal » à 1,0, qui rendait les petits textes illisibles.
      * La valeur est écrite dès la première lecture afin que le choix reste
      * stable après l'onboarding.
      */
     private val initialTextScale: Float = run {
         val stored = prefs.getFloat("text_scale", Float.NaN)
         if (!stored.isNaN()) {
-            stored.coerceIn(1f, 2f)
+            stored.coerceIn(TEXT_SCALE_MIN, TEXT_SCALE_MAX)
         } else {
-            val existingInstall = prefs.getBoolean("onboarding_done", false) ||
-                context.getFileStreamPath("game_state.json").exists()
-            val value = if (existingInstall) 1.35f else 1.6f
+            val value = 1.35f
             prefs.edit().putFloat("text_scale", value).apply()
             value
         }
     }
 
     var textScale: Float
-        get() = prefs.getFloat("text_scale", initialTextScale).coerceIn(1f, 2f)
-        set(value) = prefs.edit().putFloat("text_scale", value.coerceIn(1f, 2f)).apply()
+        get() = prefs.getFloat("text_scale", initialTextScale).coerceIn(TEXT_SCALE_MIN, TEXT_SCALE_MAX)
+        set(value) = prefs.edit().putFloat("text_scale", value.coerceIn(TEXT_SCALE_MIN, TEXT_SCALE_MAX)).apply()
 
     var reducedMotion: Boolean
         get() = prefs.getBoolean("reduced_motion", false)

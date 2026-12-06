@@ -270,7 +270,7 @@ private fun DayRow(info: DayInfo) {
             info.status,
             modifier = Modifier.width(86.dp),
             textAlign = TextAlign.End,
-            fontSize = 5.6.sp,
+            fontSize = 6.sp,
             fontWeight = FontWeight.Bold,
             color = info.color,
             maxLines = 1,

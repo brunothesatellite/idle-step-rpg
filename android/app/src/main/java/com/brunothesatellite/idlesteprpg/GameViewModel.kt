@@ -11,6 +11,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.brunothesatellite.idlesteprpg.audio.SoundFx
 import com.brunothesatellite.idlesteprpg.data.SaveSummary
+import com.brunothesatellite.idlesteprpg.data.TEXT_SCALE_MAX
+import com.brunothesatellite.idlesteprpg.data.TEXT_SCALE_MIN
 import com.brunothesatellite.idlesteprpg.engine.Achievements
 import com.brunothesatellite.idlesteprpg.engine.ForgeOutcome
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
@@ -923,8 +925,9 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun setTextScale(value: Float) {
-        container.settings.textScale = value
-        _ui.update { it.copy(textScale = value) }
+        val clamped = value.coerceIn(TEXT_SCALE_MIN, TEXT_SCALE_MAX)
+        container.settings.textScale = clamped
+        _ui.update { it.copy(textScale = clamped) }
     }
 
     fun setReducedMotion(value: Boolean) {

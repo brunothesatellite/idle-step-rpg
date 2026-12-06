@@ -104,7 +104,7 @@ fun AchievementsCard(state: GameState, onOpen: () -> Unit) {
                     )
                     Text(
                         dateLabel(date, fr),
-                        fontSize = 5.6.sp,
+                        fontSize = 6.sp,
                         color = Green,
                         modifier = Modifier.padding(start = 6.dp)
                     )
@@ -302,7 +302,7 @@ private fun AchievementRow(
                 "${
                     categoryLabel(def.category, fr)
                 } · $criterion",
-                fontSize = 5.8.sp,
+                fontSize = 6.sp,
                 color = Muted,
                 lineHeight = 8.sp
             )
@@ -312,14 +312,14 @@ private fun AchievementRow(
                 Spacer(Modifier.height(2.dp))
                 Text(
                     "${formatInt(progress.coerceAtMost(def.target))} / ${formatInt(def.target)}",
-                    fontSize = 5.5.sp,
+                    fontSize = 6.sp,
                     color = color
                 )
             } else if (unlocked) {
                 Spacer(Modifier.height(2.dp))
                 Text(
                     dateLabel(date, fr),
-                    fontSize = 5.5.sp,
+                    fontSize = 6.sp,
                     color = Green
                 )
             }

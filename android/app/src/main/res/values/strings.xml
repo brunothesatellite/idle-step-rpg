@@ -34,10 +34,13 @@
     <string name="settings_language_partial">Part of the interface will be translated progressively. The manual remains in French for now.</string>
     <string name="settings_display">Display</string>
     <string name="settings_text_size">Text size</string>
+    <string name="settings_text_small">Small</string>
     <string name="settings_text_normal">Normal</string>
     <string name="settings_text_large">Large</string>
     <string name="settings_text_xlarge">Very large</string>
     <string name="settings_text_max">Maximum</string>
+    <string name="settings_text_preview">Preview: The walk continues.</string>
+    <string name="settings_text_note">Adds to the Android text size, up to 2.2×.</string>
     <string name="settings_notifications">Notifications</string>
     <string name="settings_notifications_desc">Encounter, guardian, level, oaths, chest and Garmin key.</string>
     <string name="settings_notify_boss">Guardian</string>

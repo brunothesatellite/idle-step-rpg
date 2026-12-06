@@ -1955,7 +1955,7 @@ private fun TopHud(
                     .border(1.dp, Ember.copy(alpha = 0.60f), RoundedCornerShape(3.dp))
                     .padding(horizontal = 5.dp, vertical = 2.dp)
             ) {
-                Text("FARM", fontFamily = Press, fontSize = 5.sp, color = Ember)
+                Text("FARM", fontFamily = Press, fontSize = 6.sp, color = Ember)
             }
         }
         Spacer(Modifier.width(6.dp))
@@ -2044,7 +2044,7 @@ private fun UnitPlate(
             Spacer(Modifier.width(3.dp))
             Text(
                 formatLevelShort(level),
-                fontSize = 5.5.sp,
+                fontSize = 6.sp,
                 color = Muted,
                 maxLines = 1,
                 softWrap = false
@@ -2053,7 +2053,7 @@ private fun UnitPlate(
         if (subtitle != null) {
             Text(
                 subtitle,
-                fontSize = 5.2.sp,
+                fontSize = 6.sp,
                 color = if (enemy) Gold else Muted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -2306,7 +2306,7 @@ private fun EnemyUnit(
                     Text(
                         fight.abilityLabel,
                         fontFamily = Press,
-                        fontSize = 5.5.sp,
+                        fontSize = 6.sp,
                         color = GoldLight,
                         maxLines = 1
                     )
@@ -2344,7 +2344,7 @@ private fun EnemyUnit(
                     Text(
                         "${((fight.freezeMs / 1000.0) * 10).roundToInt() / 10.0} s",
                         fontFamily = Press,
-                        fontSize = 5.sp,
+                        fontSize = 6.sp,
                         color = Color(0xFFBFEFFF)
                     )
                 }
@@ -2419,7 +2419,7 @@ private fun EnemyUnit(
                         .border(1.dp, Gold, RoundedCornerShape(2.dp))
                         .padding(horizontal = 3.dp, vertical = 1.dp)
                 ) {
-                    Text(stringResource(R.string.scene_elite), fontFamily = Press, fontSize = 4.5.sp, color = GoldLight)
+                    Text(stringResource(R.string.scene_elite), fontFamily = Press, fontSize = 6.sp, color = GoldLight)
                 }
             }
         }
@@ -2608,7 +2608,7 @@ private fun WaitingMob(state: GameState, animateDecor: Boolean, modifier: Modifi
         }
         SceneTag(stringResource(R.string.scene_waiting_steps), Ember)
         Spacer(Modifier.height(2.dp))
-        Text(stringResource(R.string.scene_next_fight, remaining), fontSize = 4.6.sp, color = Muted)
+        Text(stringResource(R.string.scene_next_fight, remaining), fontSize = 6.sp, color = Muted)
     }
 }
 
@@ -2652,14 +2652,14 @@ private fun GateView(
                 Text(
                     stringResource(R.string.codex_guardian_badge),
                     fontFamily = Press,
-                    fontSize = 4.5.sp,
+                    fontSize = 6.sp,
                     color = if (active) GoldLight else Muted2,
                     letterSpacing = 0.5.sp,
                     modifier = Modifier.padding(bottom = 1.dp)
                 )
                 Text(
                     creatureNameRes(guardian.name),
-                    fontSize = 4.4.sp,
+                    fontSize = 6.sp,
                     color = if (active) Blood else Muted2,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -2700,7 +2700,7 @@ private fun GateView(
                 val waiting = state.stepBank <= 0.0 && state.fight == null
                 Text(
                     if (waiting) stringResource(R.string.scene_waiting_steps) else stringResource(R.string.scene_away, remaining),
-                    fontSize = 4.2.sp,
+                    fontSize = 6.sp,
                     color = if (waiting) Ember else Muted,
                     modifier = Modifier.padding(top = 3.dp)
                 )
@@ -2732,9 +2732,9 @@ private fun ConsumablesChip(
         Spacer(Modifier.width(5.dp))
         Column {
             if (!compact) {
-                Text(stringResource(R.string.scene_bag), fontFamily = Press, fontSize = 5.sp, color = GoldLight)
+                Text(stringResource(R.string.scene_bag), fontFamily = Press, fontSize = 6.sp, color = GoldLight)
             }
-            Text(if (count > 0) "×$count" else stringResource(R.string.scene_empty), fontSize = 4.8.sp, color = if (count > 0) Ember else Muted2)
+            Text(if (count > 0) "×$count" else stringResource(R.string.scene_empty), fontSize = 6.sp, color = if (count > 0) Ember else Muted2)
         }
     }
 }
@@ -2778,7 +2778,7 @@ private fun BuffStrip(state: GameState, modifier: Modifier = Modifier) {
             ) {
                 Text(
                     "${buffLabelRes(buff.label)} ${buffTime(buff.expiresAt - now)}",
-                    fontSize = 4.6.sp,
+                    fontSize = 6.sp,
                     color = color,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -2833,7 +2833,7 @@ private fun ChestChip(
                 .background(Gold.copy(alpha = 0.2f)),
             contentAlignment = Alignment.Center
         ) {
-            Text("C", fontFamily = Press, fontSize = 5.sp, color = GoldLight)
+            Text("C", fontFamily = Press, fontSize = 6.sp, color = GoldLight)
         }
         Spacer(Modifier.width(5.dp))
         Column {
@@ -2842,14 +2842,14 @@ private fun ChestChip(
                     if (compact) "×$pending"
                     else stringResource(R.string.scene_chest) + (if (pending > 1) " ×$pending" else ""),
                     fontFamily = Press,
-                    fontSize = 5.sp,
+                    fontSize = 6.sp,
                     color = GoldLight
                 )
             }
             val stalled = state.mode == "chest" && state.stepBank <= 0.0
             Text(
                 if (stalled) stringResource(R.string.scene_pending) else formatRemaining(chestRemainingMs(chest)),
-                fontSize = 4.8.sp,
+                fontSize = 6.sp,
                 color = if (stalled) Ember else Muted2
             )
             if (chest.progress > 0.0) {
@@ -2905,7 +2905,7 @@ private fun ChestButton(state: GameState, onChest: () -> Unit, modifier: Modifie
                     Text(
                         "×${1 + state.chestQueue.size}",
                         fontFamily = Press,
-                        fontSize = 5.sp,
+                        fontSize = 6.sp,
                         color = Ink
                     )
                 }
@@ -2922,7 +2922,7 @@ private fun ChestButton(state: GameState, onChest: () -> Unit, modifier: Modifie
         Spacer(Modifier.height(2.dp))
         Text(
             formatRemaining(chestRemainingMs(chest)),
-            fontSize = 5.sp,
+            fontSize = 6.sp,
             color = Ember
         )
     }
@@ -2979,7 +2979,7 @@ private fun BottomHud(
             }
             if (!compact) {
                 Spacer(Modifier.width(4.dp))
-                Text(tierLabelRes(state.ferveur), fontSize = 5.5.sp, color = Ember)
+                Text(tierLabelRes(state.ferveur), fontSize = 6.sp, color = Ember)
             }
         }
         Row(
@@ -3003,7 +3003,7 @@ private fun BottomHud(
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis
                 )
-                Text(stringResource(R.string.scene_steps_today), fontSize = 5.5.sp, color = Muted)
+                Text(stringResource(R.string.scene_steps_today), fontSize = 6.sp, color = Muted)
             }
         }
         }
@@ -3060,7 +3060,7 @@ private fun SpellDock(
             Text(
                 stringResource(R.string.spell_title),
                 fontFamily = Press,
-                fontSize = 5.5.sp,
+                fontSize = 6.sp,
                 color = Gold,
                 letterSpacing = 0.5.sp
             )
@@ -3068,7 +3068,7 @@ private fun SpellDock(
             Text(
                 "$ready/3",
                 fontFamily = Press,
-                fontSize = 5.sp,
+                fontSize = 6.sp,
                 color = if (ready > 0) GoldLight else Muted2
             )
         }
@@ -3191,14 +3191,14 @@ private fun SpellButton(
         Text(
             formatCompact(cost),
             fontFamily = Press,
-            fontSize = 4.2.sp,
+            fontSize = 6.sp,
             color = if (used) Muted2 else if (!enough) Blood else accent,
             maxLines = 1
         )
         Text(
             status,
             fontFamily = Press,
-            fontSize = 3.0.sp,
+            fontSize = 6.sp,
             color = if (used) Muted2 else Blood,
             maxLines = 1
         )
@@ -3332,7 +3332,7 @@ private fun SceneTag(text: String, color: Color, modifier: Modifier = Modifier) 
             .border(1.dp, color.copy(alpha = 0.6f), RoundedCornerShape(2.dp))
             .padding(horizontal = 7.dp, vertical = 3.dp)
     ) {
-        Text(text, fontSize = 5.5.sp, letterSpacing = 0.5.sp, color = color)
+        Text(text, fontSize = 6.sp, letterSpacing = 0.5.sp, color = color)
     }
 }
 

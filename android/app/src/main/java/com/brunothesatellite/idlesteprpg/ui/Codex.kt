@@ -325,12 +325,12 @@ private fun BestiaryCodex(state: GameState, onHunt: (MobTemplate) -> Unit = {}) 
                         Text(
                             stringResource(R.string.codex_undiscovered),
                             fontFamily = Press,
-                            fontSize = 5.sp,
+                            fontSize = 6.sp,
                             color = Muted2,
                             letterSpacing = 0.4.sp
                         )
                     } else if (biomeKeyFor(state.floor) == key) {
-                        Text(stringResource(R.string.codex_current), fontFamily = Press, fontSize = 5.5.sp, color = GoldLight)
+                        Text(stringResource(R.string.codex_current), fontFamily = Press, fontSize = 6.sp, color = GoldLight)
                     }
                 }
                 Spacer(Modifier.height(6.dp))
@@ -345,7 +345,7 @@ private fun BestiaryCodex(state: GameState, onHunt: (MobTemplate) -> Unit = {}) 
                 }
                 if (biomeBosses.isNotEmpty()) {
                     Spacer(Modifier.height(2.dp))
-                    Text(stringResource(R.string.codex_guardians), fontSize = 5.5.sp, color = Blood, letterSpacing = 0.8.sp)
+                    Text(stringResource(R.string.codex_guardians), fontSize = 6.sp, color = Blood, letterSpacing = 0.8.sp)
                     biomeBosses.forEach { boss ->
                         BossEntry(state, boss, biome.fromFloor) { selectedBoss = boss }
                     }
@@ -423,7 +423,7 @@ private fun MobEntry(
             )
             Text(
                 if (known) stringResource(R.string.codex_kills, kills) else stringResource(R.string.codex_not_met),
-                fontSize = 5.2.sp,
+                fontSize = 6.sp,
                 color = if (known) Green else Muted2
             )
         }
@@ -518,7 +518,7 @@ private fun MobStat(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(value, fontFamily = Press, fontSize = 9.sp, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(label, fontSize = 5.sp, color = Muted, letterSpacing = 0.4.sp, maxLines = 1)
+        Text(label, fontSize = 6.sp, color = Muted, letterSpacing = 0.4.sp, maxLines = 1)
     }
 }
 
@@ -666,7 +666,7 @@ private fun MobDetailDialog(
                                 stringResource(R.string.codex_stats_seen, preview.floor)
                             else -> stringResource(R.string.codex_stats_base, preview.floor)
                         },
-                        fontSize = 5.6.sp,
+                        fontSize = 6.sp,
                         color = Muted2,
                         textAlign = TextAlign.Center,
                         lineHeight = 8.sp
@@ -936,7 +936,7 @@ private fun BossDetailDialog(state: GameState, boss: BossTemplate, onDismiss: ()
                             recurrenceStart + recurrenceStep,
                             recurrenceStart + 2 * recurrenceStep
                         ),
-                        fontSize = 5.6.sp,
+                        fontSize = 6.sp,
                         color = Ember,
                         textAlign = TextAlign.Center
                     )
@@ -992,7 +992,7 @@ private fun BossDetailDialog(state: GameState, boss: BossTemplate, onDismiss: ()
                                 lineHeight = 9.sp
                             )
                             Spacer(Modifier.height(2.dp))
-                            Text(stringResource(R.string.codex_ability_every), fontSize = 5.6.sp, color = Muted2)
+                            Text(stringResource(R.string.codex_ability_every), fontSize = 6.sp, color = Muted2)
                         }
                     }
                     Spacer(Modifier.height(8.dp))
@@ -1025,7 +1025,7 @@ private fun BossDetailDialog(state: GameState, boss: BossTemplate, onDismiss: ()
                         }) + " " + stringResource(R.string.codex_boss_stats2) + " " +
                             stringResource(R.string.codex_boss_stats3) + " " +
                             stringResource(R.string.codex_boss_stats4),
-                        fontSize = 5.6.sp,
+                        fontSize = 6.sp,
                         color = Muted2,
                         textAlign = TextAlign.Center,
                         lineHeight = 8.sp
@@ -1083,7 +1083,7 @@ private fun BossEntry(
                     R.string.codex_ability_line,
                     abilityLabelRes(bossAbilityFor(boss.name, floor).id)
                 ),
-                fontSize = 5.2.sp,
+                fontSize = 6.sp,
                 color = if (known) Ember else Muted2,
                 maxLines = 1
             )
@@ -1091,7 +1091,7 @@ private fun BossEntry(
         Text(
             stringResource(R.string.codex_guardian_badge),
             fontFamily = Press,
-            fontSize = 4.6.sp,
+            fontSize = 6.sp,
             color = Blood,
             modifier = Modifier
                 .clip(RoundedCornerShape(3.dp))
@@ -1186,7 +1186,7 @@ private fun SetsCodex(state: GameState) {
                         else -> stringResource(R.string.codex_set_collect)
                     },
                     fontFamily = Press,
-                    fontSize = 5.sp,
+                    fontSize = 6.sp,
                     color = when {
                         equippedCount >= 2 -> Green
                         collectedCount >= 2 -> Gold
@@ -1227,7 +1227,7 @@ private fun SetsCodex(state: GameState) {
                         ) {
                             Text(
                                 slotLabelRes(slot).take(4).uppercase(),
-                                fontSize = 4.5.sp,
+                                fontSize = 6.sp,
                                 color = when {
                                     on -> GoldLight
                                     absent -> Blood
@@ -1279,12 +1279,12 @@ private fun SetsCodex(state: GameState) {
                             next,
                             localizedSetBonus(setBonusDescription(set, next))
                         ),
-                        fontSize = 5.6.sp,
+                        fontSize = 6.sp,
                         color = Muted,
                         lineHeight = 8.sp
                     )
                 } else if (equippedCount >= 6) {
-                    Text(stringResource(R.string.codex_set_max), fontSize = 5.6.sp, color = Green)
+                    Text(stringResource(R.string.codex_set_max), fontSize = 6.sp, color = Green)
                 }
                 val sourceParts = mutableListOf<String>()
                 if (revealed) {
@@ -1300,7 +1300,7 @@ private fun SetsCodex(state: GameState) {
                 if (sourceParts.isNotEmpty()) {
                     Text(
                         stringResource(R.string.codex_set_source, sourceParts.joinToString(" · ")),
-                        fontSize = 5.6.sp,
+                        fontSize = 6.sp,
                         color = Muted2,
                         lineHeight = 8.sp
                     )
@@ -1400,7 +1400,7 @@ private fun BiomesCodex(state: GameState) {
                         )
                     }
                     if (biomeKeyFor(state.floor) == biome.key) {
-                        Text(stringResource(R.string.codex_current), fontFamily = Press, fontSize = 5.5.sp, color = GoldLight)
+                        Text(stringResource(R.string.codex_current), fontFamily = Press, fontSize = 6.sp, color = GoldLight)
                     }
                 }
                 if (known) {

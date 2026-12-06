@@ -383,7 +383,7 @@ private fun CapTag(text: String, color: Color, background: Color) {
     Text(
         text,
         fontFamily = Press,
-        fontSize = 5.5.sp,
+        fontSize = 6.sp,
         color = color,
         textAlign = TextAlign.Center,
         modifier = Modifier

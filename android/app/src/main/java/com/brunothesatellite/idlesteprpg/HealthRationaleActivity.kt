@@ -23,6 +23,10 @@ class HealthRationaleActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        val scale = getSharedPreferences("app_settings", MODE_PRIVATE)
+            .getFloat("text_scale", 1.35f)
+            .coerceIn(1.15f, 2.0f)
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.rgb(11, 8, 16))
@@ -36,7 +40,7 @@ class HealthRationaleActivity : ComponentActivity() {
         header.addView(TextView(this).apply {
             text = getString(R.string.health_rationale_title)
             setTextColor(Color.rgb(246, 221, 166))
-            textSize = 16f
+            textSize = 16f * scale
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         })
@@ -46,7 +50,7 @@ class HealthRationaleActivity : ComponentActivity() {
             textSize = 20f
             gravity = Gravity.CENTER
             setBackgroundColor(Color.rgb(33, 24, 45))
-            layoutParams = LinearLayout.LayoutParams(dp(38), dp(38))
+            layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
             setOnClickListener { finish() }
         })
 
@@ -56,20 +60,20 @@ class HealthRationaleActivity : ComponentActivity() {
             addView(TextView(this@HealthRationaleActivity).apply {
                 text = getString(R.string.health_rationale_heading)
                 setTextColor(Color.rgb(246, 221, 166))
-                textSize = 13f
+                textSize = 13f * scale
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
             })
             addView(TextView(this@HealthRationaleActivity).apply {
                 text = getString(R.string.health_rationale_body)
                 setTextColor(Color.rgb(214, 202, 228))
-                textSize = 10f
-                setLineSpacing(dp(4).toFloat(), 1f)
+                textSize = 10f * scale
+                setLineSpacing(dp((4 * scale).toInt().coerceAtLeast(4)).toFloat(), 1f)
                 setPadding(0, dp(10), 0, dp(18))
             })
             addView(TextView(this@HealthRationaleActivity).apply {
                 text = getString(R.string.health_rationale_close)
                 setTextColor(Color.rgb(11, 8, 16))
-                textSize = 13f
+                textSize = 13f * scale
                 gravity = Gravity.CENTER
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
                 setBackgroundColor(Color.rgb(246, 221, 166))

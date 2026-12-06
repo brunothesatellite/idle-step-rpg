@@ -33,10 +33,13 @@
     <string name="settings_language_partial">Une partie de l\'interface sera traduite progressivement. Le manuel reste en français pour l\'instant.</string>
     <string name="settings_display">Affichage</string>
     <string name="settings_text_size">Taille du texte</string>
+    <string name="settings_text_small">Petit</string>
     <string name="settings_text_normal">Normal</string>
     <string name="settings_text_large">Grand</string>
     <string name="settings_text_xlarge">Très grand</string>
     <string name="settings_text_max">Maximal</string>
+    <string name="settings_text_preview">Aperçu : La marche continue.</string>
+    <string name="settings_text_note">S\'ajoute à la taille Android, jusqu\'à 2,2 ×.</string>
     <string name="settings_notifications">Notifications</string>
     <string name="settings_notifications_desc">Rencontre, gardien, niveau, serments, coffre et clé Garmin.</string>
     <string name="settings_notify_boss">Gardien</string>

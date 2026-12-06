@@ -1,4 +1,4 @@
-﻿package com.brunothesatellite.idlesteprpg.ui
+package com.brunothesatellite.idlesteprpg.ui
 
 import android.app.DatePickerDialog
 import android.content.Intent
@@ -220,7 +220,7 @@ fun ItemDialog(
                     Column(Modifier.weight(1f)) {
                         Text(
                             if (item.identified) rarityLabelRes(item.rarity) else stringResource(R.string.overlay_unidentified_tag),
-                            fontSize = 5.5.sp,
+                            fontSize = 6.sp,
                             letterSpacing = 1.sp,
                             color = if (item.identified) rarityColor(item.rarity) else Ember
                         )
@@ -258,7 +258,7 @@ fun ItemDialog(
                                     equippedSetCount,
                                     collectionSetCount
                                 ),
-                                fontSize = 5.8.sp,
+                                fontSize = 6.sp,
                                 color = Blue
                             )
                         }
@@ -626,7 +626,7 @@ fun StashItemDialog(
                     Column(Modifier.weight(1f)) {
                         Text(
                             if (item.identified) rarityLabelRes(item.rarity) else stringResource(R.string.overlay_unidentified_tag),
-                            fontSize = 5.5.sp,
+                            fontSize = 6.sp,
                             letterSpacing = 1.sp,
                             color = if (item.identified) rarityColor(item.rarity) else Ember
                         )
@@ -1024,7 +1024,7 @@ private fun UpgradePanel(
     }
     Text(
         stringResource(R.string.overlay_upgrade_stays),
-        fontSize = 5.9.sp,
+        fontSize = 6.sp,
         color = Muted2,
         modifier = Modifier.padding(top = 5.dp)
     )
@@ -1038,9 +1038,9 @@ private fun ItemCompareTable(
     right: Item
 ) {
     Row(Modifier.fillMaxWidth().padding(bottom = 2.dp)) {
-        Text(stringResource(R.string.overlay_stat), Modifier.weight(1.25f), fontSize = 5.7.sp, color = Muted2)
-        Text(leftTitle, Modifier.weight(1f), fontSize = 5.7.sp, color = Muted2, textAlign = TextAlign.End)
-        Text(rightTitle, Modifier.weight(1.15f), fontSize = 5.7.sp, color = Muted2, textAlign = TextAlign.End)
+        Text(stringResource(R.string.overlay_stat), Modifier.weight(1.25f), fontSize = 6.sp, color = Muted2)
+        Text(leftTitle, Modifier.weight(1f), fontSize = 6.sp, color = Muted2, textAlign = TextAlign.End)
+        Text(rightTitle, Modifier.weight(1.15f), fontSize = 6.sp, color = Muted2, textAlign = TextAlign.End)
     }
     CompareLine(stringResource(R.string.overlay_atk), left?.atk, right.atk, percent = false)
     CompareLine(stringResource(R.string.overlay_hp), left?.hp, right.hp, percent = false)
@@ -1084,7 +1084,7 @@ private fun CompareLine(
             )
             if (delta > 0) {
                 Spacer(Modifier.width(3.dp))
-                Text("+$delta", fontSize = 5.3.sp, color = Green)
+                Text("+$delta", fontSize = 6.sp, color = Green)
             }
         }
     }
@@ -1121,7 +1121,7 @@ private fun CompareRegenLine(left: Double?, right: Double) {
             )
             if (delta > 0.001) {
                 Spacer(Modifier.width(3.dp))
-                Text("+${"%.1f".format(delta)}", fontSize = 5.3.sp, color = Green)
+                Text("+${"%.1f".format(delta)}", fontSize = 6.sp, color = Green)
             }
         }
     }
@@ -1131,18 +1131,18 @@ private fun CompareRegenLine(left: Double?, right: Double) {
 @Composable
 private fun UpgradeTable(reference: Item?, current: Item, next: Item) {
     Row(Modifier.fillMaxWidth().padding(bottom = 2.dp)) {
-        Text(stringResource(R.string.overlay_stat), Modifier.weight(1.25f), fontSize = 5.7.sp, color = Muted2)
+        Text(stringResource(R.string.overlay_stat), Modifier.weight(1.25f), fontSize = 6.sp, color = Muted2)
         if (reference != null) {
-            Text(stringResource(R.string.overlay_equipped_lower), Modifier.weight(1f), fontSize = 5.7.sp, color = Muted2, textAlign = TextAlign.End)
+            Text(stringResource(R.string.overlay_equipped_lower), Modifier.weight(1f), fontSize = 6.sp, color = Muted2, textAlign = TextAlign.End)
         }
         Text(
             if (reference == null) stringResource(R.string.overlay_current) else stringResource(R.string.overlay_item),
             Modifier.weight(0.9f),
-            fontSize = 5.7.sp,
+            fontSize = 6.sp,
             color = Muted2,
             textAlign = TextAlign.End
         )
-        Text(stringResource(R.string.overlay_after), Modifier.weight(1.15f), fontSize = 5.7.sp, color = Muted2, textAlign = TextAlign.End)
+        Text(stringResource(R.string.overlay_after), Modifier.weight(1.15f), fontSize = 6.sp, color = Muted2, textAlign = TextAlign.End)
     }
     UpgradeLine(stringResource(R.string.overlay_atk), reference?.atk, current.atk, next.atk, percent = false)
     UpgradeLine(stringResource(R.string.overlay_hp), reference?.hp, current.hp, next.hp, percent = false)
@@ -1196,7 +1196,7 @@ private fun UpgradeLine(
             )
             if (delta > 0) {
                 Spacer(Modifier.width(3.dp))
-                Text("+$delta", fontSize = 5.3.sp, color = Green)
+                Text("+$delta", fontSize = 6.sp, color = Green)
             }
         }
     }
@@ -1242,7 +1242,7 @@ private fun UpgradeRegenLine(reference: Double?, before: Double, after: Double) 
             )
             if (delta > 0.001) {
                 Spacer(Modifier.width(3.dp))
-                Text("+${"%.1f".format(delta)}", fontSize = 5.3.sp, color = Green)
+                Text("+${"%.1f".format(delta)}", fontSize = 6.sp, color = Green)
             }
         }
     }
@@ -1393,13 +1393,13 @@ private fun ReforgePool(currentEffect: String) {
                     ) {
                         Text(
                             effect?.let { effectLabelRes(it) } ?: stringResource(R.string.overlay_none),
-                            fontSize = 5.6.sp,
+                            fontSize = 6.sp,
                             color = if (active) GoldLight else Muted,
                             maxLines = 1
                         )
                         Text(
                             if (effect == null) "25 %" else "12,5 %",
-                            fontSize = 5.3.sp,
+                            fontSize = 6.sp,
                             color = Muted2
                         )
                     }
@@ -1568,7 +1568,7 @@ private fun GateStat(label: String, value: String, modifier: Modifier = Modifier
             .border(1.dp, Line, RoundedCornerShape(4.dp))
             .padding(6.dp)
     ) {
-        Text(label, fontSize = 5.5.sp, color = Muted2)
+        Text(label, fontSize = 6.sp, color = Muted2)
         Text(value, fontFamily = Press, fontSize = 8.sp, color = GoldLight)
     }
 }
@@ -1605,7 +1605,7 @@ fun ChestDialog(
                 DialogFrame(horizontalAlignment = Alignment.CenterHorizontally) {
                     ChestArt(Modifier.size(78.dp))
                 Spacer(Modifier.height(4.dp))
-                Text(chestTypeRes(chest.type), fontSize = 5.5.sp, letterSpacing = 1.sp, color = Gold)
+                Text(chestTypeRes(chest.type), fontSize = 6.sp, letterSpacing = 1.sp, color = Gold)
                 Text(
                     stringResource(R.string.overlay_chest_lock, formatCompact(chest.quota)),
                     fontSize = 16.sp,
@@ -2041,7 +2041,7 @@ fun CampOverlay(
             if (shopOpen) {
                 Text(
                     stringResource(R.string.overlay_camp_shop_desc),
-                    fontSize = 5.8.sp,
+                    fontSize = 6.sp,
                     color = Muted2,
                     lineHeight = 8.sp
                 )
@@ -2190,7 +2190,7 @@ private fun CampSummary(label: String, value: String, modifier: Modifier = Modif
     Column(modifier) {
         Text(
             label,
-            fontSize = 5.sp,
+            fontSize = 6.sp,
             letterSpacing = 0.7.sp,
             color = Muted2,
             maxLines = 1,
@@ -2574,7 +2574,7 @@ fun JournalOverlay(
                                 .padding(vertical = 4.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(label, fontSize = 5.8.sp, color = if (active) GoldLight else Muted, maxLines = 1)
+                            Text(label, fontSize = 6.sp, color = if (active) GoldLight else Muted, maxLines = 1)
                         }
                     }
                 }
@@ -2664,7 +2664,7 @@ private fun JournalRow(entry: JournalEntry) {
                     "bad" -> stringResource(R.string.journal_type_bad)
                     else -> stringResource(R.string.journal_type_neutral)
                 },
-                fontSize = 5.5.sp,
+                fontSize = 6.sp,
                 color = color.copy(alpha = 0.8f),
                 letterSpacing = 0.5.sp
             )
@@ -2895,7 +2895,7 @@ private fun RecapTile(value: String, label: String, modifier: Modifier = Modifie
         )
         Text(
             label,
-            fontSize = 5.5.sp,
+            fontSize = 6.sp,
             letterSpacing = 0.7.sp,
             color = Muted,
             maxLines = 1,
@@ -3485,10 +3485,10 @@ fun ConsumablesOverlay(
                             }
                             Text(consumableDescRes(template.id), fontSize = 6.3.sp, color = Muted, lineHeight = 9.sp)
                             Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(rarityLabelRes(template.rarity), fontSize = 5.sp, color = rarityColor(template.rarity))
+                                Text(rarityLabelRes(template.rarity), fontSize = 6.sp, color = rarityColor(template.rarity))
                                 Text(
                                     consumableContextLabel(template.context),
-                                    fontSize = 5.sp,
+                                    fontSize = 6.sp,
                                     color = if (template.context == "combat") Ember else Green
                                 )
                             }

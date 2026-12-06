@@ -129,9 +129,9 @@ fun SettingsOverlay(vm: GameViewModel, ui: UiState, state: GameState, onClose: (
                 Spacer(Modifier.height(5.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     listOf(
-                        stringResource(R.string.settings_text_normal) to 1.0f,
-                        stringResource(R.string.settings_text_large) to 1.35f,
-                        stringResource(R.string.settings_text_xlarge) to 1.6f,
+                        stringResource(R.string.settings_text_small) to 1.15f,
+                        stringResource(R.string.settings_text_normal) to 1.35f,
+                        stringResource(R.string.settings_text_large) to 1.6f,
                         stringResource(R.string.settings_text_max) to 2.0f
                     ).chunked(2).forEach { half ->
                         Row(
@@ -169,6 +169,23 @@ fun SettingsOverlay(vm: GameViewModel, ui: UiState, state: GameState, onClose: (
                         }
                     }
                 }
+                Spacer(Modifier.height(7.dp))
+                Text(
+                    stringResource(R.string.settings_text_preview),
+                    fontSize = 9.sp,
+                    color = Parchment,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(Panel2)
+                        .padding(horizontal = 8.dp, vertical = 6.dp)
+                )
+                Text(
+                    stringResource(R.string.settings_text_note),
+                    fontSize = 6.sp,
+                    color = Muted2,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
                 Spacer(Modifier.height(9.dp))
                 ToggleRow(
                     stringResource(R.string.settings_notifications),
@@ -939,7 +956,7 @@ private fun SourceRow(
             )
             Text(subtitle, fontSize = 6.4.sp, color = Muted)
         }
-        if (selected) Text(stringResource(R.string.settings_active), fontFamily = Press, fontSize = 5.5.sp, color = Gold)
+        if (selected) Text(stringResource(R.string.settings_active), fontFamily = Press, fontSize = 6.sp, color = Gold)
     }
 }
 
@@ -981,7 +998,7 @@ private fun ToggleRow(
             if (!available && unavailableHint != null) {
                 Text(
                     unavailableHint,
-                    fontSize = 5.8.sp,
+                    fontSize = 6.sp,
                     color = Ember,
                     lineHeight = 8.sp
                 )
@@ -1066,7 +1083,7 @@ private fun LanguageCard(context: Context) {
         Spacer(Modifier.height(6.dp))
         Text(
             stringResource(R.string.settings_language_partial),
-            fontSize = 5.8.sp,
+            fontSize = 6.sp,
             color = Muted2,
             lineHeight = 8.sp
         )
@@ -1172,7 +1189,7 @@ private fun BalanceTelemetryCard(state: GameState) {
         )
         Text(
             stringResource(R.string.settings_telemetry_note),
-            fontSize = 5.9.sp,
+            fontSize = 6.sp,
             color = Muted2
         )
     }

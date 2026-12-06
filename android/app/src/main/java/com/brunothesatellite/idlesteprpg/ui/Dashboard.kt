@@ -180,7 +180,7 @@ private fun DashboardHeader(
                 Text(
                     formatLevelShort(state.level),
                     fontFamily = Press,
-                    fontSize = 5.sp,
+                    fontSize = 6.sp,
                     color = Ink,
                     maxLines = 1,
                     softWrap = false
@@ -350,7 +350,7 @@ private fun StatsTab(
             ) {
                 Text(
                     stringResource(R.string.dashboard_rank),
-                    fontSize = 5.sp,
+                    fontSize = 6.sp,
                     letterSpacing = 1.sp,
                     color = Muted
                 )
@@ -415,7 +415,7 @@ private fun StatTile(icon: String, label: String, value: String, modifier: Modif
         Column(Modifier.weight(1f)) {
             Text(
                 label,
-                fontSize = 5.5.sp,
+                fontSize = 6.sp,
                 letterSpacing = 0.7.sp,
                 color = Muted,
                 maxLines = 1,
@@ -476,7 +476,7 @@ private fun BiomeCard(state: GameState, onToggleFarm: (Boolean) -> Unit) {
                         if (state.holdFloor) R.string.dashboard_farm_active_desc
                         else R.string.dashboard_farm_inactive_desc
                     ),
-                    fontSize = 5.9.sp,
+                    fontSize = 6.sp,
                     color = Muted,
                     lineHeight = 8.sp
                 )
@@ -486,7 +486,7 @@ private fun BiomeCard(state: GameState, onToggleFarm: (Boolean) -> Unit) {
                             R.string.dashboard_farm_recovery,
                             (Balance.Target.FARM_HEAL_RATIO * 100).roundToInt()
                         ),
-                        fontSize = 5.9.sp,
+                        fontSize = 6.sp,
                         color = Green,
                         lineHeight = 8.sp
                     )
@@ -603,7 +603,7 @@ private fun ResourceStat(
         Column(Modifier.weight(1f)) {
             Text(
                 label,
-                fontSize = 5.sp,
+                fontSize = 6.sp,
                 letterSpacing = 0.5.sp,
                 color = Muted2,
                 maxLines = 1,
@@ -641,7 +641,7 @@ private fun FerveurCard(state: GameState) {
                     .border(1.dp, Ember.copy(alpha = 0.3f), RoundedCornerShape(2.dp))
                     .padding(horizontal = 4.dp, vertical = 1.dp)
             ) {
-                Text(tierLabelRes(state.ferveur), fontSize = 5.5.sp, color = Ember)
+                Text(tierLabelRes(state.ferveur), fontSize = 6.sp, color = Ember)
             }
         }
         Spacer(Modifier.height(5.dp))
@@ -666,7 +666,7 @@ private fun FerveurCard(state: GameState) {
             Spacer(Modifier.height(5.dp))
             Text(
                 stringResource(R.string.dashboard_tenacity, state.tenacity.stacks * 5),
-                fontSize = 5.8.sp,
+                fontSize = 6.sp,
                 color = Green
             )
         }
@@ -675,7 +675,7 @@ private fun FerveurCard(state: GameState) {
 
 @Composable
 private fun BonusText(label: String, value: String) {
-    Text("$label $value", fontSize = 5.8.sp, color = Muted)
+    Text("$label $value", fontSize = 6.sp, color = Muted)
 }
 
 @Composable
@@ -699,7 +699,7 @@ private fun OathsCard(state: GameState) {
                     R.string.dashboard_streak,
                     state.streak.coerceAtLeast(1)
                 ),
-                fontSize = 5.8.sp,
+                fontSize = 6.sp,
                 color = if (state.streak >= 7) Gold else Muted2
             )
             Text(
@@ -707,7 +707,7 @@ private fun OathsCard(state: GameState) {
                     R.string.dashboard_weekly_steps,
                     formatCompact(state.weeklySteps)
                 ),
-                fontSize = 5.8.sp,
+                fontSize = 6.sp,
                 color = Muted2
             )
         }
@@ -789,7 +789,7 @@ private fun OathRow(
         }
         Text(
             if (claimed) stringResource(R.string.dashboard_accomplished) else reward,
-            fontSize = 5.5.sp,
+            fontSize = 6.sp,
             color = if (claimed) Green else Muted2,
             maxLines = 1
         )
@@ -832,7 +832,7 @@ private fun JournalCard(state: GameState, onOpen: () -> Unit) {
                 )
                 Spacer(Modifier.width(5.dp))
                 Text(localizedText(entry.text), fontSize = 7.5.sp, color = Parchment.copy(alpha = 0.78f), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(entry.time, fontSize = 5.8.sp, color = Muted2)
+                Text(entry.time, fontSize = 6.sp, color = Muted2)
             }
         }
     }
@@ -1132,7 +1132,7 @@ private fun InventoryTab(
                     )
                     Text(
                         stringResource(R.string.dashboard_stash_slots, freeSlots, INVENTORY_CAP),
-                        fontSize = 5.8.sp,
+                        fontSize = 6.sp,
                         color = if (freeSlots == 0) Ember else Muted2
                     )
                 }
@@ -1151,13 +1151,13 @@ private fun InventoryTab(
                     ) {
                         Text(
                             stringResource(R.string.dashboard_filter_active),
-                            fontSize = 5.8.sp,
+                            fontSize = 6.sp,
                             color = Muted,
                             modifier = Modifier.weight(1f)
                         )
                         Text(
                             stringResource(R.string.dashboard_show_all),
-                            fontSize = 5.8.sp,
+                            fontSize = 6.sp,
                             color = Gold,
                             modifier = Modifier.clickable { resetFilters() }
                         )
@@ -1193,7 +1193,7 @@ private fun InventoryTab(
                                 )
                                 Text(
                                     stashMeta(item, res),
-                                    fontSize = 5.2.sp,
+                                    fontSize = 6.sp,
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -1211,7 +1211,7 @@ private fun InventoryTab(
                     Text(
                         stringResource(R.string.dashboard_stash_full_hint),
                         modifier = Modifier.fillMaxWidth().padding(top = 3.dp),
-                        fontSize = 5.8.sp,
+                        fontSize = 6.sp,
                         color = Ember,
                         textAlign = TextAlign.Center
                     )
@@ -1242,7 +1242,7 @@ private fun InventoryTab(
                                 takeCount - freeSlots
                             ),
                             modifier = Modifier.fillMaxWidth().padding(top = 3.dp),
-                            fontSize = 5.8.sp,
+                            fontSize = 6.sp,
                             color = Ember,
                             textAlign = TextAlign.Center
                         )
@@ -1347,12 +1347,12 @@ private fun ConsumablesSection(state: GameState, onUse: (String) -> Unit) {
                     Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             rarityLabelRes(template.rarity),
-                            fontSize = 5.sp,
+                            fontSize = 6.sp,
                             color = rarityColor(template.rarity)
                         )
                         Text(
                             contextLabelRes(template.context),
-                            fontSize = 5.sp,
+                            fontSize = 6.sp,
                             color = if (template.context == "combat") Ember else Green
                         )
                     }
@@ -1373,7 +1373,7 @@ private fun ConsumablesSection(state: GameState, onUse: (String) -> Unit) {
         stringResource(R.string.dashboard_consumables_note),
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
         textAlign = TextAlign.Center,
-        fontSize = 5.8.sp,
+        fontSize = 6.sp,
         color = Muted2,
         lineHeight = 8.sp
     )
@@ -1494,7 +1494,7 @@ private fun SetOptionRow(
             if (subtitle != null) {
                 Text(
                     subtitle,
-                    fontSize = 5.4.sp,
+                    fontSize = 6.sp,
                     color = Muted2,
                     maxLines = 1
                 )
@@ -1543,7 +1543,7 @@ private fun MiniChip(label: String, active: Boolean, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .padding(horizontal = 7.dp, vertical = 4.dp)
     ) {
-        Text(label, fontSize = 5.8.sp, color = if (active) GoldLight else Muted, maxLines = 1)
+        Text(label, fontSize = 6.sp, color = if (active) GoldLight else Muted, maxLines = 1)
     }
 }
 
@@ -1581,7 +1581,7 @@ private fun EquippedSlotCell(
         }
         Text(
             slotLabel,
-            fontSize = 4.8.sp,
+            fontSize = 6.sp,
             color = Muted,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -1635,7 +1635,7 @@ private fun InventoryCard(item: Item, modifier: Modifier = Modifier, onClick: ()
                 item.setName.isNotBlank() -> "$rarityLabel · ${setLabelRes(item.setName).split(" ").first()}"
                 else -> rarityLabel
             },
-            fontSize = 4.5.sp,
+            fontSize = 6.sp,
             color = when {
                 item.locked -> Ember
                 !item.identified -> Ember
@@ -1680,7 +1680,7 @@ private fun UpgradesTab(
             AssetImage(boss.icon, Modifier.size(38.dp))
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.dashboard_next_guardian), fontSize = 5.sp, letterSpacing = 0.8.sp, color = Blood)
+                Text(stringResource(R.string.dashboard_next_guardian), fontSize = 6.sp, letterSpacing = 0.8.sp, color = Blood)
                 Text(creatureNameRes(boss.name), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = GoldLight)
                 Text(
                     stringResource(
@@ -1696,12 +1696,12 @@ private fun UpgradesTab(
                         R.string.dashboard_guardian_ability,
                         abilityLabelRes(bossAbilityFor(boss.name, state.floor).id)
                     ),
-                    fontSize = 5.5.sp,
+                    fontSize = 6.sp,
                     color = Ember,
                     maxLines = 1
                 )
             }
-            Text(stringResource(R.string.dashboard_guardian_phase), fontSize = 5.5.sp, color = Ember, textAlign = TextAlign.End)
+            Text(stringResource(R.string.dashboard_guardian_phase), fontSize = 6.sp, color = Ember, textAlign = TextAlign.End)
         }
     }
     Spacer(Modifier.height(4.dp))

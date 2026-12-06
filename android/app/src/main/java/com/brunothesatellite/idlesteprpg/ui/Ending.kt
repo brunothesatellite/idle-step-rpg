@@ -581,7 +581,7 @@ private fun EndHeroCard(state: GameState) {
                 Text(
                     stringResource(R.string.ending_save_meta, state.version),
                     fontFamily = Pixel,
-                    fontSize = 5.8.sp,
+                    fontSize = 6.sp,
                     color = Muted2
                 )
             }
@@ -809,7 +809,7 @@ private fun EndingCoin(label: String, value: String, modifier: Modifier = Modifi
         Text(
             label.uppercase(),
             fontFamily = Pixel,
-            fontSize = 5.8.sp,
+            fontSize = 6.sp,
             letterSpacing = 0.7.sp,
             color = Muted2,
             maxLines = 1
@@ -846,7 +846,7 @@ private fun EndEquipmentCard(state: GameState) {
                         Text(
                             slotLabelRes(item.slot).uppercase(),
                             fontFamily = Pixel,
-                            fontSize = 5.6.sp,
+                            fontSize = 6.sp,
                             letterSpacing = 0.6.sp,
                             color = Muted2
                         )
@@ -1062,7 +1062,7 @@ private fun EndAchievementsCard(state: GameState, onOpenAchievements: () -> Unit
                             Text(
                                 dateLabel(state.achievements[def.id] ?: 0L, fr),
                                 fontFamily = Pixel,
-                                fontSize = 5.6.sp,
+                                fontSize = 6.sp,
                                 color = Green,
                                 modifier = Modifier.padding(start = 5.dp)
                             )

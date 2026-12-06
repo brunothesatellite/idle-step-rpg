@@ -22,8 +22,8 @@ class ManualActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val scale = getSharedPreferences("app_settings", MODE_PRIVATE)
-            .getFloat("text_scale", 1.6f)
-            .coerceIn(1f, 1.7f)
+            .getFloat("text_scale", 1.35f)
+            .coerceIn(1.15f, 2.0f)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -39,17 +39,17 @@ class ManualActivity : ComponentActivity() {
         val title = TextView(this).apply {
             text = getString(R.string.manual_title)
             setTextColor(Color.rgb(246, 221, 166))
-            textSize = 16f
+            textSize = 16f * scale
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
         val close = TextView(this).apply {
             text = "×"
             setTextColor(Color.rgb(149, 135, 168))
-            textSize = 24f
+            textSize = 20f
             gravity = Gravity.CENTER
             setBackgroundColor(Color.rgb(33, 24, 45))
-            layoutParams = LinearLayout.LayoutParams(dp(38), dp(38))
+            layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
             setOnClickListener {
                 finish()
             }
