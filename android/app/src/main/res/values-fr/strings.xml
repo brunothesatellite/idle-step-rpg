@@ -1470,6 +1470,7 @@
     <string name="update_installed_body">La Marche des Âmes est maintenant en %1$s. Vos données et la clé Garmin ont été conservées.</string>
     <string name="update_view_changes">VOIR LES CHANGEMENTS</string>
     <string name="widget_reserve">pas disponibles</string>
+    <string name="widget_reserve_short">pas</string>
     <string name="widget_today">%1$s pas aujourd’hui</string>
     <string name="widget_sync_hint">Touchez pour synchroniser</string>
     <string name="codex_hunt">TRAQUER</string>

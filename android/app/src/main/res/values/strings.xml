@@ -1471,6 +1471,7 @@
     <string name="update_installed_body">The March of Souls is now on %1$s. Your data and Garmin key have been kept.</string>
     <string name="update_view_changes">VIEW CHANGES</string>
     <string name="widget_reserve">steps ready</string>
+    <string name="widget_reserve_short">steps</string>
     <string name="widget_today">%1$s steps today</string>
     <string name="widget_sync_hint">Tap to sync</string>
     <string name="codex_hunt">TRACK</string>

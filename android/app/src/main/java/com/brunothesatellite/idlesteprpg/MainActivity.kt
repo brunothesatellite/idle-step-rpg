@@ -236,6 +236,12 @@ private fun GameRoot(vm: GameViewModel) {
     }
 
     MarcheTheme(fontScale = ui.textScale) {
+        // La taille du widget suit le réglage : on le rafraîchit dès qu'il change.
+        val widgetContext = androidx.compose.ui.platform.LocalContext.current
+        LaunchedEffect(ui.textScale) {
+            com.brunothesatellite.idlesteprpg.widget.MarcheWidgetProvider
+                .updateAll(widgetContext)
+        }
         androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(Ink)) {
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val wide = maxWidth >= 620.dp || maxWidth > maxHeight

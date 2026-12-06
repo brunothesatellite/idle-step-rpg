@@ -21,6 +21,8 @@
             android:id="@+id/widget_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
             android:text="@string/widget_title"
             android:textColor="#E8C27A"
             android:textSize="9sp"
@@ -29,6 +31,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
             android:baselineAligned="true"
             android:orientation="horizontal">
 
@@ -36,6 +39,8 @@
                 android:id="@+id/widget_steps"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:text="@string/widget_steps_default"
                 android:textColor="#F0E2C4"
                 android:textSize="20sp"
@@ -46,27 +51,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
-                android:text="@string/widget_reserve"
+                android:maxLines="1"
+                android:text="@string/widget_reserve_short"
                 android:textColor="#9587A8"
                 android:textSize="8sp" />
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/widget_meta"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/widget_meta_default"
-            android:textColor="#9587A8"
-            android:textSize="9sp" />
-
-        <TextView
-            android:id="@+id/widget_hint"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="@string/widget_sync_hint"
-            android:textColor="#6E617F"
-            android:textSize="8sp" />
     </LinearLayout>
 
     <ImageView

@@ -6,11 +6,16 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.util.TypedValue
+import android.view.View
 import android.widget.RemoteViews
 import com.brunothesatellite.idlesteprpg.MainActivity
 import com.brunothesatellite.idlesteprpg.R
+import com.brunothesatellite.idlesteprpg.data.SettingsStore
 import com.brunothesatellite.idlesteprpg.ui.AppLocale
 import java.text.NumberFormat
+
+private const val WIDGET_MAX_SCALE = 2.2f
 
 class MarcheWidgetProvider : AppWidgetProvider() {
 
@@ -39,55 +44,65 @@ class MarcheWidgetProvider : AppWidgetProvider() {
             val prefs = context.getSharedPreferences("widget", Context.MODE_PRIVATE)
             val steps = prefs.getInt("steps", 0)
             val bank = prefs.getInt("bank", 0).coerceAtLeast(0)
-            val level = prefs.getInt("level", 1)
-            val floor = prefs.getInt("floor", 1)
-            val gold = prefs.getInt("gold", 0)
             val views = RemoteViews(context.packageName, R.layout.widget_marche)
             val format = NumberFormat.getIntegerInstance(AppLocale.current)
-            val heroSig = prefs.getString("hero_sig", "").orEmpty()
-            val pngSig = prefs.getString("hero_png_sig", null)
-            val cachedHero = if (pngSig != null && pngSig == heroSig) {
-                WidgetHero.load(context)
+
+            // Le widget suit le réglage de l'app, cumulé à l'échelle Android et
+            // plafonné à 2,2 comme le reste de l'interface. Les tailles sont
+            // posées en pixels pour que le cumul soit exact et borné.
+            val appScale = SettingsStore(context).textScale
+            val systemScale = context.resources.configuration.fontScale
+                .takeIf { it > 0f } ?: 1f
+            val effective = (appScale * systemScale).coerceAtMost(WIDGET_MAX_SCALE)
+            val density = context.resources.displayMetrics.density
+            fun px(base: Float) = base * effective * density
+
+            views.setTextViewTextSize(R.id.widget_title, TypedValue.COMPLEX_UNIT_PX, px(9f))
+            views.setTextViewTextSize(R.id.widget_steps, TypedValue.COMPLEX_UNIT_PX, px(20f))
+            views.setTextViewTextSize(R.id.widget_steps_label, TypedValue.COMPLEX_UNIT_PX, px(8f))
+
+            // Au-delà de 1,3, on libère la largeur : le héros disparaît et le
+            // libellé passe en version courte. À 1,7, le titre laisse la place
+            // au nombre ; le widget reste lisible à 2,2 dans 2 cellules.
+            val dense = effective > 1.3f
+            if (!dense) {
+                val heroSig = prefs.getString("hero_sig", "").orEmpty()
+                val pngSig = prefs.getString("hero_png_sig", null)
+                val cachedHero = if (pngSig != null && pngSig == heroSig) {
+                    WidgetHero.load(context)
+                } else {
+                    null
+                }
+                val hero = cachedHero ?: WidgetHero.renderLayers(
+                    context,
+                    prefs.getString("hero_layers", "")
+                        .orEmpty()
+                        .split("|")
+                        .filter { it.isNotBlank() }
+                )
+                if (hero != null) {
+                    views.setImageViewBitmap(R.id.widget_hero, hero)
+                    views.setViewVisibility(R.id.widget_hero, View.VISIBLE)
+                } else {
+                    views.setViewVisibility(R.id.widget_hero, View.GONE)
+                }
             } else {
-                null
+                views.setViewVisibility(R.id.widget_hero, View.GONE)
             }
-            val hero = cachedHero ?: WidgetHero.renderLayers(
-                context,
-                prefs.getString("hero_layers", "")
-                    .orEmpty()
-                    .split("|")
-                    .filter { it.isNotBlank() }
+            views.setViewVisibility(
+                R.id.widget_title,
+                if (effective > 1.7f) View.GONE else View.VISIBLE
             )
-            if (hero != null) {
-                views.setImageViewBitmap(R.id.widget_hero, hero)
-            } else {
-                views.setViewVisibility(R.id.widget_hero, android.view.View.GONE)
-            }
+
             // Les textes du layout sont résolus par le lanceur (locale système) :
             // on les repose ici avec les ressources de l'app pour suivre sa langue.
             views.setTextViewText(R.id.widget_title, context.getString(R.string.widget_title))
             views.setTextViewText(R.id.widget_steps, format.format(bank))
             views.setTextViewText(
                 R.id.widget_steps_label,
-                context.getString(R.string.widget_reserve)
+                context.getString(R.string.widget_reserve_short)
             )
-            views.setTextViewText(
-                R.id.widget_hint,
-                if (bank <= 0) {
-                    context.getString(R.string.widget_sync_hint)
-                } else {
-                    context.getString(R.string.widget_today, format.format(steps))
-                }
-            )
-            views.setTextViewText(
-                R.id.widget_meta,
-                context.getString(
-                    R.string.widget_meta,
-                    floor,
-                    level,
-                    format.format(gold)
-                )
-            )
+
             val intent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
             }
