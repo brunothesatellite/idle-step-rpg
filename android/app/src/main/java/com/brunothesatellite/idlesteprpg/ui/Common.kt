@@ -11,6 +11,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,7 +22,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -41,6 +44,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -245,6 +249,37 @@ fun PixelCard(
             .padding(8.dp),
         content = content
     )
+}
+
+/**
+ * Conteneur commun des fenêtres de jeu : largeur libre, hauteur plafonnée à
+ * 82 % de la fenêtre, contenu défilant, ordre des modificateurs
+ * clip → fond → bordure → scroll → padding. Évite les débordements à 2,2.
+ */
+@Composable
+fun DialogFrame(
+    modifier: Modifier = Modifier,
+    borderColor: Color = Gold.copy(alpha = 0.7f),
+    background: Brush = Brush.verticalGradient(listOf(Color(0xFF241930), Color(0xFF130E1C))),
+    shape: Shape = RoundedCornerShape(12.dp),
+    contentPadding: Dp = 16.dp,
+    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit
+) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        Column(
+            modifier
+                .fillMaxWidth()
+                .heightIn(max = maxHeight * 0.82f)
+                .clip(shape)
+                .background(background)
+                .border(1.dp, borderColor, shape)
+                .verticalScroll(rememberScrollState())
+                .padding(contentPadding),
+            horizontalAlignment = horizontalAlignment,
+            content = content
+        )
+    }
 }
 
 @Composable

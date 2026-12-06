@@ -44,14 +44,7 @@ fun UpdateDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Box(Modifier.fillMaxWidth().padding(22.dp), contentAlignment = Alignment.Center) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Brush.verticalGradient(listOf(Color(0xFF241930), Color(0xFF130E1C))))
-                    .border(1.dp, Gold.copy(alpha = 0.7f), RoundedCornerShape(12.dp))
-                    .padding(18.dp)
-            ) {
+            DialogFrame(contentPadding = 18.dp) {
                 Text(stringResource(R.string.update_available_title), fontFamily = Press, fontSize = 9.sp, color = GoldLight)
                 Spacer(Modifier.height(8.dp))
                 RowLine(stringResource(R.string.update_new_version), info.tag)

@@ -55,6 +55,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Path
@@ -203,15 +204,7 @@ fun ItemDialog(
     val salvageGain = (state.shards + salvageBase).coerceAtMost(MAX_SHARDS) - state.shards
     AppDialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxWidth().padding(20.dp), contentAlignment = Alignment.Center) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Brush.verticalGradient(listOf(Color(0xFF241930), Color(0xFF130E1C))))
-                    .border(1.dp, Gold.copy(alpha = 0.7f), RoundedCornerShape(12.dp))
-                    .padding(14.dp)
-            ) {
+            DialogFrame(contentPadding = 14.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         Modifier
@@ -617,15 +610,7 @@ fun StashItemDialog(
 
     AppDialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxWidth().padding(20.dp), contentAlignment = Alignment.Center) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Brush.verticalGradient(listOf(Color(0xFF241930), Color(0xFF130E1C))))
-                    .border(1.dp, Gold.copy(alpha = 0.7f), RoundedCornerShape(12.dp))
-                    .padding(14.dp)
-            ) {
+            DialogFrame(contentPadding = 14.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         Modifier
@@ -1438,9 +1423,12 @@ fun GuardianGateDialog(
         Modifier.fillMaxSize().background(Ink.copy(alpha = 0.88f)),
         contentAlignment = Alignment.Center
     ) {
-        PixelCard(
+        DialogFrame(
             Modifier.fillMaxWidth().padding(horizontal = 18.dp),
-            borderColor = Gold.copy(alpha = 0.55f)
+            borderColor = Gold.copy(alpha = 0.55f),
+            background = SolidColor(Panel),
+            shape = RoundedCornerShape(6.dp),
+            contentPadding = 8.dp
         ) {
             Box(
                 Modifier
@@ -1614,15 +1602,7 @@ fun ChestDialog(
     AppDialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxWidth().padding(22.dp), contentAlignment = Alignment.Center) {
             Box {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Brush.verticalGradient(listOf(Color(0xFF241930), Color(0xFF130E1C))))
-                        .border(1.dp, Gold.copy(alpha = 0.7f), RoundedCornerShape(12.dp))
-                        .padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
+                DialogFrame(horizontalAlignment = Alignment.CenterHorizontally) {
                     ChestArt(Modifier.size(78.dp))
                 Spacer(Modifier.height(4.dp))
                 Text(chestTypeRes(chest.type), fontSize = 5.5.sp, letterSpacing = 1.sp, color = Gold)
@@ -3131,13 +3111,9 @@ fun SpecialDialog(
     }
     AppDialog(onDismissRequest = onDecline, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxWidth().padding(22.dp), contentAlignment = Alignment.Center) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Brush.verticalGradient(listOf(Color(0xFF2A1A22), Color(0xFF130E1C))))
-                    .border(1.dp, Ember.copy(alpha = 0.75f), RoundedCornerShape(12.dp))
-                    .padding(16.dp),
+            DialogFrame(
+                borderColor = Ember.copy(alpha = 0.75f),
+                background = Brush.verticalGradient(listOf(Color(0xFF2A1A22), Color(0xFF130E1C))),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(specialTitleRes(special.type), fontFamily = Press, fontSize = 9.sp, color = GoldLight)
@@ -3321,18 +3297,11 @@ fun HuntResultDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Box(Modifier.fillMaxWidth().padding(26.dp), contentAlignment = Alignment.Center) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Brush.verticalGradient(listOf(Color(0xFF251A31), Color(0xFF130E1C))))
-                    .border(
-                        1.dp,
-                        if (result.outcome == "won") Green.copy(alpha = 0.7f)
-                        else Blood.copy(alpha = 0.6f),
-                        RoundedCornerShape(12.dp)
-                    )
-                    .padding(18.dp),
+            DialogFrame(
+                borderColor = if (result.outcome == "won") Green.copy(alpha = 0.7f)
+                else Blood.copy(alpha = 0.6f),
+                background = Brush.verticalGradient(listOf(Color(0xFF251A31), Color(0xFF130E1C))),
+                contentPadding = 18.dp,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(title, fontFamily = Press, fontSize = 10.sp, color = GoldLight)
