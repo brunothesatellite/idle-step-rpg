@@ -272,7 +272,7 @@
     <string name="dashboard_source_desc">Configurer la source de pas</string>
     <string name="dashboard_tab_stats">Stats</string>
     <string name="dashboard_tab_inventory">Inventaire</string>
-    <string name="dashboard_tab_upgrades">Améliorations</string>
+    <string name="dashboard_tab_upgrades">Améliorer</string>
     <string name="dashboard_power">PUISSANCE</string>
     <string name="dashboard_level_short">▲ Niv. %1$s</string>
     <string name="dashboard_rank">RANG</string>

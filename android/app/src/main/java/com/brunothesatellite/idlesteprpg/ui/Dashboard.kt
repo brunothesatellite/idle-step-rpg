@@ -24,7 +24,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,7 +46,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.brunothesatellite.idlesteprpg.GameViewModel
@@ -262,50 +260,44 @@ private fun DashboardHeader(
 
 @Composable
 private fun Tabs(active: String, onTab: (String) -> Unit) {
-    // Libellés de navigation : largeur fixe (1/3 d'écran). On plafonne leur
-    // facteur de texte, sinon « Améliorations » déborde en taille Maximal.
-    val density = LocalDensity.current
+    // Les onglets suivent le réglage de taille. Un libellé long peut passer sur
+    // deux lignes : la barre s'adapte au lieu de plafonner la police.
     Row(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp)
-            .border(0.dp, Color.Transparent)
+            .border(0.dp, Color.Transparent),
+        verticalAlignment = Alignment.Top
     ) {
-        CompositionLocalProvider(
-            LocalDensity provides Density(
-                density = density.density,
-                fontScale = minOf(density.fontScale, 1.35f)
-            )
-        ) {
-            listOf(
-                "stats" to stringResource(R.string.dashboard_tab_stats),
-                "inventory" to stringResource(R.string.dashboard_tab_inventory),
-                "upgrades" to stringResource(R.string.dashboard_tab_upgrades)
-            ).forEach { (key, label) ->
-                Column(
+        listOf(
+            "stats" to stringResource(R.string.dashboard_tab_stats),
+            "inventory" to stringResource(R.string.dashboard_tab_inventory),
+            "upgrades" to stringResource(R.string.dashboard_tab_upgrades)
+        ).forEach { (key, label) ->
+            Column(
+                Modifier
+                    .weight(1f)
+                    .clickable { onTab(key) }
+                    .padding(vertical = 5.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    label,
+                    fontSize = 10.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (active == key) Parchment else Muted,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                    lineHeight = 12.sp
+                )
+                Spacer(Modifier.height(4.dp))
+                Box(
                     Modifier
-                        .weight(1f)
-                        .clickable { onTab(key) }
-                        .padding(vertical = 5.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        label,
-                        fontSize = 10.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (active == key) Parchment else Muted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Box(
-                        Modifier
-                            .width(if (active == key) 42.dp else 0.dp)
-                            .height(2.dp)
-                            .background(if (active == key) Gold else Color.Transparent)
-                    )
-                }
+                        .width(if (active == key) 42.dp else 0.dp)
+                        .height(2.dp)
+                        .background(if (active == key) Gold else Color.Transparent)
+                )
             }
         }
     }
@@ -506,7 +498,7 @@ private fun BiomeCard(state: GameState, onToggleFarm: (Boolean) -> Unit) {
                     if (state.holdFloor) R.string.dashboard_deactivate
                     else R.string.dashboard_activate
                 ),
-                Modifier.width(104.dp),
+                Modifier.widthIn(min = 104.dp),
                 onClick = { onToggleFarm(!state.holdFloor) },
                 primary = !state.holdFloor
             )
@@ -883,6 +875,8 @@ private fun SmallAction(
             fontSize = 7.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
             color = when {
                 !enabled -> Muted2
                 primary -> Ink
@@ -915,6 +909,9 @@ private fun InventoryTab(
     val freeSlots = GameEngine.freeInventorySlots(state)
     val emptySlot = stringResource(R.string.dashboard_empty_slot)
     val res = LocalContext.current.resources
+    // Au-delà de 1,6, on réduit le nombre de colonnes pour laisser respirer
+    // les noms d'objets et les libellés d'emplacement.
+    val largeText = LocalDensity.current.fontScale > 1.6f
 
     fun matchesFilters(item: Item): Boolean {
         if (slotFilter != "all" && item.slot != slotFilter) return false
@@ -988,38 +985,24 @@ private fun InventoryTab(
         return
     }
     Spacer(Modifier.height(5.dp))
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        listOf("weapon", "head", "body", "hands", "feet", "talisman").forEach { slot ->
-            val item = equipped(state, slot)
-            val slotLabel = slotLabelRes(slot)
-            val itemLabel = item?.let { localizedItem(it) }
-            Column(
-                Modifier
-                    .weight(1f)
-                    .heightIn(min = 64.dp)
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(Panel)
-                    .border(
-                        1.dp,
-                        if (item != null) rarityColor(item.rarity).copy(alpha = 0.65f) else Line,
-                        RoundedCornerShape(4.dp)
-                    )
-                    .clickable(enabled = item != null) { item?.let(onSelectItem) }
-                    .semantics {
-                        contentDescription = "$slotLabel : ${itemLabel ?: emptySlot}"
-                    }
-                    .padding(3.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                if (item != null) {
-                    AssetIcon(item.icon, 24.dp)
-                } else {
-                    Text("+", fontSize = 12.sp, color = Muted2)
-                }
-                Text(slotLabel, fontSize = 4.8.sp, color = Muted, maxLines = 1)
+    val slotColumns = if (largeText) 3 else 6
+    val slotRows = listOf("weapon", "head", "body", "hands", "feet", "talisman")
+        .chunked(slotColumns)
+    slotRows.forEachIndexed { index, slots ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            slots.forEach { slot ->
+                val item = equipped(state, slot)
+                EquippedSlotCell(
+                    item = item,
+                    slotLabel = slotLabelRes(slot),
+                    emptyLabel = emptySlot,
+                    onClick = { item?.let(onSelectItem) },
+                    modifier = Modifier.weight(1f)
+                )
             }
+            repeat(slotColumns - slots.size) { Spacer(Modifier.weight(1f)) }
         }
+        if (index < slotRows.lastIndex) Spacer(Modifier.height(4.dp))
     }
     Spacer(Modifier.height(7.dp))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -1119,12 +1102,13 @@ private fun InventoryTab(
             color = Muted2
         )
     }
-    filtered.chunked(3).forEach { row ->
+    val itemColumns = if (largeText) 2 else 3
+    filtered.chunked(itemColumns).forEach { row ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             row.forEach { item ->
                 InventoryCard(item, Modifier.weight(1f)) { onSelectItem(item) }
             }
-            repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+            repeat(itemColumns - row.size) { Spacer(Modifier.weight(1f)) }
         }
         Spacer(Modifier.height(4.dp))
     }
@@ -1155,7 +1139,7 @@ private fun InventoryTab(
                 Spacer(Modifier.width(6.dp))
                 SmallAction(
                     if (stashOpen) stringResource(R.string.dashboard_close) else stringResource(R.string.dashboard_view),
-                    Modifier.width(70.dp),
+                    Modifier.widthIn(min = 70.dp),
                     onClick = { stashOpen = !stashOpen }
                 )
             }
@@ -1216,7 +1200,7 @@ private fun InventoryTab(
                             }
                             SmallAction(
                                 stringResource(R.string.dashboard_take),
-                                Modifier.width(74.dp),
+                                Modifier.widthIn(min = 74.dp),
                                 onClick = { onWithdrawStashItem(item) },
                                 enabled = freeSlots > 0
                             )
@@ -1376,7 +1360,7 @@ private fun ConsumablesSection(state: GameState, onUse: (String) -> Unit) {
                 Spacer(Modifier.width(5.dp))
                 SmallAction(
                     stringResource(R.string.dashboard_use),
-                    Modifier.width(70.dp),
+                    Modifier.widthIn(min = 70.dp),
                     onClick = { onUse(template.id) },
                     primary = true,
                     enabled = usable
@@ -1564,6 +1548,49 @@ private fun MiniChip(label: String, active: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
+private fun EquippedSlotCell(
+    item: Item?,
+    slotLabel: String,
+    emptyLabel: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val itemLabel = item?.let { localizedItem(it) }
+    Column(
+        modifier
+            .heightIn(min = 64.dp)
+            .clip(RoundedCornerShape(4.dp))
+            .background(Panel)
+            .border(
+                1.dp,
+                if (item != null) rarityColor(item.rarity).copy(alpha = 0.65f) else Line,
+                RoundedCornerShape(4.dp)
+            )
+            .clickable(enabled = item != null, onClick = onClick)
+            .semantics {
+                contentDescription = "$slotLabel : ${itemLabel ?: emptyLabel}"
+            }
+            .padding(3.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        if (item != null) {
+            AssetIcon(item.icon, 24.dp)
+        } else {
+            Text("+", fontSize = 12.sp, color = Muted2)
+        }
+        Text(
+            slotLabel,
+            fontSize = 4.8.sp,
+            color = Muted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
 private fun InventoryCard(item: Item, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val unidentifiedDescription = stringResource(R.string.dashboard_unidentified_item)
     val rarityLabel = rarityLabelRes(item.rarity)
@@ -1615,7 +1642,9 @@ private fun InventoryCard(item: Item, modifier: Modifier = Modifier, onClick: ()
                 item.setName.isNotBlank() -> Gold
                 else -> rarityColor(item.rarity)
             },
-            maxLines = 1
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -1792,7 +1821,7 @@ private fun SyncBar(
                 Spacer(Modifier.width(8.dp))
                 SmallAction(
                     if (!ui.connected) stringResource(R.string.dashboard_connect) else if (ui.syncing) stringResource(R.string.dashboard_syncing) else stringResource(R.string.dashboard_sync),
-                    Modifier.width(88.dp),
+                    Modifier.widthIn(min = 88.dp),
                     onClick = if (ui.connected) onSync else onOpenSettings,
                     primary = ui.connected,
                     enabled = !ui.syncing

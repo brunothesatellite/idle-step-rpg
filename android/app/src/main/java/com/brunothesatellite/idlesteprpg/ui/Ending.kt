@@ -513,7 +513,7 @@ private fun LegendItem(
             fontSize = 6.2.sp,
             letterSpacing = 0.8.sp,
             color = Muted2,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = align
         )
@@ -733,7 +733,9 @@ private fun EndGuardiansCard(state: GameState) {
                     fontFamily = Pixel,
                     fontSize = 6.5.sp,
                     color = if (last) Gold else Muted2,
-                    modifier = Modifier.width(28.dp)
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.widthIn(min = 28.dp)
                 )
                 Text(
                     guardian.name,
@@ -764,7 +766,9 @@ private fun EndGuardiansCard(state: GameState) {
                     fontSize = 6.2.sp,
                     color = Muted,
                     textAlign = TextAlign.End,
-                    modifier = Modifier.width(42.dp)
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.widthIn(min = 42.dp)
                 )
             }
         }

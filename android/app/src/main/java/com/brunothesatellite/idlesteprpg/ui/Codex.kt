@@ -242,7 +242,9 @@ private fun CodexTab(
             fontSize = 6.5.sp,
             fontWeight = FontWeight.Bold,
             color = if (selected) GoldLight else Muted,
-            maxLines = 1
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center
         )
     }
 }
