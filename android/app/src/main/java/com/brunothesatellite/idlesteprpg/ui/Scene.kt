@@ -22,10 +22,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -60,6 +62,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -76,6 +79,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import com.brunothesatellite.idlesteprpg.BuildConfig
 import com.brunothesatellite.idlesteprpg.R
@@ -1102,7 +1106,28 @@ fun Scene(
         SceneBackground(state, density.density, animateDecor, corridorScroll)
 
         val bossFight = state.fight?.isBoss == true
-        val unitBottom = 58.dp
+        // La hauteur réelle du HUD bas pilote la marge des unités : à 2,2 il
+        // grandit, et les plaques ne doivent plus mordre dessus.
+        var bottomHudPx by remember { mutableIntStateOf(0) }
+        val bottomHudHeight = with(density) { bottomHudPx.toDp() }
+        val unitBottom = if (bottomHudPx > 0) bottomHudHeight + 5.dp else 58.dp
+        // Au-delà de 1,95 (donc au palier maximal), on masque les libellés
+        // secondaires du HUD pour laisser respirer les informations essentielles.
+        val compactHud = density.fontScale > 1.95f
+        // En paysage et au palier maximal, la hauteur de scène ne permet plus
+        // d'empiler Sync puis Pause : on les place côte à côte.
+        val wideScene = sceneWidth > sceneHeight * 1.2f
+        // Les plaques d'unité s'élargissent avec le texte, dans la limite de la
+        // place disponible : le nom de l'ennemi reste lisible au maximum.
+        val plateScale = (density.fontScale / 1.6f).coerceAtLeast(1f)
+        val heroPlateWidth = (124.dp * plateScale).coerceAtMost(sceneWidth * 0.40f)
+        val bossPlateWidth = (154.dp * plateScale).coerceAtMost(sceneWidth * 0.46f)
+        val mobPlateWidth = (126.dp * plateScale).coerceAtMost(sceneWidth * 0.42f)
+        // Les bandeaux du haut suivent la croissance du texte au lieu de rester
+        // à des décalages figés qui finissaient par se chevaucher.
+        val topGrowth = (density.fontScale - 1f).coerceAtLeast(0f)
+        val bossBannerTop = (64f + topGrowth * 20f).dp
+        val levelBannerTop = (94f + topGrowth * 28f).dp
         if (state.distance >= 85 && (state.fight == null || bossFight)) {
             GateView(
                 state = state,
@@ -1116,33 +1141,127 @@ fun Scene(
             )
         }
 
-        TopHud(state, onCamp, Modifier.align(Alignment.TopStart))
-        ProgressHeader(state, Modifier.align(Alignment.TopStart).padding(top = 38.dp))
-        SyncButton(
-            connected = connected,
-            syncing = syncing,
-            lastSync = lastSync,
-            lastError = lastError,
-            onClick = onSync,
-            modifier = Modifier
+        // Le haut de la scène est un empilement : les positions ne sont plus des
+        // décalages figés, donc rien ne se chevauche quand la police grandit.
+        // zIndex : le HUD reste au-dessus des unités, comme les anciens bandeaux.
+        Column(
+            Modifier
                 .align(Alignment.TopStart)
-                .padding(start = 10.dp, top = 58.dp)
-        )
-        PauseButton(
-            paused = paused,
-            onClick = onTogglePause,
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(start = 10.dp, top = 104.dp)
-        )
-        if (paused) {
-            SceneTag(
-                stringResource(R.string.scene_pause),
-                Ember,
-                Modifier
-                    .align(Alignment.TopStart)
-                    .padding(start = 56.dp, top = 112.dp)
-            )
+                .zIndex(0.5f)
+                .fillMaxWidth()
+        ) {
+            TopHud(state, onCamp, compact = compactHud)
+            Spacer(Modifier.height(7.dp))
+            ProgressHeader(state)
+            Box(Modifier.fillMaxWidth()) {
+                if (compactHud && wideScene) {
+                    Row(
+                        Modifier.align(Alignment.TopStart).padding(start = 10.dp, top = 7.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        SyncButton(
+                            connected = connected,
+                            syncing = syncing,
+                            lastSync = lastSync,
+                            lastError = lastError,
+                            onClick = onSync
+                        )
+                        PauseButton(paused = paused, onClick = onTogglePause)
+                        if (paused) {
+                            SceneTag(stringResource(R.string.scene_pause), Ember)
+                        }
+                    }
+                } else {
+                    Column(
+                        Modifier.align(Alignment.TopStart).padding(start = 10.dp, top = 7.dp)
+                    ) {
+                        SyncButton(
+                            connected = connected,
+                            syncing = syncing,
+                            lastSync = lastSync,
+                            lastError = lastError,
+                            onClick = onSync
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            PauseButton(paused = paused, onClick = onTogglePause)
+                            if (paused) {
+                                Spacer(Modifier.width(6.dp))
+                                SceneTag(stringResource(R.string.scene_pause), Ember)
+                            }
+                        }
+                    }
+                }
+
+                Column(
+                    Modifier.align(Alignment.TopCenter).padding(top = 7.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    if (state.fight?.isBoss == true) {
+                        // Conserve la respiration d'origine sous le bandeau.
+                        Spacer(Modifier.height(16.dp))
+                        val fight = state.fight
+                        if (fight != null && (fight.enemyHp < fight.enemyMaxHp * 0.5 || fight.finalPhase > 0)) {
+                            SceneTag(
+                                stringResource(
+                                    if (fight.finalPhase > 0) R.string.scene_final_phase else R.string.scene_phase2
+                                ),
+                                if (fight.finalPhase > 0) Blood else Ember
+                            )
+                        }
+                        if (state.bossPity > 0) {
+                            Spacer(Modifier.height(4.dp))
+                            SceneTag(
+                                stringResource(R.string.scene_pity, (state.bossPity * 100).roundToInt()),
+                                Green
+                            )
+                        }
+                    }
+                    if (state.mode == "farmWait" || state.fight?.farm == true) {
+                        val step = (state.farmKills + 1).coerceIn(1, 3)
+                        SceneTag(
+                            stringResource(R.string.scene_farm_zone, step),
+                            Blood
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        SceneTag(
+                            stringResource(
+                                R.string.scene_farm_recovery,
+                                (Balance.Target.FARM_HEAL_RATIO * 100).roundToInt()
+                            ),
+                            Green
+                        )
+                    }
+                    if (state.mode == "chest") {
+                        SceneTag(stringResource(R.string.scene_chest_force), Gold)
+                    }
+                }
+
+                if (bossFight) {
+                    BossBanner(
+                        state,
+                        Modifier.align(Alignment.TopCenter).padding(top = bossBannerTop)
+                    )
+                }
+                if (levelBanner > 0) {
+                    LevelUpBanner(
+                        level = levelBanner,
+                        modifier = Modifier.align(Alignment.TopCenter).padding(top = levelBannerTop)
+                    )
+                }
+
+                Column(
+                    Modifier.align(Alignment.TopEnd).padding(end = 10.dp, top = 7.dp),
+                    horizontalAlignment = Alignment.End
+                ) {
+                    ConsumablesChip(state, onConsumables, compact = compactHud)
+                    if (state.chest != null) {
+                        Spacer(Modifier.height(4.dp))
+                        ChestChip(state, onChest, compact = compactHud)
+                    }
+                }
+            }
         }
 
         HeroUnit(
@@ -1150,7 +1269,8 @@ fun Scene(
             walking,
             reducedMotion,
             animateDecor,
-            Modifier.align(Alignment.BottomStart).padding(start = 18.dp, bottom = unitBottom)
+            plateWidth = heroPlateWidth,
+            modifier = Modifier.align(Alignment.BottomStart).padding(start = 18.dp, bottom = unitBottom)
         )
 
         displayedFight?.let { fight ->
@@ -1159,6 +1279,7 @@ fun Scene(
                     fight = fight,
                     reducedMotion = reducedMotion,
                     hits = state.recentHits,
+                    plateWidth = if (fight.isBoss) bossPlateWidth else mobPlateWidth,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = unitBottom)
                 )
             }
@@ -1173,70 +1294,13 @@ fun Scene(
             )
         }
 
-        if (state.chest != null) {
-            ChestChip(
-                state,
-                onChest,
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = 92.dp, end = 10.dp)
-            )
-        }
-        ConsumablesChip(
+        BottomHud(
             state,
-            onConsumables,
-            Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 58.dp, end = 10.dp)
+            compact = compactHud,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .onSizeChanged { bottomHudPx = it.height }
         )
-
-        if (state.fight?.isBoss == true) {
-            BossBanner(state)
-            val fight = state.fight
-            if (fight != null && (fight.enemyHp < fight.enemyMaxHp * 0.5 || fight.finalPhase > 0)) {
-                SceneTag(
-                    stringResource(
-                        if (fight.finalPhase > 0) R.string.scene_final_phase else R.string.scene_phase2
-                    ),
-                    if (fight.finalPhase > 0) Blood else Ember,
-                    Modifier.align(Alignment.TopCenter).padding(top = 74.dp)
-                )
-            }
-            if (state.bossPity > 0) {
-                SceneTag(
-                    stringResource(R.string.scene_pity, (state.bossPity * 100).roundToInt()),
-                    Green,
-                    Modifier.align(Alignment.TopCenter).padding(top = 96.dp)
-                )
-            }
-        }
-        if (state.mode == "farmWait" || state.fight?.farm == true) {
-            val step = (state.farmKills + 1).coerceIn(1, 3)
-            SceneTag(
-                stringResource(R.string.scene_farm_zone, step),
-                Blood,
-                Modifier.align(Alignment.TopCenter).padding(top = 58.dp)
-            )
-            SceneTag(
-                stringResource(
-                    R.string.scene_farm_recovery,
-                    (Balance.Target.FARM_HEAL_RATIO * 100).roundToInt()
-                ),
-                Green,
-                Modifier.align(Alignment.TopCenter).padding(top = 80.dp)
-            )
-        }
-        if (state.mode == "chest") {
-            SceneTag(stringResource(R.string.scene_chest_force), Gold, Modifier.align(Alignment.TopCenter).padding(top = 58.dp))
-        }
-        if (levelBanner > 0) {
-            LevelUpBanner(
-                level = levelBanner,
-                modifier = Modifier.align(Alignment.TopCenter).padding(top = 152.dp)
-            )
-        }
-
-        BottomHud(state, Modifier.align(Alignment.BottomCenter))
 
         if (bossFight && state.fight?.hunt != true && state.fight?.farm != true) {
             SpellDock(
@@ -1244,7 +1308,7 @@ fun Scene(
                 onCast = onCastSpell,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 80.dp)
+                    .padding(bottom = unitBottom + 22.dp)
                     .offset(x = (-20).dp)
             )
         }
@@ -1821,7 +1885,12 @@ private fun PauseGlyph(paused: Boolean, color: Color, modifier: Modifier = Modif
 }
 
 @Composable
-private fun TopHud(state: GameState, onCamp: () -> Unit, modifier: Modifier = Modifier) {
+private fun TopHud(
+    state: GameState,
+    onCamp: () -> Unit,
+    compact: Boolean = false,
+    modifier: Modifier = Modifier
+) {
     val devBuildDescription = stringResource(R.string.scene_dev_build)
     val campDescription = stringResource(R.string.scene_camp)
     Row(
@@ -1861,16 +1930,22 @@ private fun TopHud(state: GameState, onCamp: () -> Unit, modifier: Modifier = Mo
             }
         }
         Spacer(Modifier.width(6.dp))
-        Text(
-            localizedBiomeName(biomeFor(state.floor)) + throneActSuffixRes(state.floor),
-            modifier = Modifier.weight(1f),
-            textAlign = TextAlign.Center,
-            fontSize = 6.5.sp,
-            letterSpacing = 1.sp,
-            color = Muted.copy(alpha = 0.75f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+        if (compact) {
+            // À très grande police, le nom du biome est secondaire : on libère
+            // la place pour le palier, l'or et le bouton de camp.
+            Spacer(Modifier.weight(1f))
+        } else {
+            Text(
+                localizedBiomeName(biomeFor(state.floor)) + throneActSuffixRes(state.floor),
+                modifier = Modifier.weight(1f),
+                textAlign = TextAlign.Center,
+                fontSize = 6.5.sp,
+                letterSpacing = 1.sp,
+                color = Muted.copy(alpha = 0.75f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
         if (state.holdFloor) {
             Spacer(Modifier.width(4.dp))
             Box(
@@ -1944,12 +2019,12 @@ private fun UnitPlate(
     hp: Double,
     maxHp: Int,
     enemy: Boolean = false,
-    width: Int = 124,
+    width: Dp = 124.dp,
     subtitle: String? = null
 ) {
     Column(
         Modifier
-            .width(width.dp)
+            .width(width)
             .clip(RoundedCornerShape(3.dp))
             .background(Ink.copy(alpha = 0.82f))
             .border(1.dp, if (enemy) Blood.copy(alpha = 0.42f) else Gold.copy(alpha = 0.3f), RoundedCornerShape(3.dp))
@@ -2000,6 +2075,7 @@ private fun HeroUnit(
     walking: Boolean,
     reducedMotion: Boolean,
     animateDecor: Boolean,
+    plateWidth: Dp = 124.dp,
     modifier: Modifier = Modifier
 ) {
     val stats = statsOf(state)
@@ -2070,7 +2146,7 @@ private fun HeroUnit(
     // Léger balancement latéral, synchronisé avec le haut du pas.
     val sway = if (walking && animateDecor) (-bob / 3f) * 4f - 2f else 0f
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        UnitPlate("Kaelen", state.level, state.hp, stats.maxHp)
+        UnitPlate("Kaelen", state.level, state.hp, stats.maxHp, width = plateWidth)
         Spacer(Modifier.height(4.dp))
         Box(
             Modifier.size(100.dp),
@@ -2126,10 +2202,10 @@ private fun EnemyUnit(
     fight: FightData,
     reducedMotion: Boolean,
     hits: List<HitEvent>,
+    plateWidth: Dp = 126.dp,
     modifier: Modifier = Modifier
 ) {
     val height = if (fight.isBoss) 148.dp else 108.dp
-    val plateWidth = if (fight.isBoss) 154 else 126
     val spriteSize = if (fight.isBoss) 136.dp else 102.dp
     val context = LocalContext.current
     val floats = remember { mutableStateListOf<FloatFx>() }
@@ -2634,7 +2710,12 @@ private fun GateView(
 }
 
 @Composable
-private fun ConsumablesChip(state: GameState, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun ConsumablesChip(
+    state: GameState,
+    onClick: () -> Unit,
+    compact: Boolean = false,
+    modifier: Modifier = Modifier
+) {
     val count = state.consumables.values.sum()
     val bagDescription = stringResource(R.string.scene_bag_desc)
     Row(
@@ -2650,7 +2731,9 @@ private fun ConsumablesChip(state: GameState, onClick: () -> Unit, modifier: Mod
         AssetIcon("item/cons_potion_red.png", 15.dp)
         Spacer(Modifier.width(5.dp))
         Column {
-            Text(stringResource(R.string.scene_bag), fontFamily = Press, fontSize = 5.sp, color = GoldLight)
+            if (!compact) {
+                Text(stringResource(R.string.scene_bag), fontFamily = Press, fontSize = 5.sp, color = GoldLight)
+            }
             Text(if (count > 0) "×$count" else stringResource(R.string.scene_empty), fontSize = 4.8.sp, color = if (count > 0) Ember else Muted2)
         }
     }
@@ -2724,7 +2807,12 @@ private fun buffColor(buff: Buff): Color = when {
 }
 
 @Composable
-private fun ChestChip(state: GameState, onChest: () -> Unit, modifier: Modifier = Modifier) {
+private fun ChestChip(
+    state: GameState,
+    onChest: () -> Unit,
+    compact: Boolean = false,
+    modifier: Modifier = Modifier
+) {
     val chest = state.chest ?: return
     val pending = 1 + state.chestQueue.size
     val chestPendingDescription = stringResource(R.string.scene_chest_pending_desc)
@@ -2749,12 +2837,15 @@ private fun ChestChip(state: GameState, onChest: () -> Unit, modifier: Modifier 
         }
         Spacer(Modifier.width(5.dp))
         Column {
-            Text(
-                stringResource(R.string.scene_chest) + if (pending > 1) " ×$pending" else "",
-                fontFamily = Press,
-                fontSize = 5.sp,
-                color = GoldLight
-            )
+            if (!compact || pending > 1) {
+                Text(
+                    if (compact) "×$pending"
+                    else stringResource(R.string.scene_chest) + (if (pending > 1) " ×$pending" else ""),
+                    fontFamily = Press,
+                    fontSize = 5.sp,
+                    color = GoldLight
+                )
+            }
             val stalled = state.mode == "chest" && state.stepBank <= 0.0
             Text(
                 if (stalled) stringResource(R.string.scene_pending) else formatRemaining(chestRemainingMs(chest)),
@@ -2840,6 +2931,7 @@ private fun ChestButton(state: GameState, onChest: () -> Unit, modifier: Modifie
 @Composable
 private fun BottomHud(
     state: GameState,
+    compact: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     Column(modifier.fillMaxWidth()) {
@@ -2885,8 +2977,10 @@ private fun BottomHud(
                     height = 3.dp
                 )
             }
-            Spacer(Modifier.width(4.dp))
-            Text(tierLabelRes(state.ferveur), fontSize = 5.5.sp, color = Ember)
+            if (!compact) {
+                Spacer(Modifier.width(4.dp))
+                Text(tierLabelRes(state.ferveur), fontSize = 5.5.sp, color = Ember)
+            }
         }
         Row(
             Modifier
@@ -3067,8 +3161,8 @@ private fun SpellButton(
     val label = stringResource(nameRes)
     Column(
         Modifier
-            .width(46.dp)
-            .height(46.dp)
+            .widthIn(min = 46.dp)
+            .heightIn(min = 46.dp)
             .clip(RoundedCornerShape(5.dp))
             .background(if (unavailable) Panel.copy(alpha = 0.5f) else Panel2)
             .border(
@@ -3077,7 +3171,7 @@ private fun SpellButton(
                 RoundedCornerShape(5.dp)
             )
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(vertical = 2.dp)
+            .padding(horizontal = 2.dp, vertical = 2.dp)
             .semantics { contentDescription = label },
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -3201,13 +3295,12 @@ private fun SmiteSpellFx(fight: FightData, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun BossBanner(state: GameState) {
+private fun BossBanner(state: GameState, modifier: Modifier = Modifier) {
     val fight = state.fight ?: return
     Box(
-        Modifier
+        modifier
             .fillMaxWidth()
             .padding(start = 56.dp, end = 26.dp)
-            .padding(top = 122.dp)
             .clip(RoundedCornerShape(4.dp))
             .background(Ink.copy(alpha = 0.95f))
             .border(1.dp, Blood, RoundedCornerShape(4.dp))
