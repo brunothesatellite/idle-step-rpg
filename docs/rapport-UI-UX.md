@@ -535,3 +535,6 @@ temps restants est validé.
 - **Équipement** : les **6 emplacements tiennent sur une ligne** à toutes les
   échelles ; cellule compacte de 52 dp, padding réduit ; libellé **TALI.**
   au-delà de 1,95 (les 5 autres noms restent entiers).
+- **Serments** : le titre affiche la **cible scalée** (ex. « 8 800 pas » au
+  palier 92) au lieu du libellé de base ; la progression reste
+  « 8 510 / 8 800 ».
