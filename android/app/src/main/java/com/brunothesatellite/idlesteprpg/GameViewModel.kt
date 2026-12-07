@@ -780,8 +780,14 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
             var outcome: SpecialOutcome? = null
             container.gameRepository.mutate { outcome = GameEngine.useConsumable(it, id) }
             outcome?.let {
-                if (it.good) SoundFx.play(container.context, "consume", 1f)
-                _toasts.emit(translateText(container.context.resources, it.text))
+                if (it.good) {
+                    SoundFx.play(container.context, "consume", 1f)
+                } else {
+                    // Pas de toast sur un soin réussi : il recouvrirait la liste
+                    // des consommables et masquerait les objets suivants. Le
+                    // disque, le bouton grisé et le journal suffisent.
+                    _toasts.emit(translateText(container.context.resources, it.text))
+                }
             }
         }
     }

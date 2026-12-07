@@ -1068,7 +1068,7 @@
     <string name="overlay_special_result">RESULT</string>
     <string name="overlay_bag_title">CONSUMABLE BAG</string>
     <string name="overlay_bag_use">USE</string>
-    <string name="overlay_bag_recharge">RECHARGE %1$s s</string>
+    <string name="overlay_bag_recharge">RECHARGE</string>
     <string name="overlay_bag_heal_cooldown">HEALS · RECHARGE %1$s s</string>
     <string name="overlay_bag_elixir_cooldown">ELIXIR · RECHARGE %1$s s</string>
     <string name="overlay_bag_heal_ready">HEALS READY</string>

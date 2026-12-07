@@ -1067,7 +1067,7 @@
     <string name="overlay_special_result">RÉSULTAT</string>
     <string name="overlay_bag_title">SAC DE CONSOMMABLES</string>
     <string name="overlay_bag_use">UTILISER</string>
-    <string name="overlay_bag_recharge">RECHARGE %1$s s</string>
+    <string name="overlay_bag_recharge">RECHARGE</string>
     <string name="overlay_bag_heal_cooldown">SOINS · RECHARGE %1$s s</string>
     <string name="overlay_bag_elixir_cooldown">ÉLIXIR · RECHARGE %1$s s</string>
     <string name="overlay_bag_heal_ready">SOINS PRÊTS</string>

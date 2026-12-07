@@ -1320,14 +1320,6 @@ private fun ConsumablesSection(state: GameState, onUse: (String) -> Unit) {
     var pendingHealUntil by remember { mutableLongStateOf(0L) }
     var pendingElixirUntil by remember { mutableLongStateOf(0L) }
     val fight = state.fight
-    val healCooldown = maxOf(
-        ((fight?.healCooldownUntil ?: 0L) - clock).coerceAtLeast(0L),
-        (pendingHealUntil - clock).coerceAtLeast(0L)
-    ).toDouble()
-    val elixirCooldown = maxOf(
-        ((fight?.elixirCooldownUntil ?: 0L) - clock).coerceAtLeast(0L),
-        (pendingElixirUntil - clock).coerceAtLeast(0L)
-    ).toDouble()
     val healCut = fight?.healCut ?: 0.0
     Spacer(Modifier.height(9.dp))
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -1343,48 +1335,6 @@ private fun ConsumablesSection(state: GameState, onUse: (String) -> Unit) {
         )
     }
     Spacer(Modifier.height(4.dp))
-    if (fight != null && (healCooldown > 0.0 || elixirCooldown > 0.0 || healCut > 0.0)) {
-        Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                when {
-                    healCooldown > 0.0 -> stringResource(
-                        R.string.overlay_bag_heal_cooldown,
-                        formatCooldownSeconds(healCooldown)
-                    )
-                    elixirCooldown > 0.0 -> stringResource(
-                        R.string.overlay_bag_elixir_cooldown,
-                        formatCooldownSeconds(elixirCooldown)
-                    )
-                    else -> stringResource(R.string.overlay_bag_heal_ready)
-                },
-                fontSize = 6.5.sp,
-                color = GoldLight
-            )
-            if (healCut > 0.0) {
-                Text(
-                    stringResource(
-                        R.string.overlay_bag_pressure,
-                        (healCut * 100).roundToInt()
-                    ),
-                    fontSize = 6.5.sp,
-                    color = Blood
-                )
-            }
-        }
-        if (healCut > 0.0) {
-            Text(
-                stringResource(R.string.overlay_bag_auto_ration_off),
-                fontSize = 6.sp,
-                color = Muted,
-                lineHeight = 8.sp
-            )
-        }
-        Spacer(Modifier.height(4.dp))
-    }
     if (owned.isEmpty()) {
         Text(
             stringResource(R.string.dashboard_consumables_empty),
@@ -1542,10 +1492,7 @@ private fun ConsumablesSection(state: GameState, onUse: (String) -> Unit) {
                 Spacer(Modifier.width(5.dp))
                 SmallAction(
                     if (cooling) {
-                        stringResource(
-                            R.string.overlay_bag_recharge,
-                            formatCooldownSeconds(remaining)
-                        )
+                        stringResource(R.string.overlay_bag_recharge)
                     } else {
                         stringResource(R.string.dashboard_use)
                     },

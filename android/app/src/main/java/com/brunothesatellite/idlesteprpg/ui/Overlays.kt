@@ -3407,14 +3407,6 @@ fun ConsumablesOverlay(
     var pendingHealUntil by remember { mutableLongStateOf(0L) }
     var pendingElixirUntil by remember { mutableLongStateOf(0L) }
     val fight = state.fight
-    val healCooldown = maxOf(
-        ((fight?.healCooldownUntil ?: 0L) - clock).coerceAtLeast(0L),
-        (pendingHealUntil - clock).coerceAtLeast(0L)
-    ).toDouble()
-    val elixirCooldown = maxOf(
-        ((fight?.elixirCooldownUntil ?: 0L) - clock).coerceAtLeast(0L),
-        (pendingElixirUntil - clock).coerceAtLeast(0L)
-    ).toDouble()
     val healCut = fight?.healCut ?: 0.0
     val now = clock
     val activeBuffs = state.buffs.filter { it.expiresAt > now }
@@ -3444,49 +3436,6 @@ fun ConsumablesOverlay(
                     )
                 }
                     CloseButton(onClose)
-            }
-            if (fight != null && (healCooldown > 0.0 || elixirCooldown > 0.0 || healCut > 0.0)) {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 3.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        when {
-                            healCooldown > 0.0 -> stringResource(
-                                R.string.overlay_bag_heal_cooldown,
-                                formatCooldownSeconds(healCooldown)
-                            )
-                            elixirCooldown > 0.0 -> stringResource(
-                                R.string.overlay_bag_elixir_cooldown,
-                                formatCooldownSeconds(elixirCooldown)
-                            )
-                            else -> stringResource(R.string.overlay_bag_heal_ready)
-                        },
-                        fontSize = 7.sp,
-                        color = GoldLight
-                    )
-                    if (healCut > 0.0) {
-                        Text(
-                            stringResource(
-                                R.string.overlay_bag_pressure,
-                                (healCut * 100).roundToInt()
-                            ),
-                            fontSize = 7.sp,
-                            color = Blood
-                        )
-                    }
-                }
-                if (healCut > 0.0) {
-                    Text(
-                        stringResource(R.string.overlay_bag_auto_ration_off),
-                        modifier = Modifier.padding(horizontal = 14.dp),
-                        fontSize = 6.3.sp,
-                        color = Muted,
-                        lineHeight = 9.sp
-                    )
-                }
-                Spacer(Modifier.height(5.dp))
             }
             if (activeBuffs.isNotEmpty()) {
                 Row(
@@ -3669,10 +3618,7 @@ fun ConsumablesOverlay(
                         Spacer(Modifier.width(6.dp))
                         OverlayAction(
                             if (cooling) {
-                                stringResource(
-                                    R.string.overlay_bag_recharge,
-                                    formatCooldownSeconds(remaining)
-                                )
+                                stringResource(R.string.overlay_bag_recharge)
                             } else {
                                 stringResource(R.string.overlay_bag_use)
                             },
