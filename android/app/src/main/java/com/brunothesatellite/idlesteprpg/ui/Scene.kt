@@ -1181,7 +1181,13 @@ fun Scene(
                                 Spacer(Modifier.height(16.dp))
                             }
                             val fight = state.fight
-                            if (fight != null && (fight.enemyHp < fight.enemyMaxHp * 0.5 || fight.finalPhase > 0)) {
+                            if (fight?.pressureTriggered == true) {
+                                // La pression remplace le tag de phase : une seule
+                                // ligne dans le HUD, même en paysage.
+                                SceneTag(stringResource(R.string.scene_pressure), Blood)
+                            } else if (fight != null &&
+                                (fight.enemyHp < fight.enemyMaxHp * 0.5 || fight.finalPhase > 0)
+                            ) {
                                 SceneTag(
                                     stringResource(
                                         if (fight.finalPhase > 0) R.string.scene_final_phase else R.string.scene_phase2

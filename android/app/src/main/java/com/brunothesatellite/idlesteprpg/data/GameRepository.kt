@@ -5,6 +5,7 @@ import com.brunothesatellite.idlesteprpg.engine.GameEngine
 import com.brunothesatellite.idlesteprpg.engine.GameState
 import com.brunothesatellite.idlesteprpg.engine.Achievements
 import com.brunothesatellite.idlesteprpg.engine.AutoOptimizePolicy
+import com.brunothesatellite.idlesteprpg.engine.Balance
 import com.brunothesatellite.idlesteprpg.engine.BalanceReport
 import com.brunothesatellite.idlesteprpg.engine.OfflineReport
 import com.brunothesatellite.idlesteprpg.engine.OfflineSim
@@ -329,6 +330,22 @@ class GameRepository(
         val state = _state.value.deepCopy()
         state.telemetry.schema = TELEMETRY_SCHEMA
         val s = statsOf(state)
+        val ownedItems = state.equipment + state.inventory + state.stash
+        val maxItemLevel = ownedItems.maxOfOrNull { it.level } ?: 0
+        val topSlotHp = state.equipment.maxOfOrNull { it.hp } ?: 0
+        val lastBosses = state.telemetry.recentFights
+            .filter { it.kind == "boss" }
+            .takeLast(20)
+        val bossWinRate = if (lastBosses.isEmpty()) {
+            0.0
+        } else {
+            lastBosses.count { it.win }.toDouble() / lastBosses.size
+        }
+        val bossTtk = if (lastBosses.isEmpty()) {
+            0.0
+        } else {
+            lastBosses.map { it.durationMs }.average() / 1000.0
+        }
         val report = BalanceReport(
             generatedAt = System.currentTimeMillis(),
             appVersion = appVersion,
@@ -349,6 +366,12 @@ class GameRepository(
             autoOptimize = settings.autoOptimize,
             tenacityMax = state.telemetry.tenacityMax,
             campInvested = state.campInvested,
+            maxItemLevel = maxItemLevel,
+            maxItemLevelGap = maxItemLevel - state.floor,
+            topSlotHpShare = if (s.maxHp > 0) topSlotHp.toDouble() / s.maxHp else 0.0,
+            lifestealCapPerSecond = s.maxHp * Balance.Target.LIFESTEAL_PER_SECOND_CAP,
+            guardianWinRate20 = bossWinRate,
+            guardianTtkAvg = bossTtk,
             stats = ReportStats(
                 atk = s.atk,
                 maxHp = s.maxHp,

@@ -162,6 +162,8 @@ object Balance {
         const val LOOT_FLOOR_SCALE = 0.055
         const val ITEM_MAX_LEVELS = 20
         const val ITEM_GROWTH = 0.04
+        /** Plafond global d'un nouvel objet ou d'une fusion, au-dessus du palier. */
+        const val ITEM_FLOOR_CAP = 25
         const val MAX_CAMP_LEVEL = 30
         const val CAMP_ATK_PCT = 0.015
         const val CAMP_HP_PCT = 0.015
@@ -214,6 +216,13 @@ object Balance {
         const val BOSS_ENRAGE_AFTER_MS = 25_000.0
         const val BOSS_ENRAGE_STEP = 0.15
         const val BOSS_ENRAGE_CAP = 0.60
+        /** Pression : déclenchement quand le gardien a perdu 1/3 de ses PV. */
+        const val BOSS_PRESSURE_THRESHOLD = 0.6666666667
+        const val BOSS_PRESSURE_ATK_MULT = 1.50
+        const val BOSS_PRESSURE_HEAL_CUT = 0.50
+        /** Bornes du scaling PV/ATQ du gardien sur la puissance effective du héros. */
+        const val BOSS_POWER_HP_MAX = 1.30
+        const val BOSS_POWER_ATK_MAX = 1.40
         const val ENDGAME_RAMP_START = 81
         const val ENDGAME_FINAL_FLOOR = 500
         const val ENDGAME_ENEMY_MULT_START = 1.15

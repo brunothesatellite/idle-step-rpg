@@ -603,13 +603,20 @@ object GameEngine {
             damageReduction = s.damageReduction,
             bossDamage = s.bossDamage,
             enemyHp = f.enemyMaxHp,
-            enemyAtk = f.enemyAtk,
+            // Conserve l'ATQ d'avant la pression pour comparer les paliers.
+            enemyAtk = if (f.pressureTriggered) {
+                f.enemyAtk / Balance.Target.BOSS_PRESSURE_ATK_MULT
+            } else {
+                f.enemyAtk
+            },
             enemyIntervalMs = f.enemyIntervalMs,
             modifier = f.modifier,
             ability = f.ability,
             finalPhase = f.finalPhase,
             heroHits = f.heroHits,
             enemyHits = f.enemyHits,
+            pressureAtMs = f.pressureAtMs.toLong(),
+            healCut = f.healCut,
             xpGained = if (win) f.xp else if (f.xp > 0) {
                 max(1, (f.xp * Balance.Target.DEFEAT_XP_RATIO).roundToInt())
             } else {
@@ -925,9 +932,10 @@ object GameEngine {
         // le gardien soignait gratuitement le héros jusqu'à ses PV maximum.
         val regenBlocked = state.mode == "gate"
         val bonusRegen = (s.regen - 0.6).coerceAtLeast(0.0)
+        val healCut = if (fighting) state.fight?.healCut ?: 0.0 else 0.0
         val regen = if (regenBlocked) 0.0 else {
             (s.maxHp * 0.006 * (1.0 + 0.008 * state.ferveur) + bonusRegen) / 1000.0 *
-                (if (fighting) 1.0 / 3.0 else 1.0)
+                (if (fighting) 1.0 / 3.0 else 1.0) * (1.0 - healCut)
         }
         val hpBeforeRegen = state.hp
         state.hp = min(s.maxHp.toDouble(), state.hp + regen * dtMs)
@@ -2169,6 +2177,21 @@ object GameEngine {
         return hp * 1.35 / (1.0 - dr)
     }
 
+    /** DPS effectif du héros face à un gardien, pour le scaling des PV du boss. */
+    private fun playerDps(state: GameState): Double {
+        val s = statsOf(state)
+        val crit = ((s.crit + state.ferveur * 0.02) / 100.0)
+            .coerceAtMost(Balance.Target.CRIT_CAP / 100.0)
+        return s.atk * (1.0 + crit * (0.6 + s.critDamage)) *
+            (1.0 + s.bossDamage) / heroIntervalMs(state)
+    }
+
+    /** EHP effectif du héros, pour le scaling de l'ATQ du boss. */
+    private fun playerEhp(state: GameState): Double {
+        val s = statsOf(state)
+        return s.maxHp / ((1.0 - s.damageReduction) * (1.0 + s.damageTaken))
+    }
+
     private fun shieldFactor(abilityId: String): Double =
         if (abilityId == "shield") {
             1.0 - Balance.Target.SHIELD_REDUCTION *
@@ -2218,6 +2241,17 @@ object GameEngine {
         val targetAtkBase = referenceEhp(state.floor, rule) / bossAtkDivisor(ability.id) / atkMult
         var hp = lerp(baseHp * bossHpScale(state.floor), targetHpBase, weight)
         var atk = lerp(baseAtk * bossAtkScale(state.floor), targetAtkBase, weight)
+        // Le gardien suit la puissance effective du héros : le build de
+        // référence reste à ×1,0, un build optimisé affronte plus résistant.
+        val hpPower = (playerDps(state) / referenceDps(state.floor, rule))
+            .coerceIn(1.0, Balance.Target.BOSS_POWER_HP_MAX)
+        val atkPower = (playerEhp(state) / referenceEhp(state.floor, rule))
+            .coerceIn(1.0, Balance.Target.BOSS_POWER_ATK_MAX)
+        // Le boss final 500 a déjà son scaling de stuff : on ne double pas.
+        if (state.floor < Balance.Target.ENDGAME_FINAL_FLOOR) {
+            hp *= hpPower
+            atk *= atkPower
+        }
         var interval = Balance.MOB_INTERVAL_MS.toLong()
         val modifier = bossModifierPool(ability.id).random(rnd)
         when (modifier) {
@@ -2331,6 +2365,21 @@ object GameEngine {
         ) {
             f.phase2 = true
             state.journal = addJournal(state, "Le gardien entre en phase 2", "bad")
+        }
+        if (f.isBoss && !f.farm && !f.pressureTriggered && !chapterBoss &&
+            state.floor < Balance.Target.ENDGAME_FINAL_FLOOR &&
+            f.enemyHp < f.enemyMaxHp * Balance.Target.BOSS_PRESSURE_THRESHOLD
+        ) {
+            f.pressureTriggered = true
+            f.pressureAtMs = f.elapsedMs
+            f.healCut = Balance.Target.BOSS_PRESSURE_HEAL_CUT
+            f.enemyAtk *= Balance.Target.BOSS_PRESSURE_ATK_MULT
+            f.abilityFlashMs = 1_400.0
+            state.journal = addJournal(
+                state,
+                "${f.enemyName} oppresse : soins réduits de 50 %",
+                "bad"
+            )
         }
         if (f.isBoss && (finalBoss || chapterBoss)) {
             if (f.finalPhase == 0 && f.enemyHp < f.enemyMaxHp * 0.66) {
@@ -2506,7 +2555,7 @@ object GameEngine {
         recordHit(state, dmg.roundToInt().coerceAtLeast(1), crit, onEnemy = true)
         if (s.lifesteal > 0.0) {
             val before = state.hp
-            val heal = min(dmg * s.lifesteal, f.lifestealBudget)
+            val heal = min(dmg * s.lifesteal, f.lifestealBudget) * (1.0 - f.healCut)
             if (heal > 0.0) {
                 state.hp = min(s.maxHp.toDouble(), state.hp + heal)
                 val actual = (state.hp - before).coerceAtLeast(0.0)
@@ -3506,7 +3555,7 @@ object GameEngine {
             value = chosen.sumOf { it.value } + flatReward(120, state.floor),
             effect = effect,
             locked = false,
-            maxLevel = level + itemMaxLevels(state.floor),
+            maxLevel = maxItemLevelFor(state.floor, level),
             baseAtk = atk,
             baseHp = hp,
             baseVitPct = vit,
@@ -3715,7 +3764,7 @@ object GameEngine {
             effect = effect,
             identified = identified,
             setName = setName,
-            maxLevel = level + itemMaxLevels(floor),
+            maxLevel = maxItemLevelFor(floor, level),
             baseAtk = atk,
             baseHp = hp,
             baseVitPct = vit,

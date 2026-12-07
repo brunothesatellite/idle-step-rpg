@@ -1,0 +1,99 @@
+package com.brunothesatellite.idlesteprpg
+
+import com.brunothesatellite.idlesteprpg.engine.Balance
+import com.brunothesatellite.idlesteprpg.engine.FightData
+import com.brunothesatellite.idlesteprpg.engine.GameEngine
+import com.brunothesatellite.idlesteprpg.engine.GameState
+import com.brunothesatellite.idlesteprpg.engine.maxItemLevelFor
+import com.brunothesatellite.idlesteprpg.engine.statsOf
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class GuardianPressureTest {
+
+    private fun bossState(
+        enemyHp: Double,
+        farm: Boolean = false,
+        pressure: Boolean = false,
+        healCut: Double = 0.0
+    ): GameState = GameState().apply {
+        day = "2026-12-07"
+        floor = 90
+        level = 90
+        mode = "boss"
+        fight = FightData(
+            enemyName = "Gardien de test",
+            enemyIcon = "mon/test.png",
+            enemyLevel = 90,
+            enemyHp = enemyHp,
+            enemyMaxHp = 300.0,
+            enemyAtk = 100.0,
+            enemyIntervalMs = 1_250,
+            gold = 0,
+            xp = 0,
+            isBoss = true,
+            farm = farm,
+            heroTimerMs = 1_000_000.0,
+            enemyTimerMs = 1_000_000.0,
+            specialMs = 1_000_000.0,
+            pressureTriggered = pressure,
+            healCut = healCut,
+            pressureAtMs = if (pressure) 1_000.0 else 0.0
+        )
+        hp = statsOf(this).maxHp * 0.8
+    }
+
+    @Test
+    fun pressureTriggersOnceAtTwoThirdsHp() {
+        val state = bossState(210.0)
+        GameEngine.tick(state, 16.0)
+        assertFalse(state.fight!!.pressureTriggered)
+
+        state.fight!!.enemyHp = 199.0
+        GameEngine.tick(state, 16.0)
+
+        val fight = state.fight!!
+        assertTrue(fight.pressureTriggered)
+        assertEquals(100.0 * Balance.Target.BOSS_PRESSURE_ATK_MULT, fight.enemyAtk, 0.001)
+        assertEquals(Balance.Target.BOSS_PRESSURE_HEAL_CUT, fight.healCut, 0.001)
+        assertTrue(fight.pressureAtMs > 0.0)
+
+        GameEngine.tick(state, 16.0)
+        assertEquals(100.0 * Balance.Target.BOSS_PRESSURE_ATK_MULT, state.fight!!.enemyAtk, 0.001)
+    }
+
+    @Test
+    fun pressureDoesNotTriggerForFarm() {
+        val state = bossState(100.0, farm = true)
+        GameEngine.tick(state, 16.0)
+        assertFalse(state.fight!!.pressureTriggered)
+        assertEquals(100.0, state.fight!!.enemyAtk, 0.001)
+    }
+
+    @Test
+    fun newItemCapStopsFusionAboveFloorPlus25() {
+        assertEquals(119, maxItemLevelFor(94, 105))
+        assertEquals(118, maxItemLevelFor(94, 94))
+        assertEquals(26, maxItemLevelFor(1, 21))
+        assertEquals(540, maxItemLevelFor(500, 500))
+    }
+
+    @Test
+    fun pressureHalvesCombatRegen() {
+        val normal = bossState(100.0, pressure = true)
+        val cut = bossState(100.0, pressure = true, healCut = 0.5)
+        val hp = statsOf(normal).maxHp * 0.5
+        normal.hp = hp
+        cut.hp = hp
+
+        GameEngine.tick(normal, 1_000.0)
+        GameEngine.tick(cut, 1_000.0)
+
+        val normalHeal = normal.hp - hp
+        val cutHeal = cut.hp - hp
+        assertTrue(normalHeal > 0.0)
+        assertEquals(normalHeal * 0.5, cutHeal, 0.5)
+    }
+}

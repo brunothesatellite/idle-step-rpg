@@ -236,6 +236,9 @@ data class FightSample(
     var finalPhase: Int = 0,
     var heroHits: Int = 0,
     var enemyHits: Int = 0,
+    /** Instant de déclenchement de la pression, en ms depuis le début du combat. */
+    var pressureAtMs: Long = 0L,
+    var healCut: Double = 0.0,
     var xpGained: Int = 0,
     var goldGained: Int = 0
 )
@@ -346,6 +349,12 @@ data class BalanceReport(
     var autoOptimize: Boolean = false,
     var tenacityMax: Int = 0,
     var campInvested: Int = 0,
+    var maxItemLevel: Int = 0,
+    var maxItemLevelGap: Int = 0,
+    var topSlotHpShare: Double = 0.0,
+    var lifestealCapPerSecond: Double = 0.0,
+    var guardianWinRate20: Double = 0.0,
+    var guardianTtkAvg: Double = 0.0,
     var stats: ReportStats = ReportStats(),
     var equipment: List<Item> = emptyList(),
     var upgrades: Upgrades = Upgrades(),
@@ -380,6 +389,10 @@ data class FightData(
     var abilityFlashMs: Double = 0.0,
     var shieldMs: Double = 0.0,
     var phase2: Boolean = false,
+    /** Pression du gardien : soins réduits et ATQ augmentée sous 2/3 PV. */
+    var pressureTriggered: Boolean = false,
+    var pressureAtMs: Double = 0.0,
+    var healCut: Double = 0.0,
     /** Phase scriptée du gardien final (0 = normale, 1 = 66 %, 2 = 33 %). */
     var finalPhase: Int = 0,
     /** Sorts de gardien : gel, utilisations et effets visuels. */
@@ -2953,6 +2966,16 @@ fun itemMaxLevels(floor: Int): Int = min(
     Balance.Target.ITEM_MAX_LEVELS +
         (0.04 * (floor - 1).coerceAtLeast(0)).roundToInt()
 )
+
+/**
+ * Plafond d'un nouvel objet ou d'une fusion : le plafond de forge, borné par
+ * `palier + ITEM_FLOOR_CAP`. Les objets déjà enregistrés gardent leur maxLevel.
+ */
+fun maxItemLevelFor(floor: Int, level: Int): Int {
+    val forgeCap = itemMaxLevels(floor)
+    val headroom = max(Balance.Target.ITEM_FLOOR_CAP, forgeCap)
+    return min(level + forgeCap, floor + headroom)
+}
 
 fun statsOf(state: GameState): Stats {
     val milestone = milestoneBonus(state.floor)

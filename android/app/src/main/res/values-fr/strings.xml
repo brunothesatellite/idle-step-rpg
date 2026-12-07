@@ -1205,6 +1205,7 @@
     <string name="codex_guardians">GARDIENS</string>
     <string name="codex_ability_line">CAPACITÉ · %1$s</string>
     <string name="scene_phase2">PHASE 2 · EMBRASÉ</string>
+    <string name="scene_pressure">PRESSION · SOINS -50 %</string>
     <string name="scene_final_phase">PHASE FINALE</string>
     <string name="scene_blessing">BÉNÉDICTION +%1$d %%</string>
     <string name="scene_pity" formatted="false">GARDIEN AFFAIBLI −%1$d %%</string>
