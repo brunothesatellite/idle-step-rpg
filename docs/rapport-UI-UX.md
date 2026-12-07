@@ -661,3 +661,25 @@ temps restants est validé.
 - **Serments** : le titre affiche la **cible scalée** (ex. « 8 800 pas » au
   palier 92) au lieu du libellé de base ; la progression reste
   « 8 510 / 8 800 ».
+
+### Correctif 3 — scène en flux (07/12/2026)
+
+La scène n'est plus un empilement de couches absolues. Elle est structurée en
+**Column** : HUD haut mesuré, **zone de jeu pondérée** (unités en bas), puis HUD
+bas. Le bandeau de boss et les chips sont dans le flux du haut ; la plaque de
+l'ennemi ne peut plus remonter dessous.
+
+- Actions Sync/Pause en **Row** à toutes les tailles ; tag PAUSE en dessous.
+- SAC et coffre en **Row** ; libellés masqués au palier maximal.
+- Bandeau boss dans le flux en portrait ; **masqué en paysage** (la plaque porte
+  déjà le nom, le niveau et la capacité). Bandeau de niveau également masqué en
+  paysage.
+- Part de scène portrait : **46 %** (Petit/Normal), **50 %** (Grand), **54 %**
+  (Maximal) ; le Dashboard perd la hauteur correspondante et défile.
+- Effets de sort/feu confinés à la zone de jeu.
+
+Validation : **8 captures** `mockups/ui-ux/fix3/01…08` — Petit/Normal/Grand/
+Maximal × portrait/paysage, combat de Dispater + coffre en attente. Le nom
+`DISPATER`, la capacité `PRESSION` et la barre de vie restent visibles ; le
+coffre est dans la rangée haute. Risque résiduel non exercé : les tags
+phase/pitié dans un combat de boss (ils augmentent la hauteur du haut).
