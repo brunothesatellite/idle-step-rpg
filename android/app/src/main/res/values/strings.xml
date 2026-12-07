@@ -1074,8 +1074,8 @@
     <string name="overlay_bag_heal_ready">HEALS READY</string>
     <string name="overlay_bag_heal_tag">HEAL</string>
     <string name="overlay_bag_buff_tag">BUFF</string>
-    <string name="overlay_bag_pressure" formatted="false">PRESSURE · HEALING -%1$d%%</string>
-    <string name="overlay_bag_auto_ration_off" formatted="false">Auto-ration halved under pressure (22.5% HP).</string>
+    <string name="overlay_bag_pressure" formatted="false">PRESSURE · HEALING -%1$d%% · POTIONS -50%%</string>
+    <string name="overlay_bag_auto_ration_off" formatted="false">Auto-ration reduced by a third under pressure (30% HP).</string>
     <string name="overlay_bag_heal_effective" formatted="false">HEAL %1$d%% → %2$d%%</string>
     <string name="overlay_forge_hint">Forge · %1$s gold + 1 shard</string>
     <string name="overlay_upgrade_max">Maximum level reached.</string>

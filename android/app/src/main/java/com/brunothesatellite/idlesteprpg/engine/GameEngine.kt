@@ -1223,7 +1223,11 @@ object GameEngine {
                 )
             }
         }
-        val healFactor = 1.0 - (fight?.healCut ?: 0.0)
+        // Les potions restent le contre-jeu actif sous pression : le heal cut
+        // passif peut monter à 75 %, mais un soin manuel est plafonné à -50 %.
+        val potionHealCut = (fight?.healCut ?: 0.0)
+            .coerceIn(0.0, Balance.Target.POTION_HEAL_CUT_CAP)
+        val healFactor = 1.0 - potionHealCut
         val stats = statsOf(state)
         val maxHp = stats.maxHp.toDouble()
         val hpBefore = state.hp
@@ -2554,6 +2558,7 @@ object GameEngine {
             val raw = f.enemyAtk * multiplier * bossEnrage(f) * (0.9 + rnd.nextDouble() * 0.1)
             val dmg = raw * (1.0 - s.damageReduction) * (1.0 + s.damageTaken)
             state.hp -= dmg
+            f.damageTaken += dmg
             return dmg
         }
         when (f.ability) {
@@ -2704,7 +2709,11 @@ object GameEngine {
 
             val before = state.hp
             val heal = s.maxHp * Balance.Target.AUTO_RATION_HEAL *
-                if (f.healCut > 0.0) 0.5 else 1.0
+                if (f.healCut > 0.0) {
+                    Balance.Target.AUTO_RATION_PRESSURE_MULT
+                } else {
+                    1.0
+                }
             state.hp = min(s.maxHp.toDouble(), state.hp + heal)
             f.healRation += (state.hp - before).coerceAtLeast(0.0)
             state.journal = addJournal(state, "Ration consommée (+${heal.roundToInt()} PV)", "neutral")

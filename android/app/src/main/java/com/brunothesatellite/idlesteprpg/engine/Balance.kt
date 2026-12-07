@@ -192,6 +192,8 @@ object Balance {
         const val FARM_BOSS_REWARD_CAP = 5
         const val AUTO_RATION_THRESHOLD = 0.40
         const val AUTO_RATION_HEAL = 0.45
+        /** Auto-ration sous pression : 2/3 du soin normal (30 % PV). */
+        const val AUTO_RATION_PRESSURE_MULT = 0.6666666667
         const val VIT_CAP = 4.0
         const val HERO_MIN_INTERVAL_MS = 180.0
         const val BOSS_LEVEL_OFFSET = 1
@@ -224,6 +226,8 @@ object Balance {
         const val BOSS_PRESSURE_STAGE2_THRESHOLD = 0.50
         const val BOSS_PRESSURE_STAGE2_ATK_MULT = 1.25
         const val BOSS_PRESSURE_STAGE2_HEAL_CUT = 0.75
+        /** Les potions manuelles ne subissent jamais plus de -50 % de soin. */
+        const val POTION_HEAL_CUT_CAP = 0.50
         /** Onde de choc télégraphiée, en % des PV max du héros. */
         const val BOSS_PRESSURE_BURST_1 = 0.15
         const val BOSS_PRESSURE_BURST_2 = 0.20

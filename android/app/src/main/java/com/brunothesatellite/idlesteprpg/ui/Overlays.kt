@@ -3376,6 +3376,10 @@ internal fun isHealingEffect(effect: String): Boolean =
     effect == "heal_pct" || effect == "full_heal" ||
         effect == "heal_ration" || effect == "heal_ferveur"
 
+/** Facteur de soin d'un consommable : le heal cut est plafonné pour les potions. */
+internal fun consumableHealFactor(healCut: Double): Double =
+    1.0 - healCut.coerceIn(0.0, Balance.Target.POTION_HEAL_CUT_CAP)
+
 internal fun formatCooldownSeconds(ms: Double): String {
     val seconds = (ms / 100.0).roundToInt() / 10.0
     return if (seconds >= 10.0) {
@@ -3621,7 +3625,9 @@ fun ConsumablesOverlay(
                             Text(consumableDescRes(template.id), fontSize = 6.3.sp, color = Muted, lineHeight = 9.sp)
                             if (healing && fight != null) {
                                 val base = (template.magnitude * 100).roundToInt()
-                                val effective = (template.magnitude * (1.0 - healCut) * 100).roundToInt()
+                                val effective = (
+                                    template.magnitude * consumableHealFactor(healCut) * 100
+                                ).roundToInt()
                                 Text(
                                     stringResource(
                                         R.string.overlay_bag_heal_effective,

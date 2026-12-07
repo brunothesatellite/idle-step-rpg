@@ -1500,7 +1500,7 @@ private fun ConsumablesSection(state: GameState, onUse: (String) -> Unit) {
                     if (healing && fight != null) {
                         val base = (template.magnitude * 100).roundToInt()
                         val effective =
-                            (template.magnitude * (1.0 - healCut) * 100).roundToInt()
+                            (template.magnitude * consumableHealFactor(healCut) * 100).roundToInt()
                         Text(
                             stringResource(
                                 R.string.overlay_bag_heal_effective,

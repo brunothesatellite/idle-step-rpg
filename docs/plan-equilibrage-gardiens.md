@@ -52,7 +52,7 @@ Le problème n'est donc pas « le joueur triche » : c'est un **seuil de stuff**
 - Déclenchement quand `PV gardien < 2/3 PV max` et que le combat est un gardien
   non-farm, **boss de chapitre 100 compris**, hors **boss final 500**.
 - **Palier 1** (2/3 PV), immédiat :
-  - soins de vol de vie et de régénération × 0,5 ; **auto-ration réduite de 50 %** (22,5 % PV) ;
+  - soins de vol de vie et de régénération × 0,5 ; **auto-ration réduite d'un tiers** (30 % PV) ;
   - **ATQ du gardien × 1,5** ;
   - **onde de choc télégraphiée** : 15 % des PV max du héros après 1,2 s,
     réduction de dégâts appliquée à moitié ;
@@ -64,12 +64,13 @@ Le problème n'est donc pas « le joueur triche » : c'est un **seuil de stuff**
 - Le heal cut réduit le **débit** du vol de vie : budget 3 %/s → **1,5 %/s**,
   puis **0,75 %/s** au palier 2.
 - **Soins passifs verrouillés 3 s** après chaque capacité de gardien
-  (lifesteal, régénération, auto-ration) ; les potions manuelles restent
-  utilisables.
+  (lifesteal et régénération) ; l'auto-ration reste le filet de sécurité et
+  les potions manuelles restent utilisables.
 - L'enrage à 25 s (+15 %/5 s, plafond +60 %) reste en filet de sécurité.
 - **Potions** : aucune limite de nombre ; cooldown global de soin **3 s**,
-  **élixir 15 s**, buffs **sans cooldown**. Le heal cut s'applique aussi aux
-  potions ; l'auto-ration est réduite de 50 % sous pression. Les cooldowns sont stockés
+  **élixir 15 s**, buffs **sans cooldown**. Le heal cut passif monte à 75 %,
+  mais le soin des potions manuelles est **plafonné à -50 %** ; l'auto-ration
+  est réduite d'un tiers sous pression. Les cooldowns sont stockés
   en **epoch ms** et l'UI utilise un ticker 50 ms + un verrou optimiste au clic :
   le bouton grise immédiatement et le disque de recharge décroît même si le jeu
   est en pause.
@@ -88,9 +89,9 @@ Simulation sur les 11 gardiens du rapport :
 | Seuil 1/3 + immédiat +60 % + heal cut 100 % | 10 | 1 | 18 % | -3 % |
 
 > Table de simulation initiale (pression +60 %). Le pack A+B final retient
-> **+50 % puis +25 %**, des caps **1,60 / 1,80**, l'auto-ration réduite de 50 %, l'onde
-> de choc et le heal lock ; les chiffres 4/11, 9/11, 10/11, 11/11 ne décrivent
-> donc plus le réglage final.
+> **+50 % puis +25 %**, des caps **1,60 / 1,80**, l'auto-ration réduite d'un
+> tiers, les potions plafonnées à -50 %, l'onde de choc et le heal lock ; les
+> chiffres 4/11, 9/11, 10/11, 11/11 ne décrivent donc plus le réglage final.
 
 Le seuil seul ne suffit pas ; c'est le **heal cut** qui crée la tension. On
 commence à 50 %, avec l'ATQ ×1,5 et le scaling de puissance ci-dessous.
@@ -99,9 +100,18 @@ Le rapport `(4)` montre le problème restant : le **99** finit à 37 % PV avec l
 pression palier 1, et le **100** finit à **86 %** car il était exclu de la
 pression (`pressureAt=0`, auto-ration 45 %, lifesteal 3 %/s). Le pack A+B
 ajoute au 100 la pression, les phases +15 %, l'onde de choc et l'auto-ration
-coupée ; au 99, le palier 2, la seconde onde et le heal lock. Objectif :
+réduite ; au 99, le palier 2, la seconde onde et le heal lock. Objectif :
 **20–40 % PV ou défaite sans potion**, avec les potions manuelles (3 s / 15 s)
-comme contrejeu. À confirmer sur appareil.
+comme contrejeu.
+
+Le rapport `(6)` a validé le diagnostic et révélé deux réglages à corriger :
+trois défaites au 99 à **-693 / -963 / -1105 PV**, avec une auto-ration à
+22,5 % qui se déclenche bien mais des potions de palier 2 à seulement **7,5 %**
+(923 PV, moins d'un coup de gardien). Les potions manuelles sont désormais
+plafonnées à **-50 %** de heal cut (15 % PV au palier 2, 50 % pour l'élixir) et
+l'auto-ration sous pression passe à **30 % PV**. Les trois combats auraient
+alors été gagnés de 0,3 à 0,8 k PV, sans toucher aux ondes, à l'ATQ ni au heal
+lock.
 
 ### 2.2 Puissance des gardiens indexée sur le héros
 
@@ -156,11 +166,11 @@ stuff.
 - Tests unitaires :
   - pression palier 1 sous 2/3 PV, palier 2 à 50 %, une seule fois chacun ;
   - ATQ ×1,5 puis ×1,25 supplémentaire ; `healCut` 0,5 puis 0,75 ;
-  - auto-ration réduite de 50 % sous pression (22,5 % PV) ;
+  - auto-ration réduite d'un tiers sous pression (30 % PV) ;
   - onde de choc appliquée après 1,2 s, dégâts = % PV max, DR à moitié ;
   - heal lock passif 3 s après capacité, potions manuelles toujours possibles ;
   - cooldown global 3 s, élixir 15 s, buffs sans cooldown ;
-  - soin effectif des potions réduit par la pression ;
+  - soin effectif des potions réduit par la pression, mais plafonné à -50 % ;
   - chapitre 100 : pression + phases +15 % / +15 % ;
   - plafond d'objet/fusion et objets existants inchangés ;
   - scaling borné à ×1,0–1,6 PV et ×1,0–1,8 ATQ.
@@ -181,8 +191,8 @@ stuff.
   mesurer. Le burst est télégraphié 1,2 s et les potions manuelles restent
   possibles.
 - **Potions** : aucune limite, cooldown 3 s / élixir 15 s, buffs sans cooldown.
-  Le heal cut 50/75 % s'applique aux potions ; à ajuster si le stock reste trop
-  dominant.
+  Le heal cut passif monte à 75 %, mais les potions manuelles sont plafonnées à
+  -50 % ; à ajuster si le stock reste trop dominant.
 - **Objets existants** : le Harnois 129 reste ; c'est volontaire. Le plafond ne
   s'applique qu'aux nouveaux objets/fusions.
 - **HUD paysage** : les tags pression/onde remplacent le tag phase 2, donc pas de

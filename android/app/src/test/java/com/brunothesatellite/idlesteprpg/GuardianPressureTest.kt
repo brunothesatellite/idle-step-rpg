@@ -120,7 +120,7 @@ class GuardianPressureTest {
     }
 
     @Test
-    fun pressureHalvesAutoRation() {
+    fun pressureReducesAutoRationByThird() {
         val state = bossState(100.0, pressure = true, healCut = 0.5)
         val fight = state.fight!!
         state.hp = statsOf(state).maxHp * 0.30
@@ -130,10 +130,43 @@ class GuardianPressureTest {
         fight.heroTimerMs = 1_000_000.0
         fight.specialMs = 1_000_000.0
         GameEngine.tick(state, 16.0)
-        val expected = statsOf(state).maxHp * Balance.Target.AUTO_RATION_HEAL * 0.5
+        val expected = statsOf(state).maxHp * Balance.Target.AUTO_RATION_HEAL *
+            Balance.Target.AUTO_RATION_PRESSURE_MULT
         assertEquals(expected, fight.healRation, 1.0)
         assertEquals(0, state.rations)
         assertTrue(fight.usedRation)
+    }
+
+    @Test
+    fun stageTwoPotionHealCutIsCappedAtHalf() {
+        val state = bossState(100.0, pressure = true, healCut = 0.75)
+        state.hp = statsOf(state).maxHp * 0.5
+        state.consumables = mapOf("potion_soin" to 1, "elixir_veilleur" to 1)
+        val maxHp = statsOf(state).maxHp
+
+        val beforePotion = state.hp
+        val potion = GameEngine.useConsumable(state, "potion_soin")
+        assertTrue(potion.good)
+        assertEquals(maxHp * 0.15, state.hp - beforePotion, 1.0)
+
+        state.fight!!.healCooldownUntil = 0L
+        state.hp = maxHp * 0.2
+        val beforeElixir = state.hp
+        val elixir = GameEngine.useConsumable(state, "elixir_veilleur")
+        assertTrue(elixir.good)
+        assertEquals(maxHp * 0.5, state.hp - beforeElixir, 1.0)
+    }
+
+    @Test
+    fun bossAbilityDamageIsRecordedInTelemetry() {
+        val state = bossState(250.0, pressure = true, healCut = 0.5)
+        val fight = state.fight!!
+        fight.ability = "pressure"
+        fight.specialMs = 0.0
+        fight.burstPending = false
+        val before = fight.damageTaken
+        GameEngine.tick(state, 16.0)
+        assertTrue(fight.damageTaken > before)
     }
 
     @Test

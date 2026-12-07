@@ -1,10 +1,10 @@
 # Journal des versions
 
 ## Unreleased
-- **Gardiens 2.0** : pression à deux paliers (2/3 PV puis 50 % PV), auto-ration réduite de 50 % sous pression (22,5 % PV), soins passifs verrouillés 3 s après capacité, ondes de choc télégraphiées (15 % puis 20 % PV max), phases du boss 100 (+15 % ATQ à 66 % et 33 %), scaling des PV/ATQ du gardien élargi à ×1,60 / ×1,80 pour l’arc 101, plafond des nouveaux objets et fusions.
-- **Potions** : aucune limite de nombre, cooldown global de soin 3 s, élixir 15 s, buffs sans cooldown, heal cut sous pression, bouton grisé immédiat et disque de recharge décroissant sur l’icône (soin effectif affiché).
-- **Télémétrie** : pression palier 2 et ondes de choc dans le rapport.
-- **Tests** : **316 / 316**, lint Android OK, encodage propre.
+- **Gardiens 2.0** : pression à deux paliers (2/3 PV puis 50 % PV), auto-ration réduite d’un tiers sous pression (30 % PV), soins passifs verrouillés 3 s après capacité, ondes de choc télégraphiées (15 % puis 20 % PV max), phases du boss 100 (+15 % ATQ à 66 % et 33 %), scaling des PV/ATQ du gardien élargi à ×1,60 / ×1,80 pour l’arc 101, plafond des nouveaux objets et fusions.
+- **Potions** : aucune limite de nombre, cooldown global de soin 3 s, élixir 15 s, buffs sans cooldown, heal cut passif sous pression mais soin manuel plafonné à -50 % (15 % PV au palier 2, 50 % pour l’élixir), bouton grisé immédiat et disque de recharge décroissant sur l’icône (soin effectif affiché).
+- **Télémétrie** : pression palier 2, ondes de choc et dégâts des capacités de gardien dans le rapport.
+- **Tests** : **318 / 318**, lint Android OK, encodage propre.
 
 ## v0.33.1 — 7 décembre 2026
 - **Scène en flux** : HUD haut mesuré, zone de jeu pondérée, HUD bas ; la plaque du gardien n'est plus recouverte par le bandeau de boss ou par la chip du coffre.
