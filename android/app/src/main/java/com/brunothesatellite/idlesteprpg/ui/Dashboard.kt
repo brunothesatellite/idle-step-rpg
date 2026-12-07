@@ -378,13 +378,13 @@ private fun StatsTab(
         StatTile(
             "item/boots4_green.png",
             stringResource(R.string.dashboard_vit),
-            decimalRes(stats.vit * (1.0 + 0.004 * state.ferveur), 2) +
-                if (stats.vit >= Balance.Target.VIT_CAP) {
-                    " " + stringResource(R.string.dashboard_vit_max)
-                } else {
-                    ""
-                },
-            Modifier.weight(1f)
+            decimalRes(stats.vit * (1.0 + 0.004 * state.ferveur), 2),
+            Modifier.weight(1f),
+            badge = if (stats.vit >= Balance.Target.VIT_CAP) {
+                stringResource(R.string.dashboard_vit_max)
+            } else {
+                null
+            }
         )
     }
     Spacer(Modifier.height(5.dp))
@@ -404,7 +404,13 @@ private fun StatsTab(
 }
 
 @Composable
-private fun StatTile(icon: String, label: String, value: String, modifier: Modifier = Modifier) {
+private fun StatTile(
+    icon: String,
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    badge: String? = null
+) {
     Row(
         modifier
             .clip(RoundedCornerShape(4.dp))
@@ -424,15 +430,27 @@ private fun StatTile(icon: String, label: String, value: String, modifier: Modif
                 maxLines = 1,
                 softWrap = false
             )
-            Text(
-                value,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                color = Parchment,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    value,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Parchment,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (badge != null) {
+                    Spacer(Modifier.width(3.dp))
+                    Text(
+                        badge,
+                        fontSize = 6.sp,
+                        color = Gold,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            }
         }
     }
 }

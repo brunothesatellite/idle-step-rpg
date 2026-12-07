@@ -227,7 +227,20 @@ Correction retenue : libellé sur **2 lignes** (`maxLines = 2`, retour à la lig
 autorisé), centré, `lineHeight = 7.sp`. La tuile grandit en hauteur, le dialogue
 défile déjà.
 
-#### D. Passe FR/EN des libellés à risque
+#### D. Statistique VIT — badge `MAX` coupé
+
+Dans l'onglet Stats (`ui/Dashboard.kt:378-388`), la valeur VIT était construite
+en concaténant `MAX` au nombre puis rendue dans un seul `Text` à 12 sp. Dès que
+la VIT atteint `Balance.Target.VIT_CAP` (4,0) sur une sauvegarde avancée, la
+tuile d'un tiers de largeur n'a plus la place et affiche `4,37…` : le badge
+disparaît et le nombre est élidé.
+
+Correction retenue : `StatTile` accepte un `badge` optionnel rendu dans un
+`Text` séparé (6 sp, or) à côté de la valeur. La valeur garde sa taille et son
+ellipse de secours ; le badge `MAX` reste lisible et n'est plus fusionné dans la
+mesure du nombre.
+
+#### E. Passe FR/EN des libellés à risque
 
 Les paragraphes longs (onboarding, descriptions, notes, journal) sont protégés
 par le retour à la ligne et le défilement. Le risque vient des textes courts
@@ -252,10 +265,12 @@ Les **variantes courtes** proposées pour Maximal sont : `AMÉLIORER` /
 optionnelles : les corrections de mise en page ci-dessus suffisent à éviter le
 débordement.
 
-#### E. Validation sur appareil — 07/12/2026
+#### F. Validation sur appareil — 07/12/2026
 
 Échelle effective **2,2** (Android 1,15 × réglage « Maximal » 2,0, plafonné par
-`MAX_FONT_SCALE`). Captures sur Pixel 7a, build debug `github`.
+`MAX_FONT_SCALE`). Captures sur Pixel 7a, build debug `github`, puis **APK
+release signé** (même version 0.32.0) installé par-dessus la sauvegarde de
+production (Palier 94) pour contrôler les valeurs extrêmes.
 
 | Point | FR | EN |
 |---|---|---|
@@ -267,6 +282,7 @@ débordement.
 | Dialogue objet | ✅ titre sur 2 lignes, table complète | ✅ `Soul Lantern`, `UPGRADE · 710`, `SALVAGE`, `EQUIP` |
 | Onglet Améliorer | — | ✅ noms, descriptions et `NEXT GUARDIAN` complets |
 | Récapitulatif d'absence | ✅ `BON RETOUR`, `PAS CONSOMMÉS` sur deux lignes (`PAS` / `CONSOMMÉS`), grille 3×3 intacte (5 min, réserve vide) | ✅ `WELCOME BACK`, grille 3×3, `STEPS USED` sur une ligne (absence de 5 min, réserve vide) |
+| Stat VIT plafonnée | ✅ `4,14 MAX` complet sur sauvegarde release (Palier 94) | — (valeur identique) |
 
 **Filtres d'inventaire** : les trois rangées (`Score…Fusion`, `Tous…Talisman`,
 `Tous…LÉGENDAIRE`) sont dans un `Row.horizontalScroll`
@@ -582,7 +598,7 @@ directement l'illisibilité constatée sur ce niveau.
 | L3 — Dialogues | `fccbf5d` | `DialogFrame` plafonné + défilant, appliqué à 7 dialogues, biome défilant | ItemDialog à 2,2 ; autres via le composant commun |
 | L4a — Réglage et lisibilité | `18416d9` | **Petit 1,15 / Normal 1,35 / Grand 1,6 / Maximal 2,0**, défaut 1,35, plancher **6 sp**, Manuel et Santé à l'échelle, aperçu | 1,55 et 2,2 |
 | L4b — Widget | `7633fdd` | retour au widget **3×1 historique**, indépendant du facteur d'échelle de l'app ; palier, réserve, niveau/or, pas du jour et paper doll comme avant | validé visuellement (identique à la release) |
-| L5 — Débordements à Maximal | `ad47496`, `6c53b28`, lot `RecapTile` | encadré atelier `heightIn(min)`, compteurs `×N` insécables, coûts pondérés, chips de contexte, boutons `OverlayAction` sur 2 lignes, `PAS CONSOMMÉS` sur 2 lignes | **validé FR/EN à 2,2** (§4.6-E) |
+| L5 — Débordements à Maximal | `ad47496`, `6c53b28`, lot `RecapTile`, lot `VIT MAX` | encadré atelier `heightIn(min)`, compteurs `×N` insécables, coûts pondérés, chips de contexte, boutons `OverlayAction` sur 2 lignes, `PAS CONSOMMÉS` sur 2 lignes, badge `MAX` séparé | **validé FR/EN à 2,2** (§4.6-F) |
 
 **Décisions appliquées** : « Normal » = 1,35 ; minimum 1,15 ; plancher
 typographique 6 sp (la cible 8–9 / 11–12 reste un objectif ultérieur) ; widget
@@ -599,7 +615,7 @@ autorisées ; compteurs `×N` du sac et du Dashboard protégés par `weight` sur
 nom et `softWrap = false` sur le compteur ; `CostRow` pondéré avec valeur
 alignée à droite ; chips rareté/contexte autorisées sur deux lignes ;
 `OverlayAction` autorise deux lignes ; `RecapTile` autorise deux lignes pour
-`PAS CONSOMMÉS`. **Validé sur appareil à 2,2 en FR et EN** (§4.6-E).
+`PAS CONSOMMÉS`. **Validé sur appareil à 2,2 en FR et EN** (§4.6-F).
 
 **Reste à faire (après L5)**
 
