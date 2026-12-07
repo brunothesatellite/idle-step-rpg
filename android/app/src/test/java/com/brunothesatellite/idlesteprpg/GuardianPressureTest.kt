@@ -59,9 +59,38 @@ class GuardianPressureTest {
         assertEquals(100.0 * Balance.Target.BOSS_PRESSURE_ATK_MULT, fight.enemyAtk, 0.001)
         assertEquals(Balance.Target.BOSS_PRESSURE_HEAL_CUT, fight.healCut, 0.001)
         assertTrue(fight.pressureAtMs > 0.0)
+        assertTrue(fight.burstPending)
+        assertEquals(Balance.Target.BOSS_PRESSURE_BURST_1, fight.burstPct, 0.001)
 
         GameEngine.tick(state, 16.0)
         assertEquals(100.0 * Balance.Target.BOSS_PRESSURE_ATK_MULT, state.fight!!.enemyAtk, 0.001)
+    }
+
+    @Test
+    fun secondPressureStageAddsThreat() {
+        val state = bossState(100.0, pressure = true, healCut = 0.5)
+        val fight = state.fight!!
+        fight.enemyAtk = 150.0
+        GameEngine.tick(state, 16.0)
+        assertTrue(fight.pressureStage2)
+        assertEquals(Balance.Target.BOSS_PRESSURE_STAGE2_HEAL_CUT, fight.healCut, 0.001)
+        assertEquals(150.0 * Balance.Target.BOSS_PRESSURE_STAGE2_ATK_MULT, fight.enemyAtk, 0.001)
+        assertTrue(fight.burstPending)
+        assertEquals(Balance.Target.BOSS_PRESSURE_BURST_2, fight.burstPct, 0.001)
+    }
+
+    @Test
+    fun telegraphedBurstAppliesAfterDelay() {
+        val state = bossState(200.0, pressure = true, healCut = 0.5)
+        val fight = state.fight!!
+        val maxHp = statsOf(state).maxHp
+        state.hp = maxHp * 0.5
+        fight.burstPending = true
+        fight.burstDelayMs = 0.0
+        fight.burstPct = Balance.Target.BOSS_PRESSURE_BURST_1
+        GameEngine.tick(state, 16.0)
+        assertEquals(maxHp * Balance.Target.BOSS_PRESSURE_BURST_1, fight.burstDamage, 1.0)
+        assertTrue(state.hp < maxHp * 0.5)
     }
 
     @Test
@@ -91,7 +120,7 @@ class GuardianPressureTest {
     }
 
     @Test
-    fun pressureHalvesAutoRation() {
+    fun pressureDisablesAutoRation() {
         val state = bossState(100.0, pressure = true, healCut = 0.5)
         val fight = state.fight!!
         state.hp = statsOf(state).maxHp * 0.30
@@ -101,9 +130,31 @@ class GuardianPressureTest {
         fight.heroTimerMs = 1_000_000.0
         fight.specialMs = 1_000_000.0
         GameEngine.tick(state, 16.0)
-        val expected = statsOf(state).maxHp * Balance.Target.AUTO_RATION_HEAL * 0.5
-        assertEquals(expected, fight.healRation, 1.0)
-        assertEquals(0, state.rations)
+        assertEquals(0.0, fight.healRation, 0.001)
+        assertEquals(1, state.rations)
+        assertFalse(fight.usedRation)
+    }
+
+    @Test
+    fun healingConsumablesShareCooldownAndHealCut() {
+        val state = bossState(200.0, pressure = true, healCut = 0.5)
+        state.hp = statsOf(state).maxHp * 0.5
+        state.consumables = mapOf("potion_soin" to 2, "elixir_veilleur" to 1)
+        val before = state.hp
+        val first = GameEngine.useConsumable(state, "potion_soin")
+        assertTrue(first.good)
+        assertEquals(statsOf(state).maxHp * 0.15, state.hp - before, 1.0)
+        assertEquals(Balance.Target.HEAL_COOLDOWN_MS, state.fight!!.healCooldownMs, 0.001)
+
+        val second = GameEngine.useConsumable(state, "potion_soin")
+        assertFalse(second.good)
+        assertEquals(1, state.consumables["potion_soin"])
+
+        state.fight!!.healCooldownMs = 0.0
+        state.hp = statsOf(state).maxHp * 0.2
+        val elixir = GameEngine.useConsumable(state, "elixir_veilleur")
+        assertTrue(elixir.good)
+        assertEquals(Balance.Target.ELIXIR_COOLDOWN_MS, state.fight!!.elixirCooldownMs, 0.001)
     }
 
     @Test

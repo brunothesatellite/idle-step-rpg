@@ -2184,18 +2184,21 @@ class GameEngineTest {
                 gold = 0,
                 xp = 0,
                 isBoss = true,
+                pressureTriggered = true,
+                pressureStage2 = true,
+                healCut = 0.75,
                 heroTimerMs = 60_000.0,
                 enemyTimerMs = 60_000.0
             )
         }
         GameEngine.tick(state, 16.0)
         assertEquals(1, state.fight!!.finalPhase)
-        assertEquals(10.0, state.fight!!.enemyAtk, 1e-9)
+        assertEquals(11.5, state.fight!!.enemyAtk, 1e-9)
         assertTrue(state.journal.any { it.text.contains("Asmodée") })
         state.fight!!.enemyHp = 32.0
         GameEngine.tick(state, 16.0)
         assertEquals(2, state.fight!!.finalPhase)
-        assertEquals(10.0, state.fight!!.enemyAtk, 1e-9)
+        assertEquals(13.225, state.fight!!.enemyAtk, 1e-9)
     }
 
     @Test

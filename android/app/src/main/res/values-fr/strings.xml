@@ -1067,6 +1067,13 @@
     <string name="overlay_special_result">RÉSULTAT</string>
     <string name="overlay_bag_title">SAC DE CONSOMMABLES</string>
     <string name="overlay_bag_use">UTILISER</string>
+    <string name="overlay_bag_recharge">RECHARGE %1$s s</string>
+    <string name="overlay_bag_heal_cooldown">SOINS · RECHARGE %1$s s</string>
+    <string name="overlay_bag_elixir_cooldown">ÉLIXIR · RECHARGE %1$s s</string>
+    <string name="overlay_bag_heal_ready">SOINS PRÊTS</string>
+    <string name="overlay_bag_pressure" formatted="false">PRESSION · SOINS -%1$d %%</string>
+    <string name="overlay_bag_auto_ration_off">Auto-ration inactive sous pression — utilisez un soin manuel.</string>
+    <string name="overlay_bag_heal_effective" formatted="false">SOIN %1$d %% → %2$d %%</string>
     <string name="overlay_forge_hint">Forge · %1$s or + 1 éclat</string>
     <string name="overlay_upgrade_max">Niveau maximum atteint.</string>
     <string name="overlay_missing_gold">%1$s or</string>
@@ -1205,7 +1212,8 @@
     <string name="codex_guardians">GARDIENS</string>
     <string name="codex_ability_line">CAPACITÉ · %1$s</string>
     <string name="scene_phase2">PHASE 2 · EMBRASÉ</string>
-    <string name="scene_pressure">PRESSION · SOINS -50 %</string>
+    <string name="scene_pressure" formatted="false">PRESSION · SOINS -%1$d %%</string>
+    <string name="scene_burst">ONDE DE CHOC</string>
     <string name="scene_final_phase">PHASE FINALE</string>
     <string name="scene_blessing">BÉNÉDICTION +%1$d %%</string>
     <string name="scene_pity" formatted="false">GARDIEN AFFAIBLI −%1$d %%</string>

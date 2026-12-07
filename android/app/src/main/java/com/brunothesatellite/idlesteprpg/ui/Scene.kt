@@ -1181,10 +1181,20 @@ fun Scene(
                                 Spacer(Modifier.height(16.dp))
                             }
                             val fight = state.fight
-                            if (fight?.pressureTriggered == true) {
+                            if (fight?.burstPending == true) {
+                                // Onde de choc télégraphiée : prioritaire sur le tag
+                                // de pression, sans ajouter de ligne au HUD.
+                                SceneTag(stringResource(R.string.scene_burst), Blood)
+                            } else if (fight != null && fight.pressureTriggered) {
                                 // La pression remplace le tag de phase : une seule
                                 // ligne dans le HUD, même en paysage.
-                                SceneTag(stringResource(R.string.scene_pressure), Blood)
+                                SceneTag(
+                                    stringResource(
+                                        R.string.scene_pressure,
+                                        (fight.healCut * 100).roundToInt()
+                                    ),
+                                    Blood
+                                )
                             } else if (fight != null &&
                                 (fight.enemyHp < fight.enemyMaxHp * 0.5 || fight.finalPhase > 0)
                             ) {
@@ -2711,6 +2721,7 @@ private fun ConsumablesChip(
     modifier: Modifier = Modifier
 ) {
     val count = state.consumables.values.sum()
+    val healCooldown = state.fight?.healCooldownMs ?: 0.0
     val bagDescription = stringResource(R.string.scene_bag_desc)
     Row(
         modifier
@@ -2722,7 +2733,22 @@ private fun ConsumablesChip(
             .padding(horizontal = 7.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AssetIcon("item/cons_potion_red.png", 15.dp)
+        Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
+            AssetIcon("item/cons_potion_red.png", 15.dp)
+            if (healCooldown > 0.0) {
+                Canvas(Modifier.fillMaxSize()) {
+                    drawArc(
+                        color = Blood.copy(alpha = 0.9f),
+                        startAngle = -90f,
+                        sweepAngle = 360f *
+                            (healCooldown / Balance.Target.HEAL_COOLDOWN_MS)
+                                .toFloat().coerceIn(0f, 1f),
+                        useCenter = false,
+                        style = Stroke(width = 1.2.dp.toPx())
+                    )
+                }
+            }
+        }
         Spacer(Modifier.width(5.dp))
         Column {
             if (!compact) {

@@ -1068,6 +1068,13 @@
     <string name="overlay_special_result">RESULT</string>
     <string name="overlay_bag_title">CONSUMABLE BAG</string>
     <string name="overlay_bag_use">USE</string>
+    <string name="overlay_bag_recharge">RECHARGE %1$s s</string>
+    <string name="overlay_bag_heal_cooldown">HEALS · RECHARGE %1$s s</string>
+    <string name="overlay_bag_elixir_cooldown">ELIXIR · RECHARGE %1$s s</string>
+    <string name="overlay_bag_heal_ready">HEALS READY</string>
+    <string name="overlay_bag_pressure" formatted="false">PRESSURE · HEALING -%1$d%%</string>
+    <string name="overlay_bag_auto_ration_off">Auto-ration disabled under pressure — use a manual heal.</string>
+    <string name="overlay_bag_heal_effective" formatted="false">HEAL %1$d%% → %2$d%%</string>
     <string name="overlay_forge_hint">Forge · %1$s gold + 1 shard</string>
     <string name="overlay_upgrade_max">Maximum level reached.</string>
     <string name="overlay_missing_gold">%1$s gold</string>
@@ -1206,7 +1213,8 @@
     <string name="codex_guardians">GUARDIANS</string>
     <string name="codex_ability_line">ABILITY · %1$s</string>
     <string name="scene_phase2">PHASE 2 · ABLAZE</string>
-    <string name="scene_pressure">PRESSURE · HEALING -50%</string>
+    <string name="scene_pressure" formatted="false">PRESSURE · HEALING -%1$d%%</string>
+    <string name="scene_burst">SHOCKWAVE</string>
     <string name="scene_final_phase">FINAL PHASE</string>
     <string name="scene_blessing">BLESSING +%1$d%%</string>
     <string name="scene_pity" formatted="false">GUARDIAN WEAKENED −%1$d %%</string>

@@ -220,9 +220,22 @@ object Balance {
         const val BOSS_PRESSURE_THRESHOLD = 0.6666666667
         const val BOSS_PRESSURE_ATK_MULT = 1.50
         const val BOSS_PRESSURE_HEAL_CUT = 0.50
+        /** Second palier de pression : à 50 % PV, soins -75 %, ATQ +25 %. */
+        const val BOSS_PRESSURE_STAGE2_THRESHOLD = 0.50
+        const val BOSS_PRESSURE_STAGE2_ATK_MULT = 1.25
+        const val BOSS_PRESSURE_STAGE2_HEAL_CUT = 0.75
+        /** Onde de choc télégraphiée, en % des PV max du héros. */
+        const val BOSS_PRESSURE_BURST_1 = 0.15
+        const val BOSS_PRESSURE_BURST_2 = 0.20
+        const val BOSS_BURST_DELAY_MS = 1_200.0
+        /** Les soins passifs sont verrouillés après chaque capacité. */
+        const val BOSS_HEAL_LOCK_MS = 3_000.0
+        /** Cooldown global des soins manuels, et cooldown long de l'élixir. */
+        const val HEAL_COOLDOWN_MS = 3_000.0
+        const val ELIXIR_COOLDOWN_MS = 15_000.0
         /** Bornes du scaling PV/ATQ du gardien sur la puissance effective du héros. */
-        const val BOSS_POWER_HP_MAX = 1.30
-        const val BOSS_POWER_ATK_MAX = 1.40
+        const val BOSS_POWER_HP_MAX = 1.60
+        const val BOSS_POWER_ATK_MAX = 1.80
         const val ENDGAME_RAMP_START = 81
         const val ENDGAME_FINAL_FLOOR = 500
         const val ENDGAME_ENEMY_MULT_START = 1.15

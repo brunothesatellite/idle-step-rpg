@@ -238,7 +238,10 @@ data class FightSample(
     var enemyHits: Int = 0,
     /** Instant de déclenchement de la pression, en ms depuis le début du combat. */
     var pressureAtMs: Long = 0L,
+    var pressureStage2AtMs: Long = 0L,
     var healCut: Double = 0.0,
+    var burstAtMs: Long = 0L,
+    var burstDamage: Int = 0,
     var xpGained: Int = 0,
     var goldGained: Int = 0
 )
@@ -393,6 +396,20 @@ data class FightData(
     var pressureTriggered: Boolean = false,
     var pressureAtMs: Double = 0.0,
     var healCut: Double = 0.0,
+    /** Second palier de pression à 50 % PV. */
+    var pressureStage2: Boolean = false,
+    var pressureStage2AtMs: Double = 0.0,
+    /** Onde de choc télégraphiée, en % des PV max du héros. */
+    var burstPending: Boolean = false,
+    var burstDelayMs: Double = 0.0,
+    var burstPct: Double = 0.0,
+    var burstAtMs: Double = 0.0,
+    var burstDamage: Double = 0.0,
+    /** Soins passifs verrouillés après une capacité du gardien. */
+    var healLockMs: Double = 0.0,
+    /** Cooldowns des soins manuels et de l'élixir. */
+    var healCooldownMs: Double = 0.0,
+    var elixirCooldownMs: Double = 0.0,
     /** Phase scriptée du gardien final (0 = normale, 1 = 66 %, 2 = 33 %). */
     var finalPhase: Int = 0,
     /** Sorts de gardien : gel, utilisations et effets visuels. */

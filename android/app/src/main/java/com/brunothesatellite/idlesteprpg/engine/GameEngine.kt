@@ -568,6 +568,12 @@ object GameEngine {
             f.farm -> "farm"
             else -> "normal"
         }
+        val pressureAtk = when {
+            f.pressureStage2 -> Balance.Target.BOSS_PRESSURE_ATK_MULT *
+                Balance.Target.BOSS_PRESSURE_STAGE2_ATK_MULT
+            f.pressureTriggered -> Balance.Target.BOSS_PRESSURE_ATK_MULT
+            else -> 1.0
+        }
         val sample = FightSample(
             at = System.currentTimeMillis(),
             floor = state.floor,
@@ -604,11 +610,7 @@ object GameEngine {
             bossDamage = s.bossDamage,
             enemyHp = f.enemyMaxHp,
             // Conserve l'ATQ d'avant la pression pour comparer les paliers.
-            enemyAtk = if (f.pressureTriggered) {
-                f.enemyAtk / Balance.Target.BOSS_PRESSURE_ATK_MULT
-            } else {
-                f.enemyAtk
-            },
+            enemyAtk = f.enemyAtk / pressureAtk,
             enemyIntervalMs = f.enemyIntervalMs,
             modifier = f.modifier,
             ability = f.ability,
@@ -616,7 +618,10 @@ object GameEngine {
             heroHits = f.heroHits,
             enemyHits = f.enemyHits,
             pressureAtMs = f.pressureAtMs.toLong(),
+            pressureStage2AtMs = f.pressureStage2AtMs.toLong(),
             healCut = f.healCut,
+            burstAtMs = f.burstAtMs.toLong(),
+            burstDamage = f.burstDamage.roundToInt(),
             xpGained = if (win) f.xp else if (f.xp > 0) {
                 max(1, (f.xp * Balance.Target.DEFEAT_XP_RATIO).roundToInt())
             } else {
@@ -933,9 +938,11 @@ object GameEngine {
         val regenBlocked = state.mode == "gate"
         val bonusRegen = (s.regen - 0.6).coerceAtLeast(0.0)
         val healCut = if (fighting) state.fight?.healCut ?: 0.0 else 0.0
+        val healLocked = fighting && (state.fight?.healLockMs ?: 0.0) > 0.0
         val regen = if (regenBlocked) 0.0 else {
             (s.maxHp * 0.006 * (1.0 + 0.008 * state.ferveur) + bonusRegen) / 1000.0 *
-                (if (fighting) 1.0 / 3.0 else 1.0) * (1.0 - healCut)
+                (if (fighting) 1.0 / 3.0 else 1.0) *
+                (if (healLocked) 0.0 else (1.0 - healCut))
         }
         val hpBeforeRegen = state.hp
         state.hp = min(s.maxHp.toDouble(), state.hp + regen * dtMs)
@@ -1198,6 +1205,23 @@ object GameEngine {
         if (template.context == "combat" && state.fight == null) {
             return SpecialOutcome("${template.name} · utilisable en combat uniquement.", false)
         }
+        val fight = state.fight
+        val healing = template.effect in setOf("heal_pct", "full_heal", "heal_ration", "heal_ferveur")
+        if (fight != null && healing) {
+            val elixir = template.id == "elixir_veilleur"
+            val remaining = max(
+                fight.healCooldownMs,
+                if (elixir) fight.elixirCooldownMs else 0.0
+            )
+            if (remaining > 0.0) {
+                val seconds = (remaining / 100.0).roundToInt() / 10.0
+                return SpecialOutcome(
+                    "Soins en recharge (${seconds.toString().replace('.', ',')} s).",
+                    false
+                )
+            }
+        }
+        val healFactor = 1.0 - (fight?.healCut ?: 0.0)
         val stats = statsOf(state)
         val maxHp = stats.maxHp.toDouble()
         val hpBefore = state.hp
@@ -1205,7 +1229,7 @@ object GameEngine {
         when (template.effect) {
             "heal_pct" -> {
                 if (state.hp >= maxHp) return SpecialOutcome("PV déjà complets.", false)
-                val heal = maxHp * template.magnitude
+                val heal = maxHp * template.magnitude * healFactor
                 state.hp = min(maxHp, state.hp + heal)
                 message = "+${heal.roundToInt()} PV"
             }
@@ -1213,7 +1237,7 @@ object GameEngine {
                 if (state.hp >= maxHp && state.ferveur >= 100) {
                     return SpecialOutcome("PV et ferveur déjà au maximum.", false)
                 }
-                val heal = maxHp * template.magnitude
+                val heal = maxHp * template.magnitude * healFactor
                 state.hp = min(maxHp, state.hp + heal)
                 state.ferveur = min(100, state.ferveur + template.secondary.toInt())
                 state.lastStepAt = System.currentTimeMillis()
@@ -1227,12 +1251,13 @@ object GameEngine {
             }
             "full_heal" -> {
                 if (state.hp >= maxHp) return SpecialOutcome("PV déjà complets.", false)
-                state.hp = maxHp
-                message = "PV complets"
+                val heal = maxHp * template.magnitude * healFactor
+                state.hp = min(maxHp, state.hp + heal)
+                message = "+${heal.roundToInt()} PV"
             }
             "heal_ration" -> {
                 if (state.hp >= maxHp) return SpecialOutcome("PV déjà complets.", false)
-                val heal = maxHp * template.magnitude
+                val heal = maxHp * template.magnitude * healFactor
                 state.hp = min(maxHp, state.hp + heal)
                 state.rations = min(MAX_RATIONS, state.rations + template.secondary.toInt())
                 message = "+${heal.roundToInt()} PV · +${template.secondary.toInt()} ration"
@@ -1277,9 +1302,15 @@ object GameEngine {
             }
             else -> return SpecialOutcome("Effet inconnu.", false)
         }
-        state.fight?.let { fight ->
-            fight.potionsUsed = (fight.potionsUsed + id).takeLast(6)
-            fight.healPotion += (state.hp - hpBefore).coerceAtLeast(0.0)
+        fight?.let { current ->
+            current.potionsUsed = (current.potionsUsed + id).takeLast(6)
+            current.healPotion += (state.hp - hpBefore).coerceAtLeast(0.0)
+            if (healing) {
+                current.healCooldownMs = Balance.Target.HEAL_COOLDOWN_MS
+                if (template.id == "elixir_veilleur") {
+                    current.elixirCooldownMs = Balance.Target.ELIXIR_COOLDOWN_MS
+                }
+            }
         }
         state.floorsNoPotion = 0
         val next = state.consumables.toMutableMap()
@@ -2360,6 +2391,41 @@ object GameEngine {
         }
         f.elapsedMs += dtMs
         f.abilityFlashMs = (f.abilityFlashMs - dtMs).coerceAtLeast(0.0)
+        if (f.healCooldownMs > 0.0) {
+            f.healCooldownMs = (f.healCooldownMs - dtMs).coerceAtLeast(0.0)
+        }
+        if (f.elixirCooldownMs > 0.0) {
+            f.elixirCooldownMs = (f.elixirCooldownMs - dtMs).coerceAtLeast(0.0)
+        }
+        if (f.healLockMs > 0.0) {
+            f.healLockMs = (f.healLockMs - dtMs).coerceAtLeast(0.0)
+        }
+        if (f.burstPending && !frozen) {
+            f.burstDelayMs -= dtMs
+            if (f.burstDelayMs <= 0.0) {
+                f.burstPending = false
+                f.burstAtMs = f.elapsedMs
+                val s = statsOf(state)
+                val dmg = s.maxHp * f.burstPct *
+                    (1.0 - s.damageReduction * 0.5) *
+                    (1.0 + s.damageTaken)
+                state.hp -= dmg
+                f.damageTaken += dmg
+                f.burstDamage += dmg
+                f.healLockMs = max(f.healLockMs, Balance.Target.BOSS_HEAL_LOCK_MS)
+                f.abilityFlashMs = 1_400.0
+                recordHit(state, dmg.roundToInt().coerceAtLeast(1), false, onEnemy = false)
+                state.journal = addJournal(
+                    state,
+                    "${f.enemyName} — onde de choc (${dmg.roundToInt()} PV)",
+                    "bad"
+                )
+                if (state.hp <= 0.0) {
+                    defeat(state, f)
+                    return
+                }
+            }
+        }
 
         val chapterBoss = state.floor == 100
         val finalBoss = state.floor >= Balance.Target.ENDGAME_FINAL_FLOOR
@@ -2370,7 +2436,7 @@ object GameEngine {
             f.phase2 = true
             state.journal = addJournal(state, "Le gardien entre en phase 2", "bad")
         }
-        if (f.isBoss && !f.farm && !f.pressureTriggered && !chapterBoss &&
+        if (f.isBoss && !f.farm && !f.pressureTriggered &&
             state.floor < Balance.Target.ENDGAME_FINAL_FLOOR &&
             f.enemyHp < f.enemyMaxHp * Balance.Target.BOSS_PRESSURE_THRESHOLD
         ) {
@@ -2378,16 +2444,40 @@ object GameEngine {
             f.pressureAtMs = f.elapsedMs
             f.healCut = Balance.Target.BOSS_PRESSURE_HEAL_CUT
             f.enemyAtk *= Balance.Target.BOSS_PRESSURE_ATK_MULT
-            // Purge immédiate du budget de vol de vie au nouveau plafond.
             f.lifestealBudget = min(
                 f.lifestealBudget,
                 statsOf(state).maxHp * Balance.Target.LIFESTEAL_PER_SECOND_CAP *
                     (1.0 - f.healCut)
             )
+            f.burstPending = true
+            f.burstDelayMs = Balance.Target.BOSS_BURST_DELAY_MS
+            f.burstPct = Balance.Target.BOSS_PRESSURE_BURST_1
             f.abilityFlashMs = 1_400.0
             state.journal = addJournal(
                 state,
-                "${f.enemyName} oppresse : soins réduits de 50 %",
+                "${f.enemyName} oppresse : soins -50 %, onde de choc imminente",
+                "bad"
+            )
+        } else if (f.isBoss && !f.farm && f.pressureTriggered && !f.pressureStage2 &&
+            state.floor < Balance.Target.ENDGAME_FINAL_FLOOR &&
+            f.enemyHp < f.enemyMaxHp * Balance.Target.BOSS_PRESSURE_STAGE2_THRESHOLD
+        ) {
+            f.pressureStage2 = true
+            f.pressureStage2AtMs = f.elapsedMs
+            f.healCut = Balance.Target.BOSS_PRESSURE_STAGE2_HEAL_CUT
+            f.enemyAtk *= Balance.Target.BOSS_PRESSURE_STAGE2_ATK_MULT
+            f.lifestealBudget = min(
+                f.lifestealBudget,
+                statsOf(state).maxHp * Balance.Target.LIFESTEAL_PER_SECOND_CAP *
+                    (1.0 - f.healCut)
+            )
+            f.burstPending = true
+            f.burstDelayMs = Balance.Target.BOSS_BURST_DELAY_MS
+            f.burstPct = Balance.Target.BOSS_PRESSURE_BURST_2
+            f.abilityFlashMs = 1_400.0
+            state.journal = addJournal(
+                state,
+                "${f.enemyName} serre l'étau : soins -75 %, onde de choc imminente",
                 "bad"
             )
         }
@@ -2397,6 +2487,8 @@ object GameEngine {
                 if (finalBoss) {
                     f.enemyAtk *= 1.08
                     f.specialMs = min(f.specialMs, 2_500.0)
+                } else if (chapterBoss) {
+                    f.enemyAtk *= 1.15
                 }
                 f.abilityFlashMs = 1_400.0
                 state.journal = addJournal(
@@ -2409,6 +2501,8 @@ object GameEngine {
                 if (finalBoss) {
                     f.enemyAtk *= 1.12
                     f.specialMs = min(f.specialMs, 1_500.0)
+                } else if (chapterBoss) {
+                    f.enemyAtk *= 1.15
                 }
                 f.abilityFlashMs = 1_400.0
                 state.journal = addJournal(
@@ -2521,7 +2615,12 @@ object GameEngine {
             else -> damage(1.8)
         }
         f.abilityFlashMs = 1_400.0
-        state.journal = addJournal(state, "${f.enemyName} · ${f.abilityLabel}", "alert")
+        f.healLockMs = max(f.healLockMs, Balance.Target.BOSS_HEAL_LOCK_MS)
+        state.journal = addJournal(
+            state,
+            "${f.enemyName} · ${f.abilityLabel} (soins passifs verrouillés 3 s)",
+            "alert"
+        )
         if (state.hp <= 0) defeat(state, f)
     }
 
@@ -2563,7 +2662,7 @@ object GameEngine {
         if (f.shieldMs > 0.0) dmg *= 1.0 - Balance.Target.SHIELD_REDUCTION
         f.enemyHp -= dmg
         recordHit(state, dmg.roundToInt().coerceAtLeast(1), crit, onEnemy = true)
-        if (s.lifesteal > 0.0) {
+        if (s.lifesteal > 0.0 && f.healLockMs <= 0.0) {
             val before = state.hp
             val heal = min(dmg * s.lifesteal, f.lifestealBudget)
             if (heal > 0.0) {
@@ -2598,6 +2697,8 @@ object GameEngine {
         }
         if (!f.usedRation &&
             !f.farm &&
+            f.healCut <= 0.0 &&
+            f.healLockMs <= 0.0 &&
             state.hp < s.maxHp * Balance.Target.AUTO_RATION_THRESHOLD &&
             state.rations > 0
         ) {

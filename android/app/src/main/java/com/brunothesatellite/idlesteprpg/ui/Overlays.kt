@@ -3372,6 +3372,19 @@ fun HuntResultDialog(
     }
 }
 
+private fun isHealingEffect(effect: String): Boolean =
+    effect == "heal_pct" || effect == "full_heal" ||
+        effect == "heal_ration" || effect == "heal_ferveur"
+
+private fun formatCooldownSeconds(ms: Double): String {
+    val seconds = (ms / 100.0).roundToInt() / 10.0
+    return if (seconds >= 10.0) {
+        seconds.roundToInt().toString()
+    } else {
+        seconds.toString().replace('.', ',')
+    }
+}
+
 @Composable
 fun ConsumablesOverlay(
     state: GameState,
@@ -3380,6 +3393,10 @@ fun ConsumablesOverlay(
 ) {
     val stats = statsOf(state)
     val owned = CONSUMABLES.filter { (state.consumables[it.id] ?: 0) > 0 }
+    val fight = state.fight
+    val healCooldown = fight?.healCooldownMs ?: 0.0
+    val elixirCooldown = fight?.elixirCooldownMs ?: 0.0
+    val healCut = fight?.healCut ?: 0.0
     val now = System.currentTimeMillis()
     val activeBuffs = state.buffs.filter { it.expiresAt > now }
     Box(
@@ -3408,6 +3425,49 @@ fun ConsumablesOverlay(
                     )
                 }
                     CloseButton(onClose)
+            }
+            if (fight != null && (healCooldown > 0.0 || elixirCooldown > 0.0 || healCut > 0.0)) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        when {
+                            healCooldown > 0.0 -> stringResource(
+                                R.string.overlay_bag_heal_cooldown,
+                                formatCooldownSeconds(healCooldown)
+                            )
+                            elixirCooldown > 0.0 -> stringResource(
+                                R.string.overlay_bag_elixir_cooldown,
+                                formatCooldownSeconds(elixirCooldown)
+                            )
+                            else -> stringResource(R.string.overlay_bag_heal_ready)
+                        },
+                        fontSize = 7.sp,
+                        color = GoldLight
+                    )
+                    if (healCut > 0.0) {
+                        Text(
+                            stringResource(
+                                R.string.overlay_bag_pressure,
+                                (healCut * 100).roundToInt()
+                            ),
+                            fontSize = 7.sp,
+                            color = Blood
+                        )
+                    }
+                }
+                if (healCut > 0.0) {
+                    Text(
+                        stringResource(R.string.overlay_bag_auto_ration_off),
+                        modifier = Modifier.padding(horizontal = 14.dp),
+                        fontSize = 6.3.sp,
+                        color = Muted,
+                        lineHeight = 9.sp
+                    )
+                }
+                Spacer(Modifier.height(5.dp))
             }
             if (activeBuffs.isNotEmpty()) {
                 Row(
@@ -3445,7 +3505,20 @@ fun ConsumablesOverlay(
                 }
                 owned.forEach { template ->
                     val quantity = state.consumables[template.id] ?: 0
-                    val usable = when {
+                    val healing = isHealingEffect(template.effect)
+                    val elixir = template.id == "elixir_veilleur"
+                    val totalCooldown = if (elixir) {
+                        Balance.Target.ELIXIR_COOLDOWN_MS
+                    } else {
+                        Balance.Target.HEAL_COOLDOWN_MS
+                    }
+                    val remaining = if (fight != null && healing) {
+                        maxOf(fight.healCooldownMs, if (elixir) fight.elixirCooldownMs else 0.0)
+                    } else {
+                        0.0
+                    }
+                    val cooling = remaining > 0.0
+                    val usable = !cooling && when {
                         template.context == "combat" && state.fight == null -> false
                         template.effect == "heal_pct" || template.effect == "full_heal" -> state.hp < stats.maxHp
                         template.effect == "heal_ration" -> state.hp < stats.maxHp
@@ -3472,6 +3545,18 @@ fun ConsumablesOverlay(
                             contentAlignment = Alignment.Center
                         ) {
                             AssetIcon(template.icon, 28.dp)
+                            if (cooling) {
+                                Canvas(Modifier.fillMaxSize()) {
+                                    drawArc(
+                                        color = Blood.copy(alpha = 0.9f),
+                                        startAngle = -90f,
+                                        sweepAngle = 360f *
+                                            (remaining / totalCooldown).toFloat().coerceIn(0f, 1f),
+                                        useCenter = false,
+                                        style = Stroke(width = 2.dp.toPx())
+                                    )
+                                }
+                            }
                         }
                         Spacer(Modifier.width(7.dp))
                         Column(Modifier.weight(1f)) {
@@ -3496,6 +3581,19 @@ fun ConsumablesOverlay(
                                 )
                             }
                             Text(consumableDescRes(template.id), fontSize = 6.3.sp, color = Muted, lineHeight = 9.sp)
+                            if (healing && fight != null) {
+                                val base = (template.magnitude * 100).roundToInt()
+                                val effective = (template.magnitude * (1.0 - healCut) * 100).roundToInt()
+                                Text(
+                                    stringResource(
+                                        R.string.overlay_bag_heal_effective,
+                                        base,
+                                        effective
+                                    ),
+                                    fontSize = 6.sp,
+                                    color = if (healCut > 0.0) Blood else Green
+                                )
+                            }
                             Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
                                     rarityLabelRes(template.rarity),
@@ -3514,8 +3612,15 @@ fun ConsumablesOverlay(
                         }
                         Spacer(Modifier.width(6.dp))
                         OverlayAction(
-                            stringResource(R.string.overlay_bag_use),
-                            Modifier.width(86.dp),
+                            if (cooling) {
+                                stringResource(
+                                    R.string.overlay_bag_recharge,
+                                    formatCooldownSeconds(remaining)
+                                )
+                            } else {
+                                stringResource(R.string.overlay_bag_use)
+                            },
+                            Modifier.width(92.dp),
                             { onUse(template.id) },
                             primary = true,
                             enabled = usable
