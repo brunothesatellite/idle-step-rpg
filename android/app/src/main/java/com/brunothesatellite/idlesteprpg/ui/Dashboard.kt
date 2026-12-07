@@ -1441,26 +1441,27 @@ private fun ConsumablesSection(state: GameState, onUse: (String) -> Unit) {
                             softWrap = false
                         )
                     }
+                    val base = (template.magnitude * 100).roundToInt()
+                    val effective =
+                        (template.magnitude * consumableHealFactor(healCut) * 100).roundToInt()
+                    val pressuredHeal = healing && fight != null && healCut > 0.0
                     Text(
-                        consumableDescRes(template.id),
-                        fontSize = 6.2.sp,
-                        color = Muted,
-                        lineHeight = 9.sp
-                    )
-                    if (healing && fight != null) {
-                        val base = (template.magnitude * 100).roundToInt()
-                        val effective =
-                            (template.magnitude * consumableHealFactor(healCut) * 100).roundToInt()
-                        Text(
+                        if (pressuredHeal) {
                             stringResource(
                                 R.string.overlay_bag_heal_effective,
                                 base,
                                 effective
-                            ),
-                            fontSize = 6.sp,
-                            color = if (healCut > 0.0) Blood else Green
-                        )
-                    }
+                            )
+                        } else {
+                            consumableDescRes(template.id)
+                        },
+                        fontSize = 6.2.sp,
+                        color = if (pressuredHeal) Blood else Muted,
+                        lineHeight = 9.sp,
+                        minLines = if (healing) 2 else 1,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
                     Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             rarityLabelRes(template.rarity),
