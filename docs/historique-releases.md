@@ -1,9 +1,225 @@
 # Historique des releases GitHub
 
-> Archive créée le 26/11/2026 avant le ménage des releases GitHub, mise à jour le 04/12/2026.
-> Les releases **v0.30.0** (dernière), **v0.29.1** (précédente) et **v0.29.0** restent en ligne ; la v0.29.0 est archivée ci-dessous pour mémoire.
+> Archive créée le 26/11/2026 avant le ménage des releases GitHub, mise à jour le 07/12/2026.
+> Les releases **v0.33.0** (dernière), **v0.32.0** et **v0.31.1** restent en ligne ; les versions antérieures sont archivées ci-dessous pour mémoire.
 > Les **tags Git** de toutes les versions sont conservés : le code reste accessible.
-> Les binaires des releases ci-dessous ne sont plus disponibles sur GitHub, sauf ceux de la v0.29.0, conservée en ligne.
+> Les binaires des releases ci-dessous ne sont plus disponibles sur GitHub.
+
+## v0.31.0 - 2026-12-05
+
+**Titre :** DungeonStep - La Marche des Ames v0.31.0
+**Assets :** La-Marche-des-Ames-v0.31.0.aab (114,9 Mo), La-Marche-des-Ames-v0.31.0.apk (137,2 Mo)
+
+# DungeonStep - La Marche des Âmes v0.31.0
+
+> Le Trône des Âmes devient un vrai chapitre : trois actes, vingt monstres, des gardiens nommés et une transition vers le Chapitre II.
+
+## Le Trône des Âmes — 71–100
+
+- **Trois actes** de dix paliers : **Les Marches** (71–80), **Le Trône brisé — Échos** (81–90) et **Le Seuil** (91–100).
+- **20 monstres** dans le biome, dont **8 échos** des biomes précédents : Goule du Trône, Araignée de braise, Golem de scories, Tréant noirci, Horreur du Trône, Éfrit du Trône, Ogre du Trône, Griffon des cimes.
+- Budgets moyens quasi neutres : les échos échangent PV, ATQ et intervalle sans multiplicateur d'or ou d'XP.
+
+## Gardiens et boss
+
+- **Mère des Abysses** au 75, **Héraut du Trône** au 80, **Vice-roi déchu** au 90, **Asmodée** au 100.
+- **Antée, le Seuil** rejoint le pool aléatoire du Trône ; Asmodée devient le boss fixe du palier 100.
+- **Édit du Trône**, **Serment brisé** et **Verdict du Trône** mélangent des capacités existantes à valeurs réduites.
+- Le boss du 100 joue réellement ses **trois phases** (frappe, pression, rupture) **sans gagner d'ATQ** ni accélérer ses capacités.
+- Le cap du 100 reste **narratif et cosmétique** : aucun bonus de puissance gratuit.
+
+## Cartes de chapitre
+
+- Cartes d'ouverture pour les **actes 71, 81 et 91** : titre, lore et règle du biome, sans roster ni checklist.
+- Cartes de **première rencontre** pour les gardiens 75/80/90/100 : nom, épithète et capacité, **sans formules**.
+- Carte **« Le Seuil est franchi »** au 100, puis ouverture du **Chapitre II — Les marches lointaines**.
+- Une seule fois par sauvegarde, et la **marche et le combat sont suspendus** pendant la lecture.
+- Les détails mécaniques restent dans le **Codex** et sur le portail du gardien.
+
+## Ambiance et audio
+
+- **Palettes et particules dédiées** : braise pour les Marches, noir et or pour les Échos, or pâle pour le Seuil.
+- **Trois musiques d'acte**, deux variantes chacune : `throne_marches`, `throne_echoes`, `throne_seuil`.
+- **Effets de capacité colorés** : or pour l'Édit, pourpre pour le Serment, braise pour le Verdict.
+- **Sprites retravaillés** du Héraut du Trône et du Vice-roi déchu : plus de contraste et de relief.
+
+## Codex, exploits et documentation
+
+- **438 créatures** et **201 gardiens** au Codex.
+- Capstones « Toutes les créatures » et « Tous les gardiens » ajustés.
+- Guide complet FR/EN, manuel, règles et annexes mis à jour avec les trois actes, les échos, les boss et le cap du 100.
+- Trois pistes d'acte documentées et écoutables dans le guide.
+
+## Données et compatibilité
+
+- **Sauvegarde v13 inchangée**, aucune migration bloquante.
+- Nouveau champ optionnel pour les cartes déjà lues ; les anciennes sauvegardes restent valides.
+- Plafonds d'éclats (24) et de rations (30) inchangés.
+- **302 tests** unitaires, lint Android OK, CI et Pages vertes.
+
+## Installation
+
+- **APK** : `La-Marche-des-Ames-v0.31.0.apk` (Android 14+).
+- **AAB** : `La-Marche-des-Ames-v0.31.0.aab` pour la distribution Play.
+- SHA-256 APK : `a553b5dec81dd56acd09bf0990237b83d751ffef5442523e72605d28c4181d72`
+- SHA-256 AAB : `16a91e7110f38ab750724f413c62e69482d91e7cd43d58e640baca962cd45fd3`
+- Application sideloadée, sans publicité, sans achat intégré, sans serveur éditeur.
+- Manuel du joueur : [FR](https://brunothesatellite.github.io/idle-step-rpg/manuel/) · [EN](https://brunothesatellite.github.io/idle-step-rpg/manuel/en/)
+
+## Guide complet (spoilers)
+
+- [Guide complet FR](https://brunothesatellite.github.io/idle-step-rpg/guide-complet/)
+- [Complete guide EN](https://brunothesatellite.github.io/idle-step-rpg/guide-complet/en/)
+
+## English summary
+
+v0.31.0 turns the Throne of Souls into a real chapter: three acts at floors 71–80, 81–90 and 91–100, 20 creatures including 8 echoes, and named guardians at 75/80/90/100. Antaeus joins the random Throne pool while Asmodeus becomes the fixed floor-100 boss with a three-phase Verdict that adds no raw power. Narrative act and boss cards appear once per save, pause walking and combat while open, and avoid spoiling formulas. Each act gets its own palette, particles and music (two variants each), ability flashes are colour-coded, and the Herald and Fallen Viceroy sprites were reworked for contrast. The Codex now holds 438 creatures and 201 guardians. Save v13 is unchanged. 302 unit tests, green lint. SHA-256 APK: `a553b5dec81dd56acd09bf0990237b83d751ffef5442523e72605d28c4181d72`.
+
+---
+
+Journal complet : [`CHANGELOG.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/main/CHANGELOG.md).
+
+## v0.30.0 - 2026-12-04
+
+**Titre :** DungeonStep - La Marche des Ames v0.30.0
+**Assets :** La-Marche-des-Ames-v0.30.0.aab (109,2 Mo), La-Marche-des-Ames-v0.30.0.apk (131,3 Mo)
+
+# DungeonStep - La Marche des Âmes v0.30.0
+
+> Le paper doll par objet arrive : l'équipement se voit dans la scène et le widget, avec une sauvegarde fiable et des slots manuels protégés.
+
+## Paper doll par objet
+
+- **315 sprites** générés pour les 63 silhouettes d'objets × 5 raretés.
+- Le héros porte désormais chaque pièce réellement équipée : corps, pieds, tête, mains, arme et talisman.
+- Le rendu est identique dans la scène et le widget.
+- L'ancien rendu reste disponible derrière `USE_LEGACY_PAPER_DOLL`.
+
+## Équipement et sauvegarde
+
+- Les slots équipés à la main ne sont plus remplacés par l'auto-optimisation.
+- « Équiper le meilleur » et la réactivation de l'auto-optimisation reprennent la main sur tous les slots.
+- Sauvegarde immédiate après tout changement d'équipement, même entre deux objets visuellement identiques.
+- Widget redessiné uniquement lorsque le visuel change ; PNG périmé ignoré.
+- Sprite manquant : couche transparente au lieu d'un carré gris.
+- Corps absent : repli pantalon.
+- Doublons de slot normalisés au chargement.
+
+## Guide complet
+
+- Table des **48 biomes** complétée en FR et EN.
+- **120 exploits** et **24 serments** documentés intégralement.
+- Annexe « Équipement » avec la planche complète du paper doll.
+- Rencontres spéciales dynamiques documentées.
+
+## Rencontres et événements
+
+- L'autel affiche l'XP réellement scalée.
+- La statue affiche son coût en or et son XP réels.
+- Le coffre scellé affiche sa mise et son gain réels.
+- Les journaux utilisent les montants dynamiques.
+
+## Correctifs
+
+- La Mère des Abysses est signalée comme récurrente (25, 75, 125…), pas comme un boss unique au palier 25.
+- L'Âme Première n'apparaît plus dans la rotation du Trône des Âmes : elle est réservée au palier 500.
+- Les quatre méga-bosses 100/200/300/400 (Antée, Géryon, Tiamat, Lom Lobon) entrent dans le Codex ; le capstone « Tous les gardiens » passe à **199**.
+- Les titres de rang progressent après le palier 100 avec les biomes d'extension ; « Légende des Âmes » reste le titre du palier 100 et du boss final 500.
+- Règles alignées sur la courbe continue : butin **×16**, forge **20 → 40**.
+
+## Données et compatibilité
+
+- **Sauvegarde v13 inchangée**, aucune migration supplémentaire.
+- Plafonds d'éclats (24) et de rations (30) inchangés.
+- **297 tests** unitaires, lint Android OK.
+- Couverture paper doll vérifiée : **315 / 315** sprites.
+
+## Installation
+
+- **APK** : `La-Marche-des-Ames-v0.30.0.apk` (Android 14+).
+- **AAB** : `La-Marche-des-Ames-v0.30.0.aab` pour la distribution Play.
+- SHA-256 APK : 818cd70d8a3f6a00c0e10f2e15d22b52c4d6b72bc399d06329f8e0f3e1deb90e
+- SHA-256 AAB : cd0592fb578ecc6db302021c299fefa50ff0d197f87263138455107fa645e9b2
+- Application sideloadée, sans publicité, sans achat intégré, sans serveur éditeur.
+- Manuel du joueur : [FR](https://brunothesatellite.github.io/idle-step-rpg/manuel/) · [EN](https://brunothesatellite.github.io/idle-step-rpg/manuel/en/)
+
+## Guide complet (spoilers)
+
+- [Guide complet FR](https://brunothesatellite.github.io/idle-step-rpg/guide-complet/)
+- [Complete guide EN](https://brunothesatellite.github.io/idle-step-rpg/guide-complet/en/)
+
+## English summary
+
+v0.30.0 adds a per-item paper doll: 315 sprites across 63 item silhouettes and five rarities, rendered in both the scene and the widget. Manually equipped slots are protected from auto-optimisation, equipment changes save immediately, missing sprites fall back cleanly and duplicate slots are normalised. The complete guide now covers all 48 biomes, 120 achievements and 24 oaths, with a full equipment sheet. Special encounters show dynamic costs and rewards. The Mother of the Abyss is shown as recurring, the First Soul is reserved for floor 500, and the four mega-bosses at floors 100/200/300/400 are now included in the Codex (199 guardians). Rank titles progress beyond floor 100. Save v13 is unchanged. 297 unit tests, green lint. SHA-256 APK : 818cd70d8a3f6a00c0e10f2e15d22b52c4d6b72bc399d06329f8e0f3e1deb90e.
+
+---
+
+Journal complet : [`CHANGELOG.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/main/CHANGELOG.md).
+
+## v0.29.1 - 2026-12-04
+
+**Titre :** DungeonStep - La Marche des Ames v0.29.1
+**Assets :** La-Marche-des-Ames-v0.29.1.aab (109,0 Mo), La-Marche-des-Ames-v0.29.1.apk (131,1 Mo)
+
+# DungeonStep - La Marche des Âmes v0.29.1
+
+> Les objets de haut palier redeviennent utiles, avec des prix cohérents et un pari enfin indexé sur l’économie réelle.
+
+## Objets
+
+- **Une seule courbe de puissance de 1 à 500** : fin de la frontière héritée au palier 101.
+- Les plafonds ×6 / ×12 sont remplacés par un plafond unique **×16**.
+- Paliers 1–200 : progression inchangée.
+- Palier 500 : un objet est **1,33× plus puissant** qu’avant, au lieu de plafonner comme au palier 200.
+- Niveaux d’amélioration continus : **20 au palier 1, 24 au 100, 28 au 200, 40 au 500**. Plus de saut brutal à 101.
+
+## Prix et vente
+
+- Le prix marchand est désormais indexé sur la **puissance de l’objet** et sur l’**or d’un monstre normal**.
+- La valeur de vente suit la même logique : au moins la valeur de puissance, sinon 40 % du prix marchand.
+- Exemple au palier 500 : un objet rare se vend environ **6 300 or** et coûte environ **15 800 or** chez le marchand.
+- Les fiches d’objet affichent la valeur de vente réelle.
+
+## Pari / coffre scellé
+
+- La mise n’est plus figée à 100 or : elle suit l’or d’un monstre normal.
+- `mise = max(100 ; 0,50 × orMonstre)` ; `gain = 3 × mise`.
+- Chance conservée : **45 %**.
+- Palier 100 : 1 377 / 4 131. Palier 500 : 15 813 / 47 439.
+
+## Correctifs et règles
+
+- La popup de l’autel affiche maintenant l’XP réellement scalée, plus « 180 XP » fixe.
+- Règles complétées : autel/offrande, source, marchand, statue, pari, et autres événements de marche.
+
+## Données et compatibilité
+
+- **Sauvegarde v13 inchangée**, aucune migration supplémentaire.
+- Plafonds d’éclats (24) et de rations (30) inchangés.
+- **282 tests** unitaires, lint Android OK.
+- Simulation 1→500 : 56/60 parties terminées avant, **60/60 après**, avec des replis encore présents.
+
+## Installation
+
+- **APK** : `La-Marche-des-Ames-v0.29.1.apk` (Android 14+).
+- **AAB** : `La-Marche-des-Ames-v0.29.1.aab` pour la distribution Play.
+- SHA-256 APK : 810a23d323c7cc599515ce6e807fc010dc788bf80f1ce2db1c741cb6215ec538
+- SHA-256 AAB : d8da50c62414360ab2d8ed2d876731eefb4e154dde4a43a874cc76ab450f967a
+- Application sideloadée, sans publicité, sans achat intégré, sans serveur éditeur.
+- Manuel du joueur : [FR](https://brunothesatellite.github.io/idle-step-rpg/manuel/) · [EN](https://brunothesatellite.github.io/idle-step-rpg/manuel/en/)
+
+## Guide complet (spoilers)
+
+- [Guide complet FR](https://brunothesatellite.github.io/idle-step-rpg/guide-complet/)
+- [Complete guide EN](https://brunothesatellite.github.io/idle-step-rpg/guide-complet/en/)
+
+## English summary
+
+v0.29.1 removes the legacy floor-101 item cap and uses a single power curve from 1 to 500, capped at ×16. Items remain unchanged through floor 200 and become meaningfully stronger at floor 500. Merchant prices and sale values now follow item power and normal-monster gold; upgrade levels scale continuously from 20 to 40. The sealed-chest bet uses a stake indexed on monster gold and pays 3× the stake at 45% odds. The altar popup now shows its real scaled XP. Save v13 is unchanged. 282 unit tests, green lint. SHA-256 APK : 810a23d323c7cc599515ce6e807fc010dc788bf80f1ce2db1c741cb6215ec538.
+
+---
+
+Journal complet : [`CHANGELOG.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/main/CHANGELOG.md).
 
 ## v0.29.0 - 2026-12-03
 
