@@ -3599,7 +3599,7 @@ fun OverlayAction(
                 danger -> Color(0xFFFFB0A6)
                 else -> Parchment
             },
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center
         )
