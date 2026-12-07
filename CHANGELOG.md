@@ -1,8 +1,10 @@
 # Journal des versions
 
 ## Unreleased
-- **Équilibrage des gardiens** : pression sous 2/3 PV (+50 % ATQ ; vol de vie, régénération et auto-ration -50 % ; budget de vol de vie plafonné à 1,5 %/s), scaling des PV/ATQ du gardien sur la puissance effective du héros (×1,30 / ×1,40 max), plafond des nouveaux objets et fusions à `palier + max(25, plafond de forge)`, télémétrie de pression dans le rapport.
-- **Tests** : **311 / 311**, lint Android OK, encodage propre.
+- **Gardiens 2.0** : pression à deux paliers (2/3 PV puis 50 % PV), auto-ration désactivée, soins passifs verrouillés 3 s après capacité, ondes de choc télégraphiées (15 % puis 20 % PV max), phases du boss 100 (+15 % ATQ à 66 % et 33 %), scaling des PV/ATQ du gardien élargi à ×1,60 / ×1,80 pour l’arc 101, plafond des nouveaux objets et fusions.
+- **Potions** : aucune limite de nombre, cooldown global de soin 3 s, élixir 15 s, buffs sans cooldown, heal cut sous pression, anneau et soin effectif dans la fenêtre SAC.
+- **Télémétrie** : pression palier 2 et ondes de choc dans le rapport.
+- **Tests** : **316 / 316**, lint Android OK, encodage propre.
 
 ## v0.33.1 — 7 décembre 2026
 - **Scène en flux** : HUD haut mesuré, zone de jeu pondérée, HUD bas ; la plaque du gardien n'est plus recouverte par le bandeau de boss ou par la chip du coffre.

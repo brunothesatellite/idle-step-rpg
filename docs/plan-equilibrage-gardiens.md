@@ -50,20 +50,30 @@ Le problème n'est donc pas « le joueur triche » : c'est un **seuil de stuff**
 ### 2.1 Pression du gardien à 1/3 de PV perdu
 
 - Déclenchement quand `PV gardien < 2/3 PV max` et que le combat est un gardien
-  non-farm, hors **boss de chapitre 100** et **boss final 500** (ils ont déjà
-  leurs phases dédiées).
-- Effet immédiat, une fois par combat :
-  - **soins de vol de vie, de régénération et auto-ration × 0,5** ;
-  - **ATQ du gardien × 1,5** (immédiat, pas un ramp) ;
-  - tag `PRESSION · SOINS -50 %` + journal + flash.
-- Le heal cut réduit le **débit** du vol de vie : le budget passe de 3 %/s à
-  **1,5 %/s**, au lieu de ne couper que le soin par coup.
+  non-farm, **boss de chapitre 100 compris**, hors **boss final 500**.
+- **Palier 1** (2/3 PV), immédiat :
+  - soins de vol de vie et de régénération × 0,5 ; **auto-ration désactivée** ;
+  - **ATQ du gardien × 1,5** ;
+  - **onde de choc télégraphiée** : 15 % des PV max du héros après 1,2 s,
+    réduction de dégâts appliquée à moitié ;
+  - tag `PRESSION · SOINS -50 %`, journal et flash.
+- **Palier 2** (50 % PV) :
+  - heal cut **75 %**, ATQ × 1,25 supplémentaire ;
+  - seconde onde de choc à **20 %** des PV max après 1,2 s ;
+  - tag `PRESSION · SOINS -75 %`.
+- Le heal cut réduit le **débit** du vol de vie : budget 3 %/s → **1,5 %/s**,
+  puis **0,75 %/s** au palier 2.
+- **Soins passifs verrouillés 3 s** après chaque capacité de gardien
+  (lifesteal, régénération, auto-ration) ; les potions manuelles restent
+  utilisables.
 - L'enrage à 25 s (+15 %/5 s, plafond +60 %) reste en filet de sécurité.
-- Les **potions et rations manuelles** ne sont pas réduites : le contrejeu
-  reste la préparation. L'auto-ration (déclenchée sous 40 %) est, elle, coupée.
+- **Potions** : aucune limite de nombre ; cooldown global de soin **3 s**,
+  **élixir 15 s**, buffs **sans cooldown**. Le heal cut s'applique aussi aux
+  potions ; l'auto-ration est coupée sous pression.
 - Le tag de pression remplace le tag de phase 2 pour ne pas ajouter une ligne
-  au HUD paysage.
-- Télémétrie : `pressureAtMs` et `healCut` dans `FightSample`.
+  au HUD paysage ; le tag `ONDE DE CHOC` est prioritaire pendant les 1,2 s.
+- Télémétrie : `pressureAtMs`, `pressureStage2AtMs`, `healCut`, `burstAtMs`,
+  `burstDamage` dans `FightSample`.
 
 Simulation sur les 11 gardiens du rapport :
 
@@ -74,28 +84,21 @@ Simulation sur les 11 gardiens du rapport :
 | Seuil 1/3 + immédiat +60 % + heal cut 50 % | 11 | 0 | 34 % | 19 % |
 | Seuil 1/3 + immédiat +60 % + heal cut 100 % | 10 | 1 | 18 % | -3 % |
 
-> Table de simulation initiale (pression +60 %). L'implémentation retient
-> **+50 %** et ajoute le scaling 1,3 PV / 1,4 ATQ ; les chiffres ci-dessus
-> (4/11, 9/11, 10/11, 11/11) correspondent au réglage final.
+> Table de simulation initiale (pression +60 %). Le pack A+B final retient
+> **+50 % puis +25 %**, des caps **1,60 / 1,80**, l'auto-ration coupée, l'onde
+> de choc et le heal lock ; les chiffres 4/11, 9/11, 10/11, 11/11 ne décrivent
+> donc plus le réglage final.
 
 Le seuil seul ne suffit pas ; c'est le **heal cut** qui crée la tension. On
 commence à 50 %, avec l'ATQ ×1,5 et le scaling de puissance ci-dessous.
 
-Avec les constantes retenues (1,3 PV / 1,4 ATQ, pression ×1,5, heal cut 50 %),
-la simulation sur les 11 gardiens donne :
-
-- **4/11 victoires** sans consommer de soin (36 %, dans la bande basse visée) ;
-- **8/11** avec l'auto-ration réduite à 22,5 % sous pression ;
-- **9/11** avec une potion manuelle de 30 % ;
-- **11/11** à PV pleins + potion.
-
-Sur les deux gardiens du nouveau rapport (97 et 98), la correction ramène
-l'estimation de fin de combat d'environ **76 % → 54 %** PV au 97 et de
-**31 % → 19 %** au 98, à partir des chiffres observés.
-
-La préparation redevient donc décisive : un joueur qui engage à 50–80 % PV sans
-consommable peut perdre ; un joueur préparé gagne encore. C'est l'effet visé,
-mais la simulation reste optimiste sur le soin : à mesurer sur appareil.
+Le rapport `(4)` montre le problème restant : le **99** finit à 37 % PV avec la
+pression palier 1, et le **100** finit à **86 %** car il était exclu de la
+pression (`pressureAt=0`, auto-ration 45 %, lifesteal 3 %/s). Le pack A+B
+ajoute au 100 la pression, les phases +15 %, l'onde de choc et l'auto-ration
+coupée ; au 99, le palier 2, la seconde onde et le heal lock. Objectif :
+**20–40 % PV ou défaite sans potion**, avec les potions manuelles (3 s / 15 s)
+comme contrejeu. À confirmer sur appareil.
 
 ### 2.2 Puissance des gardiens indexée sur le héros
 
@@ -104,13 +107,16 @@ multipliés par un ratio de puissance effective, borné :
 
 - `dpsRatio = DPS héros (crit, dégâts critiques, dégâts gardiens) / referenceDps(palier)` ;
 - `ehpRatio = (PV max / (1 − réduction)) / referenceEhp(palier)` ;
-- `PV gardien ×= clamp(dpsRatio, 1,0 ; 1,30)` ;
-- `ATQ gardien ×= clamp(ehpRatio, 1,0 ; 1,40)`.
+- `PV gardien ×= clamp(dpsRatio, 1,0 ; 1,60)` ;
+- `ATQ gardien ×= clamp(ehpRatio, 1,0 ; 1,80)`.
 
 Le build de référence reste donc à ×1,0 ; un build optimisé affronte un gardien
-plus résistant et plus dangereux. Les multiplicateurs de biome, de modificateur,
-de pitié et de fin de jeu s'appliquent après. Le **boss final 500** est exclu :
-il a déjà son scaling de stuff.
+plus résistant et plus dangereux. Les caps relevés absorbent l'**arc +35 %** du
+palier 101 : le bonus est déjà dans les stats du héros, donc dans les ratios ;
+on ne l'ajoute pas une seconde fois à la référence, sinon les ratios baissent.
+Les multiplicateurs de biome, de modificateur, de pitié et de fin de jeu
+s'appliquent après. Le **boss final 500** est exclu : il a déjà son scaling de
+stuff.
 
 ### 2.3 Plafond des nouveaux objets et fusions
 
@@ -123,7 +129,8 @@ il a déjà son scaling de stuff.
 
 ### 2.4 Télémétrie
 
-- `FightSample` : `pressureAtMs`, `healCut`.
+- `FightSample` : `pressureAtMs`, `pressureStage2AtMs`, `healCut`,
+  `burstAtMs`, `burstDamage`.
 - `BalanceReport` : `maxItemLevel`, `maxItemLevelGap`, `topSlotHpShare`,
   `lifestealCapPerSecond`, `guardianWinRate20`, `guardianTtkAvg`.
 - Ces champs sont additifs et compatibles avec les anciens rapports.
@@ -132,41 +139,51 @@ il a déjà son scaling de stuff.
 
 | Fichier | Changement |
 |---|---|
-| `engine/Balance.kt` | constantes pression, scaling, plafond objet |
+| `engine/Balance.kt` | constantes pression 1/2, burst, heal lock, cooldowns, scaling, plafond objet |
 | `engine/Model.kt` | champs `FightData`/`FightSample`/`BalanceReport`, helper de plafond |
-| `engine/GameEngine.kt` | déclenchement pression, heal cut, scaling `makeBoss`, plafond butin/fusion, télémétrie |
+| `engine/GameEngine.kt` | pression 2 paliers, burst, heal lock, phases du 100, heal cut potions, cooldowns, scaling `makeBoss`, plafond butin/fusion, télémétrie |
 | `data/GameRepository.kt` | métriques du rapport |
-| `ui/Scene.kt` | tag `PRESSION` |
+| `ui/Scene.kt` | tags `PRESSION` et `ONDE DE CHOC`, anneau sur la chip SAC |
+| `ui/Overlays.kt` | cooldown des soins, anneau, soin effectif, note auto-ration |
 | `res/values-fr/strings.xml`, `res/values/strings.xml` | libellés FR/EN |
-| `docs/règles.md`, `docs/règles.html` | règles de pression, scaling, plafond |
+| `docs/règles.md`, `docs/règles.html` | règles de pression, burst, cooldowns, scaling, plafond |
 
 ## 4. Validation
 
 - Tests unitaires :
-  - la pression se déclenche une seule fois sous 2/3 PV ;
-  - l'ATQ est multipliée et `healCut = 0,5` ;
-  - le heal cut s'applique au vol de vie et à la régénération, pas aux rations ;
-  - le plafond d'objet/fusion est respecté et les objets existants ne sont pas
-    modifiés ;
-  - le scaling reste borné à ×1,0–1,3 PV et ×1,0–1,4 ATQ.
+  - pression palier 1 sous 2/3 PV, palier 2 à 50 %, une seule fois chacun ;
+  - ATQ ×1,5 puis ×1,25 supplémentaire ; `healCut` 0,5 puis 0,75 ;
+  - auto-ration désactivée sous pression ;
+  - onde de choc appliquée après 1,2 s, dégâts = % PV max, DR à moitié ;
+  - heal lock passif 3 s après capacité, potions manuelles toujours possibles ;
+  - cooldown global 3 s, élixir 15 s, buffs sans cooldown ;
+  - soin effectif des potions réduit par la pression ;
+  - chapitre 100 : pression + phases +15 % / +15 % ;
+  - plafond d'objet/fusion et objets existants inchangés ;
+  - scaling borné à ×1,0–1,6 PV et ×1,0–1,8 ATQ.
 - `:app:testGithubDebugUnitTest`, `:app:lintGithubDebug`, `check_encoding.py`.
-- Simulation sur les 11 gardiens du rapport avec le scaling + pression :
-  viser **35–65 %** de victoires, TTK 15–22 s, PV final souvent < 40 %.
-- Test appareil (si disponible) : paliers 94–95, 4 tailles de texte,
-  portrait/paysage, avec et sans le Harnois 129.
+- Re-test appareil : boss 99 et 100 (sauvegarde palier 99), puis 101–102.
+  Objectif : **20–40 % PV final ou défaite sans potion**, avec potions
+  manuelles comme contrejeu ; 4 tailles de texte, portrait/paysage.
 
 ## 5. Risques
 
-- **Boss final/chapitre** : la pression et le scaling se cumulent avec les
-  phases 66/33 %. À surveiller ; on pourra réduire la pression du boss final.
+- **Boss 100 et final 500** : le 100 reçoit pression + phases +15 % ; le 500
+  reste exclu de la pression/scaling et garde ses trois phases. À surveiller.
 - **Build de référence** : le scaling est borné à ×1,0 pour lui, mais la
   pression s'applique à tous. Le taux de victoire de référence était déjà bas
-  (0–8 %) ; la pression ne doit pas le rendre injouable. Ajuster le heal cut ou
-  l'ATQ si besoin.
+  (0–8 %) ; la pression ne doit pas le rendre injouable. Ajuster le heal cut,
+  l'ATQ ou les caps si besoin.
+- **Burst** : 15/20 % PV max à moitié DR peut être violent en Maximal ; à
+  mesurer. Le burst est télégraphié 1,2 s et les potions manuelles restent
+  possibles.
+- **Potions** : aucune limite, cooldown 3 s / élixir 15 s, buffs sans cooldown.
+  Le heal cut 50/75 % s'applique aux potions ; à ajuster si le stock reste trop
+  dominant.
 - **Objets existants** : le Harnois 129 reste ; c'est volontaire. Le plafond ne
   s'applique qu'aux nouveaux objets/fusions.
-- **HUD paysage** : le tag pression remplace le tag phase 2, donc pas de ligne
-  supplémentaire. À vérifier en Maximal.
+- **HUD paysage** : les tags pression/onde remplacent le tag phase 2, donc pas de
+  ligne supplémentaire. À vérifier en Maximal.
 - **Sauvegarde** : les nouveaux champs ont des valeurs par défaut ; pas de
   migration.
 

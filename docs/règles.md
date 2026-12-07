@@ -215,7 +215,7 @@ Le respec rembourse **70 %** de l'or investi et remet les trois améliorations �
 - Dégâts critiques : `× (1,6 + dégâts critiques)`.
 - Bouclier du gardien : dégâts × `(1 − 0,35)` pendant 3 s.
 - Vol de vie : soin = `min(dégâts × vol de vie, budget)` ; le budget se recharge à **3 % des PV max par seconde**.
-- Pression du gardien (sous **2/3 PV**) : les soins de vol de vie, de régénération et l'auto-ration sont **réduits de 50 %**. Les potions et rations manuelles ne sont pas affectées.
+- Pression du gardien (sous **2/3 PV**) : les soins de vol de vie et de régénération sont **réduits de 50 %** (puis **75 %** à 50 % PV) ; l'auto-ration est **désactivée** et les soins passifs sont **verrouillés 3 s** après chaque capacité. Une onde de choc de **15 %** (puis **20 %**) des PV max frappe après **1,2 s**, avec la réduction de dégâts appliquée à moitié. Les potions manuelles restent utilisables mais subissent le heal cut.
 
 ### 4.2 Attaques ennemies
 
@@ -229,12 +229,12 @@ Hors combat :
 
 `PV/s = 0,006 × PV max × (1 + 0,008 × ferveur) + max(0, régénération − 0,6)`
 
-En combat, ce montant est divisé par **3**. Sur le portail, la régénération est **nulle**. Elle est aussi nulle dans les modes où le moteur est en pause (camp, menus). Sous **pression**, la régénération de combat est également réduite de **50 %**.
+En combat, ce montant est divisé par **3**. Sur le portail, la régénération est **nulle**. Elle est aussi nulle dans les modes où le moteur est en pause (camp, menus). Sous **pression**, la régénération de combat est réduite de **50 %** (puis **75 %** à 50 % PV) et **verrouillée 3 s** après chaque capacité.
 
 ### 4.4 Rations automatiques
 
 - Déclenchement si PV < **40 %** des PV max, une fois par combat.
-- Soin : **45 %** des PV max, **22,5 %** sous pression.
+- Soin : **45 %** des PV max ; **désactivée sous pression**.
 - Impossible pendant un combat de farm.
 - Toute utilisation remet `floorsNoRation` à zéro.
 
@@ -371,9 +371,9 @@ Le tirage contient deux entrées vides et les cinq modificateurs. Rapide et Bers
 ### 5.7 Phases, enrage, pitié et relance
 
 - Enrage après **25 s** : +15 % ATQ toutes les 5 s, plafond **+60 %**.
-- Pression (gardiens hors boss de chapitre 100 et boss final 500) : sous **2/3 PV** (1/3 perdu), le gardien gagne **+50 % ATQ** immédiatement et réduit les soins de vol de vie, de régénération et l'auto-ration de **50 %**. Une fois par combat, tag `PRESSION`.
-- Puissance (hors boss final 500, déjà scalé sur le stuff) : les PV et l'ATQ du gardien sont multipliés par la puissance effective du héros (DPS/EHP) par rapport au build de référence, bornés à **×1,30 PV** et **×1,40 ATQ**.
-- Phase finale du boss 500 : à 66 % PV, ATQ ×1,08 ; à 33 %, ATQ ×1,12 supplémentaires ; capacités plus fréquentes.
+- Pression (gardiens **y compris le 100**, hors boss final 500) : palier 1 à **2/3 PV** (+50 % ATQ, soins -50 %, auto-ration coupée, onde 15 %, soins passifs verrouillés 3 s) ; palier 2 à **50 % PV** (+25 % ATQ, soins -75 %, onde 20 %). Tags `PRESSION` / `ONDE DE CHOC`.
+- Puissance (hors boss final 500) : les PV et l'ATQ du gardien sont multipliés par la puissance effective du héros (DPS/EHP) par rapport au build de référence, bornés à **×1,60 PV** et **×1,80 ATQ**. Les caps absorbent l'arc +35 % du palier 101.
+- Boss 100 : phases à 66 % et 33 % avec **+15 % ATQ** à chaque palier, en plus de la pression. Boss final 500 : à 66 % PV, ATQ ×1,08 ; à 33 %, ATQ ×1,12 supplémentaires ; capacités plus fréquentes.
 - Pitié : +3 % par défaite contre un gardien, cumulable jusqu'à **15 %** ; réduit PV et ATQ du gardien.
 - Relance du modificateur : **200 + 30 × palier or**, une fois par portail.
 
@@ -522,6 +522,10 @@ Une rencontre spéciale peut remplacer le combat normal à chaque point de comba
 | Champignon berserk | ATQ +80 %, dégâts subis +20 %, 15 s | combat |
 | Potion de hâte | VIT +60 %, 20 s | combat |
 | Potion de force | ATQ +40 %, dégâts subis +40 %, 20 s | combat |
+
+- **Aucune limite de nombre** par combat.
+- **Cooldown global de soin : 3 s** ; **élixir du veilleur : 15 s** ; les **buffs n'ont pas de cooldown**.
+- Sous pression, le heal cut s'applique aussi aux potions ; l'auto-ration est désactivée.
 
 ### 9.3 Achats du camp
 
