@@ -52,7 +52,7 @@ Le problème n'est donc pas « le joueur triche » : c'est un **seuil de stuff**
 - Déclenchement quand `PV gardien < 2/3 PV max` et que le combat est un gardien
   non-farm, **boss de chapitre 100 compris**, hors **boss final 500**.
 - **Palier 1** (2/3 PV), immédiat :
-  - soins de vol de vie et de régénération × 0,5 ; **auto-ration désactivée** ;
+  - soins de vol de vie et de régénération × 0,5 ; **auto-ration réduite de 50 %** (22,5 % PV) ;
   - **ATQ du gardien × 1,5** ;
   - **onde de choc télégraphiée** : 15 % des PV max du héros après 1,2 s,
     réduction de dégâts appliquée à moitié ;
@@ -69,7 +69,7 @@ Le problème n'est donc pas « le joueur triche » : c'est un **seuil de stuff**
 - L'enrage à 25 s (+15 %/5 s, plafond +60 %) reste en filet de sécurité.
 - **Potions** : aucune limite de nombre ; cooldown global de soin **3 s**,
   **élixir 15 s**, buffs **sans cooldown**. Le heal cut s'applique aussi aux
-  potions ; l'auto-ration est coupée sous pression. Les cooldowns sont stockés
+  potions ; l'auto-ration est réduite de 50 % sous pression. Les cooldowns sont stockés
   en **epoch ms** et l'UI utilise un ticker 50 ms + un verrou optimiste au clic :
   le bouton grise immédiatement et le disque de recharge décroît même si le jeu
   est en pause.
@@ -88,7 +88,7 @@ Simulation sur les 11 gardiens du rapport :
 | Seuil 1/3 + immédiat +60 % + heal cut 100 % | 10 | 1 | 18 % | -3 % |
 
 > Table de simulation initiale (pression +60 %). Le pack A+B final retient
-> **+50 % puis +25 %**, des caps **1,60 / 1,80**, l'auto-ration coupée, l'onde
+> **+50 % puis +25 %**, des caps **1,60 / 1,80**, l'auto-ration réduite de 50 %, l'onde
 > de choc et le heal lock ; les chiffres 4/11, 9/11, 10/11, 11/11 ne décrivent
 > donc plus le réglage final.
 
@@ -156,7 +156,7 @@ stuff.
 - Tests unitaires :
   - pression palier 1 sous 2/3 PV, palier 2 à 50 %, une seule fois chacun ;
   - ATQ ×1,5 puis ×1,25 supplémentaire ; `healCut` 0,5 puis 0,75 ;
-  - auto-ration désactivée sous pression ;
+  - auto-ration réduite de 50 % sous pression (22,5 % PV) ;
   - onde de choc appliquée après 1,2 s, dégâts = % PV max, DR à moitié ;
   - heal lock passif 3 s après capacité, potions manuelles toujours possibles ;
   - cooldown global 3 s, élixir 15 s, buffs sans cooldown ;
