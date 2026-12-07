@@ -407,9 +407,9 @@ data class FightData(
     var burstDamage: Double = 0.0,
     /** Soins passifs verrouillés après une capacité du gardien. */
     var healLockMs: Double = 0.0,
-    /** Cooldowns des soins manuels et de l'élixir. */
-    var healCooldownMs: Double = 0.0,
-    var elixirCooldownMs: Double = 0.0,
+    /** Cooldowns absolus (epoch ms) des soins manuels et de l'élixir. */
+    var healCooldownUntil: Long = 0L,
+    var elixirCooldownUntil: Long = 0L,
     /** Phase scriptée du gardien final (0 = normale, 1 = 66 %, 2 = 33 %). */
     var finalPhase: Int = 0,
     /** Sorts de gardien : gel, utilisations et effets visuels. */

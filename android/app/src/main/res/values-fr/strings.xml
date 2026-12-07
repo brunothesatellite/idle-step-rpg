@@ -1071,6 +1071,8 @@
     <string name="overlay_bag_heal_cooldown">SOINS · RECHARGE %1$s s</string>
     <string name="overlay_bag_elixir_cooldown">ÉLIXIR · RECHARGE %1$s s</string>
     <string name="overlay_bag_heal_ready">SOINS PRÊTS</string>
+    <string name="overlay_bag_heal_tag">SOIN</string>
+    <string name="overlay_bag_buff_tag">BUFF</string>
     <string name="overlay_bag_pressure" formatted="false">PRESSION · SOINS -%1$d %%</string>
     <string name="overlay_bag_auto_ration_off">Auto-ration inactive sous pression — utilisez un soin manuel.</string>
     <string name="overlay_bag_heal_effective" formatted="false">SOIN %1$d %% → %2$d %%</string>

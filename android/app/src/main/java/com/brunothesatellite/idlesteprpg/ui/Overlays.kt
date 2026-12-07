@@ -3393,11 +3393,26 @@ fun ConsumablesOverlay(
 ) {
     val stats = statsOf(state)
     val owned = CONSUMABLES.filter { (state.consumables[it.id] ?: 0) > 0 }
+    var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(50)
+            clock = System.currentTimeMillis()
+        }
+    }
+    var pendingHealUntil by remember { mutableLongStateOf(0L) }
+    var pendingElixirUntil by remember { mutableLongStateOf(0L) }
     val fight = state.fight
-    val healCooldown = fight?.healCooldownMs ?: 0.0
-    val elixirCooldown = fight?.elixirCooldownMs ?: 0.0
+    val healCooldown = maxOf(
+        ((fight?.healCooldownUntil ?: 0L) - clock).coerceAtLeast(0L),
+        (pendingHealUntil - clock).coerceAtLeast(0L)
+    ).toDouble()
+    val elixirCooldown = maxOf(
+        ((fight?.elixirCooldownUntil ?: 0L) - clock).coerceAtLeast(0L),
+        (pendingElixirUntil - clock).coerceAtLeast(0L)
+    ).toDouble()
     val healCut = fight?.healCut ?: 0.0
-    val now = System.currentTimeMillis()
+    val now = clock
     val activeBuffs = state.buffs.filter { it.expiresAt > now }
     Box(
         Modifier
@@ -3513,7 +3528,20 @@ fun ConsumablesOverlay(
                         Balance.Target.HEAL_COOLDOWN_MS
                     }
                     val remaining = if (fight != null && healing) {
-                        maxOf(fight.healCooldownMs, if (elixir) fight.elixirCooldownMs else 0.0)
+                        maxOf(
+                            (fight.healCooldownUntil - clock).coerceAtLeast(0L),
+                            if (elixir) {
+                                (fight.elixirCooldownUntil - clock).coerceAtLeast(0L)
+                            } else {
+                                0L
+                            },
+                            (pendingHealUntil - clock).coerceAtLeast(0L),
+                            if (elixir) {
+                                (pendingElixirUntil - clock).coerceAtLeast(0L)
+                            } else {
+                                0L
+                            }
+                        ).toDouble()
                     } else {
                         0.0
                     }
@@ -3548,14 +3576,24 @@ fun ConsumablesOverlay(
                             if (cooling) {
                                 Canvas(Modifier.fillMaxSize()) {
                                     drawArc(
-                                        color = Blood.copy(alpha = 0.9f),
+                                        color = Ink.copy(alpha = 0.74f),
                                         startAngle = -90f,
                                         sweepAngle = 360f *
                                             (remaining / totalCooldown).toFloat().coerceIn(0f, 1f),
-                                        useCenter = false,
-                                        style = Stroke(width = 2.dp.toPx())
+                                        useCenter = true
+                                    )
+                                    drawCircle(
+                                        color = Blood.copy(alpha = 0.7f),
+                                        style = Stroke(width = 1.dp.toPx())
                                     )
                                 }
+                                Text(
+                                    formatCooldownSeconds(remaining),
+                                    fontFamily = Press,
+                                    fontSize = 5.5.sp,
+                                    color = GoldLight,
+                                    maxLines = 1
+                                )
                             }
                         }
                         Spacer(Modifier.width(7.dp))
@@ -3602,6 +3640,18 @@ fun ConsumablesOverlay(
                                     maxLines = 1
                                 )
                                 Text(
+                                    stringResource(
+                                        if (healing) {
+                                            R.string.overlay_bag_heal_tag
+                                        } else {
+                                            R.string.overlay_bag_buff_tag
+                                        }
+                                    ),
+                                    fontSize = 6.sp,
+                                    color = if (healing) GoldLight else Muted,
+                                    maxLines = 1
+                                )
+                                Text(
                                     consumableContextLabel(template.context),
                                     modifier = Modifier.weight(1f),
                                     fontSize = 6.sp,
@@ -3621,7 +3671,18 @@ fun ConsumablesOverlay(
                                 stringResource(R.string.overlay_bag_use)
                             },
                             Modifier.width(92.dp),
-                            { onUse(template.id) },
+                            {
+                                if (fight != null && healing) {
+                                    val t = System.currentTimeMillis()
+                                    pendingHealUntil =
+                                        t + Balance.Target.HEAL_COOLDOWN_MS.toLong()
+                                    if (elixir) {
+                                        pendingElixirUntil =
+                                            t + Balance.Target.ELIXIR_COOLDOWN_MS.toLong()
+                                    }
+                                }
+                                onUse(template.id)
+                            },
                             primary = true,
                             enabled = usable
                         )

@@ -144,17 +144,17 @@ class GuardianPressureTest {
         val first = GameEngine.useConsumable(state, "potion_soin")
         assertTrue(first.good)
         assertEquals(statsOf(state).maxHp * 0.15, state.hp - before, 1.0)
-        assertEquals(Balance.Target.HEAL_COOLDOWN_MS, state.fight!!.healCooldownMs, 0.001)
+        assertTrue(state.fight!!.healCooldownUntil > System.currentTimeMillis())
 
         val second = GameEngine.useConsumable(state, "potion_soin")
         assertFalse(second.good)
         assertEquals(1, state.consumables["potion_soin"])
 
-        state.fight!!.healCooldownMs = 0.0
+        state.fight!!.healCooldownUntil = 0L
         state.hp = statsOf(state).maxHp * 0.2
         val elixir = GameEngine.useConsumable(state, "elixir_veilleur")
         assertTrue(elixir.good)
-        assertEquals(Balance.Target.ELIXIR_COOLDOWN_MS, state.fight!!.elixirCooldownMs, 0.001)
+        assertTrue(state.fight!!.elixirCooldownUntil > System.currentTimeMillis())
     }
 
     @Test

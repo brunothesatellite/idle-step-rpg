@@ -1206,14 +1206,16 @@ object GameEngine {
             return SpecialOutcome("${template.name} · utilisable en combat uniquement.", false)
         }
         val fight = state.fight
+        val now = System.currentTimeMillis()
         val healing = template.effect in setOf("heal_pct", "full_heal", "heal_ration", "heal_ferveur")
         if (fight != null && healing) {
             val elixir = template.id == "elixir_veilleur"
-            val remaining = max(
-                fight.healCooldownMs,
-                if (elixir) fight.elixirCooldownMs else 0.0
+            val until = max(
+                fight.healCooldownUntil,
+                if (elixir) fight.elixirCooldownUntil else 0L
             )
-            if (remaining > 0.0) {
+            val remaining = until - now
+            if (remaining > 0L) {
                 val seconds = (remaining / 100.0).roundToInt() / 10.0
                 return SpecialOutcome(
                     "Soins en recharge (${seconds.toString().replace('.', ',')} s).",
@@ -1306,9 +1308,11 @@ object GameEngine {
             current.potionsUsed = (current.potionsUsed + id).takeLast(6)
             current.healPotion += (state.hp - hpBefore).coerceAtLeast(0.0)
             if (healing) {
-                current.healCooldownMs = Balance.Target.HEAL_COOLDOWN_MS
+                current.healCooldownUntil =
+                    now + Balance.Target.HEAL_COOLDOWN_MS.toLong()
                 if (template.id == "elixir_veilleur") {
-                    current.elixirCooldownMs = Balance.Target.ELIXIR_COOLDOWN_MS
+                    current.elixirCooldownUntil =
+                        now + Balance.Target.ELIXIR_COOLDOWN_MS.toLong()
                 }
             }
         }
@@ -2391,12 +2395,6 @@ object GameEngine {
         }
         f.elapsedMs += dtMs
         f.abilityFlashMs = (f.abilityFlashMs - dtMs).coerceAtLeast(0.0)
-        if (f.healCooldownMs > 0.0) {
-            f.healCooldownMs = (f.healCooldownMs - dtMs).coerceAtLeast(0.0)
-        }
-        if (f.elixirCooldownMs > 0.0) {
-            f.elixirCooldownMs = (f.elixirCooldownMs - dtMs).coerceAtLeast(0.0)
-        }
         if (f.healLockMs > 0.0) {
             f.healLockMs = (f.healLockMs - dtMs).coerceAtLeast(0.0)
         }

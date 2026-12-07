@@ -2721,7 +2721,8 @@ private fun ConsumablesChip(
     modifier: Modifier = Modifier
 ) {
     val count = state.consumables.values.sum()
-    val healCooldown = state.fight?.healCooldownMs ?: 0.0
+    val healCooldown = ((state.fight?.healCooldownUntil ?: 0L) -
+        System.currentTimeMillis()).coerceAtLeast(0L).toDouble()
     val bagDescription = stringResource(R.string.scene_bag_desc)
     Row(
         modifier
