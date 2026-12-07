@@ -2899,10 +2899,11 @@ private fun RecapTile(value: String, label: String, modifier: Modifier = Modifie
         Text(
             label,
             fontSize = 6.sp,
+            lineHeight = 7.sp,
             letterSpacing = 0.7.sp,
             color = Muted,
-            maxLines = 1,
-            softWrap = false,
+            maxLines = 2,
+            textAlign = TextAlign.Center,
             overflow = TextOverflow.Ellipsis
         )
     }
