@@ -62,6 +62,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -1107,8 +1108,8 @@ fun Scene(
         // Au-delà de 1,95 (donc au palier maximal), on masque les libellés
         // secondaires du HUD pour laisser respirer les informations essentielles.
         val compactHud = density.fontScale > 1.95f
-        // En paysage, la hauteur de scène est trop courte pour le bandeau de
-        // boss : la plaque de l'ennemi porte déjà le nom, le niveau et la capacité.
+        // En paysage, la hauteur de scène est trop courte pour le bandeau plein :
+        // il est remplacé par une ligne compacte dans la rangée haute.
         val wideScene = sceneWidth > sceneHeight * 1.2f
         // Les plaques d'unité s'élargissent avec le texte, dans la limite de la
         // place disponible : le nom de l'ennemi reste lisible au maximum.
@@ -1126,8 +1127,16 @@ fun Scene(
                 Spacer(Modifier.height(7.dp))
                 ProgressHeader(state)
                 Box(Modifier.fillMaxWidth()) {
+                    // Largeurs mesurées des groupes gauche/droite : en paysage,
+                    // le bandeau compact est centré dans l'espace libre entre
+                    // les boutons et les chips, pas dans toute la scène.
+                    var hudLeftWidth by remember { mutableIntStateOf(0) }
+                    var hudRightWidth by remember { mutableIntStateOf(0) }
                     Column(
-                        Modifier.align(Alignment.TopStart).padding(start = 10.dp, top = 7.dp)
+                        Modifier
+                            .align(Alignment.TopStart)
+                            .padding(start = 10.dp, top = 7.dp)
+                            .onSizeChanged { hudLeftWidth = it.width }
                     ) {
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -1149,12 +1158,28 @@ fun Scene(
                     }
 
                     Column(
-                        Modifier.align(Alignment.TopCenter).padding(top = 7.dp),
+                        Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = 7.dp)
+                            .offset(
+                                x = if (wideScene) {
+                                    (((hudLeftWidth - hudRightWidth) / 2f) / density.density).dp
+                                } else {
+                                    0.dp
+                                }
+                            ),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         if (state.fight?.isBoss == true) {
-                            // Conserve la respiration d'origine sous le bandeau.
-                            Spacer(Modifier.height(16.dp))
+                            if (wideScene) {
+                                // Paysage : bandeau compact à une ligne, dans la
+                                // rangée haute. Il remplace la respiration de
+                                // 16 dp, donc la zone de jeu ne rétrécit pas.
+                                CompactBossBanner(state)
+                            } else {
+                                // Conserve la respiration d'origine sous le bandeau.
+                                Spacer(Modifier.height(16.dp))
+                            }
                             val fight = state.fight
                             if (fight != null && (fight.enemyHp < fight.enemyMaxHp * 0.5 || fight.finalPhase > 0)) {
                                 SceneTag(
@@ -1193,7 +1218,10 @@ fun Scene(
                     }
 
                     Row(
-                        Modifier.align(Alignment.TopEnd).padding(end = 10.dp, top = 7.dp),
+                        Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(end = 10.dp, top = 7.dp)
+                            .onSizeChanged { hudRightWidth = it.width },
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -3271,8 +3299,9 @@ private fun BossBanner(state: GameState, modifier: Modifier = Modifier) {
             Text(
                 stringResource(
                     R.string.scene_boss_banner,
+                    // enemyName porte déjà le modificateur (« · RÉGÉNÉRANT »).
                     localizedCreature(fight.enemyName),
-                    if (fight.modifier.isNotBlank()) " · ${modifierLabelRes(fight.modifier)}" else "",
+                    "",
                     fight.enemyLevel
                 ),
                 fontSize = 6.sp,
@@ -3280,6 +3309,39 @@ private fun BossBanner(state: GameState, modifier: Modifier = Modifier) {
                 maxLines = 1
             )
         }
+    }
+}
+
+/**
+ * Bandeau de gardien compact, utilisé en paysage : une seule ligne, hauteur
+ * réduite, inséré dans la rangée haute pour ne pas rogner la zone de jeu.
+ */
+@Composable
+private fun CompactBossBanner(state: GameState, modifier: Modifier = Modifier) {
+    val fight = state.fight ?: return
+    Box(
+        modifier
+            .widthIn(max = 200.dp)
+            .clip(RoundedCornerShape(3.dp))
+            .background(Ink.copy(alpha = 0.95f))
+            .border(1.dp, Blood, RoundedCornerShape(3.dp))
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            stringResource(
+                R.string.scene_boss_banner,
+                // Version compacte : nom de base seulement ; la plaque affiche
+                // déjà le modificateur, qui ne tiendrait pas sur une ligne.
+                localizedCreature(fight.enemyName.substringBefore(" · ")),
+                "",
+                fight.enemyLevel
+            ),
+            fontSize = 6.sp,
+            color = Blood,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
