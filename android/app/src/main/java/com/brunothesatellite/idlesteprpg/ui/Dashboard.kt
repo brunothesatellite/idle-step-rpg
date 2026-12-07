@@ -1342,6 +1342,7 @@ private fun ConsumablesSection(state: GameState, onUse: (String) -> Unit) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             consumableNameRes(template.id),
+                            modifier = Modifier.weight(1f),
                             fontSize = 8.sp,
                             fontWeight = FontWeight.Bold,
                             color = Parchment,
@@ -1349,7 +1350,14 @@ private fun ConsumablesSection(state: GameState, onUse: (String) -> Unit) {
                             overflow = TextOverflow.Ellipsis
                         )
                         Spacer(Modifier.width(4.dp))
-                        Text("×$quantity", fontFamily = Press, fontSize = 6.sp, color = Gold)
+                        Text(
+                            "×$quantity",
+                            fontFamily = Press,
+                            fontSize = 6.sp,
+                            color = Gold,
+                            maxLines = 1,
+                            softWrap = false
+                        )
                     }
                     Text(
                         consumableDescRes(template.id),
@@ -1361,12 +1369,15 @@ private fun ConsumablesSection(state: GameState, onUse: (String) -> Unit) {
                         Text(
                             rarityLabelRes(template.rarity),
                             fontSize = 6.sp,
-                            color = rarityColor(template.rarity)
+                            color = rarityColor(template.rarity),
+                            maxLines = 1
                         )
                         Text(
                             contextLabelRes(template.context),
+                            modifier = Modifier.weight(1f),
                             fontSize = 6.sp,
-                            color = if (template.context == "combat") Ember else Green
+                            color = if (template.context == "combat") Ember else Green,
+                            maxLines = 2
                         )
                     }
                 }

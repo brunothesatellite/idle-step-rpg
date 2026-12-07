@@ -941,7 +941,7 @@ private fun UpgradePanel(
     Box(
         Modifier
             .fillMaxWidth()
-            .height(42.dp),
+            .heightIn(min = 42.dp),
         contentAlignment = Alignment.CenterStart
     ) {
         if (result != null) {
@@ -958,14 +958,14 @@ private fun UpgradePanel(
                     fontSize = 6.6.sp,
                     fontWeight = FontWeight.Bold,
                     color = Green,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     stringResource(R.string.overlay_upgrade_stats, result.fromAtk, result.toAtk, result.fromHp, result.toHp),
                     fontSize = 6.2.sp,
                     color = Parchment.copy(alpha = 0.85f),
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
@@ -1264,14 +1264,16 @@ private fun CostRow(label: String, value: String) {
         Modifier.fillMaxWidth().padding(vertical = 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(label, fontSize = 6.5.sp, color = Muted)
+        Text(label, modifier = Modifier.weight(0.8f), fontSize = 6.5.sp, color = Muted)
         Text(
             value,
+            modifier = Modifier.weight(1.2f),
             fontSize = 6.7.sp,
             color = GoldLight,
             maxLines = 1,
             softWrap = false,
-            overflow = TextOverflow.Ellipsis
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.End
         )
     }
 }
@@ -3475,6 +3477,7 @@ fun ConsumablesOverlay(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     consumableNameRes(template.id),
+                                    modifier = Modifier.weight(1f),
                                     fontSize = 8.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Parchment,
@@ -3482,15 +3485,29 @@ fun ConsumablesOverlay(
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Spacer(Modifier.width(4.dp))
-                                Text("×$quantity", fontFamily = Press, fontSize = 6.sp, color = Gold)
+                                Text(
+                                    "×$quantity",
+                                    fontFamily = Press,
+                                    fontSize = 6.sp,
+                                    color = Gold,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
                             }
                             Text(consumableDescRes(template.id), fontSize = 6.3.sp, color = Muted, lineHeight = 9.sp)
                             Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(rarityLabelRes(template.rarity), fontSize = 6.sp, color = rarityColor(template.rarity))
+                                Text(
+                                    rarityLabelRes(template.rarity),
+                                    fontSize = 6.sp,
+                                    color = rarityColor(template.rarity),
+                                    maxLines = 1
+                                )
                                 Text(
                                     consumableContextLabel(template.context),
+                                    modifier = Modifier.weight(1f),
                                     fontSize = 6.sp,
-                                    color = if (template.context == "combat") Ember else Green
+                                    color = if (template.context == "combat") Ember else Green,
+                                    maxLines = 2
                                 )
                             }
                         }
