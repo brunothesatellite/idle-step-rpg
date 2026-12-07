@@ -69,7 +69,10 @@ Le problème n'est donc pas « le joueur triche » : c'est un **seuil de stuff**
 - L'enrage à 25 s (+15 %/5 s, plafond +60 %) reste en filet de sécurité.
 - **Potions** : aucune limite de nombre ; cooldown global de soin **3 s**,
   **élixir 15 s**, buffs **sans cooldown**. Le heal cut s'applique aussi aux
-  potions ; l'auto-ration est coupée sous pression.
+  potions ; l'auto-ration est coupée sous pression. Les cooldowns sont stockés
+  en **epoch ms** et l'UI utilise un ticker 50 ms + un verrou optimiste au clic :
+  le bouton grise immédiatement et le disque de recharge décroît même si le jeu
+  est en pause.
 - Le tag de pression remplace le tag de phase 2 pour ne pas ajouter une ligne
   au HUD paysage ; le tag `ONDE DE CHOC` est prioritaire pendant les 1,2 s.
 - Télémétrie : `pressureAtMs`, `pressureStage2AtMs`, `healCut`, `burstAtMs`,
