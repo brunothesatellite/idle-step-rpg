@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v0.33.1 — 7 décembre 2026
+- **Scène en flux** : HUD haut mesuré, zone de jeu pondérée, HUD bas ; la plaque du gardien n'est plus recouverte par le bandeau de boss ou par la chip du coffre.
+- **Bandeau de gardien** : compact sur une ligne en paysage, centré entre les boutons et les chips, sans réduire la zone de jeu ; bandeau plein conservé en portrait ; modificateur plus dupliqué dans le nom.
+- **Tests** : **307 / 307**, lint Android OK, encodage propre.
+
 ## v0.33.0 — 7 décembre 2026
 - **Taille du texte** : échelle réétalonnée (Petit 1,15 · Normal 1,35 · Grand 1,6 · Maximal 2,0), plancher typographique de 6 sp, anciens réglages ramenés dans les nouvelles bornes.
 - **Scène adaptative** : HUD en flux sans chevauchement, boutons de sort et plaques d'unité qui grandissent, mode compact au-delà de 1,8.
