@@ -545,7 +545,7 @@ directement l'illisibilité constatée sur ce niveau.
 | L3 — Dialogues | `fccbf5d` | `DialogFrame` plafonné + défilant, appliqué à 7 dialogues, biome défilant | ItemDialog à 2,2 ; autres via le composant commun |
 | L4a — Réglage et lisibilité | `18416d9` | **Petit 1,15 / Normal 1,35 / Grand 1,6 / Maximal 2,0**, défaut 1,35, plancher **6 sp**, Manuel et Santé à l'échelle, aperçu | 1,55 et 2,2 |
 | L4b — Widget | `7633fdd` | retour au widget **3×1 historique**, indépendant du facteur d'échelle de l'app ; palier, réserve, niveau/or, pas du jour et paper doll comme avant | validé visuellement (identique à la release) |
-| L5 — Débordements à Maximal | `ad47496` | encadré atelier `heightIn(min)`, compteurs `×N` insécables, coûts pondérés, chips de contexte | à valider à 2,2 FR/EN |
+| L5 — Débordements à Maximal | `ad47496`, `6c53b28` | encadré atelier `heightIn(min)`, compteurs `×N` insécables, coûts pondérés, chips de contexte, boutons `OverlayAction` sur 2 lignes | à valider à 2,2 FR/EN |
 
 **Décisions appliquées** : « Normal » = 1,35 ; minimum 1,15 ; plancher
 typographique 6 sp (la cible 8–9 / 11–12 reste un objectif ultérieur) ; widget
@@ -556,11 +556,12 @@ typographique 6 sp (la cible 8–9 / 11–12 reste un objectif ultérieur) ; wid
 et le clavier, pour la saisie ou le collage. Les autres champs texte restent
 proscrits.
 
-**Correctifs du 07/12/2026 (commit `ad47496`)** : encadré atelier en
+**Correctifs du 07/12/2026 (commits `ad47496`, `6c53b28`)** : encadré atelier en
 `heightIn(min = 42.dp)` avec deux lignes autorisées ; compteurs `×N` du sac et
 du Dashboard protégés par `weight` sur le nom et `softWrap = false` sur le
 compteur ; `CostRow` pondéré avec valeur alignée à droite ; chips
-rareté/contexte autorisées sur deux lignes. À valider à 2,2 en FR et EN.
+rareté/contexte autorisées sur deux lignes ; `OverlayAction` autorise deux
+lignes. À valider à 2,2 en FR et EN.
 
 **Reste à faire (après L5)**
 
@@ -568,9 +569,9 @@ rareté/contexte autorisées sur deux lignes. À valider à 2,2 en FR et EN.
    principaux à 11–12 sp, écran par écran (le plancher 6 sp est fait).
 2. **Finitions P2** : « AMÉLIORER · … » tronqué dans `ItemDialog`, légende de
    fin, suppression de `settings_text_xlarge` devenu inutilisé.
-3. **Libellés longs à Maximal** : `OverlayAction` (CONTINUER À AMÉLIORER,
-   REPRENDRE LA MARCHE, etc.) peut encore s'élider ; appliquer les variantes
-   courtes ou autoriser deux lignes.
+3. **Libellés longs à Maximal** : `OverlayAction` autorise désormais deux
+   lignes ; vérifier les cas extrêmes en FR et envisager les variantes courtes
+   (`AMÉLIORER`, `ÉQUIPER`, `VENDRE`, `PRENDRE (%d)`).
 4. **Validation naturelle** : carte de biome, portail, coffre, mise à jour,
    justification Santé ; plus la matrice FR/EN × 2,0/2,2 du L5.
 
