@@ -1,5 +1,9 @@
 # Analyse de progression 500 paliers — 48 biomes, 8 annexes, 20 proies
 
+> **Mise à jour Gardiens 2.0** : le modèle de combat fidèle (pression, ondes,
+> heal cut, cooldowns, extension) est dans
+> [`analyse-progression-500-faithful.md`](analyse-progression-500-faithful.md).
+
 > Simulation étendue du projet « 500 paliers » : 8 biomes actuels (1-100), 40 nouveaux biomes (101-500), 8 annexes optionnelles et 20 proies errantes.
 > Outil : `tools/equilibrage/progression_sim_500.py` (courbes actuelles) et `progression_sim_500_tuned.py` (courbe d'extension validée).
 > **Statut : Lot 1 implémenté** dans `Balance.kt`, `Model.kt` et `GameEngine.kt` (multiplicateurs d'arc, caps, XP après 100). Le contenu des paliers 101-500 reste à brancher (Lot 2).

@@ -103,6 +103,40 @@ python tools/equilibrage/balance_sim.py --curve proposed --build reference,refer
 - Courbe `code` : reproduit `makeMob`/`makeBoss` (courbe cible de 18 s, ATQ par capacité, bouclier, enrage, pitié, modificateurs).
 - Élites, XP et pas (`--xp`).
 
+## Modèle de combat fidèle pour la progression 500
+
+Depuis le lot Gardiens 2.0, `progression_sim_500.py` utilise
+`tools/equilibrage/combat_faithful.py` pour les combats de gardien. Ce module
+ajoute au modèle historique :
+
+- pression à deux paliers (2/3 PV puis 50 % PV) : ATQ ×1,5 puis ×1,25,
+  heal cut 50 % puis 75 % sur le vol de vie et la régénération ;
+- ondes de choc télégraphiées (15 % puis 20 % des PV max, DR appliquée à
+  moitié) et heal lock de 3 s après capacité/onde ;
+- auto-ration à 30 % sous pression, une fois par combat ;
+- potions de soin avec cooldown global de 3 s, élixir à 15 s, heal cut des
+  soins manuels plafonné à 50 % ;
+- phases du gardien 100 (+15 % ATQ à 66 % et 33 %) et du boss final 500
+  (+8 %/+12 % ATQ, capacités plus rapides) ;
+- scaling du gardien sur la puissance effective du héros (×1,60 PV / ×1,80
+  ATQ), comme `GameEngine.makeBoss`.
+
+Hypothèses encore simplifiées : ferveur initiale à 100, une potion de soin =
+30 % PV max, un élixir = 100 % PV max, pas de buffs de consommables
+(ATQ/VIT/crit/vol de vie/défense), et une politique de soin simple (élixir
+sous 28 %, potion sous 40 %, cooldowns respectés). Les profils de progression
+embarquent un loadout de 2 à 6 potions et 1 à 3 élixirs par tentative.
+
+Pour produire une référence **avant Pack A+B** avec les mêmes systèmes
+d'extension, lancer `progression_sim_500.py --legacy-boss` : pression, ondes,
+heal cut, cooldowns, phase du 100 et scaling de puissance du gardien sont
+désactivés.
+
+`balance_sim.py` reste le modèle historique pour la CLI de calibration et les
+comparaisons individuelles ; il ne reçoit la pression que via
+`progression_sim_500.py`. Résultats détaillés :
+[`docs/analyse-progression-500-faithful.md`](../../docs/analyse-progression-500-faithful.md).
+
 ## Ce qu’il ne modélise pas encore
 
 - La ferveur qui décroît après 2 h.

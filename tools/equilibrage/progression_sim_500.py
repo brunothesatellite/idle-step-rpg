@@ -4,9 +4,10 @@ Ce script rejoue une partie entiere (pas, combats, XP, butin, coffres,
 equipement, fusion, forge, camp, replis, farm) pour quatre profils de joueur
 et trois volumes de pas quotidiens.
 
-Il s'appuie sur `balance_sim.py` pour les formules de combat et les courbes
-d'ennemis. Les formules d'objet, d'XP, d'or et de camp sont recopiees de
-`Model.kt` / `GameEngine.kt`.
+Il s'appuie sur `balance_sim.py` pour les courbes d'ennemis et sur
+`combat_faithful.py` pour les combats de gardien (pression, ondes, heal cut,
+cooldowns, phases). Les formules d'objet, d'XP, d'or et de camp sont recopiees
+de `Model.kt` / `GameEngine.kt`.
 
 Usage :
     python tools/equilibrage/progression_sim.py --seeds 8
@@ -40,31 +41,40 @@ from balance_sim import (
     _depth,
     _early_threat,
     _ref_dps,
+    _ref_ehp,
     ability_for,
     boss_variants,
     make_boss,
     modifier_pool,
     rule_for,
-    simulate,
-    simulate_mixed,
     xp_next,
 )
+from combat_faithful import simulate, simulate_mixed
 
 STEPS_PER_METER = 10.0
 FLOOR_METERS = 100.0
 GATE_METERS = 90.0
 GEAR_SCALING = False
+# Pack Gardiens 2.0 : pression, ondes, heal cut, cooldowns et phases du 100.
+# `--legacy-boss` les désactive pour produire une référence avant/après.
+PRESSURE_MODEL = True
+POTION_COOLDOWNS = True
+BOSS_POWER_SCALING = True
 # Modèle de récompenses futures : or/XP/objets scalés, plafonds d'éclats et de
 # rations inchangés (24 / 30).
 FUTURE_REWARDS = False
 # Variante B : suppression des plafonds de butin 6/12 et prix indexé sur la
 # puissance et l'or des monstres.
 FUTURE_ITEMS = False
-ITEM_POWER_CAP = 30.0
+ITEM_POWER_CAP = float(TARGET["ITEM_POWER_CAP"])
 MAX_STEPS_PER_DAY = 60_000
 MAX_RATIONS = int(TARGET["RATIONS_CAP"])
 MAX_SHARDS = int(CURRENT["SHARDS_CAP"])
 MAX_CAMP_LEVEL = int(TARGET["MAX_CAMP_LEVEL"])
+EXTENSION_START_FLOOR = int(TARGET["EXTENSION_START_FLOOR"])
+EXTENSION_CAMP_LEVEL = int(TARGET["EXTENSION_CAMP_LEVEL"])
+EXTENSION_ITEM_MAX_LEVELS = int(TARGET["EXTENSION_ITEM_MAX_LEVELS"])
+EXTENSION_XP_LEVEL = int(TARGET["EXTENSION_XP_LEVEL"])
 LEVEL_UP_HEAL = CURRENT["LEVEL_UP_HEAL"]
 BOSS_VICTORY_HP_CAP = TARGET["BOSS_VICTORY_HP_CAP"]
 DEFEAT_XP_RATIO = TARGET["DEFEAT_XP_RATIO"]
@@ -410,7 +420,6 @@ class Hero:
             dr += bonus.get("dr", 0.0) * tier
             boss_damage += bonus.get("boss_damage", 0.0) * tier
             crit_damage += bonus.get("crit_damage", 0.0) * tier
-        vit = min(vit, TARGET["VIT_CAP"])
         crit = min(crit, TARGET["CRIT_CAP"])
         lifesteal = min(lifesteal, TARGET["LIFESTEAL_CAP"])
         crit_damage = min(crit_damage, TARGET["CRIT_DAMAGE_CAP"])
@@ -419,6 +428,12 @@ class Hero:
         tenacity = 1.0 + 0.05 * min(5, self.tenacity)
         atk *= tenacity
         max_hp *= tenacity
+        # Bonus d'arc : +35 % ATQ/PV et +5 % VIT par tranche de 100 paliers.
+        arc_index = max(0, (floor - 1) // int(TARGET["ARC_SIZE"]))
+        atk *= 1.0 + TARGET["ARC_ATK_PCT"] * arc_index
+        max_hp *= 1.0 + TARGET["ARC_HP_PCT"] * arc_index
+        vit *= 1.0 + TARGET["ARC_VIT_PCT"] * arc_index
+        vit = min(vit, TARGET["VIT_CAP"])
         power = atk * 2 + max_hp * 0.2 + vit * 100 + crit * 4 + regen * 20 + lifesteal * 500 + dr * 500
         return Stats(atk, max_hp, vit, crit, crit_damage, regen, lifesteal, dr, boss_damage, power)
 
@@ -435,6 +450,8 @@ class Hero:
         return Stats(atk, max_hp, vit, crit, s.crit_damage, regen, s.lifesteal, dr, boss_damage, s.power)
 
     def build(self, floor: int) -> Build:
+        # Les bonus de biome sont ajoutés par `_apply_build_modifiers` dans
+        # `simulate`, comme dans l'ancien modèle.
         s = self._stats(floor)
         return Build(
             name="hero",
@@ -488,6 +505,9 @@ class Profile:
     merchant: int = 0
     respec_floors: tuple[int, ...] = ()
     camp_order_late: tuple[str, ...] = ("blade", "breath", "swift")
+    # Loadout de soins instantanés disponible à chaque tentative de gardien.
+    heal_potions: int = 0
+    elixirs: int = 0
 
 
 PROFILES = {
@@ -495,42 +515,50 @@ PROFILES = {
         "passif", "Passif minimal", "greedy", "none", "none", "none",
         chests=False, specials="none", boss_threshold=0.0, farm_mobs=0,
         farm_boss=0, preheal=False, potions="none",
+        heal_potions=0, elixirs=0,
     ),
     "passif_strict": Profile(
         "passif_strict", "Passif strict (aucune action)", "none", "none", "none", "none",
         chests=False, specials="none", boss_threshold=0.0, farm_mobs=0,
         farm_boss=0, preheal=False, potions="none",
+        heal_potions=0, elixirs=0,
     ),
     "passif_auto": Profile(
         "passif_auto", "Passif + auto-optimisation", "smart", "normal", "normal", "light",
         chests=False, specials="none", boss_threshold=0.0, farm_mobs=0,
         farm_boss=0, preheal=False, potions="none",
+        heal_potions=1, elixirs=0,
     ),
     "passif_auto_heal": Profile(
         "passif_auto_heal", "Passif + auto-optimisation + soins", "smart", "normal", "normal", "light",
         chests=False, specials="none", boss_threshold=0.0, farm_mobs=0,
         farm_boss=0, preheal=True, potions="none",
+        heal_potions=2, elixirs=1,
     ),
     "passif_heal": Profile(
         "passif_heal", "Passif + soins", "greedy", "none", "none", "none",
         chests=False, specials="none", boss_threshold=0.0, farm_mobs=0,
         farm_boss=0, preheal=True, potions="none",
+        heal_potions=2, elixirs=1,
     ),
     "passif_plus": Profile(
         "passif_plus", "Passif + coffres + auto-optimisation", "smart", "normal", "normal", "light",
         chests=True, specials="safe", boss_threshold=0.0, farm_mobs=0,
         farm_boss=0, preheal=True, potions="none",
+        heal_potions=2, elixirs=1,
     ),
     "passif_auto_game": Profile(
         "passif_auto_game", "Passif + auto-optimisation du jeu", "greedy", "normal", "max", "max",
         chests=True, specials="safe", boss_threshold=0.0, farm_mobs=0,
         farm_boss=0, preheal=True, potions="none", protect_sets=True,
+        heal_potions=2, elixirs=1,
     ),
     "normal": Profile(
         "normal", "Normal", "greedy", "light", "light", "light",
         chests=True, specials="safe", boss_threshold=0.35, farm_mobs=5,
         farm_boss=0, preheal=True, potions="situational",
         reroll=0.25, merchant=1,
+        heal_potions=4, elixirs=2,
     ),
     "optimise": Profile(
         "optimise", "Optimise", "smart", "normal", "normal", "normal",
@@ -538,6 +566,7 @@ PROFILES = {
         farm_boss=1, preheal=True, potions="situational",
         reroll=0.75, merchant=2, respec_floors=(30,),
         camp_order_late=("swift", "blade", "breath"),
+        heal_potions=5, elixirs=2,
     ),
     "hyper": Profile(
         "hyper", "Hyper-optimise", "oracle", "heavy", "max", "max",
@@ -545,6 +574,7 @@ PROFILES = {
         farm_boss=3, preheal=True, potions="aggressive",
         reroll=1.0, merchant=3, respec_floors=(30,),
         camp_order_late=("swift", "blade", "breath"),
+        heal_potions=6, elixirs=3,
     ),
 }
 
@@ -555,7 +585,14 @@ PROFILES = {
 
 
 def hero_xp_next(level: int) -> int:
-    return round(CURRENT["XP_BASE"] * (TARGET["XP_GROWTH"] ** (level - 1)))
+    growth_level = min(level, EXTENSION_XP_LEVEL)
+    base = CURRENT["XP_BASE"] * (TARGET["XP_GROWTH"] ** (growth_level - 1))
+    extension = (
+        TARGET["EXTENSION_XP_GROWTH"] ** (level - EXTENSION_XP_LEVEL)
+        if level > EXTENSION_XP_LEVEL
+        else 1.0
+    )
+    return round(base * extension)
 
 
 def xp_floor_mult(floor: int) -> float:
@@ -614,12 +651,19 @@ def future_item_scale(floor: int) -> float:
 
 
 def item_scale(floor: int) -> float:
-    return future_item_scale(floor) if FUTURE_ITEMS else current_item_scale(floor)
+    """Courbe unique du jeu : plafond 16, sans frontière au 101."""
+    return min(
+        ITEM_POWER_CAP,
+        1.0 + TARGET["LOOT_FLOOR_SCALE"] * max(0, floor - 1),
+    )
 
 
 def item_max_levels(floor: int) -> int:
-    """Variante B : 20 niveaux au palier 1, 40 au palier 500, sans saut à 101."""
-    return 20 + round(0.04 * max(0, floor - 1)) if FUTURE_ITEMS else ITEM_MAX_LEVELS
+    """20 niveaux au palier 1, 40 au palier 500, sans saut au 101."""
+    return min(
+        EXTENSION_ITEM_MAX_LEVELS,
+        ITEM_MAX_LEVELS + round(0.04 * max(0, floor - 1)),
+    )
 
 
 def item_merchant_price(item: "Item", floor: int) -> int:
@@ -788,6 +832,37 @@ def final_boss_gear_hp(hero: Hero, floor: int = 100) -> float:
     return min(3.5, max(0.75, ratio ** 0.85))
 
 
+def boss_power_multipliers(hero: Hero, floor: int) -> tuple[float, float]:
+    """Scaling PV/ATQ du gardien sur la puissance réelle du héros.
+
+    Miroir de `GameEngine.makeBoss` : DPS/EHP du héros comparés à la
+    référence, bornés à ×1,60 PV et ×1,80 ATQ. Le boss final 500 est
+    exclu (il a son propre scaling de stuff).
+    """
+    if floor >= int(TARGET["ENDGAME_FINAL_FLOOR"]):
+        return 1.0, 1.0
+    s = hero.stats(floor)
+    crit = min(0.75, (s.crit + 2.0) / 100.0)
+    interval = max(
+        TARGET["HERO_MIN_INTERVAL_MS"] / 1000.0,
+        1.0 / (s.vit * (1.0 + 0.004 * 100.0)),
+    )
+    dps = s.atk * (1.0 + crit * (0.6 + s.crit_damage)) * (
+        1.0 + s.boss_damage
+    ) / interval
+    ehp = s.max_hp / (1.0 - s.damage_reduction)
+    rule = rule_for(floor, "auto")
+    hp_power = min(
+        TARGET["BOSS_POWER_HP_MAX"],
+        max(1.0, dps / max(1.0, _ref_dps(floor, rule))),
+    )
+    atk_power = min(
+        TARGET["BOSS_POWER_ATK_MAX"],
+        max(1.0, ehp / max(1.0, _ref_ehp(floor, rule))),
+    )
+    return hp_power, atk_power
+
+
 def boss_estimate(hero: Hero, floor: int) -> float:
     """Estimation rapide de la marge de victoire (0 = perdu, 1 = confortable)."""
     rule = rule_for(floor, "auto")
@@ -798,6 +873,13 @@ def boss_estimate(hero: Hero, floor: int) -> float:
     if GEAR_SCALING:
         scale = gear_scale(hero, floor)
         enemy = replace(enemy, hp=enemy.hp * scale, atk=enemy.atk * scale)
+    elif BOSS_POWER_SCALING:
+        hp_power, atk_power = boss_power_multipliers(hero, floor)
+        enemy = replace(
+            enemy,
+            hp=enemy.hp * hp_power,
+            atk=enemy.atk * atk_power,
+        )
     if floor >= int(TARGET["ENDGAME_FINAL_FLOOR"]):
         enemy = replace(
             enemy,
@@ -1003,7 +1085,7 @@ def equip_oracle(hero: Hero, floor: int) -> None:
     hero.pool = [item for item in hero.pool if id(item) not in equipped_ids]
 
 
-def fuse_items(hero: Hero, profile: Profile, rng: random.Random) -> None:
+def fuse_items(hero: Hero, profile: Profile, rng: random.Random, floor: int) -> None:
     if profile.fuse == "none":
         return
     equipped_ids = {id(item) for item in hero.equipment.values()}
@@ -1053,7 +1135,7 @@ def fuse_items(hero: Hero, profile: Profile, rng: random.Random) -> None:
                 effect=effect,
                 set_name=set_name,
                 identified=True,
-                max_level=max(i.level for i in chosen) + ITEM_MAX_LEVELS,
+                max_level=max(i.level for i in chosen) + item_max_levels(floor),
                 base_atk=atk,
                 base_hp=hp,
                 base_vit=vit,
@@ -1066,17 +1148,18 @@ def fuse_items(hero: Hero, profile: Profile, rng: random.Random) -> None:
             break
 
 
-def upgrade_equipment(hero: Hero, profile: Profile) -> None:
+def upgrade_equipment(hero: Hero, profile: Profile, floor: int) -> None:
     if profile.upgrade == "none":
         return
-    limits = {"light": 5, "normal": 10, "max": ITEM_MAX_LEVELS}
+    max_levels = item_max_levels(floor)
+    limits = {"light": 5, "normal": 10, "max": max_levels}
     limit = limits[profile.upgrade]
     order = ("weapon", "body", "head", "hands", "feet", "talisman")
     for slot in order:
         item = hero.equipment.get(slot)
         if item is None:
             continue
-        drop_level = max(1, item.max_level - ITEM_MAX_LEVELS)
+        drop_level = max(1, item.max_level - max_levels)
         allowed = min(item.max_level, drop_level + limit)
         while item.level < allowed:
             cost = 30 * item.level + 20
@@ -1111,6 +1194,8 @@ def buy_camp(hero: Hero, profile: Profile, floor: int) -> None:
         return
     caps = {"light": 12, "normal": 25, "max": 30}
     cap = caps[profile.camp]
+    if floor >= EXTENSION_START_FLOOR and profile.camp == "max":
+        cap = EXTENSION_CAMP_LEVEL
     order = ("blade", "breath", "swift")
     if profile.respec_floors and floor in profile.respec_floors and floor not in hero.respec_done:
         hero.respec_done.append(floor)
@@ -1148,7 +1233,7 @@ def manage_gear(hero: Hero, profile: Profile, floor: int, rng: random.Random) ->
         equip_smart(hero, floor)
     elif profile.equip == "oracle":
         equip_oracle(hero, floor)
-    fuse_items(hero, profile, rng)
+    fuse_items(hero, profile, rng, floor)
     # apres fusion, re-equiper
     if profile.equip != "none":
         if profile.equip == "greedy":
@@ -1157,7 +1242,7 @@ def manage_gear(hero: Hero, profile: Profile, floor: int, rng: random.Random) ->
             equip_smart(hero, floor)
         else:
             equip_oracle(hero, floor)
-    upgrade_equipment(hero, profile)
+    upgrade_equipment(hero, profile, floor)
     buy_camp(hero, profile, floor)
     # nettoyage du pool
     keep = 24 if profile.equip != "none" else 12
@@ -1497,6 +1582,13 @@ class Progression:
         if GEAR_SCALING:
             scale = gear_scale(self.hero, self.floor)
             enemy = replace(enemy, hp=enemy.hp * scale, atk=enemy.atk * scale)
+        elif BOSS_POWER_SCALING:
+            hp_power, atk_power = boss_power_multipliers(self.hero, self.floor)
+            enemy = replace(
+                enemy,
+                hp=enemy.hp * hp_power,
+                atk=enemy.atk * atk_power,
+            )
         if self.floor >= int(TARGET["ENDGAME_FINAL_FLOOR"]):
             enemy = replace(
                 enemy,
@@ -1517,6 +1609,11 @@ class Progression:
             potion=potion,
             rule=rule_for(self.floor, "auto"),
             start_hp=start_hp,
+            boss_floor=self.floor,
+            heal_potions=self.profile.heal_potions,
+            elixirs=self.profile.elixirs,
+            pressure_model=PRESSURE_MODEL,
+            potion_cooldowns=POTION_COOLDOWNS,
         )
         win = res.wins > 0
         self.hero.rations = max(0, self.hero.rations - int(res.avg_rations))
@@ -1770,13 +1867,31 @@ def ttk_table(result: RunResult, potion: str = "") -> list[dict]:
         if GEAR_SCALING:
             scale = gear_scale(hero, floor)
             variants = [(w, replace(e, hp=e.hp * scale, atk=e.atk * scale)) for w, e in variants]
+        elif BOSS_POWER_SCALING:
+            hp_power, atk_power = boss_power_multipliers(hero, floor)
+            variants = [
+                (w, replace(e, hp=e.hp * hp_power, atk=e.atk * atk_power))
+                for w, e in variants
+            ]
         if floor >= int(TARGET["ENDGAME_FINAL_FLOOR"]):
             final_scale = final_boss_gear_hp(hero, floor)
             variants = [
                 (w, replace(e, hp=e.hp * final_scale, atk=e.atk * 1.08, ability_period=6.0))
                 for w, e in variants
             ]
-        res = simulate_mixed(build, variants, 200, potion, rule_for(floor, "auto"), seed=1236)
+        res = simulate_mixed(
+            build,
+            variants,
+            200,
+            potion,
+            rule_for(floor, "auto"),
+            seed=1236,
+            boss_floor=floor,
+            heal_potions=2,
+            elixirs=1,
+            pressure_model=PRESSURE_MODEL,
+            potion_cooldowns=POTION_COOLDOWNS,
+        )
         row["ttk_boss"] = round(res.ttk, 1) if res.ttk else None
         row["win_boss"] = round(res.win_rate, 0)
         row["hp_loss_boss"] = round(build.hp - res.avg_hp_left) if res.avg_hp_left else None
@@ -1808,15 +1923,25 @@ def main() -> None:
     parser.add_argument("--pity-cap", type=float, default=None)
     parser.add_argument("--boss-ttk", type=float, default=None)
     parser.add_argument("--gear-scaling", action="store_true")
+    parser.add_argument(
+        "--legacy-boss",
+        action="store_true",
+        help="désactive pression/ondes/heal cut/cooldowns/phase 100 et scaling de puissance",
+    )
     parser.add_argument("--future-rewards", action="store_true")
     parser.add_argument("--future-items", action="store_true")
-    parser.add_argument("--item-power-cap", type=float, default=30.0)
+    parser.add_argument("--item-power-cap", type=float, default=16.0)
     args = parser.parse_args()
     global GEAR_SCALING, FUTURE_REWARDS, FUTURE_ITEMS, ITEM_POWER_CAP
+    global PRESSURE_MODEL, POTION_COOLDOWNS, BOSS_POWER_SCALING
     GEAR_SCALING = args.gear_scaling
     FUTURE_REWARDS = args.future_rewards
     FUTURE_ITEMS = args.future_items
     ITEM_POWER_CAP = args.item_power_cap
+    if args.legacy_boss:
+        PRESSURE_MODEL = False
+        POTION_COOLDOWNS = False
+        BOSS_POWER_SCALING = False
     if args.early_hp is not None:
         TARGET["EARLY_HP_MAX"] = args.early_hp
     if args.early_atk is not None:

@@ -8,6 +8,10 @@ et qu'un objectif (niveau 100, économie d'éclats) reste atteignable.
 
 Aucune dépendance externe : Python 3.10+ suffit.
 
+Pour la pression Gardiens 2.0 (pression, ondes, heal cut, cooldowns),
+`progression_sim_500.py` utilise `combat_faithful.py`. Cette CLI reste le
+modèle historique de calibration.
+
 Courbes :
     current  : ancienne courbe 0.20.0 (historique).
     proposed : ancienne courbe exponentielle (historique).
@@ -235,9 +239,13 @@ def _ref_ehp(floor: int, rule: Rule) -> float:
 
 ATK_DIVISORS = {
     "shield": 14.5,
+    "edit": 14.5,
     "breath": 19.0,
     "pressure": 16.0,
     "rupture": 21.5,
+    "verdict": 20.5,
+    "jugement": 20.5,
+    "serment": 18.0,
     "slam": 17.5,
     "drain": 18.0,
     "roots": 18.0,
@@ -346,6 +354,12 @@ def make_mob(floor: int, curve: str, biome: str = "auto", elite: bool = False,
 def ability_for(floor: int, biome: str = "auto") -> str:
     if floor >= int(TARGET["ENDGAME_FINAL_FLOOR"]):
         return "rupture"
+    if floor == 100:
+        return "verdict"
+    if floor == 90:
+        return "serment"
+    if floor == 80:
+        return "edit"
     if floor % 50 == 0:
         return "breath"
     if floor % 25 == 0:
@@ -367,7 +381,10 @@ def ability_for(floor: int, biome: str = "auto") -> str:
 
 
 def modifier_pool(ability: str) -> list[str]:
-    heavy = ability in {"slam", "breath", "drain", "pressure", "rupture"}
+    heavy = ability in {
+        "slam", "breath", "drain", "pressure", "rupture",
+        "edit", "serment", "jugement", "verdict",
+    }
     pool = ["", "", "blinde", "regenerant", "voleur"]
     if not heavy:
         pool += ["rapide", "berserk"]
@@ -375,6 +392,13 @@ def modifier_pool(ability: str) -> list[str]:
 
 
 def _ability_fields(ability: str) -> dict:
+    if ability in ("verdict", "jugement"):
+        # Le multiplicateur réel dépend de la phase dans le moteur.
+        return {"ability_mult": 2.0}
+    if ability == "edit":
+        return {"ability_mult": 0.9, "ability_ferveur": 6}
+    if ability == "serment":
+        return {"ability_mult": 1.5, "ability_leech": 0.5, "ability_heal": 0.01}
     if ability == "slam":
         return {"ability_mult": 2.4}
     if ability == "drain":
