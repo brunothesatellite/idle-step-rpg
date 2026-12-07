@@ -1074,7 +1074,7 @@
     <string name="overlay_bag_heal_tag">SOIN</string>
     <string name="overlay_bag_buff_tag">BUFF</string>
     <string name="overlay_bag_pressure" formatted="false">PRESSION · SOINS -%1$d %%</string>
-    <string name="overlay_bag_auto_ration_off">Auto-ration inactive sous pression — utilisez un soin manuel.</string>
+    <string name="overlay_bag_auto_ration_off" formatted="false">Auto-ration réduite de 50 % sous pression (22,5 % PV).</string>
     <string name="overlay_bag_heal_effective" formatted="false">SOIN %1$d %% → %2$d %%</string>
     <string name="overlay_forge_hint">Forge · %1$s or + 1 éclat</string>
     <string name="overlay_upgrade_max">Niveau maximum atteint.</string>

@@ -120,7 +120,7 @@ class GuardianPressureTest {
     }
 
     @Test
-    fun pressureDisablesAutoRation() {
+    fun pressureHalvesAutoRation() {
         val state = bossState(100.0, pressure = true, healCut = 0.5)
         val fight = state.fight!!
         state.hp = statsOf(state).maxHp * 0.30
@@ -130,9 +130,10 @@ class GuardianPressureTest {
         fight.heroTimerMs = 1_000_000.0
         fight.specialMs = 1_000_000.0
         GameEngine.tick(state, 16.0)
-        assertEquals(0.0, fight.healRation, 0.001)
-        assertEquals(1, state.rations)
-        assertFalse(fight.usedRation)
+        val expected = statsOf(state).maxHp * Balance.Target.AUTO_RATION_HEAL * 0.5
+        assertEquals(expected, fight.healRation, 1.0)
+        assertEquals(0, state.rations)
+        assertTrue(fight.usedRation)
     }
 
     @Test

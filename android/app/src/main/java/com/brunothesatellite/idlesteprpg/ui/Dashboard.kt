@@ -1,6 +1,7 @@
 package com.brunothesatellite.idlesteprpg.ui
 
 import android.content.res.Resources
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,7 +25,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -34,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -85,6 +89,7 @@ import com.brunothesatellite.idlesteprpg.engine.upgradeLevel
 import com.brunothesatellite.idlesteprpg.engine.xpNext
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 @Composable
@@ -1305,6 +1310,25 @@ private fun rarityRank(rarity: String): Int = when (rarity) {
 private fun ConsumablesSection(state: GameState, onUse: (String) -> Unit) {
     val stats = statsOf(state)
     val owned = CONSUMABLES.filter { (state.consumables[it.id] ?: 0) > 0 }
+    var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(50)
+            clock = System.currentTimeMillis()
+        }
+    }
+    var pendingHealUntil by remember { mutableLongStateOf(0L) }
+    var pendingElixirUntil by remember { mutableLongStateOf(0L) }
+    val fight = state.fight
+    val healCooldown = maxOf(
+        ((fight?.healCooldownUntil ?: 0L) - clock).coerceAtLeast(0L),
+        (pendingHealUntil - clock).coerceAtLeast(0L)
+    ).toDouble()
+    val elixirCooldown = maxOf(
+        ((fight?.elixirCooldownUntil ?: 0L) - clock).coerceAtLeast(0L),
+        (pendingElixirUntil - clock).coerceAtLeast(0L)
+    ).toDouble()
+    val healCut = fight?.healCut ?: 0.0
     Spacer(Modifier.height(9.dp))
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.dashboard_consumables_heading), fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Parchment)
@@ -1319,6 +1343,48 @@ private fun ConsumablesSection(state: GameState, onUse: (String) -> Unit) {
         )
     }
     Spacer(Modifier.height(4.dp))
+    if (fight != null && (healCooldown > 0.0 || elixirCooldown > 0.0 || healCut > 0.0)) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                when {
+                    healCooldown > 0.0 -> stringResource(
+                        R.string.overlay_bag_heal_cooldown,
+                        formatCooldownSeconds(healCooldown)
+                    )
+                    elixirCooldown > 0.0 -> stringResource(
+                        R.string.overlay_bag_elixir_cooldown,
+                        formatCooldownSeconds(elixirCooldown)
+                    )
+                    else -> stringResource(R.string.overlay_bag_heal_ready)
+                },
+                fontSize = 6.5.sp,
+                color = GoldLight
+            )
+            if (healCut > 0.0) {
+                Text(
+                    stringResource(
+                        R.string.overlay_bag_pressure,
+                        (healCut * 100).roundToInt()
+                    ),
+                    fontSize = 6.5.sp,
+                    color = Blood
+                )
+            }
+        }
+        if (healCut > 0.0) {
+            Text(
+                stringResource(R.string.overlay_bag_auto_ration_off),
+                fontSize = 6.sp,
+                color = Muted,
+                lineHeight = 8.sp
+            )
+        }
+        Spacer(Modifier.height(4.dp))
+    }
     if (owned.isEmpty()) {
         Text(
             stringResource(R.string.dashboard_consumables_empty),
@@ -1331,7 +1397,33 @@ private fun ConsumablesSection(state: GameState, onUse: (String) -> Unit) {
     }
     owned.forEach { template ->
         val quantity = state.consumables[template.id] ?: 0
-        val usable = when {
+        val healing = isHealingEffect(template.effect)
+        val elixir = template.id == "elixir_veilleur"
+        val totalCooldown = if (elixir) {
+            Balance.Target.ELIXIR_COOLDOWN_MS
+        } else {
+            Balance.Target.HEAL_COOLDOWN_MS
+        }
+        val remaining = if (fight != null && healing) {
+            maxOf(
+                (fight.healCooldownUntil - clock).coerceAtLeast(0L),
+                if (elixir) {
+                    (fight.elixirCooldownUntil - clock).coerceAtLeast(0L)
+                } else {
+                    0L
+                },
+                (pendingHealUntil - clock).coerceAtLeast(0L),
+                if (elixir) {
+                    (pendingElixirUntil - clock).coerceAtLeast(0L)
+                } else {
+                    0L
+                }
+            ).toDouble()
+        } else {
+            0.0
+        }
+        val cooling = remaining > 0.0
+        val usable = !cooling && when {
             template.context == "combat" && state.fight == null -> false
             template.effect == "heal_pct" || template.effect == "full_heal" -> state.hp < stats.maxHp
             template.effect == "heal_ration" -> state.hp < stats.maxHp
@@ -1354,6 +1446,28 @@ private fun ConsumablesSection(state: GameState, onUse: (String) -> Unit) {
                     contentAlignment = Alignment.Center
                 ) {
                     AssetIcon(template.icon, 28.dp)
+                    if (cooling) {
+                        Canvas(Modifier.fillMaxSize()) {
+                            drawArc(
+                                color = Blood.copy(alpha = 0.78f),
+                                startAngle = -90f,
+                                sweepAngle = 360f *
+                                    (remaining / totalCooldown).toFloat().coerceIn(0f, 1f),
+                                useCenter = true
+                            )
+                            drawCircle(
+                                color = Blood,
+                                style = Stroke(width = 1.5.dp.toPx())
+                            )
+                        }
+                        Text(
+                            formatCooldownSeconds(remaining),
+                            fontFamily = Press,
+                            fontSize = 5.5.sp,
+                            color = GoldLight,
+                            maxLines = 1
+                        )
+                    }
                 }
                 Spacer(Modifier.width(7.dp))
                 Column(Modifier.weight(1f)) {
@@ -1383,11 +1497,37 @@ private fun ConsumablesSection(state: GameState, onUse: (String) -> Unit) {
                         color = Muted,
                         lineHeight = 9.sp
                     )
+                    if (healing && fight != null) {
+                        val base = (template.magnitude * 100).roundToInt()
+                        val effective =
+                            (template.magnitude * (1.0 - healCut) * 100).roundToInt()
+                        Text(
+                            stringResource(
+                                R.string.overlay_bag_heal_effective,
+                                base,
+                                effective
+                            ),
+                            fontSize = 6.sp,
+                            color = if (healCut > 0.0) Blood else Green
+                        )
+                    }
                     Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             rarityLabelRes(template.rarity),
                             fontSize = 6.sp,
                             color = rarityColor(template.rarity),
+                            maxLines = 1
+                        )
+                        Text(
+                            stringResource(
+                                if (healing) {
+                                    R.string.overlay_bag_heal_tag
+                                } else {
+                                    R.string.overlay_bag_buff_tag
+                                }
+                            ),
+                            fontSize = 6.sp,
+                            color = if (healing) GoldLight else Muted,
                             maxLines = 1
                         )
                         Text(
@@ -1401,9 +1541,27 @@ private fun ConsumablesSection(state: GameState, onUse: (String) -> Unit) {
                 }
                 Spacer(Modifier.width(5.dp))
                 SmallAction(
-                    stringResource(R.string.dashboard_use),
-                    Modifier.widthIn(min = 70.dp),
-                    onClick = { onUse(template.id) },
+                    if (cooling) {
+                        stringResource(
+                            R.string.overlay_bag_recharge,
+                            formatCooldownSeconds(remaining)
+                        )
+                    } else {
+                        stringResource(R.string.dashboard_use)
+                    },
+                    Modifier.widthIn(min = 82.dp),
+                    onClick = {
+                        if (fight != null && healing) {
+                            val t = System.currentTimeMillis()
+                            pendingHealUntil =
+                                t + Balance.Target.HEAL_COOLDOWN_MS.toLong()
+                            if (elixir) {
+                                pendingElixirUntil =
+                                    t + Balance.Target.ELIXIR_COOLDOWN_MS.toLong()
+                            }
+                        }
+                        onUse(template.id)
+                    },
                     primary = true,
                     enabled = usable
                 )

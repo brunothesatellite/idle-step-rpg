@@ -3372,11 +3372,11 @@ fun HuntResultDialog(
     }
 }
 
-private fun isHealingEffect(effect: String): Boolean =
+internal fun isHealingEffect(effect: String): Boolean =
     effect == "heal_pct" || effect == "full_heal" ||
         effect == "heal_ration" || effect == "heal_ferveur"
 
-private fun formatCooldownSeconds(ms: Double): String {
+internal fun formatCooldownSeconds(ms: Double): String {
     val seconds = (ms / 100.0).roundToInt() / 10.0
     return if (seconds >= 10.0) {
         seconds.roundToInt().toString()

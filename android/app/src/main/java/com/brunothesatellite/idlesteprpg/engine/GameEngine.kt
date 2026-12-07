@@ -2695,8 +2695,6 @@ object GameEngine {
         }
         if (!f.usedRation &&
             !f.farm &&
-            f.healCut <= 0.0 &&
-            f.healLockMs <= 0.0 &&
             state.hp < s.maxHp * Balance.Target.AUTO_RATION_THRESHOLD &&
             state.rations > 0
         ) {
@@ -2705,7 +2703,8 @@ object GameEngine {
             state.floorsNoRation = 0
 
             val before = state.hp
-            val heal = s.maxHp * Balance.Target.AUTO_RATION_HEAL * (1.0 - f.healCut)
+            val heal = s.maxHp * Balance.Target.AUTO_RATION_HEAL *
+                if (f.healCut > 0.0) 0.5 else 1.0
             state.hp = min(s.maxHp.toDouble(), state.hp + heal)
             f.healRation += (state.hp - before).coerceAtLeast(0.0)
             state.journal = addJournal(state, "Ration consommée (+${heal.roundToInt()} PV)", "neutral")
