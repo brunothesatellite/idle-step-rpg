@@ -671,15 +671,23 @@ l'ennemi ne peut plus remonter dessous.
 
 - Actions Sync/Pause en **Row** à toutes les tailles ; tag PAUSE en dessous.
 - SAC et coffre en **Row** ; libellés masqués au palier maximal.
-- Bandeau boss dans le flux en portrait ; **masqué en paysage** (la plaque porte
-  déjà le nom, le niveau et la capacité). Bandeau de niveau également masqué en
-  paysage.
+- Bandeau boss dans le flux en portrait. En paysage, **bandeau compact** d'une
+  ligne (`GARDIEN · Nom · Niv.`) inséré dans la rangée haute, centré dans
+  l'espace libre entre Sync/Pause et SAC/coffre ; il remplace la respiration de
+  16 dp, donc la zone de jeu ne rétrécit pas. Le modificateur reste porté par la
+  plaque, qui affiche déjà le nom complet, le niveau et la capacité. Bandeau de
+  niveau toujours masqué en paysage.
+- Le bandeau (portrait et paysage) ne répète plus le modificateur : `enemyName`
+  le contient déjà (« · RÉGÉNÉRANT »).
 - Part de scène portrait : **46 %** (Petit/Normal), **50 %** (Grand), **54 %**
   (Maximal) ; le Dashboard perd la hauteur correspondante et défile.
 - Effets de sort/feu confinés à la zone de jeu.
 
 Validation : **8 captures** `mockups/ui-ux/fix3/01…08` — Petit/Normal/Grand/
-Maximal × portrait/paysage, combat de Dispater + coffre en attente. Le nom
-`DISPATER`, la capacité `PRESSION` et la barre de vie restent visibles ; le
-coffre est dans la rangée haute. Risque résiduel non exercé : les tags
-phase/pitié dans un combat de boss (ils augmentent la hauteur du haut).
+Maximal × portrait/paysage, combat de Dispater + coffre en attente. Les quatre
+captures paysage (02/04/06/08) ont été refaites avec le bandeau compact et un
+gardien modifié (`BLINDÉ`) ; le portrait est inchangé (contrôle Grand refait).
+Le nom `DISPATER`, la capacité `PRESSION` et la barre de vie restent visibles ;
+le bandeau rouge est centré entre les boutons et les chips, sans recouvrement à
+aucune taille. Risque résiduel non exercé : les tags phase/pitié dans un combat
+de boss (ils augmentent la hauteur du haut).
