@@ -1,6 +1,6 @@
 # Rapport UI/UX — taille du texte et ergonomie
 
-> **État au 06/12/2026 — v0.32.0** (`versionCode 84`, branche `main`).
+> **État au 07/12/2026 - v0.32.0** (`versionCode 84`, branche `main`).
 > Audit réalisé **sans modification de code**. Toutes les références sont de la
 > forme `fichier:ligne` et pointent vers
 > `android/app/src/main/java/com/brunothesatellite/idlesteprpg/`.
@@ -182,6 +182,63 @@ bordure sont donc **à l'intérieur** de la zone défilante : quand le contenu
 dépasse l'écran, **la carte elle-même défile** dans une zone transparente.
 Les autres dialogues (`Codex`, `Offline`, `SyncDiag`) ont le bon ordre
 (`heightIn → clip → background → scroll → padding`).
+
+### 4.6 Contrôle du 07/12/2026 — débordements résiduels à Maximal
+
+Le lot UI/UX a déjà corrigé plusieurs points de l'audit initial : onglets Codex
+sur 2 lignes avec ellipse (`ui/Codex.kt:245-246`), onglets Dashboard sur 2 lignes
+sans plafond (`ui/Dashboard.kt:292-293`), inventaire en 2 colonnes au-delà de
+1,6 (`ui/Dashboard.kt:931`, `1118`), ligne rareté/ensemble avec ellipse
+(`ui/Dashboard.kt:1659-1661`), talisman abrégé (`ui/Dashboard.kt:1005`, `1013`).
+Deux défauts restent confirmés par captures.
+
+#### A. Encadré « Amélioration appliquée » coupé
+
+`ui/Overlays.kt:944` réserve une hauteur **fixe** de 42 dp pour l'encadré vert.
+À Maximal, les deux lignes (6,6 sp et 6,2 sp × 2,2) plus le padding vertical
+dépassent 42 dp ; le `clip` du `Column` coupe la seconde ligne. Le dialogue est
+pourtant déjà défilant (`heightIn(max = 600.dp)` + `verticalScroll`,
+`ui/Overlays.kt:1928-1936`).
+
+Correction retenue : `heightIn(min = 42.dp)` au lieu de `height(42.dp)`, et
+`maxLines = 2` sur les deux textes. La hauteur minimale conserve le rendu à
+taille normale ; l'encadré grandit à Maximal.
+
+#### B. Compteur `×N` du sac sur deux lignes
+
+Dans `ui/Overlays.kt:3475-3485` et `ui/Dashboard.kt:1342-1352`, le nom du
+consommable n'a pas de `weight` et le compteur n'a ni `maxLines` ni
+`softWrap = false`. Le nom est mesuré en premier, consomme la largeur, et le
+compteur se coupe caractère par caractère (`×`, `1`, `1`). Le cas le plus long
+est `Potion de régénération` (22 caractères en FR).
+
+Correction retenue : `Modifier.weight(1f)` sur le nom, compteur
+`maxLines = 1` + `softWrap = false`. Le nom s'élide, le compteur reste entier.
+
+#### C. Passe FR/EN des libellés à risque
+
+Les paragraphes longs (onboarding, descriptions, notes, journal) sont protégés
+par le retour à la ligne et le défilement. Le risque vient des textes courts
+dans des conteneurs contraints, et des valeurs dynamiques :
+
+| Zone | FR | EN | Risque | Traitement |
+|---|---|---|---|---|
+| Bouton atelier | `CONTINUER À AMÉLIORER` (21) | `KEEP UPGRADING` (14) | bouton demi-largeur, ellipse | libellé court à Maximal ou 2 lignes |
+| Actions inventaire | `Équiper le meilleur` (19) / `Vendre les communs` (18) | `Equip best` (10) / `Sell commons` (12) | rangée d'actions | `weight` + 2 lignes (déjà `SmallAction`) ; variantes courtes si besoin |
+| En-tête sac | `SAC DE CONSOMMABLES` (19) | `CONSUMABLE BAG` (14) | 2 lignes, croix à droite | le `Column` a déjà `weight(1f)` ; ne pas fixer la hauteur |
+| Résultat atelier | `Amélioration appliquée · Niv. 128 → 129` (41) | `Upgrade applied · Lv. 128 → 129` (33) | 1 ligne à 6,6 sp | `maxLines=2` + `heightIn(min)` |
+| Statistiques atelier | `ATQ 391 → 399 · PV 7891 → 7891` (32) | `ATK 391 → 399 · HP 7891 → 7891` (32) | 2ᵉ ligne coupée | `maxLines=2` + `heightIn(min)` |
+| Coût / Disponible | `Disponible` + `1,3 M or · 0 éclats` | `Available` + `1.3 M gold · 0 shards` | `Row` sans `weight` | `weight` sur le label, valeur alignée à droite et ellipsée |
+| Chips rareté/contexte | `INHABITUEL` + `CAMP & COMBAT` | `UNCOMMON` + `CAMP & COMBAT` | `Row` sans retour | `weight` sur le contexte + 2 lignes |
+| Nom de consommable | `Potion de régénération` (22) | `Regeneration Potion` (19) | nom + compteur | `weight` sur le nom, compteur insécable |
+| Noms d'objets dynamiques | `Harnois du trône · Fusion II · CHASSE` | `Throne Harness · Fusion II · CHASE` | 3–5 lignes | laisser wrapper ; le dialogue défile |
+| Référence atelier | `Référence : Cotte de glace · Fusion IV · REMPART.` | `Reference: Ice Coat · Fusion IV · WARD.` | 2–3 lignes | laisser wrapper ; pas de `maxLines=1` |
+
+Les **variantes courtes** proposées pour Maximal sont : `AMÉLIORER` /
+`UPGRADE`, `ÉQUIPER` / `EQUIP`, `VENDRE` / `SELL`, `PRENDRE (%d)` /
+`TAKE (%d)`, `AMÉLIORÉ · Niv. X → Y` / `UPGRADED · Lv. X → Y`. Elles restent
+optionnelles : les corrections de mise en page ci-dessus suffisent à éviter le
+débordement.
 
 ---
 
@@ -479,7 +536,7 @@ directement l'illisibilité constatée sur ce niveau.
 
 ## 11. Suivi de mise en œuvre
 
-> **État au 06/12/2026 — branche `evol-ui-ux`.**
+> **État au 07/12/2026 - branche `evol-ui-ux`.**
 
 | Lot | Commit | Livré | Validation |
 |---|---|---|---|
@@ -488,6 +545,7 @@ directement l'illisibilité constatée sur ce niveau.
 | L3 — Dialogues | `fccbf5d` | `DialogFrame` plafonné + défilant, appliqué à 7 dialogues, biome défilant | ItemDialog à 2,2 ; autres via le composant commun |
 | L4a — Réglage et lisibilité | `18416d9` | **Petit 1,15 / Normal 1,35 / Grand 1,6 / Maximal 2,0**, défaut 1,35, plancher **6 sp**, Manuel et Santé à l'échelle, aperçu | 1,55 et 2,2 |
 | L4b — Widget | `7633fdd` | retour au widget **3×1 historique**, indépendant du facteur d'échelle de l'app ; palier, réserve, niveau/or, pas du jour et paper doll comme avant | validé visuellement (identique à la release) |
+| L5 — Débordements à Maximal | `ad47496` | encadré atelier `heightIn(min)`, compteurs `×N` insécables, coûts pondérés, chips de contexte | à valider à 2,2 FR/EN |
 
 **Décisions appliquées** : « Normal » = 1,35 ; minimum 1,15 ; plancher
 typographique 6 sp (la cible 8–9 / 11–12 reste un objectif ultérieur) ; widget
@@ -498,14 +556,23 @@ typographique 6 sp (la cible 8–9 / 11–12 reste un objectif ultérieur) ; wid
 et le clavier, pour la saisie ou le collage. Les autres champs texte restent
 proscrits.
 
-**Reste à faire (après L4b)**
+**Correctifs du 07/12/2026 (commit `ad47496`)** : encadré atelier en
+`heightIn(min = 42.dp)` avec deux lignes autorisées ; compteurs `×N` du sac et
+du Dashboard protégés par `weight` sur le nom et `softWrap = false` sur le
+compteur ; `CostRow` pondéré avec valeur alignée à droite ; chips
+rareté/contexte autorisées sur deux lignes. À valider à 2,2 en FR et EN.
+
+**Reste à faire (après L5)**
 
 1. **Typographie cible** : monter les textes secondaires à 8–9 sp et les
    principaux à 11–12 sp, écran par écran (le plancher 6 sp est fait).
 2. **Finitions P2** : « AMÉLIORER · … » tronqué dans `ItemDialog`, légende de
    fin, suppression de `settings_text_xlarge` devenu inutilisé.
-3. **Validation naturelle** : carte de biome, portail, coffre, mise à jour,
-   justification Santé.
+3. **Libellés longs à Maximal** : `OverlayAction` (CONTINUER À AMÉLIORER,
+   REPRENDRE LA MARCHE, etc.) peut encore s'élider ; appliquer les variantes
+   courtes ou autoriser deux lignes.
+4. **Validation naturelle** : carte de biome, portail, coffre, mise à jour,
+   justification Santé ; plus la matrice FR/EN × 2,0/2,2 du L5.
 
 **Widget de test** : l'app debug s'appelle « La Marche des Âmes · dev » dans le
 sélecteur ; le widget release porte le même nom sans suffixe et affiche la
