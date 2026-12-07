@@ -215,7 +215,7 @@ Le respec rembourse **70 %** de l'or investi et remet les trois améliorations �
 - Dégâts critiques : `× (1,6 + dégâts critiques)`.
 - Bouclier du gardien : dégâts × `(1 − 0,35)` pendant 3 s.
 - Vol de vie : soin = `min(dégâts × vol de vie, budget)` ; le budget se recharge à **3 % des PV max par seconde**.
-- Pression du gardien (sous **2/3 PV**) : les soins de vol de vie et de régénération sont **réduits de 50 %**. Les potions et rations ne sont pas affectées.
+- Pression du gardien (sous **2/3 PV**) : les soins de vol de vie, de régénération et l'auto-ration sont **réduits de 50 %**. Les potions et rations manuelles ne sont pas affectées.
 
 ### 4.2 Attaques ennemies
 
@@ -234,7 +234,7 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 ### 4.4 Rations automatiques
 
 - Déclenchement si PV < **40 %** des PV max, une fois par combat.
-- Soin : **45 %** des PV max.
+- Soin : **45 %** des PV max, **22,5 %** sous pression.
 - Impossible pendant un combat de farm.
 - Toute utilisation remet `floorsNoRation` à zéro.
 
@@ -371,7 +371,7 @@ Le tirage contient deux entrées vides et les cinq modificateurs. Rapide et Bers
 ### 5.7 Phases, enrage, pitié et relance
 
 - Enrage après **25 s** : +15 % ATQ toutes les 5 s, plafond **+60 %**.
-- Pression (gardiens hors boss de chapitre 100 et boss final 500) : sous **2/3 PV** (1/3 perdu), le gardien gagne **+50 % ATQ** immédiatement et réduit les soins de vol de vie/régénération de **50 %**. Une fois par combat, tag `PRESSION`.
+- Pression (gardiens hors boss de chapitre 100 et boss final 500) : sous **2/3 PV** (1/3 perdu), le gardien gagne **+50 % ATQ** immédiatement et réduit les soins de vol de vie, de régénération et l'auto-ration de **50 %**. Une fois par combat, tag `PRESSION`.
 - Puissance (hors boss final 500, déjà scalé sur le stuff) : les PV et l'ATQ du gardien sont multipliés par la puissance effective du héros (DPS/EHP) par rapport au build de référence, bornés à **×1,30 PV** et **×1,40 ATQ**.
 - Phase finale du boss 500 : à 66 % PV, ATQ ×1,08 ; à 33 %, ATQ ×1,12 supplémentaires ; capacités plus fréquentes.
 - Pitié : +3 % par défaite contre un gardien, cumulable jusqu'à **15 %** ; réduit PV et ATQ du gardien.

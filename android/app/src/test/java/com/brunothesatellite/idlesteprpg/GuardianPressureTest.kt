@@ -81,6 +81,32 @@ class GuardianPressureTest {
     }
 
     @Test
+    fun pressureHalvesLifestealCap() {
+        val state = bossState(100.0, pressure = true, healCut = 0.5)
+        val fight = state.fight!!
+        fight.lifestealBudget = 1_000_000.0
+        GameEngine.tick(state, 16.0)
+        val cap = statsOf(state).maxHp * Balance.Target.LIFESTEAL_PER_SECOND_CAP * 0.5
+        assertTrue(fight.lifestealBudget <= cap + 0.01)
+    }
+
+    @Test
+    fun pressureHalvesAutoRation() {
+        val state = bossState(100.0, pressure = true, healCut = 0.5)
+        val fight = state.fight!!
+        state.hp = statsOf(state).maxHp * 0.30
+        state.rations = 1
+        fight.enemyAtk = 0.0
+        fight.enemyTimerMs = 0.0
+        fight.heroTimerMs = 1_000_000.0
+        fight.specialMs = 1_000_000.0
+        GameEngine.tick(state, 16.0)
+        val expected = statsOf(state).maxHp * Balance.Target.AUTO_RATION_HEAL * 0.5
+        assertEquals(expected, fight.healRation, 1.0)
+        assertEquals(0, state.rations)
+    }
+
+    @Test
     fun pressureHalvesCombatRegen() {
         val normal = bossState(100.0, pressure = true)
         val cut = bossState(100.0, pressure = true, healCut = 0.5)

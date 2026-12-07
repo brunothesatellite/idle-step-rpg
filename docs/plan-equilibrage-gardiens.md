@@ -53,12 +53,14 @@ Le problème n'est donc pas « le joueur triche » : c'est un **seuil de stuff**
   non-farm, hors **boss de chapitre 100** et **boss final 500** (ils ont déjà
   leurs phases dédiées).
 - Effet immédiat, une fois par combat :
-  - **soins de vol de vie et de régénération × 0,5** ;
+  - **soins de vol de vie, de régénération et auto-ration × 0,5** ;
   - **ATQ du gardien × 1,5** (immédiat, pas un ramp) ;
   - tag `PRESSION · SOINS -50 %` + journal + flash.
+- Le heal cut réduit le **débit** du vol de vie : le budget passe de 3 %/s à
+  **1,5 %/s**, au lieu de ne couper que le soin par coup.
 - L'enrage à 25 s (+15 %/5 s, plafond +60 %) reste en filet de sécurité.
-- Les **potions et rations ne sont pas réduites** : le contrejeu reste la
-  préparation.
+- Les **potions et rations manuelles** ne sont pas réduites : le contrejeu
+  reste la préparation. L'auto-ration (déclenchée sous 40 %) est, elle, coupée.
 - Le tag de pression remplace le tag de phase 2 pour ne pas ajouter une ligne
   au HUD paysage.
 - Télémétrie : `pressureAtMs` et `healCut` dans `FightSample`.
@@ -83,9 +85,13 @@ Avec les constantes retenues (1,3 PV / 1,4 ATQ, pression ×1,5, heal cut 50 %),
 la simulation sur les 11 gardiens donne :
 
 - **4/11 victoires** sans consommer de soin (36 %, dans la bande basse visée) ;
-- **9/11** avec une potion de 30 % ;
-- **10/11** avec l'auto-ration de 45 % ;
+- **8/11** avec l'auto-ration réduite à 22,5 % sous pression ;
+- **9/11** avec une potion manuelle de 30 % ;
 - **11/11** à PV pleins + potion.
+
+Sur les deux gardiens du nouveau rapport (97 et 98), la correction ramène
+l'estimation de fin de combat d'environ **76 % → 54 %** PV au 97 et de
+**31 % → 19 %** au 98, à partir des chiffres observés.
 
 La préparation redevient donc décisive : un joueur qui engage à 50–80 % PV sans
 consommable peut perdre ; un joueur préparé gagne encore. C'est l'effet visé,

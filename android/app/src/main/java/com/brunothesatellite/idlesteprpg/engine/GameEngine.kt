@@ -2328,8 +2328,12 @@ object GameEngine {
 
     private fun tickFight(state: GameState, dtMs: Double) {
         val f = state.fight ?: run { state.mode = "walk"; return }
-        val lifestealCap =
-            statsOf(state).maxHp * Balance.Target.LIFESTEAL_PER_SECOND_CAP
+        // Le heal cut réduit le débit du vol de vie, pas seulement le soin
+        // par coup : sinon le budget se remplit toujours à 3 %/s et le débit
+        // reste identique.
+        val lifestealCap = statsOf(state).maxHp *
+            Balance.Target.LIFESTEAL_PER_SECOND_CAP *
+            (1.0 - f.healCut.coerceIn(0.0, 0.9))
         f.lifestealBudget = min(
             lifestealCap,
             f.lifestealBudget + lifestealCap * dtMs / 1000.0
@@ -2374,6 +2378,12 @@ object GameEngine {
             f.pressureAtMs = f.elapsedMs
             f.healCut = Balance.Target.BOSS_PRESSURE_HEAL_CUT
             f.enemyAtk *= Balance.Target.BOSS_PRESSURE_ATK_MULT
+            // Purge immédiate du budget de vol de vie au nouveau plafond.
+            f.lifestealBudget = min(
+                f.lifestealBudget,
+                statsOf(state).maxHp * Balance.Target.LIFESTEAL_PER_SECOND_CAP *
+                    (1.0 - f.healCut)
+            )
             f.abilityFlashMs = 1_400.0
             state.journal = addJournal(
                 state,
@@ -2555,7 +2565,7 @@ object GameEngine {
         recordHit(state, dmg.roundToInt().coerceAtLeast(1), crit, onEnemy = true)
         if (s.lifesteal > 0.0) {
             val before = state.hp
-            val heal = min(dmg * s.lifesteal, f.lifestealBudget) * (1.0 - f.healCut)
+            val heal = min(dmg * s.lifesteal, f.lifestealBudget)
             if (heal > 0.0) {
                 state.hp = min(s.maxHp.toDouble(), state.hp + heal)
                 val actual = (state.hp - before).coerceAtLeast(0.0)
@@ -2596,7 +2606,7 @@ object GameEngine {
             state.floorsNoRation = 0
 
             val before = state.hp
-            val heal = s.maxHp * Balance.Target.AUTO_RATION_HEAL
+            val heal = s.maxHp * Balance.Target.AUTO_RATION_HEAL * (1.0 - f.healCut)
             state.hp = min(s.maxHp.toDouble(), state.hp + heal)
             f.healRation += (state.hp - before).coerceAtLeast(0.0)
             state.journal = addJournal(state, "Ration consommée (+${heal.roundToInt()} PV)", "neutral")

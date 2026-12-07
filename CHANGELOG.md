@@ -1,7 +1,7 @@
 # Journal des versions
 
 ## Unreleased
-- **Équilibrage des gardiens** : pression sous 2/3 PV (+50 % ATQ, soins de vol de vie/régénération -50 %), scaling des PV/ATQ du gardien sur la puissance effective du héros (×1,30 / ×1,40 max), plafond des nouveaux objets et fusions à `palier + max(25, plafond de forge)`, télémétrie de pression dans le rapport.
+- **Équilibrage des gardiens** : pression sous 2/3 PV (+50 % ATQ ; vol de vie, régénération et auto-ration -50 % ; budget de vol de vie plafonné à 1,5 %/s), scaling des PV/ATQ du gardien sur la puissance effective du héros (×1,30 / ×1,40 max), plafond des nouveaux objets et fusions à `palier + max(25, plafond de forge)`, télémétrie de pression dans le rapport.
 - **Tests** : **311 / 311**, lint Android OK, encodage propre.
 
 ## v0.33.1 — 7 décembre 2026
