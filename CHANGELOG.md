@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## v0.33.0 — 7 décembre 2026
+- **Taille du texte** : échelle réétalonnée (Petit 1,15 · Normal 1,35 · Grand 1,6 · Maximal 2,0), plancher typographique de 6 sp, anciens réglages ramenés dans les nouvelles bornes.
+- **Scène adaptative** : HUD en flux sans chevauchement, boutons de sort et plaques d'unité qui grandissent, mode compact au-delà de 1,8.
+- **Onglets et grilles** : onglets Dashboard et Codex sur deux lignes avec ellipse, inventaire en deux colonnes au-delà de 1,6, équipement compact sur une ligne, filtres en rangée défilante.
+- **Dialogues** : conteneur borné et défilant pour coffre, portail, événement spécial, chasse, mise à jour et carte de biome ; ordre des modificateurs corrigé dans les fiches d'objet.
+- **Finitions** : encadré d'amélioration sur deux lignes, badge `MAX` de la VIT séparé de la valeur, compteurs de consommables insécables, récapitulatif d'absence sur deux lignes, widget 3×1 historique restauré.
+- **Marchand de camp** : élixir du veilleur ajouté ; prix indexés sur l'or d'un monstre normal avec la base comme plancher.
+- **Règles** : formule des achats du camp mise à jour dans `docs/règles.md` et `docs/règles.html`.
+- **Tests** : **307 / 307**, lint Android OK, encodage propre.
+
 ## v0.32.0 — 5 décembre 2026
 - **Filtres** : rareté, emplacement et ensemble partagés entre l'inventaire et le coffre de camp, tri par nom ou ensemble, compteurs et prise filtrée. Aucun champ texte, aucun clavier.
 - **Coffre de camp** : nom complet de l'ensemble sous la rareté ; action adaptée aux objets affichés.

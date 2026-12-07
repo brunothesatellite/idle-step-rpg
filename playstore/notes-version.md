@@ -6,11 +6,21 @@ Notes courtes « Nouveautés » à coller dans la Play Console. Une entrée par 
 
 ### FR
 
-Depuis la 0.29.0 : objets sur une courbe unique 1→500 (plafond ×16, prix indexés), paper doll 315 sprites, Trône des Âmes en trois actes (71–100, 20 créatures, 8 échos, Héraut/Vice-roi/Asmodée), cartes et musiques par acte, puis filtres rareté/emplacement/ensemble sans clavier et cinq sets 101–500. Codex : 438 créatures / 201 gardiens, 26 sets. Sauvegarde compatible.
+Depuis la 0.29.0 : objets sur une courbe unique 1→500 (plafond ×16, prix indexés), paper doll 315 sprites, Trône des Âmes en trois actes (71–100, 20 créatures, 8 échos, Héraut/Vice-roi/Asmodée), cartes et musiques par acte, filtres rareté/emplacement/ensemble sans clavier, cinq sets 101–500, puis interface adaptative jusqu'au réglage Maximal. Codex : 438 créatures / 201 gardiens, 26 sets. Sauvegarde compatible.
 
 ### EN
 
-Since 0.29.0: single 1→500 item curve (×16 cap, indexed prices), 315-sprite paper doll, Throne of Souls in three acts (71–100, 20 creatures, 8 echoes, Herald/Viceroy/Asmodeus), per-act cards and music, then keyboard-free rarity/slot/set filters and five 101–500 sets. Codex: 438 creatures / 201 guardians, 26 sets. Save compatible.
+Since 0.29.0: single 1→500 item curve (×16 cap, indexed prices), 315-sprite paper doll, Throne of Souls in three acts (71–100, 20 creatures, 8 echoes, Herald/Viceroy/Asmodeus), per-act cards and music, keyboard-free rarity/slot/set filters, five 101–500 sets, then a scale-aware interface up to Maximum. Codex: 438 creatures / 201 guardians, 26 sets. Save compatible.
+
+## v0.33.0
+
+### FR
+
+Interface adaptative : taille du texte réétalonnée (Petit 1,15 à Maximal 2,0), scène sans chevauchement, onglets et inventaire réorganisés, dialogues défilants, widget 3×1 restauré. L'élixir du veilleur rejoint le marchand de camp, avec des prix indexés sur l'or des monstres. 307 tests, lint OK.
+
+### EN
+
+Scale-aware interface: recalibrated text scale (Small 1.15 to Maximum 2.0), overlap-free scene, rearranged tabs and inventory, scrollable dialogs, restored 3×1 widget. The Watcher's Elixir joins the camp merchant, with prices indexed on mob gold. 307 tests, green lint.
 
 ## v0.32.0
 

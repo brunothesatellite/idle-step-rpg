@@ -521,14 +521,18 @@ Une rencontre spéciale peut remplacer le combat normal à chaque point de comba
 
 ### 9.3 Achats du camp
 
-Prix : `ceil(base × (1 + 0,02 × max(0, palier − 1)) / 5) × 5`.
+Prix : `ceil(max(base, part × or d'un monstre normal) / 5) × 5`.
 
-| Objet | Base |
-|---|---:|
-| Potion de soin | 60 |
-| Écorce de fer | 90 |
-| Potion de force | 120 |
-| Élixir du veilleur | 200 |
+L'or d'un monstre normal est celui du palier courant, hors élite. Le prix suit
+donc l'économie réelle : la base sert de plancher, la part évite que les
+consommables deviennent gratuits en haut palier.
+
+| Objet | Base | Part |
+|---|---:|---:|
+| Potion de soin | 60 | 0,15 |
+| Écorce de fer | 90 | 0,20 |
+| Potion de force | 120 | 0,25 |
+| Élixir du veilleur | 200 | 0,40 |
 
 ## 10. Chasse et annexes
 
