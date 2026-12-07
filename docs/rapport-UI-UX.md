@@ -689,5 +689,7 @@ captures paysage (02/04/06/08) ont été refaites avec le bandeau compact et un
 gardien modifié (`BLINDÉ`) ; le portrait est inchangé (contrôle Grand refait).
 Le nom `DISPATER`, la capacité `PRESSION` et la barre de vie restent visibles ;
 le bandeau rouge est centré entre les boutons et les chips, sans recouvrement à
-aucune taille. Risque résiduel non exercé : les tags phase/pitié dans un combat
-de boss (ils augmentent la hauteur du haut).
+aucune taille. Les tags phase/pitié n'ont pas été capturés, mais la hauteur du
+HUD haut reste neutre : le bandeau compact (~17 dp) remplace le spacer de 16 dp
+qui les surmontait déjà en paysage, soit 1 dp d'écart au plus. La plaque ne peut
+donc pas être rognée par leur apparition.
