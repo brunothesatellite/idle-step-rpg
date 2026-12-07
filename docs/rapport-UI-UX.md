@@ -266,7 +266,7 @@ débordement.
 | `OverlayAction` | ✅ `CONTINUER À AMÉLIORER` sur une ligne | ✅ `KEEP UPGRADING`, `UPGRADE`, `CLOSE` |
 | Dialogue objet | ✅ titre sur 2 lignes, table complète | ✅ `Soul Lantern`, `UPGRADE · 710`, `SALVAGE`, `EQUIP` |
 | Onglet Améliorer | — | ✅ noms, descriptions et `NEXT GUARDIAN` complets |
-| Récapitulatif d'absence | corrigé (§4.6-C), à revoir à la prochaine absence | idem |
+| Récapitulatif d'absence | ✅ `BON RETOUR`, `PAS CONSOMMÉS` sur deux lignes (`PAS` / `CONSOMMÉS`), grille 3×3 intacte (5 min, réserve vide) | ✅ `WELCOME BACK`, grille 3×3, `STEPS USED` sur une ligne (absence de 5 min, réserve vide) |
 
 **Filtres d'inventaire** : les trois rangées (`Score…Fusion`, `Tous…Talisman`,
 `Tous…LÉGENDAIRE`) sont dans un `Row.horizontalScroll`
@@ -275,8 +275,7 @@ attendu d'une rangée défilante, pas une troncature ; le test de défilement
 horizontal est concluant. La carte partiellement visible en haut de liste est
 le simple rognage du viewport lors du défilement vertical.
 
-**Non couvert par cette passe** : le récapitulatif d'absence réel (quota de pas
-épuisé sur l'appareil de test), la carte de biome, le portail et le coffre.
+**Non couvert par cette passe** : la carte de biome, le portail et le coffre.
 
 ---
 
