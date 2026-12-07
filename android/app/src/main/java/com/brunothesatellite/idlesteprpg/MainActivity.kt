@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -300,6 +301,12 @@ private fun GameRoot(vm: GameViewModel) {
                             .statusBarsPadding()
                             .navigationBarsPadding()
                     ) {
+                        val effectiveFontScale = LocalDensity.current.fontScale
+                        val sceneWeight = when {
+                            effectiveFontScale >= 2f -> 0.54f
+                            effectiveFontScale > 1.6f -> 0.50f
+                            else -> 0.46f
+                        }
                         Scene(
                             state = state,
                             onCamp = vm::openCamp,
@@ -315,7 +322,7 @@ private fun GameRoot(vm: GameViewModel) {
                             reducedMotion = ui.reducedMotion,
                             vibrations = ui.vibrations,
                             paused = ui.paused,
-                            modifier = Modifier.weight(0.46f)
+                            modifier = Modifier.weight(sceneWeight)
                         )
                         Dashboard(
                             state = state,
@@ -338,7 +345,7 @@ private fun GameRoot(vm: GameViewModel) {
                             onOpenCodex = vm::openCodex,
                             onOpenAchievements = vm::openAchievements,
                             onSelectTab = { activeTab = it },
-                            modifier = Modifier.weight(0.54f)
+                            modifier = Modifier.weight(1f - sceneWeight)
                         )
                     }
                 }
