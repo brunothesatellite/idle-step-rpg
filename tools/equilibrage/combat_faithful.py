@@ -45,6 +45,7 @@ from balance_sim import (
 
 FINAL_FLOOR = int(TARGET["ENDGAME_FINAL_FLOOR"])
 PRESSURE_THRESHOLD = TARGET["BOSS_PRESSURE_THRESHOLD"]
+PRESSURE_RAMP_END = int(TARGET["BOSS_PRESSURE_RAMP_END"])
 PRESSURE_ATK = TARGET["BOSS_PRESSURE_ATK_MULT"]
 PRESSURE_HEAL_CUT = TARGET["BOSS_PRESSURE_HEAL_CUT"]
 PRESSURE_STAGE2_THRESHOLD = TARGET["BOSS_PRESSURE_STAGE2_THRESHOLD"]
@@ -83,7 +84,7 @@ def simulate(
     potion_policy: bool = True,
     pressure_model: bool = True,
     potion_cooldowns: bool = True,
-    pressure_ramp_end: int = 0,
+    pressure_ramp_end: int = PRESSURE_RAMP_END,
 ) -> Result:
     build = _apply_build_modifiers(build, rule, potion)
     rng = random.Random(seed)
@@ -454,7 +455,7 @@ def simulate_mixed(
     elixirs: int = 0,
     pressure_model: bool = True,
     potion_cooldowns: bool = True,
-    pressure_ramp_end: int = 0,
+    pressure_ramp_end: int = PRESSURE_RAMP_END,
 ) -> Result:
     results = []
     allocated = 0

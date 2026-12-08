@@ -51,6 +51,11 @@ Le problème n'est donc pas « le joueur triche » : c'est un **seuil de stuff**
 
 - Déclenchement quand `PV gardien < 2/3 PV max` et que le combat est un gardien
   non-farm, **boss de chapitre 100 compris**, hors **boss final 500**.
+- **Rampe** : la pression et les caps de puissance du gardien montent
+  linéairement de **0 à 100 % entre le palier 1 et le palier 51**, puis
+  restent pleins. À 25, on est à ~48 % de l'effet ; à 51, plein. Le boss 500
+  reste exclu. Une variante **81** est documentée pour plus tard : elle
+  adoucit aussi les paliers 51–80, mais retarde le challenge complet.
 - **Palier 1** (2/3 PV), immédiat :
   - soins de vol de vie et de régénération × 0,5 ; **auto-ration réduite d'un tiers** (30 % PV) ;
   - **ATQ du gardien × 1,5** ;
@@ -112,6 +117,15 @@ plafonnées à **-50 %** de heal cut (15 % PV au palier 2, 50 % pour l'élixir) 
 l'auto-ration sous pression passe à **30 % PV**. Les trois combats auraient
 alors été gagnés de 0,3 à 0,8 k PV, sans toucher aux ondes, à l'ATQ ni au heal
 lock.
+
+### 2.1bis Variante 81/81 (documentée, non active)
+
+Si les paliers 51–80 restent trop punitifs après playtest, la même formule
+peut utiliser `BOSS_PRESSURE_RAMP_END = 81` et `BOSS_POWER_RAMP_END = 81`.
+La pression pleine n'arrive alors qu'au 81 : c'est plus confortable sur
+51–80, mais cela retarde le challenge complet. Le 100 et le 500 ne changent
+pas (100 % au 100, pression exclue au 500). Cette variante ne doit être
+activée qu'après comparaison des deux courbes ; le réglage actuel reste 51.
 
 ### 2.2 Puissance des gardiens indexée sur le héros
 

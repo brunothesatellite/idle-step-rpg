@@ -116,8 +116,9 @@ Le modèle a été recalé sur les combats réels du 99/100 :
    avec deux potions, le modèle remonte à ~76 %.
 4. **Le boss final 500 n'est pas affecté** : pression exclue, 100 % de
    victoires dans les deux modèles.
-5. **Recommandation** : rampe **pression + puissance jusqu'au palier 51**.
-   Elle supprime les murs p. 23–30, remet le normal à 8/8, garde la pression
-   pleine au 100 et laisse le 500 intact. La rampe 81 est une variante plus
-   confortable si on veut réduire aussi les murs p. 50–80 ; la rampe 31 est
-   insuffisante.
+5. **Recommandation retenue** : rampe **pression + puissance jusqu'au palier
+   51**, implémentée dans le jeu. Elle supprime les murs p. 23–30, remet le
+   normal à 8/8, garde la pression pleine au 100 et laisse le 500 intact.
+   La rampe **81/81** est documentée comme variante de confort pour plus
+   tard (elle adoucit aussi 51–80 mais retarde la pression pleine au 81) ;
+   la rampe 31 est insuffisante.

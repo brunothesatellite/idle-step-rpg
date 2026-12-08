@@ -568,10 +568,13 @@ object GameEngine {
             f.farm -> "farm"
             else -> "normal"
         }
+        val telemetryRamp = pressureRampFor(state.floor)
+        val telemetryPressureAtk1 = 1.0 +
+            (Balance.Target.BOSS_PRESSURE_ATK_MULT - 1.0) * telemetryRamp
         val pressureAtk = when {
-            f.pressureStage2 -> Balance.Target.BOSS_PRESSURE_ATK_MULT *
-                Balance.Target.BOSS_PRESSURE_STAGE2_ATK_MULT
-            f.pressureTriggered -> Balance.Target.BOSS_PRESSURE_ATK_MULT
+            f.pressureStage2 -> telemetryPressureAtk1 *
+                (1.0 + (Balance.Target.BOSS_PRESSURE_STAGE2_ATK_MULT - 1.0) * telemetryRamp)
+            f.pressureTriggered -> telemetryPressureAtk1
             else -> 1.0
         }
         val sample = FightSample(
@@ -2282,10 +2285,14 @@ object GameEngine {
         var atk = lerp(baseAtk * bossAtkScale(state.floor), targetAtkBase, weight)
         // Le gardien suit la puissance effective du héros : le build de
         // référence reste à ×1,0, un build optimisé affronte plus résistant.
+        // Les caps montent progressivement jusqu'au palier de rampe.
+        val powerRamp = powerRampFor(state.floor)
+        val hpCap = 1.0 + (Balance.Target.BOSS_POWER_HP_MAX - 1.0) * powerRamp
+        val atkCap = 1.0 + (Balance.Target.BOSS_POWER_ATK_MAX - 1.0) * powerRamp
         val hpPower = (playerDps(state) / referenceDps(state.floor, rule))
-            .coerceIn(1.0, Balance.Target.BOSS_POWER_HP_MAX)
+            .coerceIn(1.0, hpCap)
         val atkPower = (playerEhp(state) / referenceEhp(state.floor, rule))
-            .coerceIn(1.0, Balance.Target.BOSS_POWER_ATK_MAX)
+            .coerceIn(1.0, atkCap)
         // Le boss final 500 a déjà son scaling de stuff : on ne double pas.
         if (state.floor < Balance.Target.ENDGAME_FINAL_FLOOR) {
             hp *= hpPower
@@ -2414,7 +2421,10 @@ object GameEngine {
                 state.hp -= dmg
                 f.damageTaken += dmg
                 f.burstDamage += dmg
-                f.healLockMs = max(f.healLockMs, Balance.Target.BOSS_HEAL_LOCK_MS)
+                f.healLockMs = max(
+                    f.healLockMs,
+                    Balance.Target.BOSS_HEAL_LOCK_MS * pressureRampFor(state.floor)
+                )
                 f.abilityFlashMs = 1_400.0
                 recordHit(state, dmg.roundToInt().coerceAtLeast(1), false, onEnemy = false)
                 state.journal = addJournal(
@@ -2431,6 +2441,7 @@ object GameEngine {
 
         val chapterBoss = state.floor == 100
         val finalBoss = state.floor >= Balance.Target.ENDGAME_FINAL_FLOOR
+        val pressureRamp = pressureRampFor(state.floor)
         if (f.isBoss && !f.phase2 && !chapterBoss &&
             state.floor < Balance.Target.ENDGAME_FINAL_FLOOR &&
             f.enemyHp < f.enemyMaxHp * Balance.BOSS_PHASE_THRESHOLD
@@ -2439,13 +2450,15 @@ object GameEngine {
             state.journal = addJournal(state, "Le gardien entre en phase 2", "bad")
         }
         if (f.isBoss && !f.farm && !f.pressureTriggered &&
+            pressureRamp > 0.0 &&
             state.floor < Balance.Target.ENDGAME_FINAL_FLOOR &&
             f.enemyHp < f.enemyMaxHp * Balance.Target.BOSS_PRESSURE_THRESHOLD
         ) {
             f.pressureTriggered = true
             f.pressureAtMs = f.elapsedMs
-            f.healCut = Balance.Target.BOSS_PRESSURE_HEAL_CUT
-            f.enemyAtk *= Balance.Target.BOSS_PRESSURE_ATK_MULT
+            f.healCut = Balance.Target.BOSS_PRESSURE_HEAL_CUT * pressureRamp
+            f.enemyAtk *= 1.0 +
+                (Balance.Target.BOSS_PRESSURE_ATK_MULT - 1.0) * pressureRamp
             f.lifestealBudget = min(
                 f.lifestealBudget,
                 statsOf(state).maxHp * Balance.Target.LIFESTEAL_PER_SECOND_CAP *
@@ -2453,11 +2466,11 @@ object GameEngine {
             )
             f.burstPending = true
             f.burstDelayMs = Balance.Target.BOSS_BURST_DELAY_MS
-            f.burstPct = Balance.Target.BOSS_PRESSURE_BURST_1
+            f.burstPct = Balance.Target.BOSS_PRESSURE_BURST_1 * pressureRamp
             f.abilityFlashMs = 1_400.0
             state.journal = addJournal(
                 state,
-                "${f.enemyName} oppresse : soins -50 %, onde de choc imminente",
+                "${f.enemyName} oppresse : soins -${(f.healCut * 100).roundToInt()} %, onde de choc imminente",
                 "bad"
             )
         } else if (f.isBoss && !f.farm && f.pressureTriggered && !f.pressureStage2 &&
@@ -2466,8 +2479,9 @@ object GameEngine {
         ) {
             f.pressureStage2 = true
             f.pressureStage2AtMs = f.elapsedMs
-            f.healCut = Balance.Target.BOSS_PRESSURE_STAGE2_HEAL_CUT
-            f.enemyAtk *= Balance.Target.BOSS_PRESSURE_STAGE2_ATK_MULT
+            f.healCut = Balance.Target.BOSS_PRESSURE_STAGE2_HEAL_CUT * pressureRamp
+            f.enemyAtk *= 1.0 +
+                (Balance.Target.BOSS_PRESSURE_STAGE2_ATK_MULT - 1.0) * pressureRamp
             f.lifestealBudget = min(
                 f.lifestealBudget,
                 statsOf(state).maxHp * Balance.Target.LIFESTEAL_PER_SECOND_CAP *
@@ -2475,11 +2489,11 @@ object GameEngine {
             )
             f.burstPending = true
             f.burstDelayMs = Balance.Target.BOSS_BURST_DELAY_MS
-            f.burstPct = Balance.Target.BOSS_PRESSURE_BURST_2
+            f.burstPct = Balance.Target.BOSS_PRESSURE_BURST_2 * pressureRamp
             f.abilityFlashMs = 1_400.0
             state.journal = addJournal(
                 state,
-                "${f.enemyName} serre l'étau : soins -75 %, onde de choc imminente",
+                "${f.enemyName} serre l'étau : soins -${(f.healCut * 100).roundToInt()} %, onde de choc imminente",
                 "bad"
             )
         }
@@ -2543,6 +2557,22 @@ object GameEngine {
             f.enemyTimerMs = f.enemyIntervalMs.toDouble()
         }
     }
+
+    /**
+     * Rampe linéaire 0 → 1 entre le palier 1 et `end`, puis 1.
+     * Le boss final 500 reste hors pression : rampe nulle.
+     */
+    private fun bossRamp(floor: Int, end: Int): Double {
+        if (floor >= Balance.Target.ENDGAME_FINAL_FLOOR) return 0.0
+        if (end <= 1) return 1.0
+        return ((floor - 1).toDouble() / (end - 1)).coerceIn(0.0, 1.0)
+    }
+
+    internal fun pressureRampFor(floor: Int): Double =
+        bossRamp(floor, Balance.Target.BOSS_PRESSURE_RAMP_END)
+
+    internal fun powerRampFor(floor: Int): Double =
+        bossRamp(floor, Balance.Target.BOSS_POWER_RAMP_END)
 
     private fun bossEnrage(f: FightData): Double {
         if (!f.isBoss) return 1.0
@@ -2618,7 +2648,10 @@ object GameEngine {
             else -> damage(1.8)
         }
         f.abilityFlashMs = 1_400.0
-        f.healLockMs = max(f.healLockMs, Balance.Target.BOSS_HEAL_LOCK_MS)
+        f.healLockMs = max(
+            f.healLockMs,
+            Balance.Target.BOSS_HEAL_LOCK_MS * pressureRampFor(state.floor)
+        )
         state.journal = addJournal(
             state,
             "${f.enemyName} · ${f.abilityLabel} (soins passifs verrouillés 3 s)",
@@ -2708,12 +2741,13 @@ object GameEngine {
             state.floorsNoRation = 0
 
             val before = state.hp
-            val heal = s.maxHp * Balance.Target.AUTO_RATION_HEAL *
-                if (f.healCut > 0.0) {
-                    Balance.Target.AUTO_RATION_PRESSURE_MULT
-                } else {
-                    1.0
-                }
+            val pressureRation = if (f.healCut > 0.0) {
+                val ramp = pressureRampFor(state.floor)
+                1.0 - (1.0 - Balance.Target.AUTO_RATION_PRESSURE_MULT) * ramp
+            } else {
+                1.0
+            }
+            val heal = s.maxHp * Balance.Target.AUTO_RATION_HEAL * pressureRation
             state.hp = min(s.maxHp.toDouble(), state.hp + heal)
             f.healRation += (state.hp - before).coerceAtLeast(0.0)
             state.journal = addJournal(state, "Ration consommée (+${heal.roundToInt()} PV)", "neutral")

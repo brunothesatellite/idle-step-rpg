@@ -17,16 +17,17 @@ class GuardianPressureTest {
         enemyHp: Double,
         farm: Boolean = false,
         pressure: Boolean = false,
-        healCut: Double = 0.0
+        healCut: Double = 0.0,
+        floor: Int = 90
     ): GameState = GameState().apply {
         day = "2026-12-07"
-        floor = 90
-        level = 90
+        this.floor = floor
+        level = floor
         mode = "boss"
         fight = FightData(
             enemyName = "Gardien de test",
             enemyIcon = "mon/test.png",
-            enemyLevel = 90,
+            enemyLevel = floor,
             enemyHp = enemyHp,
             enemyMaxHp = 300.0,
             enemyAtk = 100.0,
@@ -64,6 +65,47 @@ class GuardianPressureTest {
 
         GameEngine.tick(state, 16.0)
         assertEquals(100.0 * Balance.Target.BOSS_PRESSURE_ATK_MULT, state.fight!!.enemyAtk, 0.001)
+    }
+
+    @Test
+    fun pressureRampIsInactiveAtFloorOne() {
+        val state = bossState(100.0, floor = 1)
+        GameEngine.tick(state, 16.0)
+        assertFalse(state.fight!!.pressureTriggered)
+        assertEquals(100.0, state.fight!!.enemyAtk, 0.001)
+        assertEquals(0.0, state.fight!!.healCut, 0.001)
+    }
+
+    @Test
+    fun pressureRampIsPartialAtFloor25() {
+        val ramp = 24.0 / (Balance.Target.BOSS_PRESSURE_RAMP_END - 1)
+        val state = bossState(100.0, floor = 25)
+        GameEngine.tick(state, 16.0)
+        val fight = state.fight!!
+        assertTrue(fight.pressureTriggered)
+        assertEquals(100.0 * (1.0 + 0.5 * ramp), fight.enemyAtk, 0.001)
+        assertEquals(0.5 * ramp, fight.healCut, 0.001)
+        assertEquals(0.15 * ramp, fight.burstPct, 0.001)
+    }
+
+    @Test
+    fun pressureRampIsFullAtFloor51() {
+        val state = bossState(100.0, floor = 51)
+        GameEngine.tick(state, 16.0)
+        val fight = state.fight!!
+        assertTrue(fight.pressureTriggered)
+        assertEquals(150.0, fight.enemyAtk, 0.001)
+        assertEquals(0.5, fight.healCut, 0.001)
+        assertEquals(0.15, fight.burstPct, 0.001)
+    }
+
+    @Test
+    fun powerRampFollowsTheSameFloors() {
+        val end = Balance.Target.BOSS_POWER_RAMP_END
+        assertEquals(0.0, GameEngine.powerRampFor(1), 1e-9)
+        assertEquals(24.0 / (end - 1), GameEngine.powerRampFor(25), 1e-9)
+        assertEquals(1.0, GameEngine.powerRampFor(51), 1e-9)
+        assertEquals(0.0, GameEngine.powerRampFor(500), 1e-9)
     }
 
     @Test

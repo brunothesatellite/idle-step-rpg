@@ -61,8 +61,8 @@ PRESSURE_MODEL = True
 POTION_COOLDOWNS = True
 BOSS_POWER_SCALING = True
 # 0 = pleine pression/scaling partout ; >1 = montée linéaire jusqu'au palier.
-PRESSURE_RAMP_END = 0
-POWER_RAMP_END = 0
+PRESSURE_RAMP_END = int(TARGET["BOSS_PRESSURE_RAMP_END"])
+POWER_RAMP_END = int(TARGET["BOSS_POWER_RAMP_END"])
 # Modèle de récompenses futures : or/XP/objets scalés, plafonds d'éclats et de
 # rations inchangés (24 / 30).
 FUTURE_REWARDS = False
@@ -1949,13 +1949,13 @@ def main() -> None:
     parser.add_argument(
         "--pressure-ramp-end",
         type=int,
-        default=0,
+        default=int(TARGET["BOSS_PRESSURE_RAMP_END"]),
         help="palier où la pression atteint 100 %% (0 = pleine partout)",
     )
     parser.add_argument(
         "--power-ramp-end",
         type=int,
-        default=0,
+        default=int(TARGET["BOSS_POWER_RAMP_END"]),
         help="palier où le scaling de puissance atteint 100 %% (0 = plein partout)",
     )
     parser.add_argument("--future-rewards", action="store_true")

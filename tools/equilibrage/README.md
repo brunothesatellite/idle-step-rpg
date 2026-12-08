@@ -141,7 +141,9 @@ python tools/equilibrage/progression_sim_500.py --seeds 8 \
 ```
 
 `0` conserve le plein effet partout ; `31`, `51` ou `81` font monter
-linéairement l'effet jusqu'à ce palier.
+linéairement l'effet jusqu'à ce palier. Le défaut du script est **51/51**,
+comme le jeu. La variante **81/81** est documentée pour un réglage plus
+confortable sur 51–80 ; elle retarde la pression pleine au 81.
 
 `balance_sim.py` reste le modèle historique pour la CLI de calibration et les
 comparaisons individuelles ; il ne reçoit la pression que via

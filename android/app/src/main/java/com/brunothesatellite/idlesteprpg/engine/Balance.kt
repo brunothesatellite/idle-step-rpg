@@ -220,6 +220,9 @@ object Balance {
         const val BOSS_ENRAGE_CAP = 0.60
         /** Pression : déclenchement quand le gardien a perdu 1/3 de ses PV. */
         const val BOSS_PRESSURE_THRESHOLD = 0.6666666667
+        /** La pression monte de 0 à 100 % entre le palier 1 et ce palier. */
+        const val BOSS_PRESSURE_RAMP_END = 51
+        // Variante de confort documentée pour plus tard : 81/81.
         const val BOSS_PRESSURE_ATK_MULT = 1.50
         const val BOSS_PRESSURE_HEAL_CUT = 0.50
         /** Second palier de pression : à 50 % PV, soins -75 %, ATQ +25 %. */
@@ -240,6 +243,9 @@ object Balance {
         /** Bornes du scaling PV/ATQ du gardien sur la puissance effective du héros. */
         const val BOSS_POWER_HP_MAX = 1.60
         const val BOSS_POWER_ATK_MAX = 1.80
+        /** Les caps de puissance montent de 1,0 à leur maximum jusqu'à ce palier. */
+        const val BOSS_POWER_RAMP_END = 51
+        // Variante de confort documentée pour plus tard : 81/81.
         const val ENDGAME_RAMP_START = 81
         const val ENDGAME_FINAL_FLOOR = 500
         const val ENDGAME_ENEMY_MULT_START = 1.15
