@@ -39,6 +39,11 @@ jobs:
         working-directory: android
         run: ./gradlew :app:testGithubDebugUnitTest :app:lintGithubDebug :app:assembleGithubDebug --console=plain --no-daemon
 
+      - name: Check docs freshness
+        run: |
+          python tools/check_docs.py
+          git diff --exit-code -- manuel guide-complet android/app/src/main/assets/manuel
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
         with:

@@ -86,9 +86,12 @@ et t'arrêter juste avant le push, le tag ou la publication.
 - GitHub ne conserve que la **dernière** et la **précédente** release. Les
   notes plus anciennes sont archivées dans `docs/historique-releases.md` ; les
   tags restent disponibles.
-- Le manuel et le guide sont générés au build ; la version y est injectée.
-  Les templates sont `manuel/index.template.html` et
-  `manuel/index.en.template.html`.
+- Le manuel et le guide sont générés au build via `generateManual` et
+  `generateFullGuide`, tous deux branchés sur `preBuild` ; la version y est
+  injectée. Les templates sont `manuel/index.template.html` et
+  `manuel/index.en.template.html`, `guide-complet/index.template.html` et
+  `guide-complet/index.en.template.html`. Les HTML générés sont commités :
+  `manuel/`, `manuel/en/`, `guide-complet/`, `guide-complet/en/`.
 - Les règles complètes du jeu sont dans `docs/règles.md` et
   `docs/règles.html`. Les deux versions doivent rester **strictement
   identiques** : le HTML est la mise en forme du Markdown.
@@ -307,12 +310,24 @@ et les rapports JUnit dans `android/app/build/test-results/`. Vérifie que
 `stats.html` affiche la bonne version, la bonne date, le bon nombre de tests et
 les tailles APK/AAB. La page doit rester lisible sur mobile et à l'impression.
 
-## Phase 5 — Commit, tag et CI
-
-Commit les changements de version, notes, changelog, documentation et stats :
+Vérifie ensuite que le manuel et le guide correspondent aux strings et à la
+version courante :
 
 ```powershell
-git add CHANGELOG.md docs/release-notes-vX.Y.Z.md android/app/build.gradle.kts docs/règles.md docs/règles.html stats.html ...
+python tools/check_docs.py
+```
+
+Le contrôle doit échouer si un nom du Codex ou un badge de version est resté
+sur une ancienne valeur. Corrige les strings puis relance le build avant de
+continuer.
+
+## Phase 5 — Commit, tag et CI
+
+Commit les changements de version, notes, changelog, documentation, guide et
+stats :
+
+```powershell
+git add CHANGELOG.md docs/release-notes-vX.Y.Z.md android/app/build.gradle.kts docs/règles.md docs/règles.html stats.html manuel/index.html manuel/en/index.html manuel/index.en.template.html manuel/index.template.html guide-complet/index.html guide-complet/en/index.html guide-complet/index.template.html guide-complet/index.en.template.html tools/check_docs.py ...
 git commit -m "release : vX.Y.Z"
 ```
 
@@ -462,6 +477,7 @@ est celui de la release (ou le fichier local signé identique).
 - tag poussé et run CI ;
 - URL de la release GitHub ;
 - page `stats.html` régénérée et son URL ;
+- documents manuel/guide alignés (`python tools/check_docs.py`) ;
 - statut `latest` et vérification du SHA dans le corps ;
 - version installée sur le téléphone (release) et confirmation des données ;
 - état des règles (`docs/règles.md` et `docs/règles.html`) ;

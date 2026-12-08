@@ -490,5 +490,5 @@ val generateFullGuide by tasks.registering {
 }
 
 tasks.named("preBuild") {
-    dependsOn(generateManual)
+    dependsOn(generateManual, generateFullGuide)
 }
