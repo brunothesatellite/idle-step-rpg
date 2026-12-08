@@ -5,7 +5,7 @@
 - **Potions** : aucune limite de nombre, cooldown global de soin 3 s, élixir 15 s, buffs sans cooldown, heal cut passif sous pression mais soin manuel plafonné à -50 % (15 % PV au palier 2, 50 % pour l’élixir), bouton grisé immédiat et disque de recharge décroissant sur l’icône (soin effectif affiché).
 - **Télémétrie** : pression palier 2, ondes de choc et dégâts des capacités de gardien dans le rapport.
 - **Ergonomie des consommables** : suppression du bandeau conditionnel de cooldown/pression au-dessus des listes (le contenu ne se décale plus sous le doigt), soin effectif fondu dans la description à hauteur fixe (plus de ligne verte « SOIN 30 % → 30 % ») et toasts de succès supprimés (le toast système masquait les objets suivants).
-- **Simulateur de progression** : module `combat_faithful.py` pour la pression Gardiens 2.0 (deux paliers, ondes, heal cut, heal lock, cooldowns de potions, phases 100/500, scaling de puissance des gardiens) ; `progression_sim_500.py` l’utilise et modélise aussi les systèmes d’extension (arcs +35 %, camp 60, objets 20→40, butin ×16, XP 1,045 après 100).
+- **Simulateur de progression** : module `combat_faithful.py` pour la pression Gardiens 2.0 (deux paliers, ondes, heal cut, heal lock, cooldowns de potions, phases 100/500, scaling de puissance des gardiens) ; `progression_sim_500.py` l’utilise et modélise aussi les systèmes d’extension (arcs +35 %, camp 60, objets 20→40, butin ×16, XP 1,045 après 100), avec rampes `--pressure-ramp-end` / `--power-ramp-end` et référence `--legacy-boss`.
 - **Tests** : **318 / 318**, lint Android OK, encodage propre.
 
 ## v0.33.1 — 7 décembre 2026

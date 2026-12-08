@@ -47,7 +47,9 @@ Avec le Pack A+B actif (8 graines par case) :
 
 À 15 000 pas/jour, le niveau médian est de **187–191** ; le passif minimal
 reste le seul profil bloqué, dès les paliers **23–24** (au lieu du 30 avant
-le pack).
+le pack). Avec la rampe 51, un run de contrôle le repousse au **palier 27**,
+mais il reste bloqué : c'est attendu pour un profil sans auto-optimisation
+ni équipement.
 
 ### Comparaison avant / après Pack A+B (15 000 pas/jour)
 
@@ -66,6 +68,25 @@ est concentré sur les **gardiens 23–30** et sur le **100** : les murs
 précoces (p. 25–30) totalisent plusieurs centaines de replis par run, alors
 que le legacy n'en a presque aucun. Le boss final 500 reste à 100 % de
 victoires dans les deux modèles (pression exclue).
+
+### Expérience de ramp (15 000 pas/jour, 8 graines)
+
+| Variante | Normal | Optimisé | Hyper | Lecture |
+|---|---:|---:|---:|---|
+| Actuel (plein partout) | 7/8, 54,8 j, 751 r. | 8/8, 55,5 j, 357 r. | 8/8, 62,2 j, 307 r. | murs p. 23–30 |
+| Pression ramp 51 | 8/8, 54,6 j, 670 r. | 8/8, 53,3 j, 276 r. | 8/8, 59,2 j, 188 r. | early corrigé, murs p. 50–70 |
+| Puissance ramp 51 | 8/8, 55,7 j, 742 r. | 8/8, 53,8 j, 341 r. | 8/8, 59,6 j, 172 r. | early non corrigé |
+| **Pression + puissance 51** | **8/8, 53,6 j, 617 r.** | **8/8, 52,8 j, 281 r.** | **8/8, 59,5 j, 200 r.** | **early corrigé, 100/500 intacts** |
+| Pression + puissance 31 | 8/8, 55,7 j, 752 r. | 8/8, 55,5 j, 357 r. | 8/8, 62,8 j, 268 r. | insuffisant |
+| Pression + puissance 81 | 8/8, 51,4 j, 487 r. | 8/8, 52,1 j, 210 r. | 8/8, 58,8 j, 152 r. | très confortable, pression pleine retardée |
+| Legacy | 8/8, 45,6 j, 164 r. | 8/8, 49,2 j, 107 r. | 8/8, 57,2 j, 36 r. | référence sans pack |
+
+- Au palier 29, le normal passe de **~226 replis/run** à moins de **5/run**
+  avec la rampe 51 ; la rampe 31 ne corrige pas le mur.
+- La rampe de puissance seule ne suffit pas : c'est bien la pression qui
+  cause le mur précoce.
+- La rampe 51 conserve la pression pleine au **100** et n'affecte pas le
+  **500** ; la rampe 81 est plus douce mais décale la pleine pression au 81.
 
 ## 3. Calibration sur le rapport `(9)`
 
@@ -95,7 +116,8 @@ Le modèle a été recalé sur les combats réels du 99/100 :
    avec deux potions, le modèle remonte à ~76 %.
 4. **Le boss final 500 n'est pas affecté** : pression exclue, 100 % de
    victoires dans les deux modèles.
-5. **Piste d'équilibrage** : conserver la pression pleine au 100 mais la
-   faire monter progressivement (ou désactiver les ondes avant le palier
-   31/51), plutôt que de nerfer les PV/ATQ du 100. Cela protège l'early game
-   sans casser le challenge des gardiens tardifs.
+5. **Recommandation** : rampe **pression + puissance jusqu'au palier 51**.
+   Elle supprime les murs p. 23–30, remet le normal à 8/8, garde la pression
+   pleine au 100 et laisse le 500 intact. La rampe 81 est une variante plus
+   confortable si on veut réduire aussi les murs p. 50–80 ; la rampe 31 est
+   insuffisante.

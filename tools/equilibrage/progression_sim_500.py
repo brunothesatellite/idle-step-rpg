@@ -60,6 +60,9 @@ GEAR_SCALING = False
 PRESSURE_MODEL = True
 POTION_COOLDOWNS = True
 BOSS_POWER_SCALING = True
+# 0 = pleine pression/scaling partout ; >1 = montée linéaire jusqu'au palier.
+PRESSURE_RAMP_END = 0
+POWER_RAMP_END = 0
 # Modèle de récompenses futures : or/XP/objets scalés, plafonds d'éclats et de
 # rations inchangés (24 / 30).
 FUTURE_REWARDS = False
@@ -832,7 +835,11 @@ def final_boss_gear_hp(hero: Hero, floor: int = 100) -> float:
     return min(3.5, max(0.75, ratio ** 0.85))
 
 
-def boss_power_multipliers(hero: Hero, floor: int) -> tuple[float, float]:
+def boss_power_multipliers(
+    hero: Hero,
+    floor: int,
+    ramp_end: int = 0,
+) -> tuple[float, float]:
     """Scaling PV/ATQ du gardien sur la puissance réelle du héros.
 
     Miroir de `GameEngine.makeBoss` : DPS/EHP du héros comparés à la
@@ -852,12 +859,19 @@ def boss_power_multipliers(hero: Hero, floor: int) -> tuple[float, float]:
     ) / interval
     ehp = s.max_hp / (1.0 - s.damage_reduction)
     rule = rule_for(floor, "auto")
+    ramp = (
+        min(1.0, max(0.0, (floor - 1) / (ramp_end - 1)))
+        if ramp_end > 1
+        else 1.0
+    )
+    hp_cap = 1.0 + (TARGET["BOSS_POWER_HP_MAX"] - 1.0) * ramp
+    atk_cap = 1.0 + (TARGET["BOSS_POWER_ATK_MAX"] - 1.0) * ramp
     hp_power = min(
-        TARGET["BOSS_POWER_HP_MAX"],
+        hp_cap,
         max(1.0, dps / max(1.0, _ref_dps(floor, rule))),
     )
     atk_power = min(
-        TARGET["BOSS_POWER_ATK_MAX"],
+        atk_cap,
         max(1.0, ehp / max(1.0, _ref_ehp(floor, rule))),
     )
     return hp_power, atk_power
@@ -874,7 +888,7 @@ def boss_estimate(hero: Hero, floor: int) -> float:
         scale = gear_scale(hero, floor)
         enemy = replace(enemy, hp=enemy.hp * scale, atk=enemy.atk * scale)
     elif BOSS_POWER_SCALING:
-        hp_power, atk_power = boss_power_multipliers(hero, floor)
+        hp_power, atk_power = boss_power_multipliers(hero, floor, POWER_RAMP_END)
         enemy = replace(
             enemy,
             hp=enemy.hp * hp_power,
@@ -1583,7 +1597,9 @@ class Progression:
             scale = gear_scale(self.hero, self.floor)
             enemy = replace(enemy, hp=enemy.hp * scale, atk=enemy.atk * scale)
         elif BOSS_POWER_SCALING:
-            hp_power, atk_power = boss_power_multipliers(self.hero, self.floor)
+            hp_power, atk_power = boss_power_multipliers(
+                self.hero, self.floor, POWER_RAMP_END
+            )
             enemy = replace(
                 enemy,
                 hp=enemy.hp * hp_power,
@@ -1614,6 +1630,7 @@ class Progression:
             elixirs=self.profile.elixirs,
             pressure_model=PRESSURE_MODEL,
             potion_cooldowns=POTION_COOLDOWNS,
+            pressure_ramp_end=PRESSURE_RAMP_END,
         )
         win = res.wins > 0
         self.hero.rations = max(0, self.hero.rations - int(res.avg_rations))
@@ -1868,7 +1885,7 @@ def ttk_table(result: RunResult, potion: str = "") -> list[dict]:
             scale = gear_scale(hero, floor)
             variants = [(w, replace(e, hp=e.hp * scale, atk=e.atk * scale)) for w, e in variants]
         elif BOSS_POWER_SCALING:
-            hp_power, atk_power = boss_power_multipliers(hero, floor)
+            hp_power, atk_power = boss_power_multipliers(hero, floor, POWER_RAMP_END)
             variants = [
                 (w, replace(e, hp=e.hp * hp_power, atk=e.atk * atk_power))
                 for w, e in variants
@@ -1891,6 +1908,7 @@ def ttk_table(result: RunResult, potion: str = "") -> list[dict]:
             elixirs=1,
             pressure_model=PRESSURE_MODEL,
             potion_cooldowns=POTION_COOLDOWNS,
+            pressure_ramp_end=PRESSURE_RAMP_END,
         )
         row["ttk_boss"] = round(res.ttk, 1) if res.ttk else None
         row["win_boss"] = round(res.win_rate, 0)
@@ -1928,20 +1946,37 @@ def main() -> None:
         action="store_true",
         help="désactive pression/ondes/heal cut/cooldowns/phase 100 et scaling de puissance",
     )
+    parser.add_argument(
+        "--pressure-ramp-end",
+        type=int,
+        default=0,
+        help="palier où la pression atteint 100 %% (0 = pleine partout)",
+    )
+    parser.add_argument(
+        "--power-ramp-end",
+        type=int,
+        default=0,
+        help="palier où le scaling de puissance atteint 100 %% (0 = plein partout)",
+    )
     parser.add_argument("--future-rewards", action="store_true")
     parser.add_argument("--future-items", action="store_true")
     parser.add_argument("--item-power-cap", type=float, default=16.0)
     args = parser.parse_args()
     global GEAR_SCALING, FUTURE_REWARDS, FUTURE_ITEMS, ITEM_POWER_CAP
     global PRESSURE_MODEL, POTION_COOLDOWNS, BOSS_POWER_SCALING
+    global PRESSURE_RAMP_END, POWER_RAMP_END
     GEAR_SCALING = args.gear_scaling
     FUTURE_REWARDS = args.future_rewards
     FUTURE_ITEMS = args.future_items
     ITEM_POWER_CAP = args.item_power_cap
+    PRESSURE_RAMP_END = args.pressure_ramp_end
+    POWER_RAMP_END = args.power_ramp_end
     if args.legacy_boss:
         PRESSURE_MODEL = False
         POTION_COOLDOWNS = False
         BOSS_POWER_SCALING = False
+        PRESSURE_RAMP_END = 0
+        POWER_RAMP_END = 0
     if args.early_hp is not None:
         TARGET["EARLY_HP_MAX"] = args.early_hp
     if args.early_atk is not None:

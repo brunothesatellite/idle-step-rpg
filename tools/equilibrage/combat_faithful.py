@@ -83,6 +83,7 @@ def simulate(
     potion_policy: bool = True,
     pressure_model: bool = True,
     potion_cooldowns: bool = True,
+    pressure_ramp_end: int = 0,
 ) -> Result:
     build = _apply_build_modifiers(build, rule, potion)
     rng = random.Random(seed)
@@ -101,6 +102,23 @@ def simulate(
     )
     chapter_boss = pressure_model and boss_floor == 100
     final_boss = boss_floor >= FINAL_FLOOR
+    if not pressure_enabled:
+        pressure_ramp = 0.0
+    elif pressure_ramp_end > 1:
+        pressure_ramp = min(
+            1.0,
+            max(0.0, (boss_floor - 1) / (pressure_ramp_end - 1)),
+        )
+    else:
+        pressure_ramp = 1.0
+    p_atk_1 = 1.0 + (PRESSURE_ATK - 1.0) * pressure_ramp
+    p_atk_2 = 1.0 + (PRESSURE_STAGE2_ATK - 1.0) * pressure_ramp
+    p_cut_1 = PRESSURE_HEAL_CUT * pressure_ramp
+    p_cut_2 = PRESSURE_STAGE2_HEAL_CUT * pressure_ramp
+    p_burst_1 = PRESSURE_BURST_1 * pressure_ramp
+    p_burst_2 = PRESSURE_BURST_2 * pressure_ramp
+    p_lock = HEAL_LOCK * pressure_ramp
+    p_ration = 1.0 - (1.0 - AUTO_RATION_PRESSURE) * pressure_ramp
 
     for _ in range(runs):
         hp = build.hp if start_hp is None else min(start_hp, build.hp)
@@ -238,22 +256,22 @@ def simulate(
                 return
             if not pressure_triggered and enemy_hp < enemy.hp * PRESSURE_THRESHOLD:
                 pressure_triggered = True
-                heal_cut = PRESSURE_HEAL_CUT
-                pressure_atk = PRESSURE_ATK
+                heal_cut = p_cut_1
+                pressure_atk = p_atk_1
                 burst_pending = True
                 burst_delay = BURST_DELAY
-                burst_pct = PRESSURE_BURST_1
+                burst_pct = p_burst_1
             elif (
                 pressure_triggered
                 and not pressure_stage2
                 and enemy_hp < enemy.hp * PRESSURE_STAGE2_THRESHOLD
             ):
                 pressure_stage2 = True
-                heal_cut = PRESSURE_STAGE2_HEAL_CUT
-                pressure_atk = PRESSURE_ATK * PRESSURE_STAGE2_ATK
+                heal_cut = p_cut_2
+                pressure_atk = p_atk_1 * p_atk_2
                 burst_pending = True
                 burst_delay = BURST_DELAY
-                burst_pct = PRESSURE_BURST_2
+                burst_pct = p_burst_2
 
         def apply_burst() -> None:
             nonlocal hp, taken, heal_lock, burst_pending
@@ -265,7 +283,7 @@ def simulate(
             )
             hp -= dmg
             taken += dmg
-            heal_lock = max(heal_lock, HEAL_LOCK)
+            heal_lock = max(heal_lock, p_lock)
             burst_pending = False
 
         while t < max_seconds:
@@ -339,7 +357,7 @@ def simulate(
                     if hp <= 0.0:
                         record_loss()
                         break
-                heal_lock = max(heal_lock, HEAL_LOCK)
+                heal_lock = max(heal_lock, p_lock)
                 ability_timer = enemy.ability_period
                 if final_boss:
                     ability_timer = (
@@ -389,7 +407,7 @@ def simulate(
                     ration_used = True
                     ration_heal = build.hp * AUTO_RATION_HEAL
                     if heal_cut > 0.0:
-                        ration_heal *= AUTO_RATION_PRESSURE
+                        ration_heal *= p_ration
                     hp = min(build.hp, hp + ration_heal)
                 use_heals()
 
@@ -436,6 +454,7 @@ def simulate_mixed(
     elixirs: int = 0,
     pressure_model: bool = True,
     potion_cooldowns: bool = True,
+    pressure_ramp_end: int = 0,
 ) -> Result:
     results = []
     allocated = 0
@@ -459,6 +478,7 @@ def simulate_mixed(
                 elixirs=elixirs,
                 pressure_model=pressure_model,
                 potion_cooldowns=potion_cooldowns,
+                pressure_ramp_end=pressure_ramp_end,
             )
         )
     return merge_results(results)

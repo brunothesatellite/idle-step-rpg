@@ -132,6 +132,17 @@ d'extension, lancer `progression_sim_500.py --legacy-boss` : pression, ondes,
 heal cut, cooldowns, phase du 100 et scaling de puissance du gardien sont
 désactivés.
 
+Pour tester une montée progressive de la pression et/ou du scaling :
+
+```bash
+python tools/equilibrage/progression_sim_500.py --seeds 8 \
+  --profiles normal,optimise,hyper --steps 15000 \
+  --pressure-ramp-end 51 --power-ramp-end 51
+```
+
+`0` conserve le plein effet partout ; `31`, `51` ou `81` font monter
+linéairement l'effet jusqu'à ce palier.
+
 `balance_sim.py` reste le modèle historique pour la CLI de calibration et les
 comparaisons individuelles ; il ne reçoit la pression que via
 `progression_sim_500.py`. Résultats détaillés :
