@@ -6,11 +6,21 @@ Notes courtes « Nouveautés » à coller dans la Play Console. Une entrée par 
 
 ### FR
 
-Depuis la 0.31.1 : filtres d'inventaire et de coffre sans clavier, cinq ensembles 101-500 et Codex des ensembles (26 sets). Interface adaptative jusqu'au texte Maximal, scène sans chevauchement, dialogues défilants, widget 3×1 et élixir du veilleur chez le marchand. Gardiens 2.0 : pression progressive jusqu'au palier 51, ondes de choc, heal lock, soins manuels plafonnés et cooldowns de potions. Sauvegarde compatible.
+Depuis la 0.31.1 : filtres d'inventaire et de coffre sans clavier, cinq ensembles 101-500 et Codex des ensembles (26 sets). Interface adaptative jusqu'au texte Maximal, scène sans chevauchement, dialogues défilants, widget 3×1 et élixir du veilleur chez le marchand. Gardiens 2.0 : pression progressive jusqu'au palier 51, ondes de choc, heal lock, soins manuels plafonnés et cooldowns de potions. Noms de créatures FR corrigés et combat localisé. Sauvegarde compatible.
 
 ### EN
 
-Since 0.31.1: keyboard-free bag and stash filters, five 101-500 sets and a Sets Codex (26 sets). Scale-aware UI up to Maximum text size, overlap-free scene, scrollable dialogs, 3×1 widget and the Watcher's Elixir at the camp merchant. Guardians 2.0: progressive pressure up to floor 51, shockwaves, heal lock, capped manual heals and potion cooldowns. Save compatible.
+Since 0.31.1: keyboard-free bag and stash filters, five 101-500 sets and a Sets Codex (26 sets). Scale-aware UI up to Maximum text size, overlap-free scene, scrollable dialogs, 3×1 widget and the Watcher's Elixir at the camp merchant. Guardians 2.0: progressive pressure up to floor 51, shockwaves, heal lock, capped manual heals and potion cooldowns. French creature names fixed and combat localized. Save compatible.
+
+## v0.34.1
+
+### FR
+
+Noms de créatures français corrigés (141) : ordre des mots, accords et hybrides anglais. Le combat affiche enfin les noms traduits, comme le Codex. Les noms trop longs sont raccourcis. Sauvegarde compatible.
+
+### EN
+
+141 French creature names fixed: word order, gender and English/French hybrids. Combat now shows localized names, like the Codex. Long labels were shortened. Save compatible.
 
 ## v0.34.0
 
