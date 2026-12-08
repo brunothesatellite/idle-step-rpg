@@ -12,6 +12,16 @@ Depuis la 0.31.1 : filtres d'inventaire et de coffre sans clavier, cinq ensemble
 
 Since 0.31.1: keyboard-free bag and stash filters, five 101-500 sets and a Sets Codex (26 sets). Scale-aware UI up to Maximum text size, overlap-free scene, scrollable dialogs, 3×1 widget and the Watcher's Elixir at the camp merchant. Guardians 2.0: progressive pressure up to floor 51, shockwaves, heal lock, capped manual heals and potion cooldowns. Save compatible.
 
+## v0.34.0
+
+### FR
+
+Gardiens 2.0 : pression progressive jusqu'au palier 51, ondes de choc, heal lock et soins manuels plafonnés. Potions avec recharge 3 s (élixir 15 s), auto-ration à 30 % sous pression. Camp : le marchand décale la scène sans la déformer, disque de recharge plus lisible. Sauvegarde compatible.
+
+### EN
+
+Guardians 2.0: progressive pressure up to floor 51, shockwaves, heal lock and capped manual heals. Potions now have a 3 s cooldown (elixir 15 s), auto-ration at 30% under pressure. Camp: the merchant shifts the scene without distorting it, clearer cooldown pie. Save compatible.
+
 ## v0.33.0
 
 ### FR

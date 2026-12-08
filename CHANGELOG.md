@@ -1,6 +1,6 @@
 # Journal des versions
 
-## Unreleased
+## v0.34.0 - 8 décembre 2026
 - **Gardiens 2.0** : pression à deux paliers (2/3 PV puis 50 % PV), auto-ration réduite d’un tiers sous pression (30 % PV), soins passifs verrouillés 3 s après capacité, ondes de choc télégraphiées (15 % puis 20 % PV max), phases du boss 100 (+15 % ATQ à 66 % et 33 %), scaling des PV/ATQ du gardien élargi à ×1,60 / ×1,80 pour l’arc 101, plafond des nouveaux objets et fusions. **Pression et caps de puissance montent progressivement du palier 1 au 51** ; variante 81/81 documentée pour plus tard.
 - **Potions** : aucune limite de nombre, cooldown global de soin 3 s, élixir 15 s, buffs sans cooldown, heal cut passif sous pression mais soin manuel plafonné à -50 % (15 % PV au palier 2, 50 % pour l’élixir), bouton grisé immédiat et disque de recharge décroissant sur l’icône (soin effectif affiché).
 - **Télémétrie** : pression palier 2, ondes de choc et dégâts des capacités de gardien dans le rapport.
