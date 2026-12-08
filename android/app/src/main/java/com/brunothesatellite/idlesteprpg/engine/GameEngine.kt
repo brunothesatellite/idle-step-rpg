@@ -3156,7 +3156,7 @@ object GameEngine {
 
     fun buyUpgrade(state: GameState, key: String): Boolean {
         val level = upgradeLevel(state, key)
-        if (level >= campLevelCap(state.floor)) return false
+        if (level >= campUpgradeMaxLevel(state, key)) return false
         val cost = upgradeCost(key, level, state.floor)
         if (state.gold < cost) return false
         val oldMax = statsOf(state).maxHp
@@ -3372,7 +3372,7 @@ object GameEngine {
             var acted = false
             for (key in listOf("blade", "breath", "swift")) {
                 val level = upgradeLevel(state, key)
-                if (level >= campLevelCap(state.floor)) continue
+                if (level >= campUpgradeMaxLevel(state, key)) continue
                 val cost = upgradeCost(key, level, state.floor)
                 if (state.gold < cost * 3) continue
                 if (buyUpgrade(state, key)) {

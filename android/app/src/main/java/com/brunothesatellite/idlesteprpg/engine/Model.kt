@@ -2974,6 +2974,33 @@ fun campLevelCap(floor: Int): Int =
         Balance.Target.MAX_CAMP_LEVEL
     }
 
+/**
+ * Dernier niveau de « Pas vifs » encore utile.
+ *
+ * La VIT est plafonnée par [Balance.Target.VIT_CAP] : au-delà, les niveaux
+ * supplémentaires ne changent plus l'intervalle d'attaque. On renvoie donc le
+ * premier niveau qui atteint le plafond, ou le plafond de camp si la VIT reste
+ * sous le cap.
+ */
+fun maxUsefulSwift(state: GameState): Int {
+    val cap = campLevelCap(state.floor)
+    fun vitAt(level: Int): Double =
+        statsOf(state.copy(upgrades = state.upgrades.copy(swift = level))).vit
+    if (vitAt(0) >= Balance.Target.VIT_CAP) return 0
+    if (vitAt(cap) < Balance.Target.VIT_CAP) return cap
+    var low = 0
+    var high = cap
+    while (low < high) {
+        val mid = (low + high) / 2
+        if (vitAt(mid) >= Balance.Target.VIT_CAP) high = mid else low = mid + 1
+    }
+    return low
+}
+
+/** Plafond réel d'une amélioration de camp, `Pas vifs` inclus. */
+fun campUpgradeMaxLevel(state: GameState, key: String): Int =
+    if (key == "swift") maxUsefulSwift(state) else campLevelCap(state.floor)
+
 /** Une seule courbe de puissance, sans frontière 101. */
 fun lootScaleCap(): Double = Balance.Target.ITEM_POWER_CAP
 

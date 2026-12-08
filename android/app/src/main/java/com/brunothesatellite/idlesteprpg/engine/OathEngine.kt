@@ -311,7 +311,7 @@ object OathEngine {
     private fun anyPurchasePossible(state: GameState): Boolean {
         val campCost = listOf("blade", "breath", "swift").minOf {
             val level = upgradeLevel(state, it)
-            if (level >= campLevelCap(state.floor)) Int.MAX_VALUE
+            if (level >= campUpgradeMaxLevel(state, it)) Int.MAX_VALUE
             else upgradeCost(it, level, state.floor)
         }
         if (campCost != Int.MAX_VALUE && state.gold >= campCost) return true

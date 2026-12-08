@@ -27,6 +27,8 @@ import com.brunothesatellite.idlesteprpg.engine.arcAtkMultiplier
 import com.brunothesatellite.idlesteprpg.engine.arcHpMultiplier
 import com.brunothesatellite.idlesteprpg.engine.arcVitMultiplier
 import com.brunothesatellite.idlesteprpg.engine.campLevelCap
+import com.brunothesatellite.idlesteprpg.engine.campUpgradeMaxLevel
+import com.brunothesatellite.idlesteprpg.engine.maxUsefulSwift
 import com.brunothesatellite.idlesteprpg.engine.lootScaleCap
 import com.brunothesatellite.idlesteprpg.engine.itemMaxLevels
 import com.brunothesatellite.idlesteprpg.engine.xpCatchUpMultiplier
@@ -355,6 +357,13 @@ class BalanceTest {
         assertEquals(24, itemMaxLevels(100))
         assertEquals(24, itemMaxLevels(101))
         assertEquals(40, itemMaxLevels(500))
+    }
+
+    @Test
+    fun swiftUpgradeStopsAtVitCap() {
+        assertEquals(60, maxUsefulSwift(GameState(level = 104, floor = 125, equipment = emptyList())))
+        assertEquals(0, maxUsefulSwift(GameState(level = 500, floor = 500)))
+        assertEquals(60, campUpgradeMaxLevel(GameState(level = 104, floor = 125, equipment = emptyList()), "blade"))
     }
 
     @Test

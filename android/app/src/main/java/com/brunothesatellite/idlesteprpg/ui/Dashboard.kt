@@ -81,6 +81,7 @@ import com.brunothesatellite.idlesteprpg.engine.discoveredSetSlots
 import com.brunothesatellite.idlesteprpg.engine.ownedSetSlots
 import com.brunothesatellite.idlesteprpg.engine.rankLabel
 import com.brunothesatellite.idlesteprpg.engine.statsOf
+import com.brunothesatellite.idlesteprpg.engine.campUpgradeMaxLevel
 import com.brunothesatellite.idlesteprpg.engine.upgradeCost
 import com.brunothesatellite.idlesteprpg.engine.upgradeIcon
 import com.brunothesatellite.idlesteprpg.engine.upgradeLevel
@@ -1845,7 +1846,13 @@ private fun UpgradesTab(
 @Composable
 private fun UpgradeCard(state: GameState, key: String, onBuy: (String) -> Unit) {
     val level = upgradeLevel(state, key)
-    val maxed = level >= Balance.Target.MAX_CAMP_LEVEL
+    val maxLevel = campUpgradeMaxLevel(state, key)
+    val maxed = level >= maxLevel
+    val filledPips = if (maxLevel > 0) {
+        ((level.toLong() * 10 + maxLevel - 1) / maxLevel).toInt().coerceIn(0, 10)
+    } else {
+        10
+    }
     val cost = upgradeCost(key, level, state.floor)
     val afford = !maxed && state.gold >= cost
     PixelCard(Modifier.fillMaxWidth(), background = Panel2) {
@@ -1869,7 +1876,7 @@ private fun UpgradeCard(state: GameState, key: String, onBuy: (String) -> Unit) 
                             Modifier
                                 .width(7.dp)
                                 .height(2.5.dp)
-                                .background(if (i < level) Gold else Panel3)
+                                .background(if (i < filledPips) Gold else Panel3)
                         )
                     }
                 }
@@ -1887,8 +1894,11 @@ private fun UpgradeCard(state: GameState, key: String, onBuy: (String) -> Unit) 
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    if (maxed) stringResource(R.string.dashboard_max)
-                    else if (afford) formatCompact(cost)
+                    if (maxed) {
+                        stringResource(
+                            if (key == "swift") R.string.dashboard_max_vit else R.string.dashboard_max
+                        )
+                    } else if (afford) formatCompact(cost)
                     else stringResource(R.string.dashboard_missing),
                     fontFamily = Press,
                     fontSize = 6.sp,

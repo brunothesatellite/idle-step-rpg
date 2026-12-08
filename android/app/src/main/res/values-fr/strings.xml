@@ -387,6 +387,7 @@
     <string name="dashboard_camp_bonus_note">Les bonus de camp sont permanents. Le coût augmente à chaque niveau.</string>
     <string name="dashboard_missing">MANQUE</string>
     <string name="dashboard_max">MAX</string>
+    <string name="dashboard_max_vit">MAX VIT</string>
     <string name="dashboard_last_sync">Dernière sync · %1$s</string>
     <string name="dashboard_steps_added">+%1$s pas</string>
     <string name="dashboard_steps_today">%1$s pas aujourd\'hui</string>
