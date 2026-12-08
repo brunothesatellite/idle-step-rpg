@@ -2,15 +2,15 @@
 
 Notes courtes « Nouveautés » à coller dans la Play Console. Une entrée par version depuis la **0.29.0**. Limite Google Play : **500 caractères par langue**.
 
-## Résumé depuis la 0.29.0
+## Résumé depuis la 0.31.1
 
 ### FR
 
-Depuis la 0.29.0 : objets sur une courbe unique 1→500 (plafond ×16, prix indexés), paper doll 315 sprites, Trône des Âmes en trois actes (71–100, 20 créatures, 8 échos, Héraut/Vice-roi/Asmodée), cartes et musiques par acte, filtres rareté/emplacement/ensemble sans clavier, cinq sets 101–500, puis interface adaptative jusqu'au réglage Maximal. Codex : 438 créatures / 201 gardiens, 26 sets. Sauvegarde compatible.
+Depuis la 0.31.1 : filtres d'inventaire et de coffre sans clavier, cinq ensembles 101-500 et Codex des ensembles (26 sets). Interface adaptative jusqu'au texte Maximal, scène sans chevauchement, dialogues défilants, widget 3×1 et élixir du veilleur chez le marchand. Gardiens 2.0 : pression progressive jusqu'au palier 51, ondes de choc, heal lock, soins manuels plafonnés et cooldowns de potions. Sauvegarde compatible.
 
 ### EN
 
-Since 0.29.0: single 1→500 item curve (×16 cap, indexed prices), 315-sprite paper doll, Throne of Souls in three acts (71–100, 20 creatures, 8 echoes, Herald/Viceroy/Asmodeus), per-act cards and music, keyboard-free rarity/slot/set filters, five 101–500 sets, then a scale-aware interface up to Maximum. Codex: 438 creatures / 201 guardians, 26 sets. Save compatible.
+Since 0.31.1: keyboard-free bag and stash filters, five 101-500 sets and a Sets Codex (26 sets). Scale-aware UI up to Maximum text size, overlap-free scene, scrollable dialogs, 3×1 widget and the Watcher's Elixir at the camp merchant. Guardians 2.0: progressive pressure up to floor 51, shockwaves, heal lock, capped manual heals and potion cooldowns. Save compatible.
 
 ## v0.33.0
 
