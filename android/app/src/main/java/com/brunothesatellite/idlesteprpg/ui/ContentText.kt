@@ -143,7 +143,6 @@ fun sourceLabel(res: Resources, id: String): String =
     res.getString(if (id == "health") R.string.source_health else R.string.source_garmin)
 
 fun creatureDisplay(res: Resources, raw: String): String {
-    if (isFrench(res)) return raw
     val parts = raw.split(" · ")
     val out = StringBuilder(creatureName(res, parts.first()))
     for (i in 1 until parts.size) {
