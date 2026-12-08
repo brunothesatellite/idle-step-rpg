@@ -3527,26 +3527,7 @@ fun ConsumablesOverlay(
                         ) {
                             AssetIcon(template.icon, 28.dp)
                             if (cooling) {
-                                Canvas(Modifier.fillMaxSize()) {
-                                    drawArc(
-                                        color = Ink.copy(alpha = 0.74f),
-                                        startAngle = -90f,
-                                        sweepAngle = 360f *
-                                            (remaining / totalCooldown).toFloat().coerceIn(0f, 1f),
-                                        useCenter = true
-                                    )
-                                    drawCircle(
-                                        color = Blood.copy(alpha = 0.7f),
-                                        style = Stroke(width = 1.dp.toPx())
-                                    )
-                                }
-                                Text(
-                                    formatCooldownSeconds(remaining),
-                                    fontFamily = Press,
-                                    fontSize = 5.5.sp,
-                                    color = GoldLight,
-                                    maxLines = 1
-                                )
+                                CooldownOverlay(remaining, totalCooldown, Modifier.fillMaxSize())
                             }
                         }
                         Spacer(Modifier.width(7.dp))

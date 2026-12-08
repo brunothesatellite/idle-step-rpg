@@ -1,7 +1,6 @@
 package com.brunothesatellite.idlesteprpg.ui
 
 import android.content.res.Resources
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -37,7 +36,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -1397,26 +1395,7 @@ private fun ConsumablesSection(state: GameState, onUse: (String) -> Unit) {
                 ) {
                     AssetIcon(template.icon, 28.dp)
                     if (cooling) {
-                        Canvas(Modifier.fillMaxSize()) {
-                            drawArc(
-                                color = Blood.copy(alpha = 0.78f),
-                                startAngle = -90f,
-                                sweepAngle = 360f *
-                                    (remaining / totalCooldown).toFloat().coerceIn(0f, 1f),
-                                useCenter = true
-                            )
-                            drawCircle(
-                                color = Blood,
-                                style = Stroke(width = 1.5.dp.toPx())
-                            )
-                        }
-                        Text(
-                            formatCooldownSeconds(remaining),
-                            fontFamily = Press,
-                            fontSize = 5.5.sp,
-                            color = GoldLight,
-                            maxLines = 1
-                        )
+                        CooldownOverlay(remaining, totalCooldown, Modifier.fillMaxSize())
                     }
                 }
                 Spacer(Modifier.width(7.dp))
