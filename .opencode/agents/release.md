@@ -461,6 +461,7 @@ est celui de la release (ou le fichier local signé identique).
 - SHA-256 APK et AAB ;
 - tag poussé et run CI ;
 - URL de la release GitHub ;
+- page `stats.html` régénérée et son URL ;
 - statut `latest` et vérification du SHA dans le corps ;
 - version installée sur le téléphone (release) et confirmation des données ;
 - état des règles (`docs/règles.md` et `docs/règles.html`) ;
