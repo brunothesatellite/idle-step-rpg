@@ -1713,6 +1713,9 @@ private val FIRE_PALETTES = listOf(
 
 private fun fireColors(floor: Int): Triple<Color, Color, Color> = FIRE_PALETTES[fireTier(floor)]
 
+private val CampGroundClearance = 26.dp
+private val CampSceneSafeTop = 140.dp
+
 @Composable
 fun CampOverlay(
     state: GameState,
@@ -1732,12 +1735,40 @@ fun CampOverlay(
 ) {
     val stats = statsOf(state)
     var cardHeight by remember { mutableStateOf(0) }
+    var screenHeightPx by remember { mutableIntStateOf(0) }
+    // Hauteur de la carte quand le marchand est fermé : elle sert de référence
+    // stable à la scène. Ouvrir le marchand ne doit pas redimensionner la tente.
+    var baseCardHeight by remember { mutableIntStateOf(0) }
     var confirmRespec by remember { mutableStateOf(false) }
     var shopOpen by remember { mutableStateOf(false) }
     val density = LocalDensity.current
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val constrainedCard = density.fontScale > 1.5f && landscape
-    val heroBottom = with(density) { cardHeight.toDp() } + 16.dp
+    val effectiveCardHeight = if (cardHeight > 0) cardHeight else (screenHeightPx * 0.45f).toInt()
+    val scenePanel = if (shopOpen && baseCardHeight > 0) baseCardHeight else effectiveCardHeight
+    val hDp = with(density) { screenHeightPx.toDp() }
+    val sceneBaseTop = 120.dp
+    val baseGroundFromBottom = with(density) { scenePanel.toDp() } + CampGroundClearance
+    val baseSceneH = (hDp - baseGroundFromBottom - sceneBaseTop).coerceAtLeast(100.dp)
+    val tentBaseH = (baseSceneH * 0.72f).coerceAtMost(190.dp)
+    val groundFromBottom = with(density) { effectiveCardHeight.toDp() } + CampGroundClearance
+    val groundTop = (hDp - groundFromBottom).coerceAtLeast(0.dp)
+    val availableScene = (groundTop - CampSceneSafeTop).coerceAtLeast(0.dp)
+    // Translation pure tant que la tente tient sous l'en-tête. Si la carte
+    // devient trop haute (texte max + marchand), on réduit tout le groupe
+    // d'un même facteur pour conserver les proportions.
+    val sceneScale = if (screenHeightPx > 0 && tentBaseH.value > 0f) {
+        (availableScene.value / tentBaseH.value).coerceIn(0.40f, 1f)
+    } else {
+        1f
+    }
+    val heroBottom = groundFromBottom
+    val heroSize = 88.dp * sceneScale
+    val heroEndPadding = 96.dp + (88.dp - heroSize) * 0.5f
+    val shadowWidth = 66.dp * sceneScale
+    val shadowEndPadding = 96.dp + (66.dp - shadowWidth) * 0.5f
+    val statueWidth = 100.dp * sceneScale
+    val statueStartPadding = 20.dp + (100.dp - statueWidth) * 0.5f
     var lastHp by remember { mutableStateOf(state.hp) }
     var healTick by remember { mutableIntStateOf(0) }
     var healReport by remember { mutableStateOf<String?>(null) }
@@ -1770,17 +1801,17 @@ fun CampOverlay(
             .clickable { }
             .statusBarsPadding()
             .navigationBarsPadding()
+            .onSizeChanged { screenHeightPx = it.height }
     ) {
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
-            // Le panneau d'actions a une hauteur variable (taille du texte choisie) :
-            // tente, sapins et feu sont ancrés sur sa ligne de sol, comme le héros,
-            // pour rester visibles à toutes les tailles.
+            // La scène est ancrée sur une ligne de sol unique. La carte peut
+            // grandir (marchand, taille de texte) : la scène monte avec elle,
+            // et n'est réduite qu'en bloc si elle ne tient plus sous l'en-tête.
             val panel = if (cardHeight > 0) cardHeight.toFloat() else h * 0.45f
-            val ground = (h - panel - 16.dp.toPx()).coerceIn(h * 0.30f, h * 0.86f)
-            val sceneTop = 120.dp.toPx()
-            val sceneH = (ground - sceneTop).coerceAtLeast(100.dp.toPx())
+            val ground = h - panel - CampGroundClearance.toPx()
+            val sceneH = (ground - sceneBaseTop.toPx()).coerceAtLeast(100.dp.toPx())
 
             drawCircle(Color(0xFFF4E6C8), radius = 17.dp.toPx(), center = Offset(w * 0.86f, h * 0.08f))
             drawCircle(Color(0x22F4E6C8), radius = 55.dp.toPx(), center = Offset(w * 0.86f, h * 0.08f))
@@ -1811,29 +1842,32 @@ fun CampOverlay(
                 },
                 Color(0xFF0C1018)
             )
-            // tente
-            val tentH = (sceneH * 0.72f).coerceAtMost(190.dp.toPx())
+            // tente : hauteur de référence stable, réduite uniquement en bloc.
+            val tentH = tentBaseH.toPx() * sceneScale
+            val tentHalf = w * 0.16f * sceneScale
             drawPath(
                 Path().apply {
-                    moveTo(w * 0.26f, ground)
+                    moveTo(w * 0.42f - tentHalf, ground)
                     lineTo(w * 0.42f, ground - tentH)
-                    lineTo(w * 0.58f, ground)
+                    lineTo(w * 0.42f + tentHalf, ground)
                     close()
                 },
                 Color(0xFF3A2B27)
             )
+            val doorHalf = w * 0.04f * sceneScale
             drawPath(
                 Path().apply {
-                    moveTo(w * 0.38f, ground)
+                    moveTo(w * 0.42f - doorHalf, ground)
                     lineTo(w * 0.42f, ground - tentH * 0.42f)
-                    lineTo(w * 0.46f, ground)
+                    lineTo(w * 0.42f + doorHalf, ground)
                     close()
                 },
                 Color(0xFF09060D)
             )
             // feu
             val fx = w * 0.57f
-            val fy = ground - 2.dp.toPx()
+            val fy = ground - 2.dp.toPx() * sceneScale
+            val glow = 120.dp.toPx() * sceneScale
             val (fireOuter, fireMid, fireCore) = fireColors(state.floor)
             drawCircle(
                 Brush.radialGradient(
@@ -1843,33 +1877,48 @@ fun CampOverlay(
                         Color.Transparent
                     ),
                     center = Offset(fx, fy),
-                    radius = 120.dp.toPx()
+                    radius = glow
                 ),
-                radius = 120.dp.toPx(),
+                radius = glow,
                 center = Offset(fx, fy)
             )
             drawOval(
                 Color(0xFF3A2112),
-                topLeft = Offset(fx - 26.dp.toPx(), fy + 12.dp.toPx()),
-                size = Size(52.dp.toPx(), 12.dp.toPx())
+                topLeft = Offset(fx - 26.dp.toPx() * sceneScale, fy + 12.dp.toPx() * sceneScale),
+                size = Size(52.dp.toPx() * sceneScale, 12.dp.toPx() * sceneScale)
             )
             drawOval(
                 Color(0xFF5B341D),
-                topLeft = Offset(fx - 15.dp.toPx(), fy + 4.dp.toPx()),
-                size = Size(30.dp.toPx(), 22.dp.toPx())
+                topLeft = Offset(fx - 15.dp.toPx() * sceneScale, fy + 4.dp.toPx() * sceneScale),
+                size = Size(30.dp.toPx() * sceneScale, 22.dp.toPx() * sceneScale)
             )
             val flame = Path().apply {
-                moveTo(fx, fy - 26.dp.toPx())
-                quadraticBezierTo(fx + 14.dp.toPx(), fy - 4.dp.toPx(), fx + 6.dp.toPx(), fy + 12.dp.toPx())
-                quadraticBezierTo(fx, fy + 18.dp.toPx(), fx - 8.dp.toPx(), fy + 8.dp.toPx())
-                quadraticBezierTo(fx - 13.dp.toPx(), fy - 6.dp.toPx(), fx, fy - 26.dp.toPx())
+                moveTo(fx, fy - 26.dp.toPx() * sceneScale)
+                quadraticBezierTo(
+                    fx + 14.dp.toPx() * sceneScale,
+                    fy - 4.dp.toPx() * sceneScale,
+                    fx + 6.dp.toPx() * sceneScale,
+                    fy + 12.dp.toPx() * sceneScale
+                )
+                quadraticBezierTo(
+                    fx,
+                    fy + 18.dp.toPx() * sceneScale,
+                    fx - 8.dp.toPx() * sceneScale,
+                    fy + 8.dp.toPx() * sceneScale
+                )
+                quadraticBezierTo(
+                    fx - 13.dp.toPx() * sceneScale,
+                    fy - 6.dp.toPx() * sceneScale,
+                    fx,
+                    fy - 26.dp.toPx() * sceneScale
+                )
                 close()
             }
             drawPath(flame, Brush.verticalGradient(listOf(fireCore, fireMid, fireOuter)))
         }
 
         if (!reducedMotion) {
-            HealBurst(healTick, cardHeight, Modifier.fillMaxSize())
+            HealBurst(healTick, cardHeight, sceneScale, Modifier.fillMaxSize())
         }
 
         Column(
@@ -1886,9 +1935,9 @@ fun CampOverlay(
         Box(
             Modifier
                 .align(Alignment.BottomEnd)
-                .padding(end = 96.dp, bottom = heroBottom)
-                .width(66.dp)
-                .height(10.dp)
+                .padding(end = shadowEndPadding, bottom = heroBottom)
+                .width(shadowWidth)
+                .height(10.dp * sceneScale)
                 .clip(RoundedCornerShape(50))
                 .background(Color.Black.copy(alpha = 0.45f))
         )
@@ -1897,22 +1946,22 @@ fun CampOverlay(
                 "env/statue_hero.png",
                 Modifier
                     .align(Alignment.BottomStart)
-                    .padding(start = 20.dp, bottom = heroBottom)
-                    .width(100.dp)
-                    .height(150.dp)
+                    .padding(start = statueStartPadding, bottom = heroBottom)
+                    .width(statueWidth)
+                    .height(150.dp * sceneScale)
             )
         }
         Box(
             Modifier
                 .align(Alignment.BottomEnd)
-                .padding(end = 96.dp, bottom = heroBottom)
-                .size(88.dp),
+                .padding(end = heroEndPadding, bottom = heroBottom)
+                .size(heroSize),
             contentAlignment = Alignment.Center
         ) {
             if (state.floor >= Balance.Target.ENDGAME_FINAL_FLOOR) {
-                GoldenAura(Modifier.size(170.dp), animate = !reducedMotion)
+                GoldenAura(Modifier.size(170.dp * sceneScale), animate = !reducedMotion)
             }
-            AssetImage("hero/human.png", Modifier.size(88.dp))
+            AssetImage("hero/human.png", Modifier.size(heroSize))
         }
 
         CloseButton(
@@ -1929,7 +1978,10 @@ fun CampOverlay(
                 .fillMaxWidth()
                 .heightIn(max = 600.dp)
                 .then(if (constrainedCard) Modifier.fillMaxHeight(0.86f) else Modifier)
-                .onSizeChanged { cardHeight = it.height }
+                .onSizeChanged {
+                    cardHeight = it.height
+                    if (!shopOpen) baseCardHeight = it.height
+                }
                 .padding(14.dp)
                 .clip(RoundedCornerShape(8.dp))
                 .background(Ink.copy(alpha = 0.94f))
@@ -2156,7 +2208,7 @@ fun CampOverlay(
 }
 
 @Composable
-private fun HealBurst(trigger: Int, cardHeight: Int, modifier: Modifier = Modifier) {
+private fun HealBurst(trigger: Int, cardHeight: Int, sceneScale: Float, modifier: Modifier = Modifier) {
     val progress = remember { Animatable(0f) }
     LaunchedEffect(trigger) {
         if (trigger > 0) {
@@ -2168,20 +2220,19 @@ private fun HealBurst(trigger: Int, cardHeight: Int, modifier: Modifier = Modifi
         val t = progress.value
         if (t <= 0f || t >= 1f) return@Canvas
         val panel = if (cardHeight > 0) cardHeight.toFloat() else size.height * 0.45f
-        val ground = (size.height - panel - 16.dp.toPx())
-            .coerceIn(size.height * 0.30f, size.height * 0.86f)
+        val ground = size.height - panel - CampGroundClearance.toPx()
         val fx = size.width * 0.57f
         drawCircle(
             color = Color(0xFFFFD24A).copy(alpha = 0.20f * (1f - t)),
-            radius = 90.dp.toPx() * (0.7f + t),
+            radius = 90.dp.toPx() * sceneScale * (0.7f + t),
             center = Offset(fx, ground)
         )
         for (i in 0 until 12) {
-            val spread = ((i * 53) % 70 - 35) * t
-            val rise = t * (70 + (i % 5) * 26)
+            val spread = ((i * 53) % 70 - 35) * t * sceneScale
+            val rise = t * (70 + (i % 5) * 26) * sceneScale
             drawCircle(
                 color = Color(0xFFFFC83C).copy(alpha = (1f - t) * 0.9f),
-                radius = 3.dp.toPx() * (1f - t * 0.6f),
+                radius = 3.dp.toPx() * sceneScale * (1f - t * 0.6f),
                 center = Offset(fx + spread, ground - rise)
             )
         }
