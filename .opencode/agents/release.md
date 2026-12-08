@@ -211,6 +211,11 @@ mets à jour **les deux fichiers** `docs/règles.md` et `docs/règles.html`. Ils
 doivent conserver exactement le même contenu ; ne modifie jamais l'un sans
 l'autre. Vérifie aussi que le HTML reste lisible sur mobile et à l'impression.
 
+La page publique `stats.html` est régénérée automatiquement en phase 4, après
+le build, avec `python tools/stats/generate_stats.py`. Ne la mets pas à jour à
+la main : le script recalcule le code, les tests, le contenu, les assets, la
+documentation et l'historique Git.
+
 ## Phase 3 — Validation
 
 Depuis `android/` :
@@ -290,12 +295,24 @@ Reporte les deux SHA-256 dans `docs/release-notes-vX.Y.Z.md` (section
 Installation, et le SHA de l'APK dans le résumé EN). Vérifie que le SHA du
 fichier renommé est identique à celui du build.
 
-## Phase 5 — Commit, tag et CI
-
-Commit les changements de version, notes, changelog et documentation :
+Régénère ensuite la page de statistiques, avec les artefacts versionnés et les
+rapports de tests de la phase 3 :
 
 ```powershell
-git add CHANGELOG.md docs/release-notes-vX.Y.Z.md android/app/build.gradle.kts docs/règles.md docs/règles.html ...
+python tools/stats/generate_stats.py
+```
+
+Le script exige `La-Marche-des-Ames-vX.Y.Z.apk`, `La-Marche-des-Ames-vX.Y.Z.aab`
+et les rapports JUnit dans `android/app/build/test-results/`. Vérifie que
+`stats.html` affiche la bonne version, la bonne date, le bon nombre de tests et
+les tailles APK/AAB. La page doit rester lisible sur mobile et à l'impression.
+
+## Phase 5 — Commit, tag et CI
+
+Commit les changements de version, notes, changelog, documentation et stats :
+
+```powershell
+git add CHANGELOG.md docs/release-notes-vX.Y.Z.md android/app/build.gradle.kts docs/règles.md docs/règles.html stats.html ...
 git commit -m "release : vX.Y.Z"
 ```
 

@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<!-- Page générée par tools/stats/generate_stats.py. Les blocs BEGIN/END sont recalculés à chaque release. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Marche des Âmes — Statistiques du projet</title>
+<meta name="description" content="Chiffres clés du projet La Marche des Âmes : code, tests, contenu, assets, documentation et historique Git.">
+<style>
+  :root{
+    --bg:#0f0c16;
+    --panel:#171221;
+    --panel-2:#1d1729;
+    --line:rgba(216,180,106,.18);
+    --line-soft:rgba(255,255,255,.07);
+    --ink:#f0e9dc;
+    --muted:#a99db8;
+    --gold:#d8b46a;
+    --gold-2:#f0d79a;
+    --violet:#8b7bb8;
+    --rose:#c96a6a;
+    --green:#7fb08a;
+    --shadow:0 18px 50px rgba(0,0,0,.35);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1100px 520px at 12% -10%, rgba(139,123,184,.16), transparent 60%),
+      radial-gradient(900px 480px at 96% 8%, rgba(216,180,106,.10), transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--gold-2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 22px 64px}
+  header.hero{
+    padding:54px 0 34px;
+    border-bottom:1px solid var(--line);
+    position:relative;
+  }
+  .eyebrow{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+    font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--gold);font-weight:700;
+  }
+  .eyebrow .dot{width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.7}
+  h1{
+    font-family:Georgia,"Times New Roman",serif;
+    font-weight:500;
+    font-size:clamp(2.3rem,6vw,4.6rem);
+    line-height:1.02;
+    letter-spacing:-.025em;
+    margin:18px 0 14px;
+    max-width:900px;
+  }
+  h1 span{
+    background:linear-gradient(100deg,var(--gold-2),var(--gold) 45%,#a98a4f);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .lede{max-width:760px;color:var(--muted);font-size:1.02rem;margin:0}
+  .hero-meta{
+    display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:24px;
+    font-size:.8rem;color:var(--muted);
+  }
+  .hero-meta strong{color:var(--ink);font-weight:600}
+
+  nav.toc{
+    position:sticky;top:0;z-index:20;
+    background:rgba(15,12,22,.86);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line-soft);
+    margin:0 -22px;
+    padding:0 22px;
+  }
+  nav.toc .inner{
+    max-width:1180px;margin:0 auto;display:flex;gap:22px;overflow-x:auto;
+    scrollbar-width:none;padding:13px 0;
+  }
+  nav.toc .inner::-webkit-scrollbar{display:none}
+  nav.toc a{
+    color:var(--muted);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;
+    white-space:nowrap;font-weight:600;
+  }
+  nav.toc a:hover{color:var(--gold-2);text-decoration:none}
+  @media(max-width:560px){
+    nav.toc .inner{flex-wrap:wrap;gap:8px 18px;padding:12px 0}
+  }
+
+  section{padding:52px 0 4px;scroll-margin-top:64px}
+  .section-head{display:flex;align-items:baseline;gap:14px;margin-bottom:24px}
+  .section-num{
+    font-family:Georgia,serif;color:var(--gold);font-size:.9rem;
+    border:1px solid var(--line);border-radius:999px;padding:2px 9px;
+  }
+  h2{
+    font-family:Georgia,"Times New Roman",serif;font-weight:500;
+    font-size:clamp(1.5rem,3vw,2.15rem);margin:0;letter-spacing:-.015em;
+  }
+  .section-head p{margin:0 0 0 auto;color:var(--muted);font-size:.82rem;max-width:340px;text-align:right}
+  @media(max-width:720px){.section-head p{display:none}}
+
+  .kpis{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;
+  }
+  @media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .kpi{
+    min-width:0;
+    background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));
+    border:1px solid var(--line-soft);border-radius:var(--radius);
+    padding:20px 18px 18px;position:relative;overflow:hidden;
+    box-shadow:var(--shadow);
+  }
+  .kpi:before{
+    content:"";position:absolute;inset:0 auto auto 0;width:100%;height:1px;
+    background:linear-gradient(90deg,transparent,var(--line),transparent);
+  }
+  .kpi .value{
+    font-family:Georgia,serif;font-size:clamp(1.75rem,4vw,2.5rem);
+    line-height:1;color:var(--gold-2);letter-spacing:-.02em;
+  }
+  .kpi .label{margin-top:9px;font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+  .kpi .note{font-size:.72rem;color:#7f748d;margin-top:3px}
+
+  .grid-2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:18px}
+  .grid-2.equal{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  @media(max-width:900px){.grid-2,.grid-2.equal{grid-template-columns:minmax(0,1fr)}}
+  .panel{
+    min-width:0;
+    background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);
+    padding:24px;box-shadow:var(--shadow);
+  }
+  .panel h3{
+    font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;
+    color:var(--gold);margin:0 0 18px;font-weight:700;
+  }
+  .panel p{margin:0;color:var(--muted);font-size:.87rem}
+
+  .bars{display:flex;flex-direction:column;gap:11px}
+  .bar-row{display:grid;grid-template-columns:132px 1fr 72px;gap:12px;align-items:center;font-size:.8rem}
+  .bar-row .name{color:#c9bed6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-row .track{display:block;height:8px;background:rgba(255,255,255,.055);border-radius:99px;overflow:hidden}
+  .bar-row .fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--violet),var(--gold))}
+  .bar-row .num{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+  .bar-row.gold .fill{background:linear-gradient(90deg,#8a6b32,var(--gold-2))}
+  .bar-row.green .fill{background:linear-gradient(90deg,#3e6b50,var(--green))}
+  @media(max-width:560px){
+    .bar-row{grid-template-columns:96px 1fr 58px;gap:8px;font-size:.74rem}
+  }
+
+  .donut-wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+  .donut{
+    width:148px;height:148px;border-radius:50%;flex:0 0 148px;position:relative;
+    background:conic-gradient(var(--gold) 0 84.6%,var(--violet) 84.6% 99.5%,var(--rose) 99.5% 100%);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
+  }
+  .donut:after{
+    content:"";position:absolute;inset:26px;border-radius:50%;
+    background:var(--panel);border:1px solid var(--line-soft);
+  }
+  .donut-label{
+    position:absolute;inset:0;display:grid;place-items:center;z-index:1;
+    text-align:center;font-family:Georgia,serif;
+  }
+  .donut-label strong{display:block;font-size:1.35rem;color:var(--gold-2);line-height:1}
+  .donut-label span{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .legend{display:flex;flex-direction:column;gap:10px;font-size:.8rem;min-width:180px}
+  .legend .item{display:flex;align-items:center;gap:9px}
+  .legend .swatch{width:9px;height:9px;border-radius:2px;flex:0 0 auto}
+  .legend .val{margin-left:auto;color:var(--ink);font-variant-numeric:tabular-nums}
+  .legend .muted{color:var(--muted)}
+
+  .stat-list{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin-top:18px}
+  @media(max-width:620px){.stat-list{grid-template-columns:1fr}}
+  .stat-line{
+    display:flex;justify-content:space-between;gap:12px;padding:7px 0;
+    border-bottom:1px dashed rgba(255,255,255,.06);font-size:.82rem;
+  }
+  .stat-line span:first-child{color:var(--muted)}
+  .stat-line span:last-child{font-weight:600;font-variant-numeric:tabular-nums}
+
+  .content-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  @media(max-width:900px){.content-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .content-card{
+    background:linear-gradient(160deg,rgba(216,180,106,.06),rgba(255,255,255,.015));
+    border:1px solid var(--line-soft);border-radius:14px;padding:16px;
+  }
+  .content-card .n{font-family:Georgia,serif;font-size:1.75rem;color:var(--gold-2);line-height:1}
+  .content-card .t{font-size:.76rem;color:var(--muted);margin-top:7px;text-transform:uppercase;letter-spacing:.07em}
+  .content-card .s{font-size:.7rem;color:#7f748d;margin-top:2px}
+
+  .stack{
+    display:flex;height:26px;border-radius:8px;overflow:hidden;
+    border:1px solid rgba(255,255,255,.1);margin:4px 0 18px;
+    background:rgba(255,255,255,.03);
+  }
+  .stack div{height:100%}
+  .stack .music{width:73.8%;background:linear-gradient(180deg,#d8b46a,#a9863f)}
+  .stack .dex{width:21.6%;background:linear-gradient(180deg,#8b7bb8,#5f5387)}
+  .stack .manual{width:2.05%;background:#6f9b7d}
+  .stack .rest{width:2.55%;background:#4a4058}
+  .stack-legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:.72rem;color:var(--muted)}
+  .stack-legend b{display:block;color:var(--ink);font-size:.82rem;font-weight:600}
+  @media(max-width:650px){.stack-legend{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+  .pill-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .pill{
+    border:1px solid var(--line);border-radius:999px;padding:4px 10px;
+    font-size:.72rem;color:var(--gold-2);background:rgba(216,180,106,.05);
+  }
+
+  .note-box{
+    border-left:2px solid var(--gold);padding:12px 16px;margin-top:18px;
+    background:rgba(216,180,106,.045);border-radius:0 8px 8px 0;
+    color:var(--muted);font-size:.8rem;
+  }
+  .note-box strong{color:var(--ink)}
+
+  footer{
+    margin-top:60px;padding-top:22px;border-top:1px solid var(--line-soft);
+    color:#7f748d;font-size:.76rem;display:flex;flex-wrap:wrap;gap:10px 24px;
+    justify-content:space-between;
+  }
+  footer a{color:var(--muted)}
+
+  @media print{
+    body{background:#fff;color:#1b1722}
+    nav.toc{display:none}
+    .panel,.kpi,.content-card{box-shadow:none;border-color:#ddd;background:#fff}
+    .bar-row .name,.stat-line span:first-child,.content-card .t{color:#555}
+    h1 span{color:#7a5b1e;background:none;-webkit-text-fill-color:#7a5b1e}
+    a{color:#7a5b1e}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  
+<!-- BEGIN:hero_eyebrow -->
+<div class="eyebrow">
+    <span>Fiche de projet</span><span class="dot"></span>
+    <span>v0.34.0</span><span class="dot"></span>
+    <span>8 décembre 2026</span>
+  </div>
+<!-- END:hero_eyebrow -->
+  <h1>La Marche des Âmes<br><span>en chiffres</span></h1>
+  
+<!-- BEGIN:hero_lede -->
+<p class="lede">Un aperçu du code, des tests, du contenu et de la documentation du projet. Les chiffres sont relevés sur la version <strong>0.34.0</strong>, à partir du dépôt Git et de l’App Bundle signé.</p>
+<!-- END:hero_lede -->
+  
+<!-- BEGIN:hero_meta -->
+<div class="hero-meta">
+    <span><strong>500</strong> étages</span>
+    <span><strong>438</strong> créatures</span>
+    <span><strong>201</strong> gardiens</span>
+    <span><strong>322</strong> tests</span>
+    <span><strong>344</strong> commits</span>
+  </div>
+<!-- END:hero_meta -->
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+  <div class="inner">
+    <a href="#code">Code</a>
+    <a href="#tests">Tests</a>
+    <a href="#contenu">Contenu</a>
+    <a href="#poids">Poids</a>
+    <a href="#documentation">Documentation</a>
+    <a href="#git">Git</a>
+    <a href="#methode">Méthode</a>
+  </div>
+</nav>
+
+<section id="code">
+  <div class="section-head">
+    <span class="section-num">01</span>
+    <h2>Le code</h2>
+    <p>Kotlin, Compose, un seul module Android et des tests JUnit.</p>
+  </div>
+
+  
+<!-- BEGIN:code_kpis -->
+<div class="kpis">
+    <div class="kpi">
+      <div class="value">38 241</div>
+      <div class="label">lignes Kotlin</div>
+      <div class="note">65 fichiers · main, test et androidTest</div>
+    </div>
+    <div class="kpi">
+      <div class="value">32 346</div>
+      <div class="label">lignes de production</div>
+      <div class="note">48 fichiers dans <code>src/main</code></div>
+    </div>
+    <div class="kpi">
+      <div class="value">957</div>
+      <div class="label">fonctions</div>
+      <div class="note">dont 222 composables Compose</div>
+    </div>
+    <div class="kpi">
+      <div class="value">77</div>
+      <div class="label">data classes</div>
+      <div class="note">97 classes et 14 objets au total</div>
+    </div>
+  </div>
+<!-- END:code_kpis -->
+
+  <div class="grid-2" style="margin-top:18px">
+    
+<!-- BEGIN:kotlin_panel -->
+<div class="panel">
+      <h3>Répartition du Kotlin</h3>
+      <div class="donut-wrap">
+        <div class="donut" role="img" aria-label="84,6 % de code de production, 14,9 % de tests, 0,5 % de tests instrumentés" style="background:conic-gradient(var(--gold) 0 84.58%,var(--violet) 84.58% 99.53%,var(--rose) 99.53% 100%)">
+          <div class="donut-label"><div><strong>84,6 %</strong><span>production</span></div></div>
+        </div>
+        <div class="legend">
+          <div class="item"><span class="swatch" style="background:var(--gold)"></span><span>Production</span><span class="val">32 346</span></div>
+          <div class="item"><span class="swatch" style="background:var(--violet)"></span><span>Tests unitaires</span><span class="val">5 714</span></div>
+          <div class="item"><span class="swatch" style="background:var(--rose)"></span><span>Tests instrumentés</span><span class="val">181</span></div>
+          <div class="item muted"><span>Ratio tests / production</span><span class="val">17,7 %</span></div>
+        </div>
+      </div>
+      <div class="stat-list" style="margin-top:0">
+        <div class="stat-line"><span>Fichiers Kotlin</span><span>65</span></div>
+        <div class="stat-line"><span>Lignes par fichier (moy.)</span><span>588</span></div>
+        <div class="stat-line"><span>Composables</span><span>222</span></div>
+        <div class="stat-line"><span>Classes</span><span>97</span></div>
+      </div>
+    </div>
+<!-- END:kotlin_panel -->
+
+    
+
+<!-- BEGIN:package_panel -->
+<div class="panel">
+      <h3>Répartition par paquet</h3>
+      <div class="bars">
+        <div class="bar-row"><span class="name">ui</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="num">18 132</span></div>
+        <div class="bar-row"><span class="name">engine</span><span class="track"><span class="fill" style="width:46.02%"></span></span><span class="num">8 345</span></div>
+        <div class="bar-row"><span class="name">racine</span><span class="track"><span class="fill" style="width:16.8%"></span></span><span class="num">3 046</span></div>
+        <div class="bar-row"><span class="name">data</span><span class="track"><span class="fill" style="width:4.28%"></span></span><span class="num">776</span></div>
+        <div class="bar-row"><span class="name">garmin</span><span class="track"><span class="fill" style="width:3.93%"></span></span><span class="num">713</span></div>
+        <div class="bar-row"><span class="name">steps</span><span class="track"><span class="fill" style="width:1.89%"></span></span><span class="num">342</span></div>
+        <div class="bar-row"><span class="name">notify</span><span class="track"><span class="fill" style="width:1.51%"></span></span><span class="num">274</span></div>
+        <div class="bar-row"><span class="name">audio</span><span class="track"><span class="fill" style="width:1.43%"></span></span><span class="num">260</span></div>
+        <div class="bar-row"><span class="name">widget</span><span class="track"><span class="fill" style="width:1.18%"></span></span><span class="num">214</span></div>
+        <div class="bar-row"><span class="name">update</span><span class="track"><span class="fill" style="width:0.76%"></span></span><span class="num">138</span></div>
+        <div class="bar-row"><span class="name">sync</span><span class="track"><span class="fill" style="width:0.58%"></span></span><span class="num">106</span></div>
+      </div>
+      <div class="note-box">L’interface pèse à elle seule <strong>56 %</strong> du code Kotlin de production. Le moteur de jeu en représente <strong>26 %</strong>.</div>
+    </div>
+<!-- END:package_panel -->
+  </div>
+
+  <!-- BEGIN:top_files_panel -->
+<div class="panel" style="margin-top:18px">
+      <h3>Les plus gros fichiers</h3>
+      <div class="bars">
+        <div class="bar-row gold"><span class="name">engine/GameEngine.kt</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="num">3 943</span></div>
+        <div class="bar-row gold"><span class="name">ui/Overlays.kt</span><span class="track"><span class="fill" style="width:95.46%"></span></span><span class="num">3 764</span></div>
+        <div class="bar-row gold"><span class="name">ui/Scene.kt</span><span class="track"><span class="fill" style="width:87.01%"></span></span><span class="num">3 431</span></div>
+        <div class="bar-row gold"><span class="name">engine/Model.kt</span><span class="track"><span class="fill" style="width:83.72%"></span></span><span class="num">3 301</span></div>
+        <div class="bar-row"><span class="name">test/GameEngineTest.kt</span><span class="track"><span class="fill" style="width:67.84%"></span></span><span class="num">2 675</span></div>
+        <div class="bar-row"><span class="name">ui/Dashboard.kt</span><span class="track"><span class="fill" style="width:51.1%"></span></span><span class="num">2 015</span></div>
+        <div class="bar-row"><span class="name">GameViewModel.kt</span><span class="track"><span class="fill" style="width:44.53%"></span></span><span class="num">1 756</span></div>
+        <div class="bar-row"><span class="name">ui/Codex.kt</span><span class="track"><span class="fill" style="width:36.29%"></span></span><span class="num">1 431</span></div>
+        <div class="bar-row"><span class="name">ui/Ending.kt</span><span class="track"><span class="fill" style="width:34.9%"></span></span><span class="num">1 376</span></div>
+        <div class="bar-row"><span class="name">ui/Settings.kt</span><span class="track"><span class="fill" style="width:30.33%"></span></span><span class="num">1 196</span></div>
+      </div>
+    </div>
+<!-- END:top_files_panel -->
+</section>
+
+<section id="tests">
+  <div class="section-head">
+    <span class="section-num">02</span>
+    <h2>Les tests</h2>
+    <!-- BEGIN:test_head_p -->
+<p>322 tests unitaires, 16 suites, aucun échec sur la version 0.34.0.</p>
+<!-- END:test_head_p -->
+  </div>
+
+  
+<!-- BEGIN:test_kpis -->
+<div class="kpis">
+    <div class="kpi">
+      <div class="value">322</div>
+      <div class="label">tests unitaires</div>
+      <div class="note">0 échec · 0 erreur</div>
+    </div>
+    <div class="kpi">
+      <div class="value">16</div>
+      <div class="label">suites de tests</div>
+      <div class="note">JUnit 4, exécution Gradle</div>
+    </div>
+    <div class="kpi">
+      <div class="value">5 714</div>
+      <div class="label">lignes de tests</div>
+      <div class="note">16 fichiers dans <code>src/test</code></div>
+    </div>
+    <div class="kpi">
+      <div class="value">100 %</div>
+      <div class="label">de réussite</div>
+      <div class="note">lint Android et encodage validés</div>
+    </div>
+  </div>
+<!-- END:test_kpis -->
+
+  <div class="grid-2" style="margin-top:18px">
+    
+<!-- BEGIN:test_bars_panel -->
+<div class="panel">
+      <h3>Tests par suite</h3>
+      <div class="bars">
+        <div class="bar-row green"><span class="name">GameEngineTest</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="num">134</span></div>
+        <div class="bar-row green"><span class="name">ModelTest</span><span class="track"><span class="fill" style="width:26.87%"></span></span><span class="num">36</span></div>
+        <div class="bar-row green"><span class="name">BalanceTest</span><span class="track"><span class="fill" style="width:20.15%"></span></span><span class="num">27</span></div>
+        <div class="bar-row green"><span class="name">NavigationTest</span><span class="track"><span class="fill" style="width:13.43%"></span></span><span class="num">18</span></div>
+        <div class="bar-row green"><span class="name">AchievementsTest</span><span class="track"><span class="fill" style="width:11.19%"></span></span><span class="num">15</span></div>
+        <div class="bar-row green"><span class="name">GuardianPressureTest</span><span class="track"><span class="fill" style="width:11.19%"></span></span><span class="num">15</span></div>
+        <div class="bar-row green"><span class="name">OathEngineTest</span><span class="track"><span class="fill" style="width:8.96%"></span></span><span class="num">12</span></div>
+        <div class="bar-row green"><span class="name">UpdateCheckerTest</span><span class="track"><span class="fill" style="width:8.96%"></span></span><span class="num">12</span></div>
+        <div class="bar-row green"><span class="name">HeroLookTest</span><span class="track"><span class="fill" style="width:7.46%"></span></span><span class="num">10</span></div>
+        <div class="bar-row green"><span class="name">EndingTest</span><span class="track"><span class="fill" style="width:6.72%"></span></span><span class="num">9</span></div>
+        <div class="bar-row green"><span class="name">GarminClientTest</span><span class="track"><span class="fill" style="width:6.72%"></span></span><span class="num">9</span></div>
+        <div class="bar-row green"><span class="name">FormattingTest</span><span class="track"><span class="fill" style="width:4.48%"></span></span><span class="num">6</span></div>
+        <div class="bar-row green"><span class="name">HuntTest</span><span class="track"><span class="fill" style="width:4.48%"></span></span><span class="num">6</span></div>
+        <div class="bar-row green"><span class="name">SyncLogFormatTest</span><span class="track"><span class="fill" style="width:4.48%"></span></span><span class="num">6</span></div>
+        <div class="bar-row green"><span class="name">RewardsTest</span><span class="track"><span class="fill" style="width:3.73%"></span></span><span class="num">5</span></div>
+        <div class="bar-row green"><span class="name">ContentTextTest</span><span class="track"><span class="fill" style="width:1.49%"></span></span><span class="num">2</span></div>
+      </div>
+    </div>
+<!-- END:test_bars_panel -->
+
+    
+
+<!-- BEGIN:ci_panel -->
+<div class="panel">
+      <h3>Ce que la CI vérifie</h3>
+      <div class="stat-list" style="grid-template-columns:1fr;margin-top:0">
+        <div class="stat-line"><span>Tests unitaires</span><span>322 / 322</span></div>
+        <div class="stat-line"><span>Lint Android</span><span>OK</span></div>
+        <div class="stat-line"><span>Encodage des fichiers</span><span>OK</span></div>
+        <div class="stat-line"><span>Constantes d’équilibrage</span><span>OK</span></div>
+        <div class="stat-line"><span>Assets paper doll</span><span>OK</span></div>
+        <div class="stat-line"><span>APK debug</span><span>construit</span></div>
+      </div>
+      <div class="note-box">La suite couvre le moteur, les modèles, l’équilibrage, la navigation, les gardiens, les succès, les serments, les récompenses, Garmin, les mises à jour et les formats de texte.</div>
+    </div>
+<!-- END:ci_panel -->
+  </div>
+</section>
+
+<section id="contenu">
+  <div class="section-head">
+    <span class="section-num">03</span>
+    <h2>Le contenu</h2>
+    <!-- BEGIN:content_head_p -->
+<p>Un jeu de 500 étages, deux langues et un Codex de 639 entrées.</p>
+<!-- END:content_head_p -->
+  </div>
+
+  
+<!-- BEGIN:content_cards -->
+<div class="content-grid">
+    <div class="content-card"><div class="n">500</div><div class="t">étages</div><div class="s">base 1–100 · extension 101–500</div></div>
+    <div class="content-card"><div class="n">48</div><div class="t">biomes</div><div class="s">8 de base · 40 d’extension</div></div>
+    <div class="content-card"><div class="n">438</div><div class="t">créatures</div><div class="s">bestiaire du Codex</div></div>
+    <div class="content-card"><div class="n">201</div><div class="t">gardiens</div><div class="s">boss et variantes</div></div>
+    <div class="content-card"><div class="n">26</div><div class="t">ensembles</div><div class="s">11 de base · 15 d’extension</div></div>
+    <div class="content-card"><div class="n">102</div><div class="t">pistes musicales</div><div class="s">96,7 Mo d’OGG</div></div>
+    <div class="content-card"><div class="n">758</div><div class="t">sprites de monstres</div><div class="s">images du bestiaire</div></div>
+    <div class="content-card"><div class="n">362</div><div class="t">pièces paper doll</div><div class="s">héros et équipement</div></div>
+    <div class="content-card"><div class="n">379</div><div class="t">images de décor</div><div class="s">sols, murs, objets</div></div>
+    <div class="content-card"><div class="n">80</div><div class="t">icônes d’objets</div><div class="s">équipement et butin</div></div>
+    <div class="content-card"><div class="n">14</div><div class="t">effets sonores</div><div class="s">WAV, sans compression</div></div>
+    <div class="content-card"><div class="n">2 080</div><div class="t">chaînes françaises</div><div class="s">2 081 en anglais</div></div>
+  </div>
+<!-- END:content_cards -->
+
+  <!-- BEGIN:language_panel -->
+<div class="panel" style="margin-top:18px">
+      <h3>Deux langues, deux manuels</h3>
+      <div class="grid-2 equal">
+      <div>
+        <div class="stat-list" style="margin-top:0">
+        <div class="stat-line"><span>Chaînes EN (valeurs par défaut)</span><span>2 081</span></div>
+        <div class="stat-line"><span>Chaînes FR (<code>values-fr</code>)</span><span>2 080</span></div>
+        <div class="stat-line"><span>Captures du manuel FR / EN</span><span>13 / 13</span></div>
+        <div class="stat-line"><span>Captures du guide FR / EN</span><span>80 / 80</span></div>
+      </div>
+      </div>
+      <div>
+        <p>Le manuel et le guide complet sont générés au build dans les deux langues. Le guide inclut les 40 biomes d’extension et les sections Garmin, avec les captures à la taille de texte <strong>Grand</strong>.</p>
+        <div class="pill-row">
+          <span class="pill">Manuel FR</span>
+          <span class="pill">Manual EN</span>
+          <span class="pill">Guide complet</span>
+          <span class="pill">Complete guide</span>
+        </div>
+      </div>
+    </div>
+    </div>
+<!-- END:language_panel -->
+</section>
+
+<section id="poids">
+  <div class="section-head">
+    <span class="section-num">04</span>
+    <h2>Le poids</h2>
+    <p>APK, AAB et composition du bundle signé.</p>
+  </div>
+
+  
+<!-- BEGIN:weight_kpis -->
+<div class="kpis">
+    <div class="kpi">
+      <div class="value">131,4</div>
+      <div class="label">Mo pour l’APK</div>
+      <div class="note">release GitHub signée</div>
+    </div>
+    <div class="kpi">
+      <div class="value">110,1</div>
+      <div class="label">Mo pour l’AAB</div>
+      <div class="note">bundle Play signé</div>
+    </div>
+    <div class="kpi">
+      <div class="value">1 739</div>
+      <div class="label">fichiers d’assets</div>
+      <div class="note">100,9 Mo dans <code>assets/</code></div>
+    </div>
+    <div class="kpi">
+      <div class="value">435,4</div>
+      <div class="label">Mo suivis par Git</div>
+      <div class="note">3 537 fichiers · médias inclus</div>
+    </div>
+  </div>
+<!-- END:weight_kpis -->
+
+  <div class="grid-2" style="margin-top:18px">
+    
+<!-- BEGIN:composition_panel -->
+<div class="panel">
+      <h3>Composition du contenu décompressé</h3>
+      <div class="stack" role="img" aria-label="Musique 73,8 %, code DEX 21,6 %, manuel 2,1 %, reste 2,5 %">
+        <div class="music" style="width:73.81%"></div><div class="dex" style="width:21.6%"></div><div class="manual" style="width:2.05%"></div><div class="rest" style="width:2.54%"></div>
+      </div>
+      <div class="stack-legend">
+        <div><b>73,8 %</b>Musique</div>
+        <div><b>21,6 %</b>Code DEX</div>
+        <div><b>2,1 %</b>Manuel</div>
+        <div><b>2,5 %</b>Reste</div>
+      </div>
+      <div class="stat-list" style="margin-top:0">
+        <div class="stat-line"><span>Musique (102 OGG)</span><span>96,7 Mo</span></div>
+        <div class="stat-line"><span>Code DEX</span><span>28,3 Mo</span></div>
+        <div class="stat-line"><span>Manuel embarqué</span><span>2,7 Mo</span></div>
+        <div class="stat-line"><span>Sprites de monstres</span><span>0,6 Mo</span></div>
+        <div class="stat-line"><span>Décors</span><span>0,4 Mo</span></div>
+        <div class="stat-line"><span>Bibliothèques natives</span><span>0,04 Mo</span></div>
+      </div>
+    </div>
+<!-- END:composition_panel -->
+
+    
+<!-- BEGIN:asset_bars_panel -->
+<div class="panel">
+      <h3>Ce que pèse chaque famille d’assets</h3>
+      <div class="bars">
+        <div class="bar-row gold"><span class="name">Musique</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="num">96,7 Mo</span></div>
+        <div class="bar-row"><span class="name">Manuel</span><span class="track"><span class="fill" style="width:2.78%"></span></span><span class="num">2,7 Mo</span></div>
+        <div class="bar-row"><span class="name">Monstres</span><span class="track"><span class="fill" style="width:0.6%"></span></span><span class="num">0,6 Mo</span></div>
+        <div class="bar-row"><span class="name">Décors</span><span class="track"><span class="fill" style="width:0.38%"></span></span><span class="num">0,4 Mo</span></div>
+        <div class="bar-row"><span class="name">Effets sonores</span><span class="track"><span class="fill" style="width:0.34%"></span></span><span class="num">0,3 Mo</span></div>
+        <div class="bar-row"><span class="name">Paper doll</span><span class="track"><span class="fill" style="width:0.15%"></span></span><span class="num">0,1 Mo</span></div>
+        <div class="bar-row"><span class="name">Icônes d’objets</span><span class="track"><span class="fill" style="width:0.05%"></span></span><span class="num">0,0 Mo</span></div>
+      </div>
+      <div class="note-box">La musique représente à elle seule <strong>96 %</strong> du poids des assets embarqués. À l’inverse, les 758 sprites de monstres tiennent dans <strong>0,6 Mo</strong>.</div>
+    </div>
+<!-- END:asset_bars_panel -->
+  </div>
+</section>
+
+<section id="documentation">
+  <div class="section-head">
+    <span class="section-num">05</span>
+    <h2>La documentation</h2>
+    <p>Manuel, guide, règles et notes de version, en français et en anglais.</p>
+  </div>
+
+  
+<!-- BEGIN:doc_kpis -->
+<div class="kpis">
+    <div class="kpi">
+      <div class="value">64</div>
+      <div class="label">fichiers Markdown</div>
+      <div class="note">13 589 lignes</div>
+    </div>
+    <div class="kpi">
+      <div class="value">20</div>
+      <div class="label">pages HTML</div>
+      <div class="note">19 676 lignes</div>
+    </div>
+    <div class="kpi">
+      <div class="value">186</div>
+      <div class="label">captures FR / EN</div>
+      <div class="note">26 manuel · 160 guide</div>
+    </div>
+    <div class="kpi">
+      <div class="value">2</div>
+      <div class="label">langues complètes</div>
+      <div class="note">FR et EN, sans texte tronqué</div>
+    </div>
+  </div>
+<!-- END:doc_kpis -->
+
+  <div class="grid-2" style="margin-top:18px">
+    
+<!-- BEGIN:doc_panel -->
+<div class="panel">
+      <h3>Les documents qui comptent</h3>
+      <div class="stat-list" style="margin-top:0">
+        <div class="stat-line"><span>Règles du jeu (<code>.md</code>)</span><span>739 lignes</span></div>
+        <div class="stat-line"><span>Règles du jeu (<code>.html</code>)</span><span>315 lignes</span></div>
+        <div class="stat-line"><span>Manuel FR / EN</span><span>2 × 13 captures</span></div>
+        <div class="stat-line"><span>Guide complet FR / EN</span><span>2 × 80 captures</span></div>
+        <div class="stat-line"><span>Biomes d’extension illustrés</span><span>40</span></div>
+        <div class="stat-line"><span>Notes de version archivées</span><span>16 fichiers</span></div>
+      </div>
+    </div>
+<!-- END:doc_panel -->
+    
+<!-- BEGIN:guide_panel -->
+<div class="panel">
+      <h3>Le guide en un coup d’œil</h3>
+      <div class="bars">
+        <div class="bar-row"><span class="name">Guide FR</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="num">80 img</span></div>
+        <div class="bar-row"><span class="name">Guide EN</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="num">80 img</span></div>
+        <div class="bar-row"><span class="name">Manuel FR</span><span class="track"><span class="fill" style="width:16.25%"></span></span><span class="num">13 img</span></div>
+        <div class="bar-row"><span class="name">Manuel EN</span><span class="track"><span class="fill" style="width:16.25%"></span></span><span class="num">13 img</span></div>
+      </div>
+      <div class="note-box">Les captures ont été refaites à la taille de texte <strong>Grand</strong> sur la version 0.34.0, avec l’icône de debug masquée.</div>
+    </div>
+<!-- END:guide_panel -->
+  </div>
+</section>
+
+<section id="git">
+  <div class="section-head">
+    <span class="section-num">06</span>
+    <h2>L’historique Git</h2>
+    <!-- BEGIN:git_head_p -->
+<p>344 commits en 22 jours actifs, du 16 novembre 2026 au 8 décembre 2026.</p>
+<!-- END:git_head_p -->
+  </div>
+
+  
+<!-- BEGIN:git_kpis -->
+<div class="kpis">
+    <div class="kpi">
+      <div class="value">344</div>
+      <div class="label">commits</div>
+      <div class="note">22 jours actifs · 15,6 / jour</div>
+    </div>
+    <div class="kpi">
+      <div class="value">120 575</div>
+      <div class="label">lignes ajoutées</div>
+      <div class="note">21 402 lignes supprimées</div>
+    </div>
+    <div class="kpi">
+      <div class="value">60</div>
+      <div class="label">tags Git</div>
+      <div class="note">2 releases GitHub en ligne</div>
+    </div>
+    <div class="kpi">
+      <div class="value">1</div>
+      <div class="label">contributeur</div>
+      <div class="note">brunothesatellite</div>
+    </div>
+  </div>
+<!-- END:git_kpis -->
+
+  <div class="grid-2" style="margin-top:18px">
+    
+<!-- BEGIN:commit_panel -->
+<div class="panel">
+      <h3>Répartition des commits</h3>
+      <div class="bars">
+        <div class="bar-row"><span class="name">docs</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="num">78</span></div>
+        <div class="bar-row"><span class="name">autre / sans préfixe</span><span class="track"><span class="fill" style="width:93.59%"></span></span><span class="num">73</span></div>
+        <div class="bar-row"><span class="name">fix</span><span class="track"><span class="fill" style="width:46.15%"></span></span><span class="num">36</span></div>
+        <div class="bar-row"><span class="name">equilibrage</span><span class="track"><span class="fill" style="width:29.49%"></span></span><span class="num">23</span></div>
+        <div class="bar-row"><span class="name">feat</span><span class="track"><span class="fill" style="width:28.21%"></span></span><span class="num">22</span></div>
+        <div class="bar-row"><span class="name">release</span><span class="track"><span class="fill" style="width:25.64%"></span></span><span class="num">20</span></div>
+        <div class="bar-row"><span class="name">ui</span><span class="track"><span class="fill" style="width:25.64%"></span></span><span class="num">20</span></div>
+        <div class="bar-row"><span class="name">manuel</span><span class="track"><span class="fill" style="width:14.1%"></span></span><span class="num">11</span></div>
+      </div>
+    </div>
+<!-- END:commit_panel -->
+    
+<!-- BEGIN:active_days_panel -->
+<div class="panel">
+      <h3>Jours les plus actifs</h3>
+      <div class="stat-list" style="margin-top:0">
+        <div class="stat-line"><span>23 novembre 2026</span><span>39 commits</span></div>
+        <div class="stat-line"><span>7 décembre 2026</span><span>31 commits</span></div>
+        <div class="stat-line"><span>24 novembre 2026</span><span>31 commits</span></div>
+        <div class="stat-line"><span>4 décembre 2026</span><span>29 commits</span></div>
+        <div class="stat-line"><span>16 novembre 2026</span><span>28 commits</span></div>
+        <div class="stat-line"><span>Premier commit</span><span>16 novembre 2026</span></div>
+        <div class="stat-line"><span>Dernier commit</span><span>8 décembre 2026</span></div>
+      </div>
+      <div class="note-box">Le rythme moyen masque des journées très denses : <strong>39 commits</strong> le 23 novembre 2026, puis des journées de documentation et de release.</div>
+    </div>
+<!-- END:active_days_panel -->
+  </div>
+</section>
+
+<section id="methode">
+  <div class="section-head">
+    <span class="section-num">07</span>
+    <h2>Méthode</h2>
+    <p>Comment ces chiffres ont été relevés.</p>
+  </div>
+  <!-- BEGIN:method_panel -->
+<div class="panel">
+      <h3>Méthode</h3>
+      <div class="stat-list" style="margin-top:0">
+        <div class="stat-line"><span>Source des lignes de code</span><span>fichiers suivis par Git</span></div>
+        <div class="stat-line"><span>Tests</span><span>rapports JUnit de la v0.34.0</span></div>
+        <div class="stat-line"><span>Poids APK / AAB</span><span>artefacts signés v0.34.0</span></div>
+        <div class="stat-line"><span>Composition du bundle</span><span>entrées de l’AAB, tailles décompressées</span></div>
+        <div class="stat-line"><span>Contenu du jeu</span><span>catalogue et documentation du projet</span></div>
+        <div class="stat-line"><span>Historique</span><span><code>git log</code> au 8 décembre 2026, hors commit de release</span></div>
+      </div>
+      <div class="note-box">Les lignes sont comptées avec les fins de ligne ; les fichiers vides ou sans fin de ligne finale sont comptés correctement. Les tailles sont arrondies et exprimées en mégaoctets binaires (1 Mo = 1 048 576 octets).</div>
+    </div>
+<!-- END:method_panel -->
+</section>
+
+<!-- BEGIN:footer -->
+<footer>
+  <span>La Marche des Âmes · statistiques du projet · v0.34.0 · 8 décembre 2026</span>
+  <span><a href="index.html">Accueil</a> · <a href="manuel/index.html">Manuel</a> · <a href="guide-complet/index.html">Guide complet</a> · <a href="CHANGELOG.md">Changelog</a></span>
+</footer>
+<!-- END:footer -->
+
+</div>
+</body>
+</html>
