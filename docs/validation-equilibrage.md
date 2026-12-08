@@ -1,4 +1,10 @@
-# Plan de validation de l’équilibrage
+# Plan de validation de l'équilibrage
+
+> **Mise à jour 0.34** : les cibles de ce plan datent de la 0.21.1. Le
+> réglage actuel des gardiens (pression, rampe 1 → 51, ondes, heal cut,
+> cooldowns) est validé par
+> [`analyse-progression-500-faithful.md`](analyse-progression-500-faithful.md)
+> et décrit dans [`règles.md`](règles.md).
 
 > Compagnon de `docs/equilibrage.md`, `docs/plan-equilibrage.md` et de `tools/equilibrage/balance_sim.py`.
 > Objectif : vérifier, avant et après implémentation, que les nouvelles courbes rendent le jeu **franchissable**, **progressif** et **non trivial**, sans remplacer un mur par un autre.

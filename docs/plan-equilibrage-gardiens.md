@@ -110,11 +110,11 @@ réduite ; au 99, le palier 2, la seconde onde et le heal lock. Objectif :
 comme contrejeu.
 
 Le rapport `(6)` a validé le diagnostic et révélé deux réglages à corriger :
-trois défaites au 99 à **-693 / -963 / -1105 PV**, avec une auto-ration à
-22,5 % qui se déclenche bien mais des potions de palier 2 à seulement **7,5 %**
-(923 PV, moins d'un coup de gardien). Les potions manuelles sont désormais
-plafonnées à **-50 %** de heal cut (15 % PV au palier 2, 50 % pour l'élixir) et
-l'auto-ration sous pression passe à **30 % PV**. Les trois combats auraient
+trois défaites au 99 à **-693 / -963 / -1105 PV**, avec l'ancienne auto-ration
+à 22,5 % qui se déclenchait bien mais des potions de palier 2 à seulement
+**7,5 %** (923 PV, moins d'un coup de gardien). Les potions manuelles sont
+désormais plafonnées à **-50 %** de heal cut (15 % PV au palier 2, 50 % pour
+l'élixir) et l'auto-ration sous pression passe à **30 % PV à pleine pression**. Les trois combats auraient
 alors été gagnés de 0,3 à 0,8 k PV, sans toucher aux ondes, à l'ATQ ni au heal
 lock.
 
@@ -166,9 +166,9 @@ stuff.
 
 | Fichier | Changement |
 |---|---|
-| `engine/Balance.kt` | constantes pression 1/2, burst, heal lock, cooldowns, scaling, plafond objet |
+| `engine/Balance.kt` | constantes pression 1/2, rampes 51, burst, heal lock, cooldowns, scaling, plafond objet |
 | `engine/Model.kt` | champs `FightData`/`FightSample`/`BalanceReport`, helper de plafond |
-| `engine/GameEngine.kt` | pression 2 paliers, burst, heal lock, phases du 100, heal cut potions, cooldowns, scaling `makeBoss`, plafond butin/fusion, télémétrie |
+| `engine/GameEngine.kt` | pression 2 paliers, rampes pression/puissance 1 → 51, burst, heal lock, phases du 100, heal cut potions, cooldowns, scaling `makeBoss`, plafond butin/fusion, télémétrie |
 | `data/GameRepository.kt` | métriques du rapport |
 | `ui/Scene.kt` | tags `PRESSION` et `ONDE DE CHOC`, anneau sur la chip SAC |
 | `ui/Overlays.kt` | cooldown des soins, anneau, soin effectif, note auto-ration |
@@ -178,6 +178,7 @@ stuff.
 ## 4. Validation
 
 - Tests unitaires :
+  - rampe 1 → 51 : pression nulle au palier 1, partielle au 25, pleine au 51 ; les caps de puissance suivent la même rampe ;
   - pression palier 1 sous 2/3 PV, palier 2 à 50 %, une seule fois chacun ;
   - ATQ ×1,5 puis ×1,25 supplémentaire ; `healCut` 0,5 puis 0,75 ;
   - auto-ration réduite d'un tiers sous pression (30 % PV) ;

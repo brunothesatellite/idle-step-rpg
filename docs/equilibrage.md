@@ -1,5 +1,11 @@
 # Équilibrage de la progression — état 0.20.0 et cible 1 → 100
 
+> **Mise à jour Gardiens 2.0 (0.34)** : la pression des gardiens, les ondes,
+> le heal cut, les cooldowns de potions et la rampe **1 → 51** sont décrits
+> dans [`plan-equilibrage-gardiens.md`](plan-equilibrage-gardiens.md) et
+> [`règles.md`](règles.md). Les chiffres de ce document restent la mesure
+> historique 0.20.x ; ne pas les utiliser seuls pour le réglage actuel.
+
 > **Document de référence.** Version analysée : **0.20.9** (lots 1–9, `versionCode 56`), sauvegarde **v7**, 24 novembre 2026.
 > Compagnons : [`validation-equilibrage.md`](validation-equilibrage.md), [`plan-equilibrage.md`](plan-equilibrage.md), [`tools/equilibrage/`](../tools/equilibrage/).
 >

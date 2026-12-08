@@ -1,5 +1,11 @@
 # La Marche des Âmes — reste à faire
 
+> **Mise à jour 0.34** : le pack Gardiens 2.0, la rampe pression/puissance
+> 1 → 51 et les cooldowns de potions sont livrés. Les rappels « gardiens »
+> ci-dessous datent de la v0.21.2 ; la référence actuelle est
+> [`plan-equilibrage-gardiens.md`](plan-equilibrage-gardiens.md) et
+> [`règles.md`](règles.md).
+
 > **État au 04/12/2026 — v0.29.1** (`versionCode 80`, branche `main`).
 > Le paper doll par objet est implémenté : voir la **section 0**.
 > Le backlog des sections 1 à 9 date de v0.21.2 et reste à reprendre après

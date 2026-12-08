@@ -1,5 +1,10 @@
 # Plan d'implémentation — équilibrage 1 → 100
 
+> **Mise à jour 0.34** : ce plan 1 → 100 est historique. Le réglage actuel
+> des gardiens (pression, rampe 1 → 51, ondes, cooldowns, extension 101-500)
+> est décrit dans [`plan-equilibrage-gardiens.md`](plan-equilibrage-gardiens.md)
+> et [`règles.md`](règles.md).
+>
 > **Statut : proposition, en attente de validation.** Aucun code n'est modifié par ce document.
 > Base de référence : [`equilibrage.md`](equilibrage.md), version **0.21.0** (lots 1–10, `versionCode 58`), sauvegarde **v7**.
 > Objectif : rendre le palier 100 **exigeant, lisible et non frustrant**, sans paywall ni barrière définitive.

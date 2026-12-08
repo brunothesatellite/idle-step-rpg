@@ -62,6 +62,7 @@ Kaelen ne cherche pas la fin. Il sait qu'il n'y en a pas. Il cherche la prochain
 - **10 pas = 1 mètre**, **100 m = un palier**. Un gardien attend à 100 m.
 - Le héros consomme automatiquement la réserve de pas : marche, rencontres tous les 10 m, combats, coffres, gardiens.
 - Les combats sont automatiques : ATQ, PV, VIT, critique, régénération, ferveur, équipement, buffs.
+- **Gardiens 2.0** : pression à deux paliers, ondes de choc télégraphiées, heal lock et soins manuels plafonnés sous pression. Pression et caps de puissance montent progressivement du **palier 1 au 51**, puis restent pleins.
 - Le **camp** met la marche en pause, réinitialise un combat, soigne, donne accès au journal, à l’inventaire et aux potions.
 - Les **coffres** restent 24 h, deux maximum en attente. Ils ne bloquent jamais la route ; « Consacrer mes pas » fige la marche pour forcer la serrure, et la fiche peut être masquée en laissant le forçage tourner.
 - **Lisibilité** : quatre tailles de texte (**Normal, Grand, Très grand, Maximal**), animations réduites, vibrations réglables.

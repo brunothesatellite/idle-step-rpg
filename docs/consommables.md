@@ -13,18 +13,34 @@ depuis le **SAC** (bouton en haut à droite de la scène), depuis l'onglet
 | Champignon orange | **Champignon de braise** | Inhabituel | Rend 20 ferveur. | 40 or |
 | Fiole bleue | **Élixir du veilleur** | Rare | Restaure tous les PV. | 120 or |
 | Pain | **Pain de route** | Commun | Rend 20 % des PV et 1 ration. | 25 or |
+| Viande | **Viande séchée** | Commun | Rend 25 % des PV et 1 ration. | 30 or |
 
 ## Combat (uniquement pendant un combat)
 
 | Icône | Nom | Rareté | Effet | Valeur |
 |---|---|---|---|---|
-| Orbe rouge | **Fiole de rage** | Inhabituel | ATQ +50 % pendant 20 s. | 60 or |
+| Orbe rouge | **Fiole de rage** | Inhabituel | ATQ +50 %, dégâts subis +50 % pendant 20 s. | 60 or |
 | Bouclier | **Écorce de fer** | Inhabituel | Dégâts subis −40 % pendant 20 s. | 65 or |
 | Éclair | **Poudre d'éclair** | Inhabituel | VIT +60 % pendant 15 s. | 60 or |
 | Bombe | **Bombe de feu** | Rare | Inflige immédiatement 2× votre ATQ. | 90 or |
 | Potion violette | **Élixir de vampire** | Rare | 20 % des dégâts rendus en PV pendant 30 s. | 110 or |
 | Parchemin | **Parchemin critique** | Rare | Critique +50 % pendant 15 s. | 95 or |
 | Champignon rouge | **Champignon berserk** | Rare | ATQ +80 %, mais dégâts subis +20 % pendant 15 s. | 100 or |
+| Potion | **Potion de hâte** | Rare | VIT +60 % pendant 20 s. | 75 or |
+| Potion | **Potion de force** | Inhabituel | ATQ +40 %, mais dégâts subis +40 % pendant 20 s. | 65 or |
+| Potion | **Potion de régénération** | Rare | Régénération +2 PV/s pendant 30 s. | 90 or |
+
+## Recharges et pression
+
+- **Soins instantanés** (Potion de soin, Herbe de lune, Élixir du veilleur,
+  Pain de route, Viande séchée) : recharge globale de **3 s**.
+- **Élixir du veilleur** : recharge de **15 s**.
+- **Buffs** (rage, écorce, VIT, critique, vol de vie, régénération) : **aucune
+  recharge**, mais ils ne se cumulent pas ; un second usage rafraîchit la durée.
+- Sous **pression** de gardien, le heal cut passif peut monter à 75 %, mais le
+  soin des potions manuelles est **plafonné à -50 %** : une Potion de soin rend
+  **15 %** des PV max au palier 2, l'Élixir **50 %**. Les soins passifs peuvent
+  être verrouillés 3 s après une capacité ou une onde.
 
 ## Où les trouver
 

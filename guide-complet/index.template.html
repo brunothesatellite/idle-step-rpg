@@ -529,12 +529,21 @@
     <li><strong>Portail à 90 m</strong> : la marche s'arrête, le gardien est révélé avec ses PV, son ATQ, sa capacité et son modificateur.</li>
     <li>La fiche compare aussi les <strong>PV actuels / PV max</strong> et l'<strong>ATQ du héros</strong> pour préparer l'engagement.</li>
     <li>Choix : <strong>ENGAGER</strong>, <strong>FARMER CE PALIER</strong> ou <strong>CAMPER</strong>. Le combat ne démarre qu'après ENGAGER, à 100 m.</li>
-    <li><strong>Phase 2</strong> sous 50 % de PV : capacité télégraphiée, sans accélération permanente.</li>
+    <li><strong>Phases</strong> : les capacités restent télégraphiées. Le gardien du <strong>100</strong> gagne <strong>+15 % ATQ</strong> à 66 % et 33 % ; le boss final 500 a ses propres phases. La phase 2 générique sous 50 % reste une alerte, sans accélération permanente.</li>
     <li><strong>Pitié</strong> : chaque défaite affaiblit le gardien de <strong>−3 % PV/ATQ</strong>, cumulable jusqu’à <strong>−15 %</strong>, remis à zéro à la victoire.</li>
     <li><strong>Relance</strong> : au portail, une fois par gardien, vous pouvez relancer son modificateur pour de l’or (coût indexé sur le palier).</li>
     <li><strong>Ténacité</strong> : chaque défaite sur un palier donne <strong>+5 % ATQ/PV</strong> (max <strong>+25 %</strong>), remis à zéro à la victoire du gardien ou au changement de palier. Le portail et le HUD affichent le bonus.</li>
     <li><strong>Après la victoire</strong>, les PV sont plafonnés à <strong>65 % des PV max</strong> (farm compris) : le héros repart entamé et doit gérer ses rations.</li>
     <li>Modificateurs possibles : <strong>Rapide</strong>, <strong>Blindé</strong>, <strong>Berserk</strong>, <strong>Régénérant</strong>, <strong>Voleur</strong>. <strong>Rapide</strong> et <strong>Berserk</strong> ne se combinent jamais avec une capacité lourde (frappe, souffle, drain, pression).</li>
+  </ul>
+  <h3>Pression des gardiens</h3>
+  <ul>
+    <li><strong>Déclenchement :</strong> sous <strong>2/3 PV</strong> du gardien, puis second palier sous <strong>50 % PV</strong>. Le boss final 500 est exclu.</li>
+    <li><strong>Palier 1 :</strong> ATQ ×1,50, heal cut 50 %, onde de choc de 15 % des PV max après 1,2 s (réduction de dégâts appliquée à moitié).</li>
+    <li><strong>Palier 2 :</strong> ATQ ×1,25 supplémentaire (soit ×1,875 au total), heal cut 75 %, seconde onde de 20 %.</li>
+    <li><strong>Rampe :</strong> ces effets montent progressivement du <strong>palier 1 au palier 51</strong> (environ 48 % au palier 25), puis restent pleins. Les caps de puissance du gardien suivent la même rampe.</li>
+    <li><strong>Soins :</strong> le heal cut réduit le vol de vie et la régénération ; les soins passifs sont verrouillés <strong>3 s</strong> après une capacité ou une onde. L'auto-ration reste le filet de sécurité et soigne <strong>30 %</strong> sous pression.</li>
+    <li><strong>Potions manuelles :</strong> toujours utilisables, mais leur heal cut est <strong>plafonné à -50 %</strong> (15 % PV au palier 2, 50 % pour l'élixir).</li>
   </ul>
   <h3>Portail du gardien</h3>
   <figure class="shot">
@@ -801,7 +810,7 @@
   <h3>Combat — pendant un combat uniquement</h3>
   <table>
     <tr><th>Objet</th><th>Rareté</th><th>Effet</th></tr>
-    <tr><td>Fiole de rage</td><td>Inhabituel</td><td>ATQ +50 % pendant 20 s.</td></tr>
+    <tr><td>Fiole de rage</td><td>Inhabituel</td><td>ATQ +50 %, dégâts subis +50 % pendant 20 s.</td></tr>
     <tr><td>Écorce de fer</td><td>Inhabituel</td><td>Dégâts subis −40 % pendant 20 s.</td></tr>
     <tr><td>Poudre d'éclair</td><td>Inhabituel</td><td>VIT +60 % pendant 15 s.</td></tr>
     <tr><td>Bombe de feu</td><td>Rare</td><td>Inflige immédiatement 2× votre ATQ.</td></tr>
@@ -809,9 +818,10 @@
     <tr><td>Parchemin critique</td><td>Rare</td><td>Critique +50 % pendant 15 s.</td></tr>
     <tr><td>Champignon berserk</td><td>Rare</td><td>ATQ +80 %, mais dégâts subis +20 % pendant 15 s.</td></tr>
     <tr><td>Potion de hâte</td><td>Rare</td><td>VIT +60 % pendant 20 s.</td></tr>
-    <tr><td>Potion de force</td><td>Inhabituel</td><td>ATQ +40 % pendant 20 s.</td></tr>
+    <tr><td>Potion de force</td><td>Inhabituel</td><td>ATQ +40 %, dégâts subis +40 % pendant 20 s.</td></tr>
     <tr><td>Potion de régénération</td><td>Rare</td><td>Régénération +2 PV/s pendant 30 s.</td></tr>
   </table>
+  <p><strong>Recharges :</strong> les soins instantanés partagent une recharge globale de <strong>3 s</strong> ; l'Élixir du veilleur a une recharge de <strong>15 s</strong>. Les buffs n'ont pas de recharge. Sous pression, les potions restent utilisables mais leur soin est plafonné à <strong>-50 %</strong> ; les soins passifs peuvent être verrouillés 3 s après une capacité.</p>
   <h3>Où les trouver</h3>
   <ul>
     <li><strong>Monstres normaux :</strong> 18 % de chance, 1 objet.</li>

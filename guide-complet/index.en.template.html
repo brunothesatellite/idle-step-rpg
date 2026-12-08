@@ -529,12 +529,21 @@
     <li><strong>Gate at 90 m</strong>: the walk stops and the guardian is revealed with its HP, ATK, ability and modifier.</li>
     <li>The panel also shows the hero's <strong>current / max HP</strong> and <strong>ATK</strong> to help you prepare.</li>
     <li>Choice: <strong>ENGAGE</strong>, <strong>FARM THIS FLOOR</strong> or <strong>CAMP</strong>. The fight only starts after ENGAGE, at 100 m.</li>
-    <li><strong>Phase 2</strong> below 50% HP: telegraphed ability, with no permanent speed-up.</li>
+    <li><strong>Phases</strong>: abilities remain telegraphed. The <strong>floor 100</strong> guardian gains <strong>+15% ATK</strong> at 66% and 33%; the final 500 boss has its own phases. The generic phase 2 below 50% remains a warning, with no permanent speed-up.</li>
     <li><strong>Pity</strong>: each defeat weakens the guardian by <strong>-3% HP/ATK</strong>, up to <strong>-15%</strong>, reset on victory.</li>
     <li><strong>Reroll</strong>: at the gate, once per guardian, you can reroll its modifier for gold (cost scales with the floor).</li>
     <li><strong>Tenacity</strong>: each defeat on a floor grants <strong>+5% ATK/HP</strong> (max <strong>+25%</strong>), reset on guardian victory or floor change. The gate and HUD show the bonus.</li>
     <li><strong>After victory</strong>, HP is capped at <strong>65% of max HP</strong> (farming included): the hero leaves wounded and must manage rations.</li>
     <li>Possible modifiers: <strong>Fast</strong>, <strong>Armored</strong>, <strong>Berserk</strong>, <strong>Regenerating</strong>, <strong>Thief</strong>. <strong>Fast</strong> and <strong>Berserk</strong> never combine with a heavy ability (blow, breath, drain, pressure).</li>
+  </ul>
+  <h3>Guardian pressure</h3>
+  <ul>
+    <li><strong>Trigger:</strong> below <strong>2/3 HP</strong> of the guardian, then a second stage below <strong>50% HP</strong>. The final boss at 500 is excluded.</li>
+    <li><strong>Stage 1:</strong> ATK ×1.50, 50% heal cut, 15% max-HP shockwave after 1.2 s (damage reduction applied at half).</li>
+    <li><strong>Stage 2:</strong> additional ATK ×1.25 (×1.875 total), 75% heal cut, second 20% shockwave.</li>
+    <li><strong>Ramp:</strong> these effects rise progressively from <strong>floor 1 to floor 51</strong> (about 48% at floor 25), then stay at full strength. Guardian power caps follow the same ramp.</li>
+    <li><strong>Healing:</strong> the heal cut reduces lifesteal and regeneration; passive heals are locked for <strong>3 s</strong> after an ability or shockwave. Auto-ration remains the safety net and heals <strong>30%</strong> under pressure.</li>
+    <li><strong>Manual potions:</strong> still usable, but their heal cut is <strong>capped at -50%</strong> (15% HP at stage 2, 50% for the elixir).</li>
   </ul>
   <h3>Guardian gate</h3>
   <figure class="shot">
@@ -801,7 +810,7 @@
   <h3>Combat — during a fight only</h3>
   <table>
     <tr><th>Item</th><th>Rarity</th><th>Effect</th></tr>
-    <tr><td>Rage Vial</td><td>Uncommon</td><td>ATK +50% for 20 s.</td></tr>
+    <tr><td>Rage Vial</td><td>Uncommon</td><td>ATK +50%, damage taken +50% for 20 s.</td></tr>
     <tr><td>Ironbark</td><td>Uncommon</td><td>Damage taken −40% for 20 s.</td></tr>
     <tr><td>Lightning Powder</td><td>Uncommon</td><td>SPD +60% for 15 s.</td></tr>
     <tr><td>Fire Bomb</td><td>Rare</td><td>Immediately deals 2× your ATK.</td></tr>
@@ -809,9 +818,10 @@
     <tr><td>Crit Scroll</td><td>Rare</td><td>Crit +50% for 15 s.</td></tr>
     <tr><td>Berserk Mushroom</td><td>Rare</td><td>ATK +80%, but damage taken +20% for 15 s.</td></tr>
     <tr><td>Haste Potion</td><td>Rare</td><td>SPD +60% for 20 s.</td></tr>
-    <tr><td>Strength Potion</td><td>Uncommon</td><td>ATK +40% for 20 s.</td></tr>
+    <tr><td>Strength Potion</td><td>Uncommon</td><td>ATK +40%, damage taken +40% for 20 s.</td></tr>
     <tr><td>Regeneration Potion</td><td>Rare</td><td>Regeneration +2 HP/s for 30 s.</td></tr>
   </table>
+  <p><strong>Cooldowns:</strong> instant heals share a global <strong>3 s</strong> cooldown; the Watcher's Elixir has a <strong>15 s</strong> cooldown. Buffs have no cooldown. Under pressure, potions remain usable but their healing is capped at <strong>-50%</strong>; passive healing can be locked for 3 s after an ability.</p>
   <h3>Where to find them</h3>
   <ul>
     <li><strong>Normal monsters:</strong> 18% chance, 1 item.</li>

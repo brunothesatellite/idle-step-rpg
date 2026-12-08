@@ -81,6 +81,11 @@ profit des agrégats par palier et par jour.
       "modifier": "",
       "ability": "",
       "finalPhase": 0,
+      "pressureAtMs": 0,
+      "pressureStage2AtMs": 0,
+      "healCut": 0,
+      "burstAtMs": 0,
+      "burstDamage": 0,
       "heroHits": 9,
       "enemyHits": 5,
       "xpGained": 112,
@@ -141,8 +146,12 @@ profit des agrégats par palier et par jour.
 
 - **TTK** : `recentFights[].durationMs` pour les victoires.
 - **TTD** : `durationMs` pour les défaites (`win = false`).
-- **PV perdus** : `hpStart - hpEnd`, ou `damageTaken`.
+- **PV perdus** : `hpStart - hpEnd`, ou `damageTaken` (qui inclut désormais
+  les dégâts des capacités du gardien).
 - **Sustain** : `healLifesteal`, `healRegen`, `healRation`, `healPotion`.
+- **Pression** : `pressureAtMs`, `pressureStage2AtMs`, `healCut`, `burstAtMs`,
+  `burstDamage`. La rampe pression/puissance vaut 0 au palier 1, ~48 % au 25,
+  pleine au 51 ; le 500 est exclu.
 - **Build réel au combat** : `atk`, `maxHp`, `vit`, `crit`, `critDamage`,
   `regen`, `lifesteal`, `damageReduction`, `bossDamage`.
 - **Ennemi** : `enemyHp`, `enemyAtk`, `enemyIntervalMs`, `modifier`, `ability`.

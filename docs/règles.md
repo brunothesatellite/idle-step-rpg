@@ -234,7 +234,7 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 ### 4.4 Rations automatiques
 
 - Déclenchement si PV < **40 %** des PV max, une fois par combat.
-- Soin : **45 %** des PV max, **30 %** sous pression.
+- Soin : **45 %** des PV max, **30 %** à pleine pression (interpolé par la rampe 1 → 51).
 - Impossible pendant un combat de farm.
 - Toute utilisation remet `floorsNoRation` à zéro.
 
@@ -372,7 +372,7 @@ Le tirage contient deux entrées vides et les cinq modificateurs. Rapide et Bers
 
 - Enrage après **25 s** : +15 % ATQ toutes les 5 s, plafond **+60 %**.
 - Pression (gardiens **y compris le 100**, hors boss final 500) : palier 1 à **2/3 PV** (+50 % ATQ, soins -50 %, auto-ration -1/3, onde 15 %, soins passifs verrouillés 3 s) ; palier 2 à **50 % PV** (+25 % ATQ, soins -75 %, auto-ration -1/3, onde 20 %). Tags `PRESSION` / `ONDE DE CHOC`. Les potions manuelles sont plafonnées à -50 % de heal cut. Pression et caps de puissance montent de 0 à 100 % entre le palier 1 et le **51** ; ils sont pleins ensuite.
-- Puissance (hors boss final 500) : les PV et l'ATQ du gardien sont multipliés par la puissance effective du héros (DPS/EHP) par rapport au build de référence, bornés à **×1,60 PV** et **×1,80 ATQ**. Les caps absorbent l'arc +35 % du palier 101.
+- Puissance (hors boss final 500) : les PV et l'ATQ du gardien sont multipliés par la puissance effective du héros (DPS/EHP) par rapport au build de référence. Les caps montent de **×1,0** à **×1,60 PV / ×1,80 ATQ** entre le palier 1 et le **51**, puis restent pleins. Ils absorbent l'arc +35 % du palier 101.
 - Boss 100 : phases à 66 % et 33 % avec **+15 % ATQ** à chaque palier, en plus de la pression. Boss final 500 : à 66 % PV, ATQ ×1,08 ; à 33 %, ATQ ×1,12 supplémentaires ; capacités plus fréquentes.
 - Pitié : +3 % par défaite contre un gardien, cumulable jusqu'à **15 %** ; réduit PV et ATQ du gardien.
 - Relance du modificateur : **200 + 30 × palier or**, une fois par portail.
@@ -513,6 +513,7 @@ Une rencontre spéciale peut remplacer le combat normal à chaque point de comba
 | Champignon de braise | +20 ferveur | camp et combat |
 | Élixir du veilleur | PV complets | camp et combat |
 | Pain de route | 20 % PV max + 1 ration | camp et combat |
+| Viande séchée | 25 % PV max + 1 ration | camp et combat |
 | Fiole de rage | ATQ +50 %, dégâts subis +50 %, 20 s | combat |
 | Écorce de fer | dégâts subis −40 %, 20 s | combat |
 | Poudre d'éclair | VIT +60 %, 15 s | combat |
@@ -522,10 +523,11 @@ Une rencontre spéciale peut remplacer le combat normal à chaque point de comba
 | Champignon berserk | ATQ +80 %, dégâts subis +20 %, 15 s | combat |
 | Potion de hâte | VIT +60 %, 20 s | combat |
 | Potion de force | ATQ +40 %, dégâts subis +40 %, 20 s | combat |
+| Potion de régénération | +2 PV/s, 30 s | combat |
 
 - **Aucune limite de nombre** par combat.
 - **Cooldown global de soin : 3 s** ; **élixir du veilleur : 15 s** ; les **buffs n'ont pas de cooldown**.
-- Sous pression, le heal cut s'applique aux potions mais est plafonné à 50 % ; l'auto-ration est réduite d'un tiers.
+- Sous pression, le heal cut s'applique aux potions mais est plafonné à 50 % ; l'auto-ration est réduite d'un tiers à pleine pression (rampe 1 → 51).
 
 ### 9.3 Achats du camp
 
