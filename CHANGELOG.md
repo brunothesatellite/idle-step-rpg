@@ -1,5 +1,11 @@
 # Journal des versions
 
+## v0.34.2 - 8 décembre 2026
+- **Noms de créatures FR, suite** : 87 corrections supplémentaires (matières, zombies, élémentaires, rôles, hybrides anglais). Exemples : `Lave serpent` → **Serpent de lave**, `Zombi de ogre` → **Ogre zombie**, `Two à deux têtes ogre` → **Ogre à deux têtes**.
+- **Guide complet** : Codex FR/EN régénéré, badges remis en **0.34.2** et noms alignés sur `strings.xml`.
+- **Pipeline docs** : le guide est désormais régénéré via `generateFullGuide` au build, et `tools/check_docs.py` vérifie les noms et versions dans les deux workflows CI.
+- **Tests** : **322 / 322**, lint Android OK, encodage propre.
+
 ## v0.34.1 - 8 décembre 2026
 - **Noms de créatures FR** : 141 corrections dans `values-fr/strings.xml` (ordres adjectif/nom, accords, hybrides anglais/français, noms restés en anglais). Les noms longs sont raccourcis pour éviter les ellipses.
 - **Combat localisé** : en français, la plaque ennemie et les dialogues de combat utilisent désormais les noms traduits, comme le Codex, au lieu des noms anglais bruts.

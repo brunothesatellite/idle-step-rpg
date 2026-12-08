@@ -12,6 +12,16 @@ Depuis la 0.31.1 : filtres d'inventaire et de coffre sans clavier, cinq ensemble
 
 Since 0.31.1: keyboard-free bag and stash filters, five 101-500 sets and a Sets Codex (26 sets). Scale-aware UI up to Maximum text size, overlap-free scene, scrollable dialogs, 3×1 widget and the Watcher's Elixir at the camp merchant. Guardians 2.0: progressive pressure up to floor 51, shockwaves, heal lock, capped manual heals and potion cooldowns. French creature names fixed and combat localized. Save compatible.
 
+## v0.34.2
+
+### FR
+
+Deuxième passe sur les noms de créatures : matières, zombies, élémentaires, rôles et hybrides anglais corrigés (87 noms). Guide complet FR/EN régénéré. Sauvegarde compatible.
+
+### EN
+
+Second French creature-name pass: materials, zombies, elementals, roles and English hybrids fixed (87 names). FR/EN complete guides regenerated. Save compatible.
+
 ## v0.34.1
 
 ### FR
