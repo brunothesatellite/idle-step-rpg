@@ -1,9 +1,87 @@
 # Historique des releases GitHub
 
-> Archive créée le 26/11/2026 avant le ménage des releases GitHub, mise à jour le 07/12/2026.
-> Les releases **v0.33.1** (dernière), **v0.33.0** et **v0.31.1** restent en ligne ; les versions antérieures sont archivées ci-dessous pour mémoire.
+> Archive créée le 26/11/2026 avant le ménage des releases GitHub, mise à jour le 08/12/2026.
+> Les releases **v0.34.0** (dernière) et **v0.33.1** restent en ligne ; les versions antérieures sont archivées ci-dessous pour mémoire.
 > Les **tags Git** de toutes les versions sont conservés : le code reste accessible.
 > Les binaires des releases ci-dessous ne sont plus disponibles sur GitHub.
+
+## v0.33.0 - 2026-12-07
+
+**Titre :** DungeonStep - La Marche des Ames v0.33.0
+**Assets :** La-Marche-des-Ames-v0.33.0.aab (109,6 Mo), La-Marche-des-Ames-v0.33.0.apk (130,9 Mo)
+
+# DungeonStep - La Marche des Âmes v0.33.0
+
+> L'interface s'adapte enfin à la taille du texte : scène, onglets, grilles et dialogues restent lisibles jusqu'au réglage Maximal.
+
+## Taille du texte réétalonnée
+
+- **Petit 1,15 · Normal 1,35 · Grand 1,6 · Maximal 2,0**, avec un plancher typographique de **6 sp**.
+- **Normal** redevient la référence de conception : il ne réduit plus toute l'interface de 37 %.
+- Les anciens réglages sont conservés et ramenés dans les nouvelles bornes ; une nouvelle installation démarre à **1,35**.
+
+## Scène adaptative
+
+- Le HUD passe en **empilement en flux** : plus de chevauchement entre l'en-tête de progression, les boutons, les bannières et les plaques.
+- Les **boutons de sort** grandissent et ne coupent plus leur coût ni leur statut.
+- Les **plaques de héros et d'ennemi** s'élargissent avec le texte au lieu de tronquer les noms.
+- Mode compact au-delà de 1,8 : les libellés secondaires s'effacent, l'essentiel reste.
+
+## Onglets, grilles et boutons
+
+- Onglets Dashboard et Codex sur **deux lignes**, avec ellipse de secours.
+- Inventaire en **deux colonnes** au-delà de 1,6 ; ligne rareté/ensemble jamais coupée sans ellipse.
+- Équipement sur une ligne compacte à toutes les tailles ; abréviation du talisman.
+- Filtres d'inventaire en rangée défilante, sans champ texte ni clavier.
+
+## Dialogues et cartes
+
+- Conteneur commun **borné et défilant** pour le coffre, le portail, l'événement spécial, la chasse, la mise à jour et la carte de biome.
+- Le fond et la bordure ne défilent plus avec le contenu des fiches d'objet.
+- La carte de biome laisse le bouton **Continuer** atteignable en paysage comme en portrait.
+
+## Finitions de lisibilité
+
+- Encadré « Amélioration appliquée » sur deux lignes, sans hauteur figée.
+- Badge **MAX** de la VIT rendu à part : la valeur plafonnée n'est plus élippée.
+- Compteurs `×N` des consommables insécables ; le nom s'élide, jamais le compteur.
+- Récapitulatif d'absence : `PAS CONSOMMÉS` sur deux lignes.
+- Widget **3×1 historique** restauré, aligné sur la police système.
+
+## Marchand de camp
+
+- L'**élixir du veilleur** rejoint les achats du camp.
+- Prix indexés sur l'**or d'un monstre normal** du palier, avec la base comme plancher : les consommables ne deviennent plus gratuits en haut palier.
+- Formule mise à jour dans les règles : `ceil(max(base, part × or d'un monstre normal) / 5) × 5`.
+
+## Données et compatibilité
+
+- **Sauvegarde v13 inchangée**, aucune migration.
+- **307 tests** unitaires, lint Android OK, encodage propre.
+
+## Installation
+
+- **APK** : `La-Marche-des-Ames-v0.33.0.apk` (Android 14+).
+- **AAB** : `La-Marche-des-Ames-v0.33.0.aab` pour Play.
+- SHA-256 APK : 16ceaf8ba36a6c444a75565d99babfb27fdb6251b82851db0b6da77276da8f07
+- SHA-256 AAB : 1ba965f2e7a1693e88c25ba26145c0dd7567062eeee1163d09214777ad3f39f8
+- Application sideloadée, sans publicité, sans achat intégré, sans serveur éditeur.
+- Manuel du joueur : [FR](https://brunothesatellite.github.io/idle-step-rpg/manuel/) · [EN](https://brunothesatellite.github.io/idle-step-rpg/manuel/en/)
+
+## Guide complet (spoilers)
+
+- [Guide complet FR](https://brunothesatellite.github.io/idle-step-rpg/guide-complet/)
+- [Complete guide EN](https://brunothesatellite.github.io/idle-step-rpg/guide-complet/en/)
+
+## English summary
+
+v0.33.0 makes the whole interface scale-aware. The text scale is recalibrated to Small 1.15, Normal 1.35, Large 1.6 and Maximum 2.0, with Normal restored as the design reference and a 6 sp typographic floor. The scene uses a flow-based HUD with no overlaps, growing spell buttons and unit plates, plus a compact mode above 1.8. Dashboard and Codex tabs wrap to two lines, the inventory switches to two columns above 1.6, and equipment stays on one compact row. Chest, guardian portal, special event, hunt, update and biome cards share a bounded scrollable dialog, and the biome card keeps its button reachable in landscape. The upgrade box, capped VIT badge, consumable counters and absence recap no longer truncate. The historical 3×1 widget is restored. The camp merchant now sells the Watcher's Elixir, with prices indexed on normal-mob gold. Save v13 is unchanged. 307 unit tests, green lint. SHA-256 APK : 16ceaf8ba36a6c444a75565d99babfb27fdb6251b82851db0b6da77276da8f07.
+
+---
+
+Journal complet : [`CHANGELOG.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/main/CHANGELOG.md).
+
+---
 
 ## v0.32.0 - 2026-12-05
 
@@ -91,6 +169,58 @@ v0.32.0 removes the text fields from the inventory and set selector, replacing t
 ---
 
 Journal complet : [`CHANGELOG.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/main/CHANGELOG.md).
+
+## v0.31.1 - 2026-12-05
+
+**Titre :** DungeonStep - La Marche des Ames v0.31.1
+**Assets :** La-Marche-des-Ames-v0.31.1.aab (109,6 Mo), La-Marche-des-Ames-v0.31.1.apk (130,8 Mo)
+
+# DungeonStep - La Marche des Âmes v0.31.1
+
+> Correctif de publication Play : le même jeu que la 0.31.0, avec un AAB Play propre et un `versionCode` 83.
+
+## Correctif de publication Play
+
+- L'AAB de la v0.31.0 avait été construit depuis la variante **GitHub** : il déclarait `REQUEST_INSTALL_PACKAGES` et embarquait l'updater.
+- La v0.31.1 fournit l'AAB de la variante **Play**, sans permission d'installation ni mise à jour GitHub.
+- `versionCode 83` : Google Play refuse de réutiliser le code 82 déjà associé à l'upload précédent.
+- **Aucun changement de gameplay**, de sauvegarde ou d'équilibrage.
+
+## Contenu inchangé
+
+- **Trône des Âmes** en trois actes (71–100), 20 créatures dont 8 échos.
+- **Héraut du Trône** au 80, **Vice-roi déchu** au 90, **Asmodée** au 100.
+- Cartes narratives, palettes, particules et musiques par acte.
+- Codex : **438 créatures** et **201 gardiens**.
+
+## Données et compatibilité
+
+- **Sauvegarde v13 inchangée**, aucune migration.
+- **302 tests** unitaires, lint Android OK.
+- APK GitHub et AAB Play signés avec la même clé release.
+
+## Installation
+
+- **APK GitHub** : `La-Marche-des-Ames-v0.31.1.apk` (Android 14+).
+- **AAB Play** : `La-Marche-des-Ames-v0.31.1.aab`.
+- SHA-256 APK : `d812a8c8d67839296fef77085150bc845300ec76c5a5fe392edc19fe1aec36a8`
+- SHA-256 AAB : `b6039f07e33935b776b3867295484999954fcad2fbf0915e1625f2e026d87317`
+- Manuel du joueur : [FR](https://brunothesatellite.github.io/idle-step-rpg/manuel/) · [EN](https://brunothesatellite.github.io/idle-step-rpg/manuel/en/)
+
+## Guide complet (spoilers)
+
+- [Guide complet FR](https://brunothesatellite.github.io/idle-step-rpg/guide-complet/)
+- [Complete guide EN](https://brunothesatellite.github.io/idle-step-rpg/guide-complet/en/)
+
+## English summary
+
+v0.31.1 is a Play publication fix. The v0.31.0 AAB had been built from the GitHub flavour and declared `REQUEST_INSTALL_PACKAGES`; v0.31.1 ships the proper Play AAB without the installer permission or GitHub updater. Version code 83 is required because Play already associates code 82 with the previous upload. Gameplay, save data and balance are unchanged: the Throne of Souls still has three acts, 20 creatures including 8 echoes, named guardians at 80/90/100, narrative cards, per-act music and a 438/201 Codex. 302 unit tests, green lint. SHA-256 APK: `d812a8c8d67839296fef77085150bc845300ec76c5a5fe392edc19fe1aec36a8`.
+
+---
+
+Journal complet : [`CHANGELOG.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/main/CHANGELOG.md).
+
+---
 
 ## v0.31.0 - 2026-12-05
 
