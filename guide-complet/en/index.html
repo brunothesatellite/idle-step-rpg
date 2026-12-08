@@ -418,6 +418,12 @@
     <li>Enter the <strong>expiry date</strong>: Garmin does not expose it via the API.</li>
     <li>Tap <strong>Test and save</strong>, then <strong>Sync</strong>.</li>
   </ol>
+  <h3>Configure Garmin</h3>
+  <p>In <strong>Settings → Garmin account</strong>, paste the <strong>Personal API</strong> key, enter its expiry date, then tap <strong>Test and save</strong>. The key stays hidden and encrypted in Android Keystore.</p>
+  <figure class="shot">
+    <img src="images/garmin-config.jpg" alt="Connected Garmin account with the key hidden, expiry date and the Test and save, Sync now and Revoke key buttons">
+    <figcaption>Garmin account: the key stays hidden; the expiry date is used for reminders.</figcaption>
+  </figure>
   <div class="warn"><strong>Security:</strong> never share your key. If it has been exposed, revoke it in Garmin Connect and create a new one. The key and token are encrypted in Android Keystore.</div>
   <h3>What sync does</h3>
   <ul>
@@ -429,6 +435,12 @@
     <li>Garmin sync runs every 60 minutes, at launch and manually. Health Connect is read at launch and manually: Android forbids background reading without a dedicated permission, so the game does not attempt it.</li>
     <li>The <strong>sync diagnostic</strong> (Settings) shows the active source, the 7 days with their state (credited, today, before connection, no steps) and the safeguards applied.</li>
   </ul>
+  <h3>Sync diagnostic</h3>
+  <p>The diagnostic details the active source, the last 7 days import window, credited days and safeguards. Use it to understand why a step was not counted.</p>
+  <figure class="shot">
+    <img src="images/garmin-diag.jpg" alt="Garmin sync diagnostic: active source, 7-day import window, steps today and safeguards">
+    <figcaption>Diagnostic: imported days, credited steps and applied limits.</figcaption>
+  </figure>
   <div class="note"><strong>Forgot to sync:</strong> after 3 days without opening the game, the next sync recovers the 3 missing days (within the 7-day window and the cap). Beyond that, days that are too old are ignored.</div>
 </section>
 
@@ -941,6 +953,49 @@
     <tr><td>481–490</td><td>Ash Cathedral</td><td>Ash, stained glass, ruins.</td></tr>
     <tr><td>491–500</td><td>Throne of the Ultra</td><td>Throne, gold, end of the path.</td></tr>
   </table>
+  <h3>40-biome extension gallery (101–500)</h3>
+  <div class="grid">
+    <figure class="shot"><img src="images/biome_ext_marais_putride.jpg" alt="View of the Putrid Marsh biome"><figcaption>101–110 · Putrid Marsh</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_hauts_fonds.jpg" alt="View of the Shallows biome"><figcaption>111–120 · Shallows</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_nid_de_serpents.jpg" alt="View of the Serpent Nest biome"><figcaption>121–130 · Serpent Nest</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_nid_d_araignees.jpg" alt="View of the Spider Nest biome"><figcaption>131–140 · Spider Nest</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_fosses_de_vase.jpg" alt="View of the Mire Pits biome"><figcaption>141–150 · Mire Pits</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_cavernes_fongiques.jpg" alt="View of the Fungal Caverns biome"><figcaption>151–160 · Fungal Caverns</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_ruche.jpg" alt="View of the Hive biome"><figcaption>161–170 · Hive</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_jungle_de_lianes.jpg" alt="View of the Vine Jungle biome"><figcaption>171–180 · Vine Jungle</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_ossuaire.jpg" alt="View of the Ossuary biome"><figcaption>181–190 · Ossuary</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_cathedrale_des_marees.jpg" alt="View of the Tide Cathedral biome"><figcaption>191–200 · Tide Cathedral</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_glaciers.jpg" alt="View of the Glaciers biome"><figcaption>201–210 · Glaciers</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_volcan.jpg" alt="View of the Volcano biome"><figcaption>211–220 · Volcano</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_cavernes_de_cristal.jpg" alt="View of the Crystal Caverns biome"><figcaption>221–230 · Crystal Caverns</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_mechanopolis.jpg" alt="View of the Mechanopolis biome"><figcaption>231–240 · Mechanopolis</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_laboratoire_interdit.jpg" alt="View of the Forbidden Laboratory biome"><figcaption>241–250 · Forbidden Laboratory</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_coffres_forts.jpg" alt="View of the Vaults biome"><figcaption>251–260 · Vaults</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_tombes_royales.jpg" alt="View of the Royal Tombs biome"><figcaption>261–270 · Royal Tombs</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_desert_de_verre.jpg" alt="View of the Glass Desert biome"><figcaption>271–280 · Glass Desert</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_cite_celeste.jpg" alt="View of the Celestial City biome"><figcaption>281–290 · Celestial City</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_ziggurat.jpg" alt="View of the Ziggurat biome"><figcaption>291–300 · Ziggurat</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_dis_cite_de_fer.jpg" alt="View of the Dis, Iron City biome"><figcaption>301–310 · Dis, Iron City</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_gehenna.jpg" alt="View of the Gehenna biome"><figcaption>311–320 · Gehenna</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_cocytus.jpg" alt="View of the Cocytus biome"><figcaption>321–330 · Cocytus</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_tartarus.jpg" alt="View of the Tartarus biome"><figcaption>331–340 · Tartarus</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_pandemonium.jpg" alt="View of the Pandemonium biome"><figcaption>341–350 · Pandemonium</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_chair_et_nerfs.jpg" alt="View of the Flesh and Sinew biome"><figcaption>351–360 · Flesh and Sinew</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_braise_eternelle.jpg" alt="View of the Eternal Ember biome"><figcaption>361–370 · Eternal Ember</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_trone_brise.jpg" alt="View of the Broken Throne biome"><figcaption>371–380 · Broken Throne</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_palais_des_miroirs.jpg" alt="View of the Palace of Mirrors biome"><figcaption>381–390 · Palace of Mirrors</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_reve_fievreux.jpg" alt="View of the Fever Dream biome"><figcaption>391–400 · Fever Dream</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_horloge_de_sable.jpg" alt="View of the Sand Clock biome"><figcaption>401–410 · Sand Clock</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_cite_de_cuivre.jpg" alt="View of the Copper City biome"><figcaption>411–420 · Copper City</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_vide.jpg" alt="View of the Void biome"><figcaption>421–430 · Void</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_foret_petrifiee.jpg" alt="View of the Petrified Forest biome"><figcaption>431–440 · Petrified Forest</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_jardin_d_os.jpg" alt="View of the Garden of Bones biome"><figcaption>441–450 · Garden of Bones</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_necropole_de_sel.jpg" alt="View of the Salt Necropolis biome"><figcaption>451–460 · Salt Necropolis</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_bibliotheque_noyee.jpg" alt="View of the Drowned Library biome"><figcaption>461–470 · Drowned Library</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_noyau_abyssal.jpg" alt="View of the Abyssal Core biome"><figcaption>471–480 · Abyssal Core</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_cathedrale_de_cendre.jpg" alt="View of the Ash Cathedral biome"><figcaption>481–490 · Ash Cathedral</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_trone_de_l_ultra.jpg" alt="View of the Throne of the Ultra biome"><figcaption>491–500 · Throne of the Ultra</figcaption></figure>
+  </div>
   <h3>Biome rules</h3>
   <p>Each biome applies a modifier to the hero and to enemies. The <strong>BIOME</strong> card in the Stats tab shows the active rule.</p>
   <table>
@@ -1236,10 +1291,6 @@
 
 <section id="garmin">
   <h2>18. Garmin sync</h2>
-  <figure class="shot">
-    <img src="images/garmin.jpg" alt="Settings, Step source section with Garmin selected and the Connect Garmin button">
-    <figcaption>Settings → Step source with Garmin selected: connect a key to synchronise. The sync log and diagnostic sit just below.</figcaption>
-  </figure>
   <h3>Token and key</h3>
   <ul>
     <li>The personal key is exchanged for a <strong>24 h OAuth2 token</strong>.</li>

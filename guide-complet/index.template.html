@@ -418,6 +418,12 @@
     <li>Saisissez la <strong>date d'expiration</strong> : Garmin ne l'expose pas via l'API.</li>
     <li>Appuyez sur <strong>Tester et enregistrer</strong>, puis <strong>Synchroniser</strong>.</li>
   </ol>
+  <h3>Configurer Garmin</h3>
+  <p>Dans <strong>Réglages → Compte Garmin</strong>, collez la clé <strong>Personal API</strong>, renseignez sa date d'expiration, puis appuyez sur <strong>Tester et enregistrer</strong>. La clé reste masquée et chiffrée dans Android Keystore.</p>
+  <figure class="shot">
+    <img src="images/garmin-config.jpg" alt="Compte Garmin connecté avec la clé masquée, la date d'expiration et les boutons Tester et enregistrer, Synchroniser maintenant et Révoquer la clé">
+    <figcaption>Compte Garmin : la clé reste masquée ; la date d'expiration sert aux rappels.</figcaption>
+  </figure>
   <div class="warn"><strong>Sécurité :</strong> ne partagez jamais votre clé. Si elle a été exposée, révoquez-la dans Garmin Connect et créez-en une nouvelle. La clé et le jeton sont chiffrés dans Android Keystore.</div>
   <h3>Ce que fait la synchronisation</h3>
   <ul>
@@ -429,6 +435,12 @@
     <li>La synchronisation Garmin tourne toutes les 60 minutes, à l'ouverture et manuellement. Santé Connect est lu à l'ouverture et manuellement : Android interdit sa lecture en arrière-plan sans une autorisation dédiée, donc le jeu ne la tente pas.</li>
     <li>Le <strong>diagnostic de synchronisation</strong> (Réglages) montre la source active, les 7 jours avec leur état (crédité, aujourd'hui, avant connexion, aucun pas) et les garde-fous appliqués.</li>
   </ul>
+  <h3>Diagnostic de synchronisation</h3>
+  <p>Le diagnostic détaille la source active, la fenêtre d'import des 7 derniers jours, les journées créditées et les garde-fous. Il permet de comprendre pourquoi un pas n'a pas été compté.</p>
+  <figure class="shot">
+    <img src="images/garmin-diag.jpg" alt="Diagnostic de synchronisation Garmin : source active, fenêtre d'import sur 7 jours, pas du jour et garde-fous">
+    <figcaption>Diagnostic : jours importés, pas crédités et limites appliquées.</figcaption>
+  </figure>
   <div class="note"><strong>Oubli de synchronisation :</strong> après 3 jours sans ouvrir le jeu, la synchronisation suivante récupère les 3 journées manquantes (dans la limite des 7 jours et du plafond). Au-delà, les jours trop anciens sont ignorés.</div>
 </section>
 
@@ -941,6 +953,49 @@
     <tr><td>481–490</td><td>Cathédrale de cendre</td><td>Cendre, vitraux, ruines.</td></tr>
     <tr><td>491–500</td><td>Trône de l'Ultra</td><td>Trône, or, fin du sentier.</td></tr>
   </table>
+  <h3>Galerie des 40 biomes d’extension (101–500)</h3>
+  <div class="grid">
+    <figure class="shot"><img src="images/biome_ext_marais_putride.jpg" alt="Vue du biome Marais putride"><figcaption>101–110 · Marais putride</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_hauts_fonds.jpg" alt="Vue du biome Hauts-fonds"><figcaption>111–120 · Hauts-fonds</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_nid_de_serpents.jpg" alt="Vue du biome Nid de serpents"><figcaption>121–130 · Nid de serpents</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_nid_d_araignees.jpg" alt="Vue du biome Nid d'araignées"><figcaption>131–140 · Nid d'araignées</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_fosses_de_vase.jpg" alt="Vue du biome Fosses de vase"><figcaption>141–150 · Fosses de vase</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_cavernes_fongiques.jpg" alt="Vue du biome Cavernes fongiques"><figcaption>151–160 · Cavernes fongiques</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_ruche.jpg" alt="Vue du biome Ruche"><figcaption>161–170 · Ruche</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_jungle_de_lianes.jpg" alt="Vue du biome Jungle de lianes"><figcaption>171–180 · Jungle de lianes</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_ossuaire.jpg" alt="Vue du biome Ossuaire"><figcaption>181–190 · Ossuaire</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_cathedrale_des_marees.jpg" alt="Vue du biome Cathédrale des marées"><figcaption>191–200 · Cathédrale des marées</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_glaciers.jpg" alt="Vue du biome Glaciers"><figcaption>201–210 · Glaciers</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_volcan.jpg" alt="Vue du biome Volcan"><figcaption>211–220 · Volcan</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_cavernes_de_cristal.jpg" alt="Vue du biome Cavernes de cristal"><figcaption>221–230 · Cavernes de cristal</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_mechanopolis.jpg" alt="Vue du biome Mechanopolis"><figcaption>231–240 · Mechanopolis</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_laboratoire_interdit.jpg" alt="Vue du biome Laboratoire interdit"><figcaption>241–250 · Laboratoire interdit</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_coffres_forts.jpg" alt="Vue du biome Coffres-forts"><figcaption>251–260 · Coffres-forts</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_tombes_royales.jpg" alt="Vue du biome Tombes royales"><figcaption>261–270 · Tombes royales</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_desert_de_verre.jpg" alt="Vue du biome Désert de verre"><figcaption>271–280 · Désert de verre</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_cite_celeste.jpg" alt="Vue du biome Cité céleste"><figcaption>281–290 · Cité céleste</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_ziggurat.jpg" alt="Vue du biome Ziggurat"><figcaption>291–300 · Ziggurat</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_dis_cite_de_fer.jpg" alt="Vue du biome Dis, cité de fer"><figcaption>301–310 · Dis, cité de fer</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_gehenna.jpg" alt="Vue du biome Gehenna"><figcaption>311–320 · Gehenna</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_cocytus.jpg" alt="Vue du biome Cocytus"><figcaption>321–330 · Cocytus</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_tartarus.jpg" alt="Vue du biome Tartarus"><figcaption>331–340 · Tartarus</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_pandemonium.jpg" alt="Vue du biome Pandémonium"><figcaption>341–350 · Pandémonium</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_chair_et_nerfs.jpg" alt="Vue du biome Chair et nerfs"><figcaption>351–360 · Chair et nerfs</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_braise_eternelle.jpg" alt="Vue du biome Braise éternelle"><figcaption>361–370 · Braise éternelle</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_trone_brise.jpg" alt="Vue du biome Trône brisé"><figcaption>371–380 · Trône brisé</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_palais_des_miroirs.jpg" alt="Vue du biome Palais des miroirs"><figcaption>381–390 · Palais des miroirs</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_reve_fievreux.jpg" alt="Vue du biome Rêve fiévreux"><figcaption>391–400 · Rêve fiévreux</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_horloge_de_sable.jpg" alt="Vue du biome Horloge de sable"><figcaption>401–410 · Horloge de sable</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_cite_de_cuivre.jpg" alt="Vue du biome Cité de cuivre"><figcaption>411–420 · Cité de cuivre</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_vide.jpg" alt="Vue du biome Vide"><figcaption>421–430 · Vide</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_foret_petrifiee.jpg" alt="Vue du biome Forêt pétrifiée"><figcaption>431–440 · Forêt pétrifiée</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_jardin_d_os.jpg" alt="Vue du biome Jardin d'os"><figcaption>441–450 · Jardin d'os</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_necropole_de_sel.jpg" alt="Vue du biome Nécropole de sel"><figcaption>451–460 · Nécropole de sel</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_bibliotheque_noyee.jpg" alt="Vue du biome Bibliothèque noyée"><figcaption>461–470 · Bibliothèque noyée</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_noyau_abyssal.jpg" alt="Vue du biome Noyau abyssal"><figcaption>471–480 · Noyau abyssal</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_cathedrale_de_cendre.jpg" alt="Vue du biome Cathédrale de cendre"><figcaption>481–490 · Cathédrale de cendre</figcaption></figure>
+    <figure class="shot"><img src="images/biome_ext_trone_de_l_ultra.jpg" alt="Vue du biome Trône de l'Ultra"><figcaption>491–500 · Trône de l'Ultra</figcaption></figure>
+  </div>
   <h3>Règles de biome</h3>
   <p>Chaque biome applique un modificateur au héros et aux ennemis. La carte <strong>BIOME</strong> de l'onglet Stats affiche la règle active.</p>
   <table>
@@ -1236,10 +1291,6 @@
 
 <section id="garmin">
   <h2>18. Synchronisation Garmin</h2>
-  <figure class="shot">
-    <img src="images/garmin.jpg" alt="Carte Compte Garmin connecté avec boutons Synchroniser et Gérer la clé">
-    <figcaption>Compte Garmin connecté : synchronisation manuelle et gestion de la clé.</figcaption>
-  </figure>
   <h3>Jeton et clé</h3>
   <ul>
     <li>La clé personnelle est échangée contre un <strong>jeton OAuth2 de 24 h</strong>.</li>
