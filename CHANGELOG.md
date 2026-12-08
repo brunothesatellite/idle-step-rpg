@@ -1,5 +1,13 @@
 # Journal des versions
 
+## v0.34.3 - 8 décembre 2026
+- **Camp, plafond réel** : après le palier 101, les améliorations affichent de nouveau leur vrai plafond de **60** au lieu de rester bloquées à 30.
+- **Pas vifs** : l'amélioration s'arrête au dernier niveau encore utile avant le plafond de VIT (4,00) et affiche **MAX VIT**. Les niveaux déjà achetés sont conservés.
+- **Affichage** : les dix barres de progression des améliorations de camp sont proportionnelles au plafond réel, plus au niveau brut.
+- **Cohérence** : achat manuel, auto-optimisation et serments utilisent le même plafond effectif.
+- **Documentation** : propositions d'améliorations haut niveau consignées dans `docs/propositions-ameliorations-haut-niveau.md`.
+- **Tests** : **323 / 323**, lint Android OK, encodage propre.
+
 ## v0.34.2 - 8 décembre 2026
 - **Noms de créatures FR, suite** : 87 corrections supplémentaires (matières, zombies, élémentaires, rôles, hybrides anglais). Exemples : `Lave serpent` → **Serpent de lave**, `Zombi de ogre` → **Ogre zombie**, `Two à deux têtes ogre` → **Ogre à deux têtes**.
 - **Guide complet** : Codex FR/EN régénéré, badges remis en **0.34.2** et noms alignés sur `strings.xml`.

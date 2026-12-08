@@ -12,6 +12,16 @@ Depuis la 0.31.1 : filtres d'inventaire et de coffre sans clavier, cinq ensemble
 
 Since 0.31.1: keyboard-free bag and stash filters, five 101-500 sets and a Sets Codex (26 sets). Scale-aware UI up to Maximum text size, overlap-free scene, scrollable dialogs, 3×1 widget and the Watcher's Elixir at the camp merchant. Guardians 2.0: progressive pressure up to floor 51, shockwaves, heal lock, capped manual heals and potion cooldowns. French creature names fixed and combat localized. Save compatible.
 
+## v0.34.3
+
+### FR
+
+Améliorations de camp : plafond réel de 60 restauré après le palier 101. Pas vifs s'arrête au dernier niveau utile avant la VIT max et affiche MAX VIT. Niveaux achetés conservés, barres de progression corrigées. Sauvegarde compatible.
+
+### EN
+
+Camp upgrades: real cap of 60 restored after floor 101. Pas vifs now stops at the last useful level before the VIT cap and shows MAX VIT. Purchased levels are kept and progress bars are fixed. Save compatible.
+
 ## v0.34.2
 
 ### FR
