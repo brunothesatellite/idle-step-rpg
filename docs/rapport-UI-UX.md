@@ -355,8 +355,9 @@ pas de recouvrement, mais le biome et la distance restent à surveiller.
 
 Effet attendu : plus aucun recouvrement à toutes les tailles et dans les deux
 langues ; les tags courts restent sur une ligne, les longs passent à 2–3 lignes
-dans le slot central, et la hauteur du HUD n'augmente que de la différence avec
-la chip la plus haute.
+dans le slot central, et la hauteur du HUD augmente quand un tag passe à
+2–3 lignes ou quand deux tags sont empilés, la zone de jeu restant sous le
+bandeau.
 
 **Validation sur appareil (09/12/2026)** : Pixel 7a, build debug, captures
 `mockups/ui-ux/fix4/01…19`.
