@@ -1,5 +1,12 @@
 # Journal des versions
 
+## v0.34.4 - 9 décembre 2026
+- **Bandeau de scène** : passage à une rangée à trois slots (boutons, statut, chips `SAC`/`COFFRE`). Les tags de statut sont centrés et contraints à la largeur libre, sans recouvrement en portrait comme en paysage.
+- **Tags de statut** : centrage, deux à trois lignes autorisées, ellipse en dernier recours. Les chips ont un fond opaque et la barre du coffre passe à 40 dp en compact.
+- **Bandeaux de gardien** : pleine largeur utile, deux lignes maximum ; suppression du plafond de 200 dp du bandeau compact paysage.
+- **Documentation** : analyse et validation consignées dans `docs/rapport-UI-UX.md` (§4.7 et Correctif 4), 19 captures de validation.
+- **Tests** : **323 / 323**, lint Android OK, encodage propre.
+
 ## v0.34.3 - 8 décembre 2026
 - **Camp, plafond réel** : après le palier 101, les améliorations affichent de nouveau leur vrai plafond de **60** au lieu de rester bloquées à 30.
 - **Pas vifs** : l'amélioration s'arrête au dernier niveau encore utile avant le plafond de VIT (4,00) et affiche **MAX VIT**. Les niveaux déjà achetés sont conservés.

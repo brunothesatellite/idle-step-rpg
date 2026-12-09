@@ -12,6 +12,16 @@ Depuis la 0.31.1 : filtres d'inventaire et de coffre sans clavier, cinq ensemble
 
 Since 0.31.1: keyboard-free bag and stash filters, five 101-500 sets and a Sets Codex (26 sets). Scale-aware UI up to Maximum text size, overlap-free scene, scrollable dialogs, 3×1 widget and the Watcher's Elixir at the camp merchant. Guardians 2.0: progressive pressure up to floor 51, shockwaves, heal lock, capped manual heals and potion cooldowns. French creature names fixed and combat localized. Save compatible.
 
+## v0.34.4
+
+### FR
+
+Bandeau de scène à trois slots : les tags de statut ne passent plus sous les chips SAC et COFFRE, en portrait comme en paysage. Tags centrés sur plusieurs lignes, chips opaques, bandeaux de gardien sur deux lignes. Sauvegarde compatible.
+
+### EN
+
+Three-slot scene header: status tags no longer slide under the BAG and CHEST chips, in portrait or landscape. Centred multi-line tags, opaque chips, two-line guardian banners. Save compatible.
+
 ## v0.34.3
 
 ### FR
