@@ -293,6 +293,93 @@ le simple rognage du viewport lors du défilement vertical.
 
 **Non couvert par cette passe** : la carte de biome, le portail et le coffre.
 
+### 4.7 Recouvrements du bandeau de scène (09/12/2026)
+
+Les captures du 09/12 montrent un défaut unique derrière trois symptômes : le
+statut est centré sur **toute la largeur de la scène**, alors que l'espace
+libre est décalé à gauche par les chips SAC/COFFRE, et il n'est pas contraint en
+largeur. Les chips, dessinées après, le recouvrent ; leur fond à 88 % d'opacité
+laisse en plus transparaître le texte, ce qui donne l'impression qu'il passe sur
+l'icône.
+
+**Cause structurelle** (`ui/Scene.kt`) :
+
+| Élément | Ligne | Défaut |
+|---|---:|---|
+| `Box` du bandeau | 1129 | trois enfants alignés indépendamment (`TopStart`, `TopCenter`, `TopEnd`) |
+| Groupe central | 1160-1234 | `offset` compensant le décalage **uniquement en paysage** ; en portrait, centrage sur `sceneWidth / 2` |
+| `SceneTag` | 3382-3392 | aucune largeur max, aucun `maxLines`, aucun `textAlign` : le texte ne se replie qu'à la largeur totale |
+| Chips SAC/COFFRE | 2717-2887 | fond `Ink.copy(alpha = 0.88f)` ; largeur variable (libellé, compteur, minuteur, barre 58 dp) |
+| `compactHud` | 1110 | dépend seulement de `fontScale > 1.95`, pas de la largeur disponible |
+| `BossBanner` | 3319-3346 | `maxLines = 1` sans ellipse : clip à 2,2 |
+| `CompactBossBanner` | 3353-3379 | `widthIn(max = 200.dp)` + une ligne : troncature |
+
+Sur un Pixel 7a portrait (~411 dp), le groupe gauche fait ~96 dp et le groupe
+droit ~165–195 dp : le centre libre fait ~130–140 dp et son milieu réel est
+décalé de ~35–45 dp vers la gauche. Même un tag qui tiendrait dans cet espace
+passe donc sous les chips. À 1,35 le décalage seul suffit à recouvrir
+`FORÇAGE DU COFFRE` ; à 1,6, `RÉCUPÉRATION` déborde en plus de ~90 dp.
+
+**Textes concernés dans la zone** :
+
+| Libellé | FR | EN | Lignes à 2,2 |
+|---|---|---:|---|
+| Pression | `PRESSION · SOINS -3 %` (21) | `PRESSURE · HEALING -3%` (22) | 2 |
+| Gardien affaibli | `GARDIEN AFFAIBLI −10 %` (22) | `GUARDIAN WEAKENED −10%` (23) | 2 |
+| Zone de repli | `ZONE DE REPLI · FARM 1/3` (24) | `FALLBACK ZONE · FARM 1/3` (25) | 2 |
+| Récupération | `RÉCUPÉRATION · +10 % PV PAR VICTOIRE` (36) | `RECOVERY · +10% HP PER WIN` (26) | 3 |
+| Forçage | `FORÇAGE DU COFFRE` (17) | `FORCING CHEST` (13) | 2 |
+| Phase 2 | `PHASE 2 · EMBRASÉ` (18) | `PHASE 2 · ABLAZE` (16) | 2 |
+| Onde de choc | `ONDE DE CHOC` (12) | `SHOCKWAVE` (9) | 1 |
+| Phase finale | `PHASE FINALE` (12) | `FINAL PHASE` (11) | 1 |
+| Pause | `PAUSE` (5) | `PAUSE` (5) | 1 |
+
+Sont également concernés : le bandeau gardien (troncature à 2,2), le bandeau
+compact paysage (plafond 200 dp), le libellé `COFFRE ×2`, le minuteur
+`23 h 59`, le compteur SAC (`×249`) qui élargissent le slot droit, et le tag
+`PAUSE` sous les boutons (même famille, largeur faible). Les textes du HUD
+haut, de la barre de progression et des buffs sont dans des `Row` pondérées :
+pas de recouvrement, mais le biome et la distance restent à surveiller.
+
+**Correction appliquée** :
+
+1. **Trois slots** : `Row` unique avec boutons à gauche, statut au centre en
+   `weight(1f)`, chips à droite en largeur intrinsèque ; gouttière de 6 dp.
+   Suppression de l'`offset` paysage et des largeurs mesurées.
+2. **Tags contraints** : `textAlign = Center`, `maxLines = 3`, `lineHeight`
+   dédié, ellipse en dernier recours ; le fond du tag épouse le bloc.
+3. **Chips opaques** (`Ink`) et textes internes sur une ligne ; barre du coffre
+   réduite à 40 dp en compact.
+4. **Bandeaux de boss** : 2 lignes autorisées, centrage, pleine largeur utile
+   (suppression du plafond 200 dp du bandeau compact).
+
+Effet attendu : plus aucun recouvrement à toutes les tailles et dans les deux
+langues ; les tags courts restent sur une ligne, les longs passent à 2–3 lignes
+dans le slot central, et la hauteur du HUD n'augmente que de la différence avec
+la chip la plus haute.
+
+**Validation sur appareil (09/12/2026)** : Pixel 7a, build debug, captures
+`mockups/ui-ux/fix4/01…19`.
+
+| État | Petit 1,15 | Normal 1,35 | Grand 1,6 | Maximal 2,0 |
+|---|---|---|---|---|
+| Forçage + SAC + COFFRE | 1 ligne | 1 ligne | 2 lignes | 2 lignes |
+| Pression + coffre + bandeau | 1–2 lignes | 1–2 lignes | 2 lignes | 2 lignes |
+| Repli + récupération + coffre | 2 + 2 lignes | 2 + 2 | 2 + 3 | 2 + 2 |
+| Onde de choc | — | — | — | 1 ligne |
+| Gardien affaibli (empilé) | — | — | — | 2 + 2 lignes |
+
+- Aucun tag ne passe sous les chips ni sous les boutons ; les chips SAC/COFFRE
+  restent entièrement visibles et leur fond opaque supprime le texte fantôme.
+- FR et EN validés à 2,0 : `FALLBACK ZONE · FARM 1/3` et
+  `RECOVERY · +10% HP PER WIN` sur 2 lignes, `FORCING CHEST` sur 1 ligne,
+  `PRESSURE · HEALING -3%` sur 2 lignes.
+- Paysage : bandeau compact (`GARDIEN · Chevalier vampire · Niv. 8`) et
+  pression dans le slot central, sans recouvrement.
+- Le seul coût est une hauteur de HUD plus grande pour les états à deux tags
+  (repli) ; la zone de jeu commence sous le bandeau et reste utilisable.
+- Tests unitaires : **verts** après le patch.
+
 ---
 
 ## 5. Erreurs UI/UX flagrantes
@@ -599,6 +686,7 @@ directement l'illisibilité constatée sur ce niveau.
 | L4a — Réglage et lisibilité | `18416d9` | **Petit 1,15 / Normal 1,35 / Grand 1,6 / Maximal 2,0**, défaut 1,35, plancher **6 sp**, Manuel et Santé à l'échelle, aperçu | 1,55 et 2,2 |
 | L4b — Widget | `7633fdd` | retour au widget **3×1 historique**, indépendant du facteur d'échelle de l'app ; palier, réserve, niveau/or, pas du jour et paper doll comme avant | validé visuellement (identique à la release) |
 | L5 — Débordements à Maximal | `ad47496`, `6c53b28`, lot `RecapTile`, lot `VIT MAX` | encadré atelier `heightIn(min)`, compteurs `×N` insécables, coûts pondérés, chips de contexte, boutons `OverlayAction` sur 2 lignes, `PAS CONSOMMÉS` sur 2 lignes, badge `MAX` séparé | **validé FR/EN à 2,2** (§4.6-F) |
+| L6 — Bandeau de scène | `c557f04` | trois slots (boutons / statut / chips), tags contraints et centrés, chips opaques, bandeaux de boss sur 2 lignes, barre coffre 40 dp en compact | **4 tailles × 3 états**, EN 2,0, paysage ; captures `mockups/ui-ux/fix4/01…19` (§4.7) |
 
 **Décisions appliquées** : « Normal » = 1,35 ; minimum 1,15 ; plancher
 typographique 6 sp (la cible 8–9 / 11–12 reste un objectif ultérieur) ; widget
@@ -693,3 +781,27 @@ aucune taille. Les tags phase/pitié n'ont pas été capturés, mais la hauteur 
 HUD haut reste neutre : le bandeau compact (~17 dp) remplace le spacer de 16 dp
 qui les surmontait déjà en paysage, soit 1 dp d'écart au plus. La plaque ne peut
 donc pas être rognée par leur apparition.
+
+### Correctif 4 — bandeau de scène à trois slots (09/12/2026)
+
+Le Correctif 3 avait sorti la scène de l'empilement absolu, mais le bandeau haut
+restait une `Box` à trois alignements indépendants : en portrait, le statut était
+centré sur toute la largeur et pouvait passer sous les chips SAC/COFFRE. Le
+Correctif 4 remplace cette `Box` par un **`Row` à trois slots** : boutons à
+gauche, statut au centre en `weight(1f)`, chips à droite en largeur intrinsèque,
+gouttière de 6 dp. L'`offset` paysage et les largeurs mesurées disparaissent.
+
+- `SceneTag` : `textAlign = Center`, `maxLines = 3`, `lineHeight = 7.sp`,
+  ellipse en dernier recours ; le tag est contraint par le slot central.
+- Chips : fond `Ink` opaque, libellés/compteur/minuteur sur une ligne, barre du
+  coffre à 40 dp en compact.
+- Bandeau gardien : pleine largeur utile (10 dp de marge), 2 lignes max.
+- Bandeau compact paysage : plafond de 200 dp supprimé, 2 lignes max.
+
+Validation : **19 captures** `mockups/ui-ux/fix4/01…19` — forçage + SAC +
+COFFRE, pression + coffre + bandeau, repli + récupération + coffre, aux tailles
+Petit/Normal/Grand/Maximal ; onde de choc et gardien affaibli à Maximal ; les
+trois états en EN à Maximal ; paysage repli et paysage boss. Aucun recouvrement,
+aucune ellipse sur les statuts, chips entièrement visibles. Tests unitaires
+verts. Le seul effet secondaire est une hauteur de HUD plus grande quand deux
+tags sont présents (repli), la zone de jeu restant sous le bandeau.
