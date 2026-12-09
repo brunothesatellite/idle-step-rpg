@@ -1126,18 +1126,17 @@ fun Scene(
                 TopHud(state, onCamp, compact = compactHud)
                 Spacer(Modifier.height(7.dp))
                 ProgressHeader(state)
-                Box(Modifier.fillMaxWidth()) {
-                    // Largeurs mesurées des groupes gauche/droite : en paysage,
-                    // le bandeau compact est centré dans l'espace libre entre
-                    // les boutons et les chips, pas dans toute la scène.
-                    var hudLeftWidth by remember { mutableIntStateOf(0) }
-                    var hudRightWidth by remember { mutableIntStateOf(0) }
-                    Column(
-                        Modifier
-                            .align(Alignment.TopStart)
-                            .padding(start = 10.dp, top = 7.dp)
-                            .onSizeChanged { hudLeftWidth = it.width }
-                    ) {
+                // Bandeau haut à trois slots : les boutons, le statut et les
+                // chips ne se partagent plus la même surface. Le slot central
+                // reçoit exactement la largeur libre et ses tags y sont
+                // contraints : plus de texte sous les chips, en portrait comme
+                // en paysage, quelle que soit la langue ou la taille.
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 7.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Column {
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -1159,16 +1158,11 @@ fun Scene(
 
                     Column(
                         Modifier
-                            .align(Alignment.TopCenter)
-                            .padding(top = 7.dp)
-                            .offset(
-                                x = if (wideScene) {
-                                    (((hudLeftWidth - hudRightWidth) / 2f) / density.density).dp
-                                } else {
-                                    0.dp
-                                }
-                            ),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .align(Alignment.CenterVertically),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         if (state.fight?.isBoss == true) {
                             if (wideScene) {
@@ -1206,7 +1200,6 @@ fun Scene(
                                 )
                             }
                             if (state.bossPity > 0) {
-                                Spacer(Modifier.height(4.dp))
                                 SceneTag(
                                     stringResource(R.string.scene_pity, (state.bossPity * 100).roundToInt()),
                                     Green
@@ -1219,7 +1212,6 @@ fun Scene(
                                 stringResource(R.string.scene_farm_zone, step),
                                 Blood
                             )
-                            Spacer(Modifier.height(4.dp))
                             SceneTag(
                                 stringResource(
                                     R.string.scene_farm_recovery,
@@ -1234,10 +1226,6 @@ fun Scene(
                     }
 
                     Row(
-                        Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(end = 10.dp, top = 7.dp)
-                            .onSizeChanged { hudRightWidth = it.width },
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -2727,7 +2715,7 @@ private fun ConsumablesChip(
     Row(
         modifier
             .clip(RoundedCornerShape(4.dp))
-            .background(Ink.copy(alpha = 0.88f))
+            .background(Ink)
             .border(1.dp, if (count > 0) Gold.copy(alpha = 0.5f) else Line, RoundedCornerShape(4.dp))
             .clickable(onClick = onClick)
             .semantics { contentDescription = bagDescription }
@@ -2753,9 +2741,22 @@ private fun ConsumablesChip(
         Spacer(Modifier.width(5.dp))
         Column {
             if (!compact) {
-                Text(stringResource(R.string.scene_bag), fontFamily = Press, fontSize = 6.sp, color = GoldLight)
+                Text(
+                    stringResource(R.string.scene_bag),
+                    fontFamily = Press,
+                    fontSize = 6.sp,
+                    color = GoldLight,
+                    maxLines = 1,
+                    softWrap = false
+                )
             }
-            Text(if (count > 0) "×$count" else stringResource(R.string.scene_empty), fontSize = 6.sp, color = if (count > 0) Ember else Muted2)
+            Text(
+                if (count > 0) "×$count" else stringResource(R.string.scene_empty),
+                fontSize = 6.sp,
+                color = if (count > 0) Ember else Muted2,
+                maxLines = 1,
+                softWrap = false
+            )
         }
     }
 }
@@ -2840,7 +2841,7 @@ private fun ChestChip(
     Row(
         modifier
             .clip(RoundedCornerShape(4.dp))
-            .background(Ink.copy(alpha = 0.88f))
+            .background(Ink)
             .border(1.dp, Gold.copy(alpha = 0.55f), RoundedCornerShape(4.dp))
             .clickable(onClick = onChest)
             .semantics { contentDescription = chestPendingDescription }
@@ -2864,21 +2865,25 @@ private fun ChestChip(
                     else stringResource(R.string.scene_chest) + (if (pending > 1) " ×$pending" else ""),
                     fontFamily = Press,
                     fontSize = 6.sp,
-                    color = GoldLight
+                    color = GoldLight,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
             val stalled = state.mode == "chest" && state.stepBank <= 0.0
             Text(
                 if (stalled) stringResource(R.string.scene_pending) else formatRemaining(chestRemainingMs(chest)),
                 fontSize = 6.sp,
-                color = if (stalled) Ember else Muted2
+                color = if (stalled) Ember else Muted2,
+                maxLines = 1,
+                softWrap = false
             )
             if (chest.progress > 0.0) {
                 Spacer(Modifier.height(2.dp))
                 MiniBar(
                     fraction = (chest.progress / chest.quota).toFloat(),
                     color = Gold,
-                    modifier = Modifier.width(58.dp),
+                    modifier = Modifier.width(if (compact) 40.dp else 58.dp),
                     height = 3.dp
                 )
             }
@@ -3321,7 +3326,7 @@ private fun BossBanner(state: GameState, modifier: Modifier = Modifier) {
     Box(
         modifier
             .fillMaxWidth()
-            .padding(start = 56.dp, end = 26.dp)
+            .padding(horizontal = 10.dp)
             .clip(RoundedCornerShape(4.dp))
             .background(Ink.copy(alpha = 0.95f))
             .border(1.dp, Blood, RoundedCornerShape(4.dp))
@@ -3338,8 +3343,11 @@ private fun BossBanner(state: GameState, modifier: Modifier = Modifier) {
                     fight.enemyLevel
                 ),
                 fontSize = 6.sp,
+                lineHeight = 7.sp,
                 color = Blood,
-                maxLines = 1
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -3354,7 +3362,6 @@ private fun CompactBossBanner(state: GameState, modifier: Modifier = Modifier) {
     val fight = state.fight ?: return
     Box(
         modifier
-            .widthIn(max = 200.dp)
             .clip(RoundedCornerShape(3.dp))
             .background(Ink.copy(alpha = 0.95f))
             .border(1.dp, Blood, RoundedCornerShape(3.dp))
@@ -3371,8 +3378,10 @@ private fun CompactBossBanner(state: GameState, modifier: Modifier = Modifier) {
                 fight.enemyLevel
             ),
             fontSize = 6.sp,
+            lineHeight = 7.sp,
             color = Blood,
-            maxLines = 1,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
     }
@@ -3387,7 +3396,16 @@ private fun SceneTag(text: String, color: Color, modifier: Modifier = Modifier) 
             .border(1.dp, color.copy(alpha = 0.6f), RoundedCornerShape(2.dp))
             .padding(horizontal = 7.dp, vertical = 3.dp)
     ) {
-        Text(text, fontSize = 6.sp, letterSpacing = 0.5.sp, color = color)
+        Text(
+            text,
+            fontSize = 6.sp,
+            lineHeight = 7.sp,
+            letterSpacing = 0.5.sp,
+            color = color,
+            textAlign = TextAlign.Center,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
