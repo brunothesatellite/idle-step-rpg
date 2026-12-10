@@ -2,15 +2,35 @@
 
 Notes courtes « Nouveautés » à coller dans la Play Console. Une entrée par version depuis la **0.29.0**. Limite Google Play : **500 caractères par langue**.
 
-## Résumé depuis la 0.31.1
+## Résumé depuis la 0.34.3
 
 ### FR
 
-Depuis la 0.31.1 : filtres d'inventaire et de coffre sans clavier, cinq ensembles 101-500 et Codex des ensembles (26 sets). Interface adaptative jusqu'au texte Maximal, scène sans chevauchement, dialogues défilants, widget 3×1 et élixir du veilleur chez le marchand. Gardiens 2.0 : pression progressive jusqu'au palier 51, ondes de choc, heal lock, soins manuels plafonnés et cooldowns de potions. Noms de créatures FR corrigés et combat localisé. Sauvegarde compatible.
+Depuis la 0.34.3 : palier réellement long de 1 000 pas, portail du gardien à 100 m et neuvième combat normal. Bandeau de scène à trois slots sans chevauchement. Annexe des 26 ensembles dans le guide, planche d'équipement sans double scrollbar, 153 noms FR et 59 noms EN de créatures harmonisés. Correctif : une rencontre ouverte au passage de minuit ne fige plus la marche. Sauvegarde compatible.
 
 ### EN
 
-Since 0.31.1: keyboard-free bag and stash filters, five 101-500 sets and a Sets Codex (26 sets). Scale-aware UI up to Maximum text size, overlap-free scene, scrollable dialogs, 3×1 widget and the Watcher's Elixir at the camp merchant. Guardians 2.0: progressive pressure up to floor 51, shockwaves, heal lock, capped manual heals and potion cooldowns. French creature names fixed and combat localized. Save compatible.
+Since 0.34.3: floors now really take 1,000 steps, with the guardian gate at 100 m and a ninth normal fight. Three-slot scene header with no overlap. A 26-set annex in the guide, an equipment board without nested scrollbars, and 153 French + 59 English creature names harmonised. Fixed: a special encounter left open at midnight no longer freezes walking. Save compatible.
+
+## v0.35.0
+
+### FR
+
+Palier de 1 000 pas : portail du gardien à 100 m, neuf combats normaux avant le boss, jauge pleine au portail. Le farm coûte 1 000 pas. Correctif : une rencontre ouverte au passage de minuit ne bloque plus la marche ; les sauvegardes figées sont réparées au chargement. Sauvegarde compatible.
+
+### EN
+
+1,000-step floors: guardian gate at 100 m, nine normal fights before the boss, progress bar full at the gate. Farming a floor costs 1,000 steps. Fixed: a special encounter left open at midnight no longer freezes movement; stuck saves are repaired on load. Save compatible.
+
+## v0.34.5
+
+### FR
+
+Guide complet : annexe des 26 ensembles (paliers et bonus 2/4/6) et planche d'équipement sans double scrollbar. 153 noms de créatures FR et 59 noms EN harmonisés, Codex et guide FR/EN régénérés. Sauvegarde compatible.
+
+### EN
+
+Complete guide: 26-set annex (floor ranges and 2/4/6-piece bonuses) and an equipment board without nested scrollbars. 153 French and 59 English creature names harmonised; Codex and FR/EN guides regenerated. Save compatible.
 
 ## v0.34.4
 
