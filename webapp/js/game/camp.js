@@ -75,3 +75,36 @@ export function buyStaff(state, emit) {
 export function buySoul(state, emit) {
   return buyUpgrade(state, 'soul', emit);
 }
+
+/**
+ * Repos au camp : 2 rations, soin de 35 % des PV max (soin complet si PV = 0).
+ * Refusé si les PV sont pleins ou si les rations manquent.
+ * @returns {boolean} true si le repos a eu lieu
+ */
+export function restAtCamp(state, emit) {
+  if (!state || !state.hero) return false;
+
+  if (state.hero.hp >= state.hero.maxHp) {
+    emit?.('log', { text: 'Repos inutile — vos PV sont déjà pleins.', tone: 'neutral' });
+    return false;
+  }
+
+  if ((state.rations || 0) < TUNING.REST_RATIONS_COST) {
+    emit?.('log', { text: 'Pas assez de rations pour vous reposer.', tone: 'danger' });
+    return false;
+  }
+
+  state.rations -= TUNING.REST_RATIONS_COST;
+
+  const maxHp = state.hero.maxHp;
+  // PV à 0 (repli) : soin complet pour repartir ; sinon 35 % des PV max.
+  const healed = state.hero.hp <= 0
+    ? maxHp
+    : Math.min(maxHp - state.hero.hp, Math.max(0, Math.round(maxHp * TUNING.REST_HEAL_PCT)));
+  state.hero.hp = Math.min(maxHp, state.hero.hp + healed);
+
+  emit?.('rest', { healed, rations: state.rations });
+  emit?.('rations', { rations: state.rations });
+  emit?.('log', { text: `Repos au camp — +${healed} PV (${state.rations} rations).`, tone: 'good' });
+  return true;
+}

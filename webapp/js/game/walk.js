@@ -20,8 +20,11 @@ export function nextBoundaryM(state) {
 /**
  * Avance la distance sans dépasser la prochaine borne. Met à jour les compteurs
  * globaux. Retourne la distance réellement parcourue.
+ *
+ * `countSteps` distingue les pas du joueur (clics) de la marche passive des
+ * âmes errantes : ces dernières produisent des mètres, pas des pas.
  */
-export function advanceDistance(state, amount) {
+export function advanceDistance(state, amount, countSteps = true) {
   if (state.mode !== 'walk' || !(amount > 0)) return 0;
 
   const limit = nextBoundaryM(state);
@@ -31,7 +34,7 @@ export function advanceDistance(state, amount) {
   const step = Math.min(room, amount);
   state.distance += step;
   state.totalDistanceM += step;
-  state.totalSteps += step * TUNING.STEPS_PER_METER;
+  if (countSteps) state.totalSteps += step * TUNING.STEPS_PER_METER;
   return step;
 }
 

@@ -85,6 +85,38 @@ export const TUNING = Object.freeze({
   // que 8 (2 easy, 4 mid, 2 hard) et 2 gardiens.
   MOB_SUBSET: Object.freeze({ easy: 2, mid: 4, hard: 2 }),
   BOSS_COUNT: 2,
+
+  // --- Butin / inventaire (P2) ---
+  LOOT_BIOME: 'crypts',             // clé de items.json#byBiome
+  LOOT_DROP_CHANCE: 0.35,           // combat normal ; gardien = 100 %
+  LOOT_STAT_GROWTH: 0.12,           // stats × (1 + 0,12 × (niveau − 1))
+  LOOT_VALUE_GROWTH: 0.15,          // valeur × (1 + 0,15 × (niveau − 1))
+  LOOT_PITY_KILLS: 5,               // rareté >= rare garantie tous les 5 combats
+  INVENTORY_MAX: 24,
+  SELL_RATE: 0.5,                   // vente = 50 % de la valeur
+  ITEM_MAX_LEVEL: 20,
+  FUSION_BASE_COST: 60,             // coût = 60 + 40 × niveau max
+  FUSION_COST_PER_LEVEL: 40,
+  FUSION_SUCCESS_CHANCE: 0.9,
+
+  // --- Équipement (P2) ---
+  VIT_CAP: 4.0,                     // plafond de VIT équipée
+  // CRIT_CAP (0.75) est réutilisé pour le critique total (base + ferveur + équipement).
+
+  // --- Coffre (P2) ---
+  CHEST_COOLDOWN_MS: 2 * 60 * 60 * 1000,  // 2 h
+  CHEST_GOLD_BASE: 50,
+  CHEST_GOLD_PER_PALIER: 25,
+
+  // --- Camp / repos (P2) ---
+  REST_RATIONS_COST: 2,
+  REST_HEAL_PCT: 0.35,
+
+  // --- Ressources par les pas (P2, plan § 5.4) ---
+  STEPS_PER_RATION: 200,   // 1 ration tous les 200 pas (clics uniquement)
+  MAX_RATIONS: 30,
+  STEPS_PER_SHARD: 500,    // 1 éclat tous les 500 pas (clics uniquement)
+  MAX_SHARDS: 24,
 });
 
 export default TUNING;

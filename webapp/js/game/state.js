@@ -1,7 +1,7 @@
 import { TUNING } from '../data/balance.js';
 
-/** Version du schéma d'état sérialisé (P1). */
-export const SCHEMA_VERSION = 1;
+/** Version du schéma d'état sérialisé (P2 : butin, équipement, inventaire). */
+export const SCHEMA_VERSION = 2;
 
 /** Modes du moteur. */
 export const MODES = Object.freeze(['walk', 'fight', 'boss', 'gate', 'recover', 'end']);
@@ -71,6 +71,32 @@ export function createState({ seed = 0x5eed1e, now = 0 } = {}) {
     walkTime: 0,
     fightTime: 0,
     palierLog: [],
+
+    // --- P2 : butin, équipement, inventaire ---
+    inventory: {
+      items: [],            // ItemInstance[] — max 24
+      nextUid: 1,
+    },
+    equipment: {
+      weapon: null,
+      body: null,
+      head: null,
+      hands: null,
+      feet: null,
+      talisman: null,
+    },                      // chaque valeur = uid (number) ou null
+    pity: {
+      killsSinceRare: 0,    // rareté >= rare garantie tous les 5 combats
+      killsSinceSet: 0,     // réservé P3
+    },
+    chest: {
+      lastOpenedAt: 0,      // horodatage mural (ms)
+    },
+    rations: 0,             // ressource de soin au camp
+    shards: 0,              // ressource future
+    lootCount: 0,           // compteur de session (butin obtenu)
+    stepsTowardRation: 0,   // pas accumulés vers la prochaine ration
+    stepsTowardShard: 0,    // pas accumulés vers le prochain éclat
   };
 }
 

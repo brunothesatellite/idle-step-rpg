@@ -1,5 +1,10 @@
 import { TUNING } from '../data/balance.js';
-import { heroAttackInterval, makeEnemy, refreshHero } from './stats.js';
+import {
+  critChance,
+  heroAttackInterval,
+  makeEnemy,
+  refreshHero,
+} from './stats.js';
 
 /**
  * Combat P1 simplifié : attaque automatique, dégâts ATQ × U(0,9;1,1),
@@ -11,13 +16,6 @@ import { heroAttackInterval, makeEnemy, refreshHero } from './stats.js';
 
 const HERO_FIRST_DELAY_MS = 320;
 const ENEMY_FIRST_DELAY_MS = 700;
-
-function critChance(state) {
-  return Math.min(
-    TUNING.CRIT_CAP,
-    TUNING.CRIT_BASE + TUNING.CRIT_PER_FERVEUR * (state.ferveur || 0),
-  );
-}
 
 /** Démarre une rencontre (normale ou gardien) et réinitialise les minuteurs. */
 export function startEncounter(state, data, kind, rng, emit) {
@@ -83,7 +81,27 @@ function rewardVictory(state, emit) {
   return { gold, kind };
 }
 
+/**
+ * Défaite : repli de 20 m sur la grille de 20 m du palier, puis récupération.
+ * On repart en marche (la rencontre perdue n'est pas relancée) et le portail
+ * doit être repassé : indispensable après une défaite contre un gardien.
+ */
 function loseFight(state, emit) {
+  const from = state.distance;
+  // Recul de 20 m, arrondi vers le bas sur la grille de rencontres (20 m).
+  // À 60 m → 40 m ; à 100 m (gardien) → 80 m ; à 20 m → 0 m.
+  const to = Math.max(0, Math.floor((from - TUNING.ENCOUNTER_EVERY_M) / TUNING.ENCOUNTER_EVERY_M)
+    * TUNING.ENCOUNTER_EVERY_M);
+
+  state.distance = to;
+  state.nextEncounterM = Math.min(
+    TUNING.PALIER_LENGTH_M,
+    to + TUNING.ENCOUNTER_EVERY_M,
+  );
+  state.portalPassed = false;
+  state.pendingKind = null;
+  state.enemy = null;
+
   state.mode = 'recover';
   state.recoverTimer = TUNING.RECOVER_MS;
   state.deaths += 1;
@@ -91,8 +109,11 @@ function loseFight(state, emit) {
   state.heroAtkTimer = 0;
   state.enemyAtkTimer = 0;
 
-  emit?.('defeat', {});
-  emit?.('log', { text: 'Vous tombez. La défaite n’est qu’un détour…', tone: 'danger' });
+  emit?.('defeat', { from, to });
+  emit?.('log', {
+    text: `Défaite — repli de 20 m (${Math.round(from)} m → ${Math.round(to)} m).`,
+    tone: 'danger',
+  });
 }
 
 /**
@@ -130,18 +151,24 @@ export function tickCombat(state, dt, rng, emit) {
 }
 
 /**
- * Repli non punitif : après 2,5 s, le héros se relève et la rencontre reprend.
- * @returns {boolean} true si la rencontre a repris
+ * Fin du repli : le héros se relève avec 60 % de ses PV max et repart en
+ * marche. La rencontre perdue n'est PAS relancée (pas de boucle infinie) ;
+ * la prochaine borne (`nextEncounterM`) déclenchera une nouvelle rencontre.
+ * @returns {boolean} true si le repli est terminé
  */
-export function tickRecover(state, dt, data, rng, emit) {
+export function tickRecover(state, dt, _data, _rng, emit) {
   if (state.mode !== 'recover') return false;
 
   state.recoverTimer -= dt;
   if (state.recoverTimer > 0) return false;
 
-  state.hero.hp = state.hero.maxHp;
+  const maxHp = state.hero.maxHp;
+  state.hero.hp = Math.max(1, Math.round(maxHp * 0.6));
+  state.hero.intervalMs = Math.round(heroAttackInterval(state));
   state.enemy = null;
-  emit?.('log', { text: 'Vous vous relevez. La rencontre reprend.', tone: 'neutral' });
-  startEncounter(state, data, state.pendingKind || 'normal', rng, emit);
+  state.pendingKind = null;
+  state.mode = 'walk';
+
+  emit?.('log', { text: 'Vous vous relevez, à 60 % de vos forces. La marche reprend.', tone: 'neutral' });
   return true;
 }

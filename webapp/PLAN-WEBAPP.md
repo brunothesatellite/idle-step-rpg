@@ -825,7 +825,7 @@ Le contenu existant est un atout, mais il ne faut pas commencer par les 500 pali
 |---|---|---|---:|
 | **P0 — Cadrage** | Validation des décisions, export des données, prototype de clic — **terminé** | `PLAN-WEBAPP.md` validé + `js/data/*.json` + prototype validé | 3–5 j |
 | **P1 — Cœur** | Boucle, état, scène, clic, distance, combat simple, sauvegarde — **terminé** | 10 paliers jouables, 1 biome | 10–15 j |
-| **P2 — Gestion** | Camp, équipement, butin, coffres, forge, inventaire | Boucle de puissance complète | 10–15 j |
+| **P2 — Gestion** | Camp, équipement, butin, coffres, forge, inventaire — **terminé** | Boucle de puissance complète | 10–15 j |
 | **P3 — Systèmes** | Gardiens 2.0, capacités, pression, spéciaux, serments, exploits, codex | Chapitre I complet (100 paliers) | 10–15 j |
 | **P4 — Polish** | Audio, FX, onboarding, accessibilité, perf, tests, équilibrage | Build public | 15–20 j |
 | **P5 — Extension** | 500 paliers, 48 biomes, annexes, fin, EN | Portage complet | 15–25 j |
@@ -983,6 +983,18 @@ tests/engine.test.js       16 tests (npm test)
 **Écarts assumés :** équilibrage de combat de démonstration (VIT = 1,4 + 0,12×(palier−1), gardien ×5 PV / ×1,6 ATQ), pas de capacités/pression/butin — c'est P2–P3. L'export moteur s'appelle `buyUpgradeAction` et est ré-exporté en `buyUpgrade` ; l'UI utilise le nom public.
 
 **Lancer :** `cd webapp && python -m http.server 8000`, puis `http://localhost:8000/` (≥ 1280 × 720).
+
+### 10.6 P2 livré — boucle de puissance (10 décembre 2026)
+
+**Ajouts :** butin data-driven (`items.json`, 5 raretés, 6 emplacements), équipement et comparaison, inventaire 24, vente, forge (fusion), coffre 2 h, repos en rations, ressources par les pas (1 ration / 200 pas, 1 éclat / 500, plafonds 30/24), sauvegarde **v2** avec migration v1.
+
+**Règle de défaite correction :** la webapp applique désormais la règle Android — **repli de 20 m** sur la grille (100 m → 80 m, 60 → 40, 20 → 0), `portalPassed = false`, PV à **60 %** après 2,5 s, rencontre non relancée. Le portail doit être repassé après une défaite contre le gardien.
+
+**Équilibrage P2 retenu :** butin 35 % / gardien 100 %, pity rare tous les 5 combats, stats d'objet ×(1 + 0,12 × (niveau − 1)), vente 50 %, fusion 90 % (`60 + 40 × niveau`), coffre `50 + 25 × palier`, repos 2 rations pour 35 % des PV.
+
+**Vérifications :** `npm test` → **38/38** ; parcours navigateur : coffre, butin, sélection, comparaison, équipement, verrouillage, vente refusée sur objet équipé, pas de pas comptés sur l'UI, aucune exception.
+
+**Hors P2 (P3/V1) :** sets et bonus d'ensemble, XP/niveaux du héros, capacités/pression, buffs de consommables (les 16 objets sont exportés mais non utilisables), serments, exploits, codex.
 
 ---
 

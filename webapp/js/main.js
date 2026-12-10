@@ -16,6 +16,10 @@ import { createHud, formatDecimal, formatInt } from './ui/hud.js';
 import { createInput } from './ui/input.js';
 import { createFx } from './ui/fx.js';
 import { createAudio } from './ui/audio.js';
+import {
+  createInventory,
+  rarityLabel,
+} from './ui/inventory.js';
 
 /* -------------------------------------------------------------------------
    Constantes de la coquille (miroir du contrat § 1, pour l'affichage seul)
@@ -70,6 +74,8 @@ const els = {
   log: $('combat-log'),
   fxLayer: $('fx-layer'),
   frenzyBanner: $('frenzy-banner'),
+  sceneHint: $('scene-hint'),
+  sceneHintRecover: $('scene-hint-recover'),
 
   palier: $('hud-palier'),
   biome: $('hud-biome'),
@@ -85,6 +91,7 @@ const els = {
   ferveurFill: $('ferveur-fill'),
   ferveurMeter: $('ferveur-meter'),
   frenzy: $('hud-frenzy'),
+  hudRations: $('hud-rations'),
 
   staffBuy: $('buy-staff'),
   staffCost: $('staff-cost'),
@@ -92,6 +99,50 @@ const els = {
   soulBuy: $('buy-soul'),
   soulCost: $('soul-cost'),
   soulDesc: $('soul-desc'),
+
+  chestStatus: $('chest-status'),
+  btnChest: $('btn-chest'),
+  btnRest: $('btn-rest'),
+  campRations: $('camp-rations'),
+
+  tabInventory: $('tab-inventory'),
+  panelInventory: $('inventory-panel'),
+  equipGrid: $('equip-grid'),
+  equippedWeapon: $('equipped-weapon'),
+  equippedBody: $('equipped-body'),
+  equippedHead: $('equipped-head'),
+  equippedHands: $('equipped-hands'),
+  equippedFeet: $('equipped-feet'),
+  equippedTalisman: $('equipped-talisman'),
+  inventoryGrid: $('inventory-grid'),
+  inventoryCount: $('inventory-count'),
+  inventoryEmpty: $('inventory-empty'),
+  itemDetailBody: $('item-detail-body'),
+  itemDetailEmpty: $('item-detail-empty'),
+  itemDetailGlyph: $('item-detail-glyph'),
+  itemDetailName: $('item-detail-name'),
+  itemDetailRarity: $('item-detail-rarity'),
+  itemDetailSlot: $('item-detail-slot'),
+  itemDetailLevel: $('item-detail-level'),
+  itemDetailStats: $('item-detail-stats'),
+  itemDetailEffect: $('item-detail-effect'),
+  itemCompare: $('item-compare'),
+  itemCompareName: $('item-compare-name'),
+  itemCompareList: $('item-compare-list'),
+  itemDetailValue: $('item-detail-value'),
+  btnEquip: $('btn-equip'),
+  btnSell: $('btn-sell'),
+  btnLock: $('btn-lock'),
+  forgePanel: $('forge-panel'),
+  forgeA: $('forge-slot-a'),
+  forgeB: $('forge-slot-b'),
+  forgeCost: $('forge-cost'),
+  forgeHint: $('forge-hint'),
+  btnFuse: $('btn-fuse'),
+  lootBanner: $('loot-banner'),
+  lootBannerName: $('loot-banner-name'),
+  lootBannerRarity: $('loot-banner-rarity'),
+  repliBanner: $('repli-banner'),
 
   gatePanel: $('gate-panel'),
   gatePass: $('gate-pass'),
@@ -131,11 +182,17 @@ let audio = null;
 let fx = null;
 let scene = null;
 let hud = null;
+let inventory = null;
 
 let running = false;
 let endShown = false;
 let loadedFromSave = false;
 let sessionClicks = 0;
+
+let lastLogText = '';
+let lastLogAt = -Infinity;
+let skipNextLogPattern = null;
+let repliTimer = 0;
 
 let lastFrame = 0;
 let accumulator = 0;
@@ -528,13 +585,53 @@ function itemLabel(item) {
   return String(item ?? 'Amélioration');
 }
 
+/** Petite bannière de repli, sans reprendre le style de la frénésie. */
+function showRepliBanner() {
+  if (!els.repliBanner) return;
+  els.repliBanner.hidden = false;
+  els.repliBanner.classList.remove('is-visible');
+  void els.repliBanner.offsetWidth;
+  els.repliBanner.classList.add('is-visible');
+  window.clearTimeout(repliTimer);
+  repliTimer = window.setTimeout(() => {
+    els.repliBanner.hidden = true;
+    els.repliBanner.classList.remove('is-visible');
+  }, 1600);
+}
+
 function emit(type, payload = {}) {
   const safePayload = payload && typeof payload === 'object' ? payload : {};
 
+  /** Évite de doubler un message que le moteur vient de journaliser. */
+  function recentlyLogged(pattern, windowMs = 900) {
+    return performance.now() - lastLogAt < windowMs && pattern.test(lastLogText);
+  }
+
+  /** Journal différé : le moteur émet `log` dans le même tour, on vérifie après. */
+  function logLater(pattern, text, tone) {
+    queueMicrotask(() => {
+      if (!recentlyLogged(pattern, 1200)) hud?.log(text, tone);
+    });
+  }
+
   switch (type) {
-    case 'log':
-      hud?.log(safePayload.text ?? '', safePayload.tone ?? 'neutral');
+    case 'log': {
+      const text = String(safePayload.text ?? '');
+      if (skipNextLogPattern) {
+        const pattern = skipNextLogPattern;
+        skipNextLogPattern = null;
+        if (pattern.test(text)) {
+          // Déjà affiché par l'UI avec la couleur de rareté.
+          lastLogText = text;
+          lastLogAt = performance.now();
+          break;
+        }
+      }
+      lastLogText = text;
+      lastLogAt = performance.now();
+      hud?.log(text, safePayload.tone ?? 'neutral');
       break;
+    }
 
     case 'encounter':
       if (safePayload.kind === 'boss') {
@@ -550,10 +647,19 @@ function emit(type, payload = {}) {
       }
       break;
 
-    case 'defeat':
+    case 'defeat': {
       audio?.play('defeat');
       fx?.shake(true);
+      const from = Number(safePayload.from);
+      const to = Number(safePayload.to);
+      const hasRepli = Number.isFinite(from) && Number.isFinite(to) && to < from;
+      if (hasRepli) {
+        logLater(/défaite|repli/i, 'Défaite — repli de 20 m.', 'danger');
+        hud?.announce('Défaite : repli de 20 m.');
+        showRepliBanner();
+      }
       break;
+    }
 
     case 'floor':
       hud?.announce(`Palier ${safePayload.palier ?? ''} atteint`);
@@ -587,6 +693,103 @@ function emit(type, payload = {}) {
       updateShop(performance.now(), true);
       break;
 
+    case 'loot': {
+      const item = safePayload.item;
+      if (item) {
+        hud?.log(`Butin : ${item.name ?? 'Objet'} (${rarityLabel(item.rarity)})`, item.rarity);
+        skipNextLogPattern = /^butin/i;
+        inventory?.showLootBanner(item);
+        if (item.rarity === 'epic' || item.rarity === 'legendary') {
+          hud?.announce(`Butin ${rarityLabel(item.rarity)} : ${item.name ?? 'objet'}`);
+        }
+        inventory?.invalidate();
+        inventory?.render(performance.now(), true);
+      }
+      break;
+    }
+
+    case 'inventoryFull': {
+      const item = safePayload.item;
+      const gold = Number(safePayload.gold) || 0;
+      hud?.log(
+        `Inventaire plein : ${item?.name ?? 'objet'} vendu pour ${formatInt(gold)} or.`,
+        'gold',
+      );
+      skipNextLogPattern = /^inventaire plein/i;
+      hud?.announce('Inventaire plein : l’objet a été vendu automatiquement.');
+      inventory?.invalidate();
+      inventory?.render(performance.now(), true);
+      break;
+    }
+
+    case 'equip':
+      inventory?.invalidate();
+      inventory?.render(performance.now(), true);
+      if (safePayload.item) hud?.announce(`Équipé : ${safePayload.item.name ?? 'objet'}`);
+      break;
+
+    case 'unequip':
+      inventory?.invalidate();
+      inventory?.render(performance.now(), true);
+      break;
+
+    case 'sell':
+      logLater(
+        /vendu|vente/i,
+        `Vendu : ${safePayload.item?.name ?? 'objet'} (+${formatInt(safePayload.gold)} or).`,
+        'gold',
+      );
+      inventory?.invalidate();
+      inventory?.render(performance.now(), true);
+      break;
+
+    case 'fuse': {
+      const success = Boolean(safePayload.success);
+      logLater(
+        /fusion/i,
+        success
+          ? `Fusion réussie${safePayload.cost != null ? ` (${formatInt(safePayload.cost)} or)` : ''}.`
+          : `Fusion échouée${safePayload.cost != null ? ` (${formatInt(safePayload.cost)} or)` : ''}.`,
+        success ? 'good' : 'danger',
+      );
+      audio?.play(success ? 'purchase' : 'defeat');
+      inventory?.invalidate();
+      inventory?.render(performance.now(), true);
+      break;
+    }
+
+    case 'chest': {
+      const item = safePayload.item;
+      const gold = Number(safePayload.gold) || 0;
+      logLater(
+        /coffre/i,
+        `Coffre : +${formatInt(gold)} or${item ? ` et ${item.name ?? 'un objet'}` : ''}.`,
+        'gold',
+      );
+      hud?.announce(`Coffre ouvert : +${formatInt(gold)} or.`);
+      if (item) inventory?.showLootBanner(item);
+      audio?.play('gold');
+      inventory?.invalidate();
+      inventory?.render(performance.now(), true);
+      break;
+    }
+
+    case 'rest': {
+      const healed = Math.max(0, Math.round(Number(safePayload.healed) || 0));
+      logLater(
+        /repos|soin/i,
+        `Repos : +${formatInt(healed)} PV${safePayload.rations != null ? ` · ${formatInt(safePayload.rations)} rations restantes` : ''}.`,
+        'good',
+      );
+      hud?.announce(`Repos : +${formatInt(healed)} PV.`);
+      inventory?.render(performance.now(), true);
+      break;
+    }
+
+    case 'rations':
+      inventory?.render(performance.now(), true);
+      break;
+
     case 'save':
       break;
 
@@ -610,6 +813,9 @@ function doStep(clientX, clientY) {
   audio?.unlock();
 
   if (state.mode === 'end') return;
+
+  // Pendant le repli, aucun pas n'est possible : l'UI ne simule rien.
+  if (state.mode === 'recover') return;
 
   if (typeof Engine.clickStep !== 'function') {
     hud?.log('Le moteur n’est pas prêt.', 'danger');
@@ -656,6 +862,10 @@ function syncUiState() {
     if (atGate && els.gatePanel.hidden) els.gatePanel.hidden = false;
     else if (!atGate && !els.gatePanel.hidden) els.gatePanel.hidden = true;
   }
+
+  const recovering = state.mode === 'recover';
+  if (els.sceneHint) els.sceneHint.hidden = recovering;
+  if (els.sceneHintRecover) els.sceneHintRecover.hidden = !recovering;
 
   if (state.mode === 'end' && !endShown) {
     showEndScreen();
@@ -712,21 +922,50 @@ function showEndScreen() {
   if (els.endRestart) els.endRestart.focus();
 }
 
-function selectTab(which) {
-  const isCamp = which !== 'aide';
+const TAB_ORDER = Object.freeze(['camp', 'inventaire', 'aide']);
 
-  if (els.tabCamp) els.tabCamp.setAttribute('aria-selected', String(isCamp));
-  if (els.tabAide) els.tabAide.setAttribute('aria-selected', String(!isCamp));
-  if (els.panelCamp) els.panelCamp.hidden = !isCamp;
-  if (els.panelAide) els.panelAide.hidden = isCamp;
+function tabElements(which) {
+  if (which === 'inventaire') {
+    return { tab: els.tabInventory, panel: els.panelInventory };
+  }
+  if (which === 'aide') {
+    return { tab: els.tabAide, panel: els.panelAide };
+  }
+  return { tab: els.tabCamp, panel: els.panelCamp };
+}
+
+function selectTab(which) {
+  const current = TAB_ORDER.includes(which) ? which : 'camp';
+
+  for (const key of TAB_ORDER) {
+    const { tab, panel } = tabElements(key);
+    const selected = key === current;
+    if (tab) tab.setAttribute('aria-selected', String(selected));
+    if (panel) panel.hidden = !selected;
+  }
+
+  if (current === 'inventaire') {
+    inventory?.render(performance.now(), true);
+  }
 }
 
 function handleTabKeys(event) {
-  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-  const goingCamp = event.currentTarget === els.tabAide;
+  const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
+  if (!keys.includes(event.key)) return;
+
+  const currentTab = event.currentTarget;
+  const currentKey = TAB_ORDER.find((key) => tabElements(key).tab === currentTab) || 'camp';
+  let index = TAB_ORDER.indexOf(currentKey);
+
+  if (event.key === 'ArrowLeft') index = (index + TAB_ORDER.length - 1) % TAB_ORDER.length;
+  else if (event.key === 'ArrowRight') index = (index + 1) % TAB_ORDER.length;
+  else if (event.key === 'Home') index = 0;
+  else if (event.key === 'End') index = TAB_ORDER.length - 1;
+
   event.preventDefault();
-  selectTab(goingCamp ? 'camp' : 'aide');
-  const target = goingCamp ? els.tabCamp : els.tabAide;
+  const targetKey = TAB_ORDER[index];
+  selectTab(targetKey);
+  const target = tabElements(targetKey).tab;
   if (target) {
     target.focus();
     target.setAttribute('aria-selected', 'true');
@@ -824,6 +1063,7 @@ async function importSaveFile(file) {
     scene?.reset();
     hud?.reset();
     fx?.clear();
+    inventory?.reset();
     document.body.classList.remove('is-frenzy');
 
     hud?.log('Sauvegarde importée.', 'good');
@@ -831,6 +1071,7 @@ async function importSaveFile(file) {
     hud?.update(state, performance.now(), hudExtras());
     hud?.updateBars(state, performance.now());
     scene?.render(state);
+    inventory?.render(performance.now(), true);
     syncUiState();
     saveNow('import');
   } catch (error) {
@@ -863,6 +1104,7 @@ function restartGame() {
   scene?.reset();
   hud?.reset();
   fx?.clear();
+  inventory?.reset();
   document.body.classList.remove('is-frenzy');
 
   hud?.log('La marche reprend au premier palier.', 'neutral');
@@ -870,6 +1112,7 @@ function restartGame() {
   hud?.update(state, performance.now(), hudExtras());
   hud?.updateBars(state, performance.now());
   scene?.render(state);
+  inventory?.render(performance.now(), true);
   syncUiState();
 
   els.scene?.focus();
@@ -977,8 +1220,10 @@ function wireUi() {
   els.btnReset?.addEventListener('click', resetGame);
 
   els.tabCamp?.addEventListener('click', () => selectTab('camp'));
+  els.tabInventory?.addEventListener('click', () => selectTab('inventaire'));
   els.tabAide?.addEventListener('click', () => selectTab('aide'));
   els.tabCamp?.addEventListener('keydown', handleTabKeys);
+  els.tabInventory?.addEventListener('keydown', handleTabKeys);
   els.tabAide?.addEventListener('keydown', handleTabKeys);
 
   els.btnGoCamp?.addEventListener('click', () => {
@@ -1046,6 +1291,7 @@ function frame(nowMs) {
     scene?.render(state);
     hud?.update(state, nowMs, hudExtras());
     updateShop(nowMs);
+    inventory?.render(nowMs);
     syncUiState();
 
     if (nowMs - lastAutosave >= 10000) {
@@ -1092,6 +1338,16 @@ async function boot() {
     },
   });
 
+  inventory = createInventory({
+    els,
+    getState: () => state,
+    getData: () => data,
+    engine: Engine,
+    emit,
+    reducedMotion,
+    onAnnounce: (text) => hud?.announce(text),
+  });
+
   wireUi();
   selectTab('camp');
 
@@ -1129,6 +1385,7 @@ async function boot() {
   hud.update(state, performance.now(), hudExtras());
   hud.updateBars(state, performance.now());
   scene.render(state);
+  inventory?.render(performance.now(), true);
   syncUiState();
 
   running = true;

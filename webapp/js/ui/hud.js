@@ -22,6 +22,10 @@ const MODE_LABELS = Object.freeze({
   end: 'Terminé',
 });
 
+/** Raretés acceptées comme tonalité de journal (couleur + libellé). */
+const RARITY_TONES = new Set(['common', 'uncommon', 'rare', 'epic', 'legendary']);
+const LOG_TONES = new Set(['neutral', 'good', 'danger', 'gold']);
+
 export function formatInt(value) {
   const n = Number(value);
   return numberFormat.format(Number.isFinite(n) ? Math.floor(n) : 0);
@@ -121,12 +125,16 @@ export function createHud({ els, config }) {
     setText(els.progressText, `${Math.floor(distance)} m / ${palierLength} m`);
   }
 
-  /** Journal limité à 4 lignes. textContent uniquement : jamais innerHTML. */
+  /** Journal limité à 4 lignes. textContent uniquement : jamais innerHTML.
+   *  `tone` accepte aussi une rareté (ligne colorée par la rareté du butin). */
   function log(text, tone = 'neutral') {
     if (!els.log) return;
     const line = document.createElement('div');
-    const safeTone = ['neutral', 'good', 'danger', 'gold'].includes(tone) ? tone : 'neutral';
-    line.className = `log-line log-${safeTone}`;
+    const isRarity = RARITY_TONES.has(tone);
+    const safeTone = isRarity || LOG_TONES.has(tone) ? tone : 'neutral';
+    line.className = isRarity
+      ? `log-line log-loot rarity-${safeTone}`
+      : `log-line log-${safeTone}`;
     line.textContent = String(text ?? '');
     els.log.appendChild(line);
 

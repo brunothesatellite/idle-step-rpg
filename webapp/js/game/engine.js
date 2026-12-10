@@ -9,7 +9,18 @@ import {
 } from './stats.js';
 import * as walk from './walk.js';
 import * as combat from './combat.js';
-import { buyUpgrade } from './camp.js';
+import { buyUpgrade, restAtCamp } from './camp.js';
+import {
+  SLOTS,
+  awardLoot,
+  equippedSlotOf,
+  getItemByUid,
+  isValidSlot,
+  removeItemFromInventory,
+  saleValue,
+  scaleItemToLevel,
+} from './loot.js';
+import { openChest as performOpenChest } from './chest.js';
 
 /**
  * Moteur de la phase P1 : logique pure, sans DOM.
@@ -62,13 +73,13 @@ function withRng(state, fn) {
  * Avance la distance et déclenche la première borne rencontrée.
  * Une rencontre ou le portail interrompt la marche.
  */
-function moveBy(state, amount, data, rng, emit) {
+function moveBy(state, amount, data, rng, emit, countSteps = true) {
   let moved = 0;
   let guard = 0;
 
   while (state.mode === 'walk' && guard < 8) {
     if (amount > EPS) {
-      const step = walk.advanceDistance(state, amount);
+      const step = walk.advanceDistance(state, amount, countSteps);
       moved += step;
       amount -= step;
     }
@@ -179,7 +190,11 @@ function tickFrenzy(state, dt, emit) {
   }
 }
 
-function applyVictory(state, emit) {
+function applyVictory(state, data, rng, emit) {
+  // Butin : uniquement à la victoire (jamais par tick), une fois par combat.
+  const kind = state.pendingKind === 'boss' ? 'boss' : 'normal';
+  awardLoot(state, data, kind, rng, emit);
+
   if (state.mode === 'boss') {
     walk.finishPalier(state, emit);
     return;
@@ -215,7 +230,8 @@ export function tick(state, dtMs, data, emit) {
     // Marche passive des âmes errantes (hors combat et hors portail).
     if (state.mode === 'walk') {
       const passive = passiveMetersPerSecond(state);
-      if (passive > 0) moveBy(state, passive * (dt / 1000), data, rng, emit);
+      // Marche passive : mètres uniquement, ni pas ni ressources.
+      if (passive > 0) moveBy(state, passive * (dt / 1000), data, rng, emit, false);
     }
 
     // Décroissance de la ferveur après 2 s sans clic (jamais en frénésie).
@@ -233,11 +249,52 @@ export function tick(state, dtMs, data, emit) {
 
     if (state.mode === 'fight' || state.mode === 'boss') {
       const outcome = combat.tickCombat(state, dt, rng, emit);
-      if (outcome === 'victory') applyVictory(state, emit);
+      if (outcome === 'victory') applyVictory(state, data, rng, emit);
     } else if (state.mode === 'recover') {
       combat.tickRecover(state, dt, data, rng, emit);
     }
   });
+}
+
+/**
+ * Crédite les pas gagnés par les clics (jamais la marche passive) et convertit
+ * les seuils en ressources : 1 ration / 200 pas (max 30), 1 éclat / 500 pas
+ * (max 24). Émet `rations` uniquement quand le compteur de rations change.
+ * Les compteurs restent bornés sous leur seuil quand le plafond est atteint.
+ */
+function creditSteps(state, steps, emit) {
+  if (!(steps > 0)) return;
+
+  state.stepsTowardRation += steps;
+  state.stepsTowardShard += steps;
+
+  let rationGain = 0;
+  while (state.stepsTowardRation >= TUNING.STEPS_PER_RATION - EPS
+    && state.rations < TUNING.MAX_RATIONS) {
+    state.rations += 1;
+    state.stepsTowardRation -= TUNING.STEPS_PER_RATION;
+    rationGain += 1;
+  }
+  if (state.rations >= TUNING.MAX_RATIONS) {
+    state.stepsTowardRation = Math.min(
+      state.stepsTowardRation,
+      TUNING.STEPS_PER_RATION - EPS,
+    );
+  }
+
+  while (state.stepsTowardShard >= TUNING.STEPS_PER_SHARD - EPS
+    && state.shards < TUNING.MAX_SHARDS) {
+    state.shards += 1;
+    state.stepsTowardShard -= TUNING.STEPS_PER_SHARD;
+  }
+  if (state.shards >= TUNING.MAX_SHARDS) {
+    state.stepsTowardShard = Math.min(
+      state.stepsTowardShard,
+      TUNING.STEPS_PER_SHARD - EPS,
+    );
+  }
+
+  if (rationGain > 0) emit?.('rations', { rations: state.rations });
 }
 
 /**
@@ -268,9 +325,13 @@ export function clickStep(state, data, nowMs, emit) {
   if (state.mode !== 'walk') return;
 
   const wanted = metersPerClick(state);
+  const stepsBefore = state.totalSteps;
   withRng(state, (rng) => {
     moveBy(state, wanted, data, rng, emit);
   });
+  // Clics multi-mètres (combo, frénésie, bâton jusqu'à 5 m) : tous les pas
+  // réellement gagnés sont crédités. La marche passive n'entre pas ici.
+  creditSteps(state, state.totalSteps - stepsBefore, emit);
   addFerveur(state, TUNING.FERVEUR_GAIN, nowMs);
 }
 
@@ -310,10 +371,165 @@ export function farmFromGate(state, emit) {
   return true;
 }
 
+/* ------------------------------------------------------------------ */
+/* P2 — inventaire, équipement, forge, coffre, repos                   */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Équipe un objet possédé. L'ancien objet du même emplacement est déséquipé
+ * (il reste dans l'inventaire). Recalcule les stats du héros.
+ * @returns {boolean}
+ */
+export function equipItem(state, uid, emit) {
+  if (!state || !state.equipment) return false;
+
+  const item = getItemByUid(state, uid);
+  if (!item || !isValidSlot(item.slot)) return false;
+
+  const slot = item.slot;
+  const previousUid = state.equipment[slot];
+  if (previousUid !== uid) state.equipment[slot] = uid;
+
+  refreshHero(state);
+  emit?.('equip', { item, slot });
+  emit?.('log', {
+    text: `${item.name} équipé (${slot}).`,
+    tone: 'good',
+  });
+  return true;
+}
+
+/**
+ * Déséquipe l'objet d'un emplacement (l'objet reste dans l'inventaire).
+ * @param {'weapon'|'body'|'head'|'hands'|'feet'|'talisman'} slot
+ * @returns {boolean}
+ */
+export function unequipItem(state, slot, emit) {
+  if (!state || !state.equipment || !SLOTS.includes(slot)) return false;
+
+  const uid = state.equipment[slot];
+  if (!Number.isInteger(uid)) {
+    emit?.('log', { text: 'Aucun objet équipé à cet emplacement.', tone: 'neutral' });
+    return false;
+  }
+
+  state.equipment[slot] = null;
+  refreshHero(state);
+  emit?.('unequip', { slot });
+  emit?.('log', { text: `${slot} déséquipé.`, tone: 'neutral' });
+  return true;
+}
+
+/**
+ * Vend un objet au prix de vente (50 % de sa valeur). Refusé si équipé ou
+ * verrouillé. L'or est crédité et ne peut jamais devenir négatif.
+ * @returns {boolean}
+ */
+export function sellItem(state, uid, emit) {
+  if (!state) return false;
+
+  const item = getItemByUid(state, uid);
+  if (!item) return false;
+
+  if (item.locked) {
+    emit?.('log', { text: `${item.name} est verrouillé.`, tone: 'neutral' });
+    return false;
+  }
+
+  const slot = equippedSlotOf(state, uid);
+  if (slot) {
+    emit?.('log', { text: `${item.name} est équipé — déséquipez-le d’abord.`, tone: 'neutral' });
+    return false;
+  }
+
+  const gold = saleValue(item);
+  if (!removeItemFromInventory(state, uid)) return false;
+
+  state.gold += gold;
+  emit?.('sell', { item, gold });
+  emit?.('log', { text: `${item.name} vendu pour ${gold} or.`, tone: 'gold' });
+  return true;
+}
+
+/**
+ * Forge : fusion de deux objets du même emplacement.
+ * Coût = `60 + 40 × niveau max des deux` ; 90 % de réussite.
+ * Succès : A gagne +1 niveau (plafond 20), B est consommé.
+ * Échec : B est consommé, A inchangé. Le coût est payé dans les deux cas.
+ * @returns {boolean} true si la fusion a été tentée (succès ou échec)
+ */
+/**
+ * Verrouille / déverrouille un objet (un objet verrouillé ne peut pas être vendu).
+ * @returns {boolean} true si l'opération a eu lieu
+ */
+export function toggleItemLock(state, uid, emit) {
+  if (!state) return false;
+  const item = getItemByUid(state, uid);
+  if (!item) return false;
+
+  item.locked = !item.locked;
+  emit?.('log', {
+    text: item.locked ? `${item.name} verrouillé.` : `${item.name} déverrouillé.`,
+    tone: 'neutral',
+  });
+  return true;
+}
+
+export function fuseItems(state, uidA, uidB, emit) {
+  if (!state || uidA === uidB) return false;
+
+  const a = getItemByUid(state, uidA);
+  const b = getItemByUid(state, uidB);
+  if (!a || !b) return false;
+
+  if (a.slot !== b.slot) {
+    emit?.('log', { text: 'La forge exige deux objets du même emplacement.', tone: 'neutral' });
+    return false;
+  }
+
+  if (equippedSlotOf(state, uidA) || equippedSlotOf(state, uidB)) {
+    emit?.('log', { text: 'Déséquipez les objets avant de les forger.', tone: 'neutral' });
+    return false;
+  }
+
+  if (a.level >= TUNING.ITEM_MAX_LEVEL) {
+    emit?.('log', { text: `${a.name} est au niveau maximum.`, tone: 'neutral' });
+    return false;
+  }
+
+  const cost = TUNING.FUSION_BASE_COST
+    + TUNING.FUSION_COST_PER_LEVEL * Math.max(a.level, b.level);
+  if (state.gold < cost) {
+    emit?.('log', { text: `Fusion impossible — ${cost} or requis.`, tone: 'danger' });
+    return false;
+  }
+
+  state.gold -= cost;
+
+  const success = withRng(state, (rng) => rng.next() < TUNING.FUSION_SUCCESS_CHANCE);
+  if (success) scaleItemToLevel(a, a.level + 1);
+  removeItemFromInventory(state, uidB);
+
+  emit?.('fuse', { success, itemUid: uidA, cost });
+  emit?.('log', {
+    text: success
+      ? `Fusion réussie — ${a.name} atteint le niveau ${a.level} (−${cost} or).`
+      : `Fusion ratée — ${b.name} est consumé (−${cost} or).`,
+    tone: success ? 'good' : 'danger',
+  });
+  return true;
+}
+
+/** Ouvre le coffre (or + objet garanti, cooldown 2 h). @returns {boolean} */
+export function openChest(state, data, nowMs, emit) {
+  return performOpenChest(state, data, nowMs, emit);
+}
+
 export {
   buyUpgrade,
   metersPerClick,
   passiveMetersPerSecond,
+  restAtCamp,
 };
 
 export default {
@@ -327,4 +543,11 @@ export default {
   farmFromGate,
   metersPerClick,
   passiveMetersPerSecond,
+  equipItem,
+  unequipItem,
+  sellItem,
+  fuseItems,
+  openChest,
+  restAtCamp,
+  toggleItemLock,
 };

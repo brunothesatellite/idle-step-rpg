@@ -1,4 +1,5 @@
 import { TUNING } from '../data/balance.js';
+import { equipmentTotals } from './loot.js';
 
 /**
  * Calculs dérivés : distance par clic, passif, stats du héros et des ennemis.
@@ -56,11 +57,32 @@ export function heroVit(palier) {
 }
 
 /**
+ * VIT effective du héros : VIT du palier × (1 + Σ vitPct / 100), bornée au
+ * plafond de 4,0 (plan P2). L'équipement est la seule source de bonus en P2.
+ */
+export function effectiveVit(state) {
+  const encoded = equipmentTotals(state).vitPct;
+  const vit = heroVit(state.palier) * (1 + encoded / 100);
+  return Math.min(TUNING.VIT_CAP, vit);
+}
+
+/**
+ * Chance de critique totale (base + ferveur + équipement), bornée à 75 %.
+ */
+export function critChance(state) {
+  const encoded = equipmentTotals(state).critPct;
+  return Math.min(
+    TUNING.CRIT_CAP,
+    TUNING.CRIT_BASE + TUNING.CRIT_PER_FERVEUR * (state.ferveur || 0) + encoded / 100,
+  );
+}
+
+/**
  * Intervalle d'attaque du héros :
  * max(180 ms, 1000 / (VIT × (1 + 0,004 × F))), puis ÷1,25 en frénésie.
  */
 export function heroAttackInterval(state) {
-  const vit = heroVit(state.palier);
+  const vit = effectiveVit(state);
   const ferveur = state.ferveur || 0;
   const base = 1000 / (vit * (1 + 0.004 * ferveur));
   const frenzy = state.frenzy && state.frenzy.active ? TUNING.FRENZY_SPEED_MULT : 1;
@@ -73,8 +95,16 @@ export function heroAttackInterval(state) {
  */
 export function refreshHero(state) {
   const palier = state.palier;
-  const maxHp = TUNING.HERO_BASE_HP + TUNING.HERO_HP_PER_PALIER * (palier - 1);
-  const atq = TUNING.HERO_BASE_ATQ + TUNING.HERO_ATQ_PER_PALIER * (palier - 1);
+  const totals = equipmentTotals(state);
+  // Sommes d'équipement : ATQ et PV plats, VIT/critique en pourcentage.
+  const maxHp = Math.max(
+    1,
+    TUNING.HERO_BASE_HP + TUNING.HERO_HP_PER_PALIER * (palier - 1) + totals.hp,
+  );
+  const atq = Math.max(
+    1,
+    TUNING.HERO_BASE_ATQ + TUNING.HERO_ATQ_PER_PALIER * (palier - 1) + totals.atk,
+  );
 
   if (!state.hero) state.hero = { hp: maxHp, maxHp, atq, intervalMs: 0 };
   state.hero.maxHp = maxHp;

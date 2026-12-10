@@ -1,5 +1,6 @@
 import { TUNING } from '../data/balance.js';
 import { SCHEMA_VERSION, VALID_MODES } from './state.js';
+import { SLOTS, isValidRarity, isValidSlot } from './loot.js';
 
 /**
  * Sauvegarde / chargement.
@@ -47,6 +48,31 @@ function normalizeEnemy(enemy) {
   };
 }
 
+/** Normalise une instance d'objet ; `null` si inexploitable. */
+function normalizeItem(raw) {
+  if (!isObject(raw)) return null;
+  if (!Number.isInteger(raw.uid) || raw.uid <= 0) return null;
+  if (typeof raw.slot !== 'string' || !isValidSlot(raw.slot)) return null;
+
+  return {
+    uid: raw.uid,
+    templateId: typeof raw.templateId === 'string' ? raw.templateId : '',
+    name: typeof raw.name === 'string' ? raw.name : 'Objet',
+    slot: raw.slot,
+    rarity: isValidRarity(raw.rarity) ? raw.rarity : 'common',
+    level: clampInt(raw.level, 1, TUNING.ITEM_MAX_LEVEL, 1),
+    icon: typeof raw.icon === 'string' ? raw.icon : '',
+    atk: Math.max(0, finiteOr(raw.atk, 0)),
+    hp: Math.max(0, finiteOr(raw.hp, 0)),
+    vitPct: Math.max(0, finiteOr(raw.vitPct, 0)),
+    critPct: Math.max(0, finiteOr(raw.critPct, 0)),
+    regen: Math.max(0, finiteOr(raw.regen, 0)),
+    effect: typeof raw.effect === 'string' ? raw.effect : '',
+    value: Math.max(0, finiteOr(raw.value, 0)),
+    locked: Boolean(raw.locked),
+  };
+}
+
 /**
  * Valide et complète un état brut. Retourne `null` si le minimum vital manque
  * ou si la version est inconnue.
@@ -75,6 +101,35 @@ function normalizeState(raw) {
   const enemy = normalizeEnemy(raw.enemy);
   // Répare un combat orphelin plutôt que de laisser un état incohérent.
   if ((mode === 'fight' || mode === 'boss') && !enemy) mode = 'walk';
+
+  // --- P2 : inventaire / équipement (migration v1 → v2 incluse) ---
+  // Un état v1 n'a pas ces champs : ils sont créés avec leurs valeurs par
+  // défaut, sans toucher au reste de la sauvegarde.
+  const rawInventory = isObject(raw.inventory) ? raw.inventory : {};
+  const items = [];
+  const uids = new Set();
+  let maxUid = 0;
+  if (Array.isArray(rawInventory.items)) {
+    for (const entry of rawInventory.items) {
+      const item = normalizeItem(entry);
+      if (!item || uids.has(item.uid)) continue; // uid dupliqué : on écarte
+      if (items.length >= TUNING.INVENTORY_MAX) break;
+      uids.add(item.uid);
+      maxUid = Math.max(maxUid, item.uid);
+      items.push(item);
+    }
+  }
+
+  const rawEquipment = isObject(raw.equipment) ? raw.equipment : {};
+  const equipment = {};
+  for (const slot of SLOTS) {
+    const uid = rawEquipment[slot];
+    // Aucune référence d'uid invalide : un objet absent est déséquipé.
+    equipment[slot] = Number.isInteger(uid) && uids.has(uid) ? uid : null;
+  }
+
+  const rawPity = isObject(raw.pity) ? raw.pity : {};
+  const rawChest = isObject(raw.chest) ? raw.chest : {};
 
   return {
     version: SCHEMA_VERSION,
@@ -141,6 +196,25 @@ function normalizeState(raw) {
           clicks: clampInt(entry.clicks, 0, Number.MAX_SAFE_INTEGER, 0),
         }))
       : [],
+
+    // --- P2 ---
+    inventory: {
+      items,
+      nextUid: Math.max(clampInt(rawInventory.nextUid, 1, Number.MAX_SAFE_INTEGER, 1), maxUid + 1),
+    },
+    equipment,
+    pity: {
+      killsSinceRare: clampInt(rawPity.killsSinceRare, 0, Number.MAX_SAFE_INTEGER, 0),
+      killsSinceSet: 0, // réservé P3
+    },
+    chest: {
+      lastOpenedAt: Math.max(0, finiteOr(rawChest.lastOpenedAt, 0)),
+    },
+    rations: clampInt(raw.rations, 0, TUNING.MAX_RATIONS, 0),
+    shards: clampInt(raw.shards, 0, TUNING.MAX_SHARDS, 0),
+    lootCount: clampInt(raw.lootCount, 0, Number.MAX_SAFE_INTEGER, 0),
+    stepsTowardRation: clampNumber(raw.stepsTowardRation, 0, TUNING.STEPS_PER_RATION, 0),
+    stepsTowardShard: clampNumber(raw.stepsTowardShard, 0, TUNING.STEPS_PER_SHARD, 0),
   };
 }
 

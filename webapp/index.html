@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="La Marche des Âmes — tranche verticale P1, webapp desktop.">
+  <meta name="description" content="La Marche des Âmes — tranche verticale P2, webapp desktop.">
   <title>La Marche des Âmes</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23f2d27a'/%3E%3Ccircle cx='8' cy='8' r='3' fill='%23ff7a2f'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/tokens.css">
@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/scene.css">
   <link rel="stylesheet" href="css/panels.css">
   <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/inventory.css">
   <link rel="stylesheet" href="css/a11y.css">
 </head>
 <body>
@@ -32,7 +33,7 @@
         <span class="brand-mark" aria-hidden="true"></span>
         <div class="brand-text">
           <strong>La Marche des Âmes</strong>
-          <span class="brand-sub">P1 · Cryptes de Vael</span>
+          <span class="brand-sub">P2 · Cryptes de Vael</span>
         </div>
       </div>
 
@@ -48,6 +49,10 @@
         <div class="chip">
           <span class="chip-label">Or</span>
           <strong id="hud-gold">0</strong>
+        </div>
+        <div class="chip">
+          <span class="chip-label">Rations</span>
+          <strong id="hud-rations">0</strong>
         </div>
         <div class="chip">
           <span class="chip-label">Mode</span>
@@ -165,8 +170,11 @@
           <div class="bar"><div class="bar-fill enemy-fill" id="enemy-hp-fill"></div></div>
         </div>
 
-        <p class="scene-hint">
+        <p class="scene-hint" id="scene-hint">
           Cliquez dans la scène — ou <kbd>Espace</kbd> / <kbd>Entrée</kbd> — pour faire un pas.
+        </p>
+        <p class="scene-hint scene-hint-recover" id="scene-hint-recover" hidden>
+          Repli en cours — le héros recule de 20 m.
         </p>
 
         <!-- Journal de combat (4 lignes max, texte échappé) -->
@@ -192,6 +200,18 @@
         <!-- Bannière de frénésie -->
         <div class="frenzy-banner" id="frenzy-banner" hidden aria-hidden="true">Frénésie</div>
 
+        <!-- Bannière discrète de butin -->
+        <div class="loot-banner" id="loot-banner" hidden aria-hidden="true">
+          <span class="loot-banner-label">Butin</span>
+          <span class="loot-banner-name" id="loot-banner-name"></span>
+          <span class="loot-banner-rarity" id="loot-banner-rarity"></span>
+        </div>
+
+        <!-- Bannière discrète de repli -->
+        <div class="repli-banner" id="repli-banner" hidden aria-hidden="true">
+          Repli de 20 m
+        </div>
+
         <!-- Couche FX : nombres flottants -->
         <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
       </section>
@@ -201,6 +221,8 @@
         <div class="tabs" role="tablist" aria-label="Panneaux de droite">
           <button type="button" class="tab" id="tab-camp" role="tab"
                   aria-selected="true" aria-controls="panel-camp" data-ui>Camp</button>
+          <button type="button" class="tab" id="tab-inventory" role="tab"
+                  aria-selected="false" aria-controls="inventory-panel" data-ui>Inventaire</button>
           <button type="button" class="tab" id="tab-aide" role="tab"
                   aria-selected="false" aria-controls="panel-aide" data-ui>Aide</button>
         </div>
@@ -227,6 +249,27 @@
             </button>
           </section>
 
+          <section class="panel camp-actions" data-ui aria-labelledby="rest-title">
+            <h2 id="rest-title">Repos &amp; coffre</h2>
+            <p class="muted small">Rations : <strong id="camp-rations">0</strong> · le feu rend 35 % des PV.</p>
+
+            <div class="camp-action">
+              <div class="camp-action-info">
+                <strong>Se reposer</strong>
+                <span class="muted small">Coût : 2 rations · soin 35 %</span>
+              </div>
+              <button type="button" class="btn" id="btn-rest" data-ui>Se reposer</button>
+            </div>
+
+            <div class="camp-action">
+              <div class="camp-action-info">
+                <strong>Coffre du seuil</strong>
+                <span class="muted small" id="chest-status">Prêt</span>
+              </div>
+              <button type="button" class="btn btn-primary" id="btn-chest" data-ui>Ouvrir le coffre</button>
+            </div>
+          </section>
+
           <section class="panel" data-ui aria-labelledby="save-title">
             <h2 id="save-title">Sauvegarde</h2>
             <p class="muted small">Locale, exportable, jamais envoyée.</p>
@@ -237,6 +280,136 @@
               <button type="button" class="btn btn-danger" id="btn-reset" data-ui>Réinitialiser</button>
             </div>
             <input type="file" id="file-import" accept="application/json,.json" hidden>
+          </section>
+        </div>
+
+        <div class="tab-panel" id="inventory-panel" role="tabpanel" aria-labelledby="tab-inventory" hidden>
+          <section class="panel equip-panel" data-ui aria-labelledby="equip-title">
+            <div class="panel-head">
+              <h2 id="equip-title">Équipement</h2>
+              <span class="muted small">6 emplacements</span>
+            </div>
+            <div class="equip-grid" id="equip-grid">
+              <button type="button" class="equip-slot" id="equipped-weapon" data-slot="weapon" data-ui>
+                <span class="slot-glyph" aria-hidden="true">⚔</span>
+                <span class="slot-info">
+                  <span class="slot-name">Arme</span>
+                  <span class="slot-item">Vide</span>
+                </span>
+              </button>
+              <button type="button" class="equip-slot" id="equipped-body" data-slot="body" data-ui>
+                <span class="slot-glyph" aria-hidden="true">🛡</span>
+                <span class="slot-info">
+                  <span class="slot-name">Corps</span>
+                  <span class="slot-item">Vide</span>
+                </span>
+              </button>
+              <button type="button" class="equip-slot" id="equipped-head" data-slot="head" data-ui>
+                <span class="slot-glyph" aria-hidden="true">⛑</span>
+                <span class="slot-info">
+                  <span class="slot-name">Tête</span>
+                  <span class="slot-item">Vide</span>
+                </span>
+              </button>
+              <button type="button" class="equip-slot" id="equipped-hands" data-slot="hands" data-ui>
+                <span class="slot-glyph" aria-hidden="true">✋</span>
+                <span class="slot-info">
+                  <span class="slot-name">Mains</span>
+                  <span class="slot-item">Vide</span>
+                </span>
+              </button>
+              <button type="button" class="equip-slot" id="equipped-feet" data-slot="feet" data-ui>
+                <span class="slot-glyph" aria-hidden="true">👢</span>
+                <span class="slot-info">
+                  <span class="slot-name">Pieds</span>
+                  <span class="slot-item">Vide</span>
+                </span>
+              </button>
+              <button type="button" class="equip-slot" id="equipped-talisman" data-slot="talisman" data-ui>
+                <span class="slot-glyph" aria-hidden="true">🔮</span>
+                <span class="slot-info">
+                  <span class="slot-name">Talisman</span>
+                  <span class="slot-item">Vide</span>
+                </span>
+              </button>
+            </div>
+          </section>
+
+          <section class="panel inv-panel" data-ui aria-labelledby="inv-title">
+            <div class="panel-head">
+              <h2 id="inv-title">Inventaire</h2>
+              <span class="inv-count" id="inventory-count">0 / 24</span>
+            </div>
+            <div class="inv-grid" id="inventory-grid" role="group"
+                 aria-label="Objets possédés. Tab pour parcourir, Entrée pour examiner."></div>
+            <p class="inv-empty muted small" id="inventory-empty">
+              Aucun objet. Le butin tombe après les combats.
+            </p>
+          </section>
+
+          <section class="panel detail-panel" id="item-detail" data-ui
+                   aria-labelledby="item-detail-title" aria-live="polite">
+            <h2 id="item-detail-title" class="sr-only">Fiche d’objet</h2>
+            <p class="detail-empty muted small" id="item-detail-empty">
+              Sélectionnez un objet pour voir sa fiche.
+            </p>
+            <div class="detail-body" id="item-detail-body" hidden>
+              <div class="detail-head">
+                <span class="detail-glyph" id="item-detail-glyph" aria-hidden="true">⚔</span>
+                <div class="detail-ident">
+                  <p class="detail-name" id="item-detail-name">—</p>
+                  <p class="detail-meta">
+                    <span class="rarity-tag" id="item-detail-rarity">—</span>
+                    <span aria-hidden="true">·</span>
+                    <span id="item-detail-slot">—</span>
+                    <span aria-hidden="true">·</span>
+                    <span id="item-detail-level">Niv. 1</span>
+                  </p>
+                </div>
+              </div>
+
+              <dl class="stat-list detail-stats" id="item-detail-stats"></dl>
+              <p class="detail-effect" id="item-detail-effect" hidden></p>
+
+              <div class="compare" id="item-compare" hidden>
+                <p class="compare-title">
+                  Comparaison — <span id="item-compare-name">—</span>
+                </p>
+                <ul class="compare-list" id="item-compare-list"></ul>
+              </div>
+
+              <p class="detail-value">
+                Valeur de vente : <strong id="item-detail-value">0 or</strong>
+              </p>
+
+              <div class="detail-actions">
+                <button type="button" class="btn btn-primary" id="btn-equip" data-ui>Équiper</button>
+                <button type="button" class="btn" id="btn-sell" data-ui>Vendre</button>
+                <button type="button" class="btn btn-ghost" id="btn-lock" data-ui>Verrouiller</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel forge-panel" id="forge-panel" data-ui aria-labelledby="forge-title">
+            <h2 id="forge-title">Forge</h2>
+            <p class="muted small">Deux objets du même emplacement. 90 % de réussite.</p>
+
+            <div class="forge-selects">
+              <label class="forge-field" for="forge-slot-a">
+                <span>Objet A</span>
+                <select id="forge-slot-a" data-no-step></select>
+              </label>
+              <label class="forge-field" for="forge-slot-b">
+                <span>Objet B</span>
+                <select id="forge-slot-b" data-no-step></select>
+              </label>
+            </div>
+
+            <div class="forge-foot">
+              <span class="forge-cost">Coût : <strong id="forge-cost">—</strong></span>
+              <button type="button" class="btn btn-primary" id="btn-fuse" data-ui disabled>Fusionner</button>
+            </div>
+            <p class="forge-hint muted small" id="forge-hint" aria-live="polite"></p>
           </section>
         </div>
 
