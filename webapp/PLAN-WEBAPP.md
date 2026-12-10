@@ -552,6 +552,8 @@ webapp/
     unit/
     e2e/
     sim/                # simulateur de progression headless
+  tools/                # extracteur Kotlin->JSON, validateurs (hors build Android)
+  prototype/            # prototype de clic P0 (jetable)
 ```
 
 ### 6.3 Boucle de jeu déterministe
@@ -607,7 +609,7 @@ function frame(now) {
 
 Le contenu (biomes, pools, objets, sets, serments, exploits) est aujourd'hui **dans le code Kotlin**, pas en JSON. Deux options :
 
-1. **Export automatique (recommandé)** : ajouter une tâche Gradle `exportWebData` qui sérialise les structures (`EXTENSION_POOLS`, `BIOME_LOOT`, `ITEM_SETS`, `OathEngine.ALL`, `Achievements.ALL`) en JSON dans `webapp/js/data/`.
+1. **Export automatique (recommandé)** : un **extracteur sous `webapp/tools/`** lit les sources `android/.../engine/*.kt` et sérialise les structures (`EXTENSION_POOLS`, `BIOME_LOOT`, `ITEM_SETS`, `OathEngine.ALL`, `Achievements.ALL`) en JSON dans `webapp/js/data/`. **Sans tâche Gradle** : `android/` reste en lecture seule (§ 10.3).
 2. **Portage manuel** : recopier les premières tables à la main pour le MVP, puis exporter le reste.
 
 L'export automatique évite les erreurs de transcription et permet de garder le dépôt Android comme source de vérité. Il faut :
@@ -912,8 +914,28 @@ Aucun fichier n'est supprimé : l'archive sert de référence visuelle (tokens C
 ### 10.2 Reste à trancher (non bloquant pour P0)
 
 - **Tuning fin** du combo et des coûts de compagnons : à valider par le simulateur headless (§ 9.2), pas à l'intuition.
-- **Cap du passif total** : retenu à 6 m/s pour la v1 (§ 5.2), à réévaluer après simulation.
+- **Cap du passif total** : retenu à 6 m/s pour la v1 (§ 5.2), à évaluer après simulation.
 - **Sort de `assets/music`** : sélection exacte des 8–12 pistes à ré-encoder.
+
+### 10.3 Règle de travail : tout le développement webapp vit dans `webapp/`
+
+**Décision du 10 décembre 2026.** Tout ce qui concerne la webapp — code, styles, données générées, outils d'export et de validation, tests, prototype — doit être créé et maintenu **sous `webapp/`**. Le reste du dépôt est en lecture seule pour ce chantier.
+
+Conséquences pratiques :
+
+| Élément | Emplacement | Interdit |
+|---|---|---|
+| Code, CSS, HTML | `webapp/` | écrire à la racine |
+| Données exportées | `webapp/js/data/` | `tools/`, racine |
+| Scripts d'export / validation | `webapp/tools/` | `tools/` |
+| Prototype de clic | `webapp/prototype/` | racine |
+| Tests | `webapp/tests/` | — |
+| Sources Kotlin du moteur | `android/` (lecture seule) | modifier `android/**`, y compris `build.gradle.kts` |
+| Ancienne maquette mobile | `legacy/` (archive figée) | — |
+
+L'export du contenu Kotlin se fait donc **sans ajouter de tâche au build Android** : l'extracteur (script sous `webapp/tools/`) lit `android/.../engine/*.kt` et écrit le JSON dans `webapp/js/data/`. Le dépôt Android reste la source de vérité, mais n'est jamais modifié par le chantier webapp.
+
+La seule exception documentée est `legacy/`, qui n'est pas du développement : c'est l'archive de la maquette mobile, figée (§ 10.1).
 
 ---
 
