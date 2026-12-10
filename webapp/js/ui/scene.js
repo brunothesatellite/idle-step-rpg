@@ -28,8 +28,10 @@ export function createScene({ els, config }) {
     const progress = clamp(distance / palierLength, 0, 1);
     setParallax(progress);
 
+    // Le héros traverse la scène de gauche à droite, en gardant de la place
+    // devant lui pour que l'ennemi puisse se dresser sur son chemin.
+    const heroPos = 8 + 68 * progress;
     if (els.hero) {
-      const heroPos = 8 + 78 * progress;
       els.hero.style.left = `${heroPos.toFixed(3)}%`;
     }
 
@@ -45,6 +47,13 @@ export function createScene({ els, config }) {
     if (els.enemy) els.enemy.hidden = !inCombat;
     if (els.enemyBar) els.enemyBar.hidden = !inCombat;
     if (els.heroBar) els.heroBar.hidden = !inCombat;
+
+    // L'ennemi se dresse DEVANT Kaelen, sur son chemin, pas à un emplacement
+    // fixe : il est toujours un peu plus loin dans la direction de la marche.
+    if (els.enemy && inCombat) {
+      const enemyPos = clamp(heroPos + 18, 12, 88);
+      els.enemy.style.left = `${enemyPos.toFixed(3)}%`;
+    }
 
     if (state.enemy) {
       if (els.enemyName) {

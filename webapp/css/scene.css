@@ -178,15 +178,16 @@
 .enemy {
   position: absolute;
   bottom: 24%;
-  right: 15%;
+  left: 78%;
   width: 62px;
   height: 86px;
+  transform: translateX(-50%);
   filter: drop-shadow(0 0 14px rgba(168, 60, 23, 0.5));
-  transition: transform 180ms ease;
+  transition: left 180ms ease;
 }
 
 .enemy[data-kind="boss"] {
-  transform: scale(1.22);
+  transform: translateX(-50%) scale(1.22);
   filter: drop-shadow(0 0 22px rgba(255, 122, 47, 0.65));
 }
 
@@ -350,10 +351,13 @@ body.is-frenzy .ferveur-fill {
   align-items: flex-start;
   gap: 2px;
   font-size: 12px;
+  line-height: 1.45;
   color: var(--muted);
   pointer-events: none;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
-  max-height: 5.4em;
+  /* 4 lignes (le JS plafonne à 4) + les gouttières : marge de sécurité pour
+     que la dernière ligne ne soit jamais rognée par le bas. */
+  max-height: 7em;
   overflow: hidden;
 }
 
