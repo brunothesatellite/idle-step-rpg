@@ -1,13 +1,13 @@
 # Journal des versions
 
-## Non publié - 10 décembre 2026
+## v0.35.0 - 10 décembre 2026
 - **Palier réel de 1 000 pas** : le portail du gardien passe de 90 à **100 m**. Le palier contient désormais **9 combats normaux** (10 à 90 m, dont deux `hard`) puis le gardien ; le portail reste gratuit et ne consomme aucun pas.
 - **Affichage cohérent** : la jauge de palier atteint 100 % au portail, le compteur affiche `100 / 100 m` et le faux « 10 m restants » disparaît.
 - **Source unique** : `FLOOR_METERS` (dupliqué et mort) est supprimé du moteur et des simulateurs ; `GATE_METERS` de `Balance.Target` fait foi. Les trois simulateurs lisent désormais cette constante et l'option `--gate-meters` permet de rejouer l'ancien palier à 900 pas.
 - **Équilibrage** : option A validée, la partie s'allonge d'environ **10 %** à budget de pas constant. Simulation 900 vs 1 000 sur 500 paliers : `+7,4 %` à `+12,7 %` de jours selon profil, `+10 %` à `+13 %` de combats normaux. Les profils prudents subissent moins de replis, le profil normal en subit davantage. Détail : `docs/analyse-progression-1000-pas.md`.
 - **Correctif rencontre au passage de minuit** : une rencontre ouverte au reset quotidien laissait le mode `special` sans données et bloquait définitivement la marche, malgré la réserve de pas. Le reset repasse désormais en marche et saute le point déjà consommé ; les sauvegardes déjà bloquées sont réparées au chargement.
 - **Documentation** : règles, équilibrage et plan d'équilibrage alignés sur 100 m ; les analyses 0.23 et 0.25 sont marquées historiques (900 pas).
-- **Tests** : nouveau test « le portail exige 1 000 pas » (900 pas → 90 m, 1 000 pas → portail à 100 m).
+- **Tests** : **326 / 326**, lint Android OK, encodage propre ; nouveau test « le portail exige 1 000 pas » (900 pas → 90 m, 1 000 pas → portail à 100 m).
 
 ## v0.34.5 - 10 décembre 2026
 - **Guide complet, annexe des ensembles** : les **26 ensembles** (11 de base, 15 d'extension), leurs paliers et leurs bonus 2/4/6, générés au build depuis les sources du jeu en FR et EN.
