@@ -937,6 +937,22 @@ L'export du contenu Kotlin se fait donc **sans ajouter de tâche au build Androi
 
 La seule exception documentée est `legacy/`, qui n'est pas du développement : c'est l'archive de la maquette mobile, figée (§ 10.1).
 
+### 10.4 Retours du prototype de clic (10 décembre 2026)
+
+Premier test joué sur `webapp/prototype/` (10 paliers) :
+
+| Observation | Verdict | Réglage appliqué |
+|---|---|---|
+| 10 clics par rencontre | **trop court** — les combats coupent sans cesse | `ENCOUNTER_EVERY_M` : 10 → **20 m** (4 rencontres + gardien par palier) |
+| Fatigue ressentie | **dès le 5ᵉ palier** | bourse de départ **250 or** (onboarding, § 7.6) pour acheter bâton + âme avant le 1ᵉʳ palier |
+| Frénésie | **bien calibrée** | inchangée |
+| Ratio marche / combat | **trop de combats** | découle de l'espacement à 20 m : la part de marche remonte à ~35–50 % |
+| Âme errante | **très utile** | conservée ; le passif reste la soupape anti-fatigue |
+
+**Conséquence pour la conception :** le postulat « 10 clics = 1 rencontre » (§ 3.2) est **invalidé par le ressenti** au profit de **20 clics = 1 rencontre**. Le ratio 1 m/clic reste bon ; c'est la densité de rencontres qui était trop élevée. La cible de durée de palier (§ 3.3) doit être revue en conséquence : moins de combats, donc un temps de palier dominé à parts proches par la marche et le combat.
+
+Ces valeurs doivent être **reconfirmées par un second test** avant d'être figées dans P1 ; le tuning du prototype (`TUNING` en tête de `prototype.js`) reste la référence provisoire.
+
 ---
 
 ## Annexe A — Formules à porter (référence)

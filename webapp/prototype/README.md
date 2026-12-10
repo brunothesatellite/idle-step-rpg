@@ -52,8 +52,8 @@ compté comme un clic.
 ## Ce que le prototype valide
 
 1. **Le ratio 1 m / clic** : nombre de clics par palier, temps de marche, fatigue réelle.
-2. **Le rythme « 10 clics = 1 rencontre »** : 8 rencontres normales (10 → 80 m), portail
-   à 90 m, gardien à 100 m.
+2. **Le rythme des rencontres** : 4 rencontres normales (20, 40, 60, 80 m), portail à 90 m,
+   gardien à 100 m. *(Réglé à 20 m après le premier test : 10 m donnait trop de combats.)*
 3. **La ferveur / combo** : gain de 1 par clic, bonus de régularité ×1,25 (120–350 ms),
    malus ×0,5 (< 80 ms ou > 600 ms), plafond 100, décroissance −5/s après 2 s.
 4. **La frénésie** : maintien à 100 pendant 5 s → 12 s de ×2 distance et +25 % de vitesse
@@ -76,7 +76,7 @@ Repères issus du plan (§ 3.3, § 5.3) :
 
 - sans amélioration, un palier demande **~100 clics** ;
 - à 4 clics/s, la marche d'un palier prend **~25 s** ;
-- les combats devraient occuper **65 à 80 %** du temps d'un palier (la marche 20–35 %) ;
+- les combats devraient occuper **50 à 65 %** du temps d'un palier (la marche 35–50 %) ;
 - sur une session réelle, la moyenne attendue est **1,5 à 2,5 clics/s**, pas la cadence de burst ;
 - une frénésie devrait apparaître après **~30 s de jeu actif régulier** (théorique : 25 s pour
   monter à 100 + 5 s de maintien).
@@ -150,6 +150,8 @@ plan). Les valeurs principales :
 | `SOUL_BASE_COST` / `GROWTH` | 150 / 1,45 | Coût de l'âme |
 | `PALIERS` | 10 | Longueur du prototype |
 | `PORTAL_AT_M` | 90 | Position du portail |
+| `ENCOUNTER_EVERY_M` | 20 | Distance entre deux rencontres |
+| `STARTING_GOLD` | 250 | Bourse de départ (onboarding) |
 
 Les formules de combat et les PV/dégâts de démonstration sont également dans `TUNING`
 (`HERO_*`, `ENEMY_*`, `BOSS_*`) et dans `enemyStats()` / `heroAttackInterval()`.

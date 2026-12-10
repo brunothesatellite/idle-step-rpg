@@ -24,8 +24,12 @@ const TUNING = Object.freeze({
   MAX_METERS_PER_CLICK: 5.0,    // plafond : au moins 2 clics par segment
   PALIER_LENGTH_M: 100,
   PORTAL_AT_M: 90,
-  ENCOUNTER_EVERY_M: 10,
+  // Retour du test P0 : 10 m (10 clics) entre deux rencontres donnait trop de
+  // combats et usait le clic. 20 m = 4 rencontres + le gardien par palier.
+  ENCOUNTER_EVERY_M: 20,
   PALIERS: 10,
+  // Bourse de départ (onboarding, § 7.6) : de quoi acheter le bâton et une âme.
+  STARTING_GOLD: 250,
 
   // --- Ferveur / combo (§ 4.3, annexe C) ---
   FERVEUR_MAX: 100,
@@ -165,8 +169,9 @@ function createState() {
     nextEncounterM: TUNING.ENCOUNTER_EVERY_M,
     totalDistanceM: 0,
     totalSteps: 0,
-    gold: 0,
+    gold: TUNING.STARTING_GOLD,
     goldEarned: 0,
+    portalPassed: false,
 
     // Ferveur / frénésie
     ferveur: 0,
@@ -479,7 +484,7 @@ function advanceDistance(amount) {
   let moved = 0;
 
   while (remaining > 1e-9) {
-    const limit = s.nextEncounterM;
+    const limit = nextBoundaryM();
     const room = limit - s.distance;
 
     if (room > 1e-9) {
@@ -499,11 +504,20 @@ function advanceDistance(amount) {
   return moved;
 }
 
+/** Prochaine borne : rencontre, portail (une fois) ou gardien de palier. */
+function nextBoundaryM() {
+  const s = state;
+  let limit = Math.min(s.nextEncounterM, TUNING.PALIER_LENGTH_M);
+  if (!s.portalPassed && TUNING.PORTAL_AT_M < limit) limit = TUNING.PORTAL_AT_M;
+  return limit;
+}
+
 function onBoundary() {
   const s = state;
-  if (s.nextEncounterM >= TUNING.PALIER_LENGTH_M) {
+  const at = s.distance;
+  if (at >= TUNING.PALIER_LENGTH_M - 1e-9) {
     startEncounter('boss');
-  } else if (s.nextEncounterM >= TUNING.PORTAL_AT_M) {
+  } else if (!s.portalPassed && at >= TUNING.PORTAL_AT_M - 1e-9) {
     openGate();
   } else {
     startEncounter('normal');
@@ -514,12 +528,13 @@ function openGate() {
   const s = state;
   s.mode = 'gate';
   dom.gatePanel.hidden = false;
-  pushLog('Le portail se dresse à 90 m. Choisissez.', 'log-gold');
+  pushLog(`Le portail se dresse à ${TUNING.PORTAL_AT_M} m. Choisissez.`, 'log-gold');
 }
 
 function passGate() {
   const s = state;
   if (s.mode !== 'gate') return;
+  s.portalPassed = true;
   s.nextEncounterM = TUNING.PALIER_LENGTH_M;
   s.mode = 'walk';
   dom.gatePanel.hidden = true;
@@ -662,6 +677,7 @@ function finishPalier() {
   s.palier += 1;
   s.distance = 0;
   s.nextEncounterM = TUNING.ENCOUNTER_EVERY_M;
+  s.portalPassed = false;
   s.palierTime = 0;
   s.palierClicks = 0;
   s.hero.maxHp = TUNING.HERO_BASE_HP + TUNING.HERO_HP_PER_PALIER * (s.palier - 1);
