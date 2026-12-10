@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="La Marche des Âmes — tranche verticale P1, webapp desktop.">
+  <title>La Marche des Âmes</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23f2d27a'/%3E%3Ccircle cx='8' cy='8' r='3' fill='%23ff7a2f'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/scene.css">
+  <link rel="stylesheet" href="css/panels.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/a11y.css">
+</head>
+<body>
+  <!--
+    Organisation CSS :
+      tokens.css      variables, remise à zéro, typographie
+      layout.css      grille desktop 3 colonnes, barre haute, ferveur, onglets
+      scene.css       scène, parallaxe, héros/ennemi, portail, barres, journal, FX
+      panels.css      colonnes latérales, camp, boutique, sauvegarde, aide, fin
+      components.css  boutons, puces, barres génériques, modale, messages
+      a11y.css        focus visible, lecteur d'écran, prefers-reduced-motion
+  -->
+
+  <div class="app" id="app">
+
+    <!-- ================= BARRE HAUTE ================= -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div class="brand-text">
+          <strong>La Marche des Âmes</strong>
+          <span class="brand-sub">P1 · Cryptes de Vael</span>
+        </div>
+      </div>
+
+      <div class="chips" role="group" aria-label="État de la partie">
+        <div class="chip">
+          <span class="chip-label">Palier</span>
+          <strong id="hud-palier">1 / 10</strong>
+        </div>
+        <div class="chip chip-wide">
+          <span class="chip-label">Biome</span>
+          <strong id="hud-biome">Cryptes de Vael</strong>
+        </div>
+        <div class="chip">
+          <span class="chip-label">Or</span>
+          <strong id="hud-gold">0</strong>
+        </div>
+        <div class="chip">
+          <span class="chip-label">Mode</span>
+          <strong id="hud-mode">Marche</strong>
+        </div>
+      </div>
+
+      <div class="topbar-actions" data-ui>
+        <button type="button" class="btn btn-ghost" id="btn-sound" aria-pressed="true">
+          Son : activé
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= FERVEUR ================= -->
+    <div class="ferveur-strip">
+      <div class="ferveur-label">
+        <span class="eyebrow">Ferveur</span>
+        <span id="hud-tier" class="tier" data-tier="tison">Tison</span>
+      </div>
+      <div class="ferveur-track" id="ferveur-meter" role="progressbar"
+           aria-label="Ferveur" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="ferveur-fill" id="ferveur-fill"></div>
+      </div>
+      <div class="ferveur-value">
+        <strong id="hud-ferveur">0 / 100</strong>
+        <span id="hud-frenzy" class="frenzy-state" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <!-- ================= 3 COLONNES ================= -->
+    <main class="layout">
+
+      <!-- ---------- COLONNE GAUCHE : héros, stats, camp ---------- -->
+      <aside class="col col-left" aria-label="Héros et statistiques">
+        <section class="panel hero-card" data-ui aria-labelledby="hero-name">
+          <div class="portrait" aria-hidden="true">
+            <span class="portrait-hood"></span>
+            <span class="portrait-ember"></span>
+          </div>
+          <div class="hero-ident">
+            <p class="eyebrow">Pèlerin</p>
+            <h2 id="hero-name" class="hero-name">Kaelen</h2>
+            <p class="muted small">Celui qui marche pour les âmes.</p>
+          </div>
+        </section>
+
+        <section class="panel" data-ui aria-labelledby="stats-title">
+          <h2 id="stats-title">Statistiques</h2>
+          <dl class="stat-list">
+            <div><dt>Distance</dt><dd id="hud-distance">0 / 100 m</dd></div>
+            <div><dt>Pas</dt><dd id="hud-steps">0</dd></div>
+            <div><dt>Clics (session)</dt><dd id="hud-clicks">0</dd></div>
+            <div><dt>Marche passive</dt><dd id="hud-passive">0,0 m/s</dd></div>
+            <div><dt>Replis</dt><dd id="hud-deaths">0</dd></div>
+          </dl>
+        </section>
+
+        <section class="panel camp" data-ui aria-labelledby="camp-left-title">
+          <h2 id="camp-left-title">Camp</h2>
+          <p class="muted small">Le feu veille au seuil. Reprenez souffle, puis retournez à la braise.</p>
+          <button type="button" class="btn btn-ghost" id="btn-go-camp" data-ui>
+            Voir les améliorations
+          </button>
+        </section>
+      </aside>
+
+      <!-- ---------- SCÈNE CENTRALE ---------- -->
+      <section id="scene" class="scene" tabindex="0"
+               aria-label="Scène de marche. Cliquez ou appuyez sur Espace pour avancer."
+               aria-keyshortcuts="Space Enter">
+        <div class="scene-sky" aria-hidden="true"></div>
+        <div class="scene-arches" aria-hidden="true"></div>
+        <div class="scene-torches" aria-hidden="true"><span></span><span></span></div>
+        <div class="scene-vignette" aria-hidden="true"></div>
+        <div class="ground" aria-hidden="true"></div>
+
+        <!-- Portail de fin de palier (100 m) -->
+        <div class="gate" id="gate-visual" aria-hidden="true">
+          <div class="gate-inner"></div>
+        </div>
+
+        <!-- Héros et ennemi (formes CSS, pas de sprites externes) -->
+        <div class="stage" id="stage" aria-hidden="true">
+          <div class="hero" id="hero">
+            <span class="hero-head"></span>
+            <span class="hero-cloak"></span>
+            <span class="hero-ember"></span>
+          </div>
+          <div class="enemy" id="enemy" hidden>
+            <span class="enemy-body"></span>
+            <span class="enemy-eye"></span>
+          </div>
+        </div>
+
+        <!-- Barre de progression du palier (0–100 m) -->
+        <div class="progress" aria-hidden="true">
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+            <div class="progress-gate-mark"></div>
+          </div>
+          <div class="progress-label">
+            <span id="progress-text">0 m / 100 m</span>
+            <span>Portail à 100 m</span>
+          </div>
+        </div>
+
+        <!-- Barres de combat -->
+        <div class="fighter-bar hero-bar" id="hero-bar" hidden>
+          <span class="fighter-name">Kaelen</span>
+          <div class="bar"><div class="bar-fill hero-fill" id="hero-hp-fill"></div></div>
+        </div>
+        <div class="fighter-bar enemy-bar" id="enemy-bar" hidden>
+          <span class="fighter-name" id="enemy-name">Rôdeur</span>
+          <div class="bar"><div class="bar-fill enemy-fill" id="enemy-hp-fill"></div></div>
+        </div>
+
+        <p class="scene-hint">
+          Cliquez dans la scène — ou <kbd>Espace</kbd> / <kbd>Entrée</kbd> — pour faire un pas.
+        </p>
+
+        <!-- Journal de combat (4 lignes max, texte échappé) -->
+        <div class="combat-log" id="combat-log"></div>
+
+        <!-- Choix du portail -->
+        <div class="gate-panel" id="gate-panel" role="dialog" aria-labelledby="gate-title" hidden>
+          <h2 id="gate-title">Le portail attend</h2>
+          <p>La braise pulse au seuil du palier. Le gardien est derrière.</p>
+          <div class="gate-actions">
+            <button type="button" class="btn btn-primary" id="gate-pass" data-ui>
+              Franchir et affronter le gardien
+            </button>
+            <button type="button" class="btn btn-ghost" id="gate-farm" data-ui>
+              Farmer le palier
+            </button>
+            <button type="button" class="btn btn-ghost" id="gate-camp" data-ui>
+              Camper au seuil
+            </button>
+          </div>
+        </div>
+
+        <!-- Bannière de frénésie -->
+        <div class="frenzy-banner" id="frenzy-banner" hidden aria-hidden="true">Frénésie</div>
+
+        <!-- Couche FX : nombres flottants -->
+        <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+      </section>
+
+      <!-- ---------- COLONNE DROITE : onglets Camp / Aide ---------- -->
+      <aside class="col col-right" aria-label="Camp et aide">
+        <div class="tabs" role="tablist" aria-label="Panneaux de droite">
+          <button type="button" class="tab" id="tab-camp" role="tab"
+                  aria-selected="true" aria-controls="panel-camp" data-ui>Camp</button>
+          <button type="button" class="tab" id="tab-aide" role="tab"
+                  aria-selected="false" aria-controls="panel-aide" data-ui>Aide</button>
+        </div>
+
+        <div class="tab-panel" id="panel-camp" role="tabpanel" aria-labelledby="tab-camp">
+          <section class="panel camp" data-ui aria-labelledby="shop-title">
+            <h2 id="shop-title">Camp</h2>
+            <p class="muted small">Dépensez l'or gagné en chemin.</p>
+
+            <button type="button" class="buy" id="buy-staff" data-ui>
+              <span class="buy-line">
+                <span class="buy-name">Bâton de marche</span>
+                <span class="buy-cost" id="staff-cost">80 or</span>
+              </span>
+              <span class="buy-desc" id="staff-desc">+0,2 m par clic · niveau 0 / 10</span>
+            </button>
+
+            <button type="button" class="buy" id="buy-soul" data-ui>
+              <span class="buy-line">
+                <span class="buy-name">Âme errante</span>
+                <span class="buy-cost" id="soul-cost">150 or</span>
+              </span>
+              <span class="buy-desc" id="soul-desc">+0,1 m/s passif · niveau 0 / 10</span>
+            </button>
+          </section>
+
+          <section class="panel" data-ui aria-labelledby="save-title">
+            <h2 id="save-title">Sauvegarde</h2>
+            <p class="muted small">Locale, exportable, jamais envoyée.</p>
+            <div class="btn-grid">
+              <button type="button" class="btn" id="btn-save" data-ui>Sauvegarder</button>
+              <button type="button" class="btn" id="btn-export" data-ui>Exporter</button>
+              <button type="button" class="btn" id="btn-import" data-ui>Importer</button>
+              <button type="button" class="btn btn-danger" id="btn-reset" data-ui>Réinitialiser</button>
+            </div>
+            <input type="file" id="file-import" accept="application/json,.json" hidden>
+          </section>
+        </div>
+
+        <div class="tab-panel" id="panel-aide" role="tabpanel" aria-labelledby="tab-aide" hidden>
+          <section class="panel" data-ui aria-labelledby="help-title">
+            <h2 id="help-title">Aide</h2>
+            <ul class="rules">
+              <li>1 clic = 1 m = 10 pas, avant améliorations.</li>
+              <li>Une rencontre tous les 20 m ; portail et gardien à 100 m.</li>
+              <li>100 m = 1 palier ; 10 paliers dans cette tranche P1.</li>
+              <li>La ferveur monte avec un rythme régulier ; à 100, tenue 5 s, elle déclenche la frénésie.</li>
+              <li>Le bâton accélère vos clics, l'âme errante marche pour vous.</li>
+            </ul>
+            <p class="muted small">
+              Clavier : <kbd>Espace</kbd> ou <kbd>Entrée</kbd> pour un pas.
+              <kbd>Tab</kbd> pour parcourir les panneaux. Le clic sur la scène ne compte pas
+              lorsqu'il touche un bouton ou un panneau.
+            </p>
+          </section>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ================= ÉCRAN DE FIN ================= -->
+  <div class="modal" id="end-screen" role="dialog" aria-modal="true" aria-labelledby="end-title" hidden>
+    <div class="modal-card">
+      <p class="eyebrow">Fin de la tranche P1</p>
+      <h1 id="end-title">Les dix paliers sont franchis</h1>
+      <p class="muted">La braise vous a porté jusqu'au bout des Cryptes.</p>
+      <div class="end-stats" id="end-stats"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="end-restart" data-ui>
+          Recommencer la marche
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message « conçu pour ordinateur » (voir layout.css) -->
+  <div class="desktop-notice" id="desktop-notice" role="note">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <p class="desktop-notice-title">La Marche des Âmes est conçue pour ordinateur.</p>
+    <p class="muted">Ouvrez cette page sur un écran d'au moins 1280 × 720 px.</p>
+  </div>
+
+  <!-- Erreur de chargement visible, sans bloquer le rendu du DOM -->
+  <div class="load-error" id="load-error" hidden>
+    <strong>La marche n'a pas pu démarrer.</strong>
+    <p id="load-error-text"></p>
+  </div>
+
+  <!-- Annonces majeures uniquement : palier, gardien, niveau acheté -->
+  <div class="sr-only" id="sr-status" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript>
+    <p class="noscript">Activez JavaScript pour jouer à La Marche des Âmes.</p>
+  </noscript>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

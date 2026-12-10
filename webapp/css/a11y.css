@@ -1,0 +1,66 @@
+/* =========================================================================
+   a11y.css — focus visible, contraste, mouvement réduit
+   ========================================================================= */
+
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.scene:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 4px rgba(212, 175, 55, 0.16);
+}
+
+/* Survol clavier des onglets : le focus reste toujours lisible. */
+.tab:focus-visible,
+.buy:focus-visible {
+  outline-offset: 1px;
+}
+
+/* Le journal et les textes secondaires gardent un contraste suffisant. */
+.combat-log,
+.progress-label,
+.chip-label,
+.fighter-name {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+/* -------------------------------------------------------------------------
+   Préférence de mouvement réduit : pas de secousses, pas de particules,
+   transitions quasi instantanées.
+   ------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+
+  .scene.is-shake .stage,
+  .scene.is-shake-strong .stage {
+    animation: none;
+  }
+
+  .hero,
+  .gate,
+  .progress-fill,
+  .ferveur-fill,
+  .bar-fill {
+    transition: none !important;
+  }
+
+  .hero-ember,
+  .enemy-eye,
+  .portrait-ember,
+  .scene-torches span,
+  .frenzy-banner {
+    animation: none;
+  }
+
+  .float-num {
+    animation-duration: 700ms;
+  }
+}

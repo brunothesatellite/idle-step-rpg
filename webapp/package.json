@@ -5,7 +5,7 @@
   "type": "module",
   "description": "La Marche des Âmes — webapp desktop (P1 : tranche verticale 10 paliers)",
   "scripts": {
-    "test": "node --test tests/",
+    "test": "node --test \"tests/*.test.js\"",
     "serve": "python -m http.server 8000"
   }
 }

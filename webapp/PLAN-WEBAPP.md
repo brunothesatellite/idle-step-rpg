@@ -824,7 +824,7 @@ Le contenu existant est un atout, mais il ne faut pas commencer par les 500 pali
 | Phase | Contenu | Livrable | Estimation |
 |---|---|---|---:|
 | **P0 — Cadrage** | Validation des décisions, export des données, prototype de clic — **terminé** | `PLAN-WEBAPP.md` validé + `js/data/*.json` + prototype validé | 3–5 j |
-| **P1 — Cœur** | Boucle, état, scène, clic, distance, combat simple, sauvegarde | 10 paliers jouables, 1 biome | 10–15 j |
+| **P1 — Cœur** | Boucle, état, scène, clic, distance, combat simple, sauvegarde — **terminé** | 10 paliers jouables, 1 biome | 10–15 j |
 | **P2 — Gestion** | Camp, équipement, butin, coffres, forge, inventaire | Boucle de puissance complète | 10–15 j |
 | **P3 — Systèmes** | Gardiens 2.0, capacités, pression, spéciaux, serments, exploits, codex | Chapitre I complet (100 paliers) | 10–15 j |
 | **P4 — Polish** | Audio, FX, onboarding, accessibilité, perf, tests, équilibrage | Build public | 15–20 j |
@@ -956,6 +956,33 @@ Premier test joué sur `webapp/prototype/` (10 paliers) :
 **Longueur de palier — variante A (portail à 100 m).** L'app Android s'arrête au portail à 90 m puis engage le gardien sans marcher : un palier y vaut donc **900 pas réels**, alors que les docs et le simulateur en annoncent 1 000. La webapp ne reproduit pas cette anomalie : le portail est placé **en fin de palier, à 100 m**, et le franchir engage immédiatement le gardien. Conséquences : 100 clics par palier au départ (+11 %), 20 m d'approche après le dernier combat (80 m), rations et éclats à nouveau calculés sur 1 000 pas (5 rations et 2 éclats par palier), et cohérence restaurée avec `docs/equilibrage.md` et `docs/analyse-progression-025.md`. Le portail reste un repère de décision (engager / farmer / camper) et prime sur toute rencontre à 100 m.
 
 Ces valeurs ont été **validées au second test le 10 décembre 2026** (20 clics entre rencontres, portail à 100 m, bourse de départ). Elles constituent la référence de tuning de P1 ; le prototype reste la démonstration de référence, pas la base de code du moteur.
+
+### 10.5 P1 livré — tranche verticale (10 décembre 2026)
+
+**Structure livrée** (tout sous `webapp/`) :
+
+```
+index.html                 page desktop 3 colonnes
+css/                       tokens, layout, scene, panels, components, a11y
+js/main.js                 chargement, boucle, câblage événements, autosave
+js/core/                   loop, rng, events, format
+js/game/                   state, engine, walk, combat, stats, camp, save
+js/data/                   loader, balance (+ JSON exportés en P0)
+js/ui/                     scene, hud, input, fx, audio
+js/P1-CONTRACTS.md         contrat moteur ↔ UI
+tests/engine.test.js       16 tests (npm test)
+```
+
+**Fonctionnel :** 10 paliers Cryptes, 4 rencontres à 20/40/60/80 m, portail à 100 m, gardien immédiat, palier suivant, combat auto avec critique et ferveur, frénésie, repli non punitif, bâton et âme errante, sauvegarde deux slots, export/import, écran de fin, clic scène exclu sur l'UI, clavier, `prefers-reduced-motion`.
+
+**Vérifications :**
+- `npm test` → **16/16** (déterminisme, save/reload, bornes, palier, farmer, achats, ressources) ;
+- parcours navigateur headless (CDP) : 0 m → 4 combats → portail **à exactement 100 m** → franchissement → `mode Gardien` immédiat → victoire → **palier 2, distance 0**, aucune exception console ;
+- achat et sauvegarde depuis l'UI sans compter de pas.
+
+**Écarts assumés :** équilibrage de combat de démonstration (VIT = 1,4 + 0,12×(palier−1), gardien ×5 PV / ×1,6 ATQ), pas de capacités/pression/butin — c'est P2–P3. L'export moteur s'appelle `buyUpgradeAction` et est ré-exporté en `buyUpgrade` ; l'UI utilise le nom public.
+
+**Lancer :** `cd webapp && python -m http.server 8000`, puis `http://localhost:8000/` (≥ 1280 × 720).
 
 ---
 

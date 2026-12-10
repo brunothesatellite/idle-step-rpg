@@ -1,0 +1,291 @@
+/* =========================================================================
+   panels.css — colonnes latérales, héros, statistiques, camp, boutique,
+   sauvegarde, aide, écran de fin
+   ========================================================================= */
+
+.panel {
+  padding: 13px 15px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--panel), #14100c);
+  box-shadow: var(--shadow-panel);
+  flex: none;
+}
+
+.panel h2 {
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.panel > .muted {
+  margin-bottom: 12px;
+}
+
+.panel > .muted:last-child {
+  margin-bottom: 0;
+}
+
+/* -------------------------------------------------------------------------
+   Carte du héros
+   ------------------------------------------------------------------------- */
+
+.hero-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.portrait {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 78px;
+  border-radius: 46% 46% 12% 12%;
+  background: linear-gradient(180deg, #21170f, #0e0a07);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.portrait-hood {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 52px;
+  height: 66px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #3d2e1d 0%, #241a10 60%, #140e08 100%);
+  clip-path: polygon(50% 0%, 86% 24%, 100% 100%, 0% 100%, 14% 24%);
+}
+
+.portrait-ember {
+  position: absolute;
+  top: 30px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--gold-bright), var(--ember) 60%, transparent 75%);
+  box-shadow: 0 0 12px rgba(255, 122, 47, 0.7);
+  animation: emberPulse 2.4s ease-in-out infinite;
+}
+
+.hero-ident {
+  min-width: 0;
+}
+
+.hero-name {
+  font-size: 18px;
+  line-height: 1.1;
+  color: var(--gold-bright);
+}
+
+.hero-ident .small {
+  margin-top: 3px;
+}
+
+/* -------------------------------------------------------------------------
+   Statistiques
+   ------------------------------------------------------------------------- */
+
+.stat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: 6px;
+}
+
+.stat-list > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 2px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.055);
+}
+
+.stat-list > div:last-child {
+  border-bottom: none;
+}
+
+.stat-list dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.stat-list dd {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* -------------------------------------------------------------------------
+   Camp / boutique
+   ------------------------------------------------------------------------- */
+
+.buy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  text-align: left;
+  color: var(--text);
+  font-family: inherit;
+  background: var(--panel-2);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease, transform 80ms ease;
+}
+
+.buy:last-child {
+  margin-bottom: 0;
+}
+
+.buy:hover:not(:disabled) {
+  border-color: var(--gold-dim);
+  background: var(--panel-3);
+}
+
+.buy:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.buy:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.buy-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.buy-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.buy-cost {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gold-bright);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.buy-desc {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* -------------------------------------------------------------------------
+   Sauvegarde
+   ------------------------------------------------------------------------- */
+
+.btn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* -------------------------------------------------------------------------
+   Aide
+   ------------------------------------------------------------------------- */
+
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.rules li::marker {
+  color: var(--gold-dim);
+}
+
+/* -------------------------------------------------------------------------
+   Écran de fin
+   ------------------------------------------------------------------------- */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(5, 4, 3, 0.82);
+  backdrop-filter: blur(3px);
+}
+
+.modal-card {
+  width: min(760px, 94vw);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 28px 32px;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #1c1610, #120e0a);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+}
+
+.modal-card h1 {
+  margin: 4px 0 8px;
+  font-size: 26px;
+  color: var(--gold-bright);
+  letter-spacing: 0.01em;
+}
+
+.modal-card > .muted {
+  margin-bottom: 20px;
+}
+
+.end-stats {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 22px;
+}
+
+.end-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 8px 2px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 13px;
+}
+
+.end-row:last-child {
+  border-bottom: none;
+}
+
+.end-row .end-label {
+  color: var(--muted);
+}
+
+.end-row .end-value {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+}

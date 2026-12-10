@@ -1,0 +1,321 @@
+/* =========================================================================
+   layout.css — application desktop, barre haute, ferveur, 3 colonnes, onglets
+   ========================================================================= */
+
+.app {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(900px 420px at 50% 0%, rgba(58, 38, 20, 0.35), transparent 70%),
+    transparent;
+}
+
+/* -------------------------------------------------------------------------
+   Barre haute
+   ------------------------------------------------------------------------- */
+
+.topbar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 9px 18px;
+  border-bottom: 1px solid var(--line-soft);
+  background: linear-gradient(180deg, rgba(32, 24, 16, 0.72), rgba(11, 9, 8, 0.35));
+  min-width: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-mark {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50% 50% 46% 46%;
+  background: radial-gradient(circle at 50% 35%, var(--gold-bright), var(--ember) 55%, transparent 72%);
+  box-shadow: 0 0 12px rgba(255, 122, 47, 0.55);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  min-width: 0;
+}
+
+.brand-text strong {
+  font-size: 15px;
+  letter-spacing: 0.03em;
+  color: var(--gold-bright);
+  white-space: nowrap;
+}
+
+.brand-sub {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.chips {
+  display: flex;
+  align-items: center;
+  gap: 8px 20px;
+  min-width: 0;
+}
+
+.chip {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chip-wide {
+  min-width: 120px;
+}
+
+.chip-label {
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.chip strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+/* -------------------------------------------------------------------------
+   Bande de ferveur
+   ------------------------------------------------------------------------- */
+
+.ferveur-strip {
+  display: grid;
+  grid-template-columns: auto minmax(120px, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 18px 8px;
+  border-bottom: 1px solid var(--line-soft);
+  background: rgba(13, 10, 8, 0.45);
+}
+
+.ferveur-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 96px;
+}
+
+.tier {
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.tier[data-tier="braise"]    { color: #e0b060; }
+.tier[data-tier="fournaise"] { color: #eda05a; }
+.tier[data-tier="tempete"]   { color: #ffa964; }
+.tier[data-tier="ame"] {
+  color: var(--gold-bright);
+  text-shadow: 0 0 10px rgba(255, 160, 60, 0.55);
+}
+
+.ferveur-track {
+  position: relative;
+  height: 10px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #211a12;
+  border: 1px solid var(--line-soft);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.ferveur-fill {
+  height: 100%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #8a5a1c, var(--gold) 55%, var(--ember) 100%);
+  box-shadow: 0 0 12px rgba(255, 122, 47, 0.35);
+  transition: transform 90ms linear;
+}
+
+.ferveur-value {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 132px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ferveur-value strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.frenzy-state {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ember);
+  white-space: nowrap;
+}
+
+/* -------------------------------------------------------------------------
+   Grille 3 colonnes
+   ------------------------------------------------------------------------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr) 370px;
+  gap: 14px;
+  min-height: 0;
+  padding: 12px 16px 16px;
+  overflow: hidden;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 2px;
+}
+
+.col-right {
+  gap: 10px;
+}
+
+/* -------------------------------------------------------------------------
+   Onglets Camp / Aide
+   ------------------------------------------------------------------------- */
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 3px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: rgba(24, 20, 16, 0.8);
+  flex: none;
+}
+
+.tab {
+  padding: 7px 10px;
+  min-height: 34px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 120ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+.tab:hover {
+  color: var(--text);
+  background: var(--panel-2);
+}
+
+.tab[aria-selected="true"] {
+  color: #1a1208;
+  background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+  border-color: var(--gold);
+}
+
+.tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+/* -------------------------------------------------------------------------
+   Message « conçu pour ordinateur »
+   ------------------------------------------------------------------------- */
+
+.desktop-notice {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 100vh;
+  height: 100dvh;
+  padding: 32px;
+  text-align: center;
+}
+
+.desktop-notice .brand-mark {
+  width: 26px;
+  height: 26px;
+  margin-bottom: 6px;
+}
+
+.desktop-notice-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--gold-bright);
+}
+
+@media (max-width: 1279px) {
+  .app {
+    display: none !important;
+  }
+
+  .desktop-notice {
+    display: flex;
+  }
+}
+
+/* Desktop court : on compacte les rangées sans casser la scène. */
+@media (max-height: 719px) and (min-width: 1280px) {
+  .topbar {
+    padding-block: 6px;
+  }
+
+  .ferveur-strip {
+    padding-block: 4px 6px;
+  }
+
+  .layout {
+    padding-block: 8px 10px;
+  }
+
+  .scene-hint {
+    display: none;
+  }
+}
