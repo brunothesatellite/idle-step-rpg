@@ -98,7 +98,7 @@ manuel, widget, concurrence).
 - **Objets** : butin ×1 à ×6, raretés cibles, upgrades additifs +4 % (20 niveaux max), caps VIT/effets, fusion 90 %.
 - **Camp et sets** : bonus en pourcentage, coût indexé sur le palier, plafond 30 niveaux.
 - **Rations** : cap 30, revenus renforcés, auto-ration 40 %/45 %, repos gratuit 2×20 %, farm +10 % PV, farm de gardien +1 éclat/+1 ration (5/jour).
-- **Gardiens** : niveau palier +1, bouclier 35 %/3 s/8 s, phase 2 télégraphiée, enrage 25 s (+15 %/5 s, cap 60 %), pitié −1 %/défaite (cap −3 %), portail à 90 m.
+- **Gardiens** : niveau palier +1, bouclier 35 %/3 s/8 s, phase 2 télégraphiée, enrage 25 s (+15 %/5 s, cap 60 %), pitié −1 %/défaite (cap −3 %), portail à 100 m.
 - **Butin** : rare garanti tous les 5 kills, set tous les 10 gardiens, 1 non identifié sur 10 maximum.
 - **Biomes** : budget de menace, RAPIDE/BERSERK exclus avec les capacités lourdes.
 - **Fin de jeu** : Trône brisé +15 % → +35 %, gardiens renforcés, boss final et fin unique au palier 100, mode sans fin, télémétrie locale.

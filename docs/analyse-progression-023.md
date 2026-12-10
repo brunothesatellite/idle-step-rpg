@@ -1,5 +1,9 @@
 # Analyse de progression 1 → 101 — version 0.23.0
 
+> **Analyse historique.** Produite avec l'ancien palier de **900 pas** (portail à 90 m).
+> Depuis le passage à **1 000 pas** (portail à 100 m), elle conserve sa valeur de
+> comparaison mais ne décrit plus le palier courant.
+
 > Simulation complète du palier 1 au début du palier 101 (le gardien du palier 100 est le dernier combat).
 > Date : 26/11/2026 · Version : 0.23.0 / 64 · 5 graines par couple profil × pas/jour.
 

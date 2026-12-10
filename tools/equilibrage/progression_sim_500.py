@@ -52,8 +52,7 @@ from balance_sim import (
 from combat_faithful import simulate, simulate_mixed
 
 STEPS_PER_METER = 10.0
-FLOOR_METERS = 100.0
-GATE_METERS = 90.0
+GATE_METERS = float(TARGET["GATE_METERS"])
 GEAR_SCALING = False
 # Pack Gardiens 2.0 : pression, ondes, heal cut, cooldowns et phases du 100.
 # `--legacy-boss` les désactive pour produire une référence avant/après.
@@ -1707,10 +1706,10 @@ class Progression:
 
     def farm_floor_walk(self) -> None:
         self.result.guardian_farms += 1
-        for pos in range(10, 90, 10):
+        for pos in range(10, int(GATE_METERS), 10):
             tier = "easy" if pos < 50 else "mid" if pos < 80 else "hard"
             self.do_normal_fight(tier, farm=True)
-        # segment 90 m : portail
+        # dernier segment : portail
         if self.steps_left < 100:
             self.day_advance()
         self.steps_left -= 100
@@ -1942,6 +1941,12 @@ def main() -> None:
     parser.add_argument("--boss-ttk", type=float, default=None)
     parser.add_argument("--gear-scaling", action="store_true")
     parser.add_argument(
+        "--gate-meters",
+        type=float,
+        default=None,
+        help="portail du palier (défaut : Balance.Target.GATE_METERS)",
+    )
+    parser.add_argument(
         "--legacy-boss",
         action="store_true",
         help="désactive pression/ondes/heal cut/cooldowns/phase 100 et scaling de puissance",
@@ -1964,8 +1969,10 @@ def main() -> None:
     args = parser.parse_args()
     global GEAR_SCALING, FUTURE_REWARDS, FUTURE_ITEMS, ITEM_POWER_CAP
     global PRESSURE_MODEL, POTION_COOLDOWNS, BOSS_POWER_SCALING
-    global PRESSURE_RAMP_END, POWER_RAMP_END
+    global PRESSURE_RAMP_END, POWER_RAMP_END, GATE_METERS
     GEAR_SCALING = args.gear_scaling
+    if args.gate_meters is not None:
+        GATE_METERS = args.gate_meters
     FUTURE_REWARDS = args.future_rewards
     FUTURE_ITEMS = args.future_items
     ITEM_POWER_CAP = args.item_power_cap

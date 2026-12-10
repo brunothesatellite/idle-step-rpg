@@ -55,8 +55,7 @@ from balance_sim import (
 )
 
 STEPS_PER_METER = 10.0
-FLOOR_METERS = 100.0
-GATE_METERS = 90.0
+GATE_METERS = float(TARGET["GATE_METERS"])
 GEAR_SCALING = False
 MAX_STEPS_PER_DAY = 60_000
 MAX_RATIONS = int(TARGET["RATIONS_CAP"])
@@ -1524,10 +1523,10 @@ class Progression:
 
     def farm_floor_walk(self) -> None:
         self.result.guardian_farms += 1
-        for pos in range(10, 90, 10):
+        for pos in range(10, int(GATE_METERS), 10):
             tier = "easy" if pos < 50 else "mid" if pos < 80 else "hard"
             self.do_normal_fight(tier, farm=True)
-        # segment 90 m : portail
+        # dernier segment : portail
         if self.steps_left < 100:
             self.day_advance()
         self.steps_left -= 100

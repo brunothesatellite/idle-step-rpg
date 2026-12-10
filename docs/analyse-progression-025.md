@@ -1,5 +1,9 @@
 # Analyse de progression 0.25.1 — cinq profils, paliers 1 → 101
 
+> **Analyse historique.** Produite avec l'ancien palier de **900 pas** (portail à 90 m).
+> Depuis le passage à **1 000 pas** (portail à 100 m), elle conserve sa valeur de
+> comparaison mais ne décrit plus le palier courant.
+
 > 5 graines par profil × rythme · médianes · le run s’arrête au début du palier 101.
 
 ## 1. Méthode

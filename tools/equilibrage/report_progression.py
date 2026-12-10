@@ -162,7 +162,7 @@ def main():
     out.append("")
     out.append("## 1. Méthode")
     out.append("")
-    out.append("- **Pas** : 10 pas = 1 m, 100 m par palier. Chaque palier contient 8 combats normaux, un portail à 90 m et un gardien à 100 m.")
+    out.append("- **Pas** : 10 pas = 1 m, 100 m par palier. Chaque palier contient 9 combats normaux, un portail à 100 m et un gardien à 100 m.")
     out.append("- **Loot** : butin rare garanti tous les 5 monstres, butin rare de gardien avec pity de set tous les 10 gardiens, coffres (18 % après un monstre), fusions 3 → 1 à 90 % de la somme, forge +20 niveaux, camp 30 niveaux.")
     out.append("- **Profils** : le passif minimal équipe le meilleur objet par emplacement mais n’ouvre pas les coffres, ne fusionne pas, n’améliore pas et ne farme pas ; le normal fait un peu de tout ; l’optimisé et l’hyper optimisent, fusionnent, forgent et farment.")
     out.append("- **Combat** : monstres résolus analytiquement (TTK/dégâts moyens, auto-ration), gardiens simulés avec `balance_sim.py` (capacités, modificateurs, enrage, pity, potions).")

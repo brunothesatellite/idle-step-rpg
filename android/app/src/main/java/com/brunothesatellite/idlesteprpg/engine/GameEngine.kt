@@ -473,6 +473,10 @@ object GameEngine {
             state.oaths = OathsState(previousIds = previousOathIds)
             OathEngine.ensure(state, date)
             state.special = null
+            // Le reset peut tomber pendant une rencontre ouverte : sans ce
+            // garde-fou, le mode restait "special" sans données et la marche
+            // ne reprenait jamais.
+            repairOrphanSpecial(state)
             advanceStreak(state, date)
             pruneLedger(state, date)
             state.journal = addJournal(state, "Nouveau jour — 00:00 · serments renouvelés", "neutral")
@@ -1007,15 +1011,32 @@ object GameEngine {
      * une distance ou un prochain combat au-delà du palier bloquait le gardien.
      */
     private fun normalizeProgress(state: GameState) {
+        // Sauvegarde héritée : le reset de minuit a pu vider `special` sans
+        // quitter le mode. On répare l'invariant avant toute marche.
+        repairOrphanSpecial(state)
         if (state.mode != "walk") return
-        if (state.nextFight <= 0 || state.nextFight > FLOOR_METERS) {
+        val gate = GATE_METERS.toInt()
+        if (state.nextFight <= 0 || state.nextFight > gate) {
             state.nextFight = min(
-                FLOOR_METERS,
+                gate,
                 max(10, ((state.distance / 10.0).toInt() + 1) * 10)
             )
         }
-        if (state.distance > FLOOR_METERS) {
-            state.distance = FLOOR_METERS.toDouble()
+        if (state.distance > GATE_METERS) {
+            state.distance = GATE_METERS
+        }
+    }
+
+    /**
+     * Répare un mode "special" sans rencontre (reset de minuit ou sauvegarde
+     * héritée). Le point d'étape déjà consommé est sauté, comme après une
+     * rencontre résolue, pour que la marche reprenne immédiatement.
+     */
+    private fun repairOrphanSpecial(state: GameState) {
+        if (state.mode != "special" || state.special != null) return
+        state.mode = "walk"
+        if (state.distance >= state.nextFight - 0.001) {
+            state.nextFight += ENCOUNTER_METERS
         }
     }
 
@@ -1032,9 +1053,7 @@ object GameEngine {
         }
         if (state.distance >= state.nextFight) {
             state.distance = state.nextFight.toDouble()
-            if (state.nextFight >= FLOOR_METERS) {
-                startBoss(state)
-            } else if (!maybeStartSpecial(state)) {
+            if (!maybeStartSpecial(state)) {
                 startFight(state)
             }
         }
@@ -1958,11 +1977,11 @@ object GameEngine {
         }
     }
 
-    /** Prépare le portail à 90 m : aperçu du gardien et choix du joueur. */
+    /** Prépare le portail à 100 m : aperçu du gardien et choix du joueur. */
     fun prepareGate(state: GameState) {
         if (state.mode != "walk") return
         state.distance = GATE_METERS
-        state.nextFight = FLOOR_METERS
+        state.nextFight = GATE_METERS.toInt()
         state.pendingBoss = makeBoss(state)
         state.bossRerolled = false
         state.mode = "gate"

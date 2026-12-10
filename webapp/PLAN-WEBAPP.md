@@ -163,7 +163,7 @@ Ce découpage est excellent : il donne un objectif court, une récompense fréqu
 
 ### 3.3 Combien de temps prend un palier ?
 
-Hypothèses : 8 combats normaux + 1 gardien, temps de combat **arrondis** d'après les simulations (`docs/analyse-progression-025.md`), 6 s de transitions par palier, **sans amélioration ni combo** (1 m/click).
+Hypothèses : 9 combats normaux + 1 gardien (1 000 pas), temps de combat **arrondis** d'après les simulations, 6 s de transitions par palier, **sans amélioration ni combo** (1 m/click).
 
 | Phase | TTK normal | TTK gardien | Temps de combat | Temps de marche à 2,5 clics/s | à 4 clics/s | à 6 clics/s | **Total à 4 clics/s** |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -900,7 +900,7 @@ Sans ce simulateur, l'équilibrage sera de l'intuition, et l'intuition se trompe
 Les formules complètes sont dans `docs/règles.md`. Les plus critiques :
 
 ```text
-Distance        : 10 pas = 1 m ; 100 m = 1 palier ; portail à 90 m.
+Distance        : 10 pas = 1 m ; 100 m = 1 palier ; portail à 100 m.
 Marche          : 60 pas/s si réserve > 600, sinon 30 pas/s.
 Rencontres      : tous les 10 m ; 8 % de rencontre spéciale.
 Stats           : ATQ = 18 + 3(N−1) + 2×floor(P/10), etc.

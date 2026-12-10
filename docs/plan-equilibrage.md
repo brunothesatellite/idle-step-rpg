@@ -214,7 +214,7 @@ Le lot 5 (gardiens) doit être calibré **en dernier**, après XP, objets et rat
 - Phase 2 : capacité **télégraphiée** à 50 % PV, sans passage permanent à 950 ms.
 - Enrage : après **25 s**, +15 % ATQ / 5 s, cap **+60 %**.
 - Pitié : **−1 % PV/ATQ par défaite**, cap **−3 %**, affichée avant le combat (arbitrage 0.21.2).
-- Portail à **90 m** : arrêt, écran de gardien, pronostic, choix **Engager / Farmer / Camper**, potion utilisable avant.
+- Portail à **100 m** : arrêt, écran de gardien, pronostic, choix **Engager / Farmer / Camper**, potion utilisable avant.
 - Afficher le modificateur et la capacité avant l'engagement.
 - Prévoir un reroll de modificateur au camp (or) si le tirage est injuste.
 

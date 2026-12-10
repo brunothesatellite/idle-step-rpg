@@ -8,8 +8,8 @@
 | Élément | Valeur |
 |---|---:|
 | Pas → distance | **10 pas = 1 mètre** |
-| Palier | **100 mètres** |
-| Portail du gardien | **90 mètres** |
+| Palier | **100 mètres = 1 000 pas** |
+| Portail du gardien | **100 mètres** |
 | Dernier palier | **500** |
 | Pas par seconde en marche | 60 si la réserve > 600, sinon 30 |
 | Pas par seconde pendant un coffre | 55 |
@@ -25,7 +25,7 @@ La boucle : les pas synchronisés alimentent la réserve, la réserve fait avanc
 | `walk` | marche, consommation de la réserve, combats toutes les 10 m |
 | `fight` | combat normal ou farm |
 | `boss` | combat de gardien |
-| `gate` | portail à 90 m, aucun pas consommé, régénération bloquée |
+| `gate` | portail à 100 m, aucun pas consommé, régénération bloquée |
 | `chest` | progression du coffre forcé |
 | `camp` | écran de camp, simulation en pause |
 | `special` | rencontre spéciale en attente |
@@ -379,7 +379,7 @@ Le tirage contient deux entrées vides et les cinq modificateurs. Rapide et Bers
 
 ### 5.8 Portail du gardien
 
-- Le portail s'ouvre à **90 m** ; il ne consomme plus de pas et ne régénère plus les PV.
+- Le portail s'ouvre à **100 m** ; il ne consomme plus de pas et ne régénère plus les PV.
 - Trois choix : **ENGAGER** (combat de gardien), **FARMER** (verrouille le palier et repart au début) ou **CAMPER** (ouvre le camp).
 - Farmer depuis le portail met `holdFloor` à vrai : le palier ne progresse plus, mais les gardiens de farm peuvent encore donner leurs récompenses limitées à 5 par jour.
 - Le modificateur du gardien peut être relancé une fois par portail, avant l'engagement.
@@ -489,7 +489,7 @@ Une rencontre spéciale peut remplacer le combat normal à chaque point de comba
 | Événement | Déclenchement | Détail |
 |---|---|---|
 | **Coffre** | 18 % après une victoire normale | Voir 8.1 ; maximum 2 en attente, expiration 24 h |
-| **Portail du gardien** | 90 m dans le palier | Voir 5.8 ; aucun pas consommé, régénération bloquée |
+| **Portail du gardien** | 100 m dans le palier | Voir 5.8 ; aucun pas consommé, régénération bloquée |
 | **Changement de biome** | Nouveau biome, environ tous les 10 paliers | Transition visuelle, nouvelle table de butin et règle de biome |
 | **Chasse** | Volontaire depuis le Codex | Voir 10.1 ; pas de butin, d'XP ni de progression |
 | **Proie errante** | Une créature tirée chaque jour | Voir 10.1 ; relancée au changement de jour |

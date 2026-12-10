@@ -214,7 +214,8 @@ object Balance {
         const val BOSS_DIV_ACID = 17.5
         const val BOSS_DIV_REGEN = 17.0
         const val BOSS_DIV_DEFAULT = 18.0
-        const val GATE_METERS = 90.0
+        /** Portail en fin de palier : 10 segments de 10 m = 1 000 pas. */
+        const val GATE_METERS = 100.0
         const val BOSS_ENRAGE_AFTER_MS = 25_000.0
         const val BOSS_ENRAGE_STEP = 0.15
         const val BOSS_ENRAGE_CAP = 0.60

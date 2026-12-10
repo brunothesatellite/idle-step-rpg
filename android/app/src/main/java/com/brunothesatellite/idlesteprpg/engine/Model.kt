@@ -10,7 +10,6 @@ import kotlin.math.roundToInt
 import kotlin.random.Random
 
 const val STEPS_PER_METER = 10.0
-const val FLOOR_METERS = 100
 const val ENCOUNTER_METERS = 10
 
 /** Distance à laquelle le portail du gardien apparaît. */

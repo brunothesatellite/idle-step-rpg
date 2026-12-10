@@ -95,7 +95,7 @@ Le gardien est au **niveau palier + 1**. Les monstres ont **6 % de chance d'êtr
 - une capacité de gardien (slam 2,4×, souffle 2,0×, drain 1,5×, etc.) ;
 - une **pitié** de −1 % PV/ATQ par défaite, plafond −3 %, remise à zéro à la victoire.
 
-Le gardien est précédé d'un **portail à 90 m** : le joueur voit ses PV, son ATQ, sa capacité, son modificateur et peut choisir **Engager / Farmer ce palier / Camper**.
+Le gardien est précédé d'un **portail à 100 m** : le joueur voit ses PV, son ATQ, sa capacité, son modificateur et peut choisir **Engager / Farmer ce palier / Camper**.
 
 ### 3.4 Combat : le seuil binaire
 
@@ -191,12 +191,12 @@ Simulation de l'attrition (`reference`) :
 |---|---|---|---|
 | C1 | XP `1,2^n` | **corrigé lot 1** : 1,09, ~6,8 M XP, 2 500–4 000 kills | résolu |
 | C2 | Drops plats + upgrades composés | **corrigé lot 2** : butin ×6, upgrades additifs +4 %/+20 | résolu |
-| C3 | Gardien à seuil 0/100 | **corrigé lot 5** : courbe, pitié visible, portail à 90 m | résolu |
+| C3 | Gardien à seuil 0/100 | **corrigé lot 5** : courbe, pitié visible, portail en fin de palier | résolu |
 | C4 | Attrition sans rations suffisantes | **corrigé lot 4** : cap 30, revenus +, auto-ration 40/45, repos 2×20 %, farm 10 % | résolu |
 | C5 | Trois courbes cibles dans l'ancien rapport | playtest non interprétable | **critique** |
 | C6 | VIT morte au-delà de ~2,8 | **corrigé lot 2** : cap 4,0, intervalle 180 ms, affichage MAX | résolu |
 | C7 | Effets empilables sans cap | **corrigé lot 2** : caps 25/40/75/100/50 | résolu |
-| C8 | Gardien auto-déclenché à 100 m | **corrigé lot 5** : portail à 90 m avec choix | résolu |
+| C8 | Gardien auto-déclenché à 100 m | **corrigé lot 5** : portail en fin de palier avec choix | résolu |
 | C9 | `holdFloor` sans éclats/rations | **corrigé lot 6** : +1/+1, cap 5 gardiens/jour | résolu |
 | C10 | Camp/sets plats + or sans sink | **corrigé lot 3** : camp et sets en %, coût indexé, plafond 30 | résolu |
 | C11 | Enrage dans une zone morte | **corrigé lot 5** : enrage après 25 s, phase 2 télégraphiée | résolu |
@@ -342,7 +342,7 @@ coût = 30 × niveau + 20 // or, +1 éclat
 - Phase 2 à 50 % PV : **capacité télégraphiée**, sans réduction permanente de l'intervalle à 950 ms.
 - Enrage : après **25 s**, +15 % ATQ toutes les 5 s, plafond **+60 %**.
 - Pitié : **−1 % PV/ATQ du gardien par défaite**, plafond −3 %, affichée avant le combat. Alternative écartée : +15 % dégâts héros, plafond +60 %.
-- Portail à **90 m** : arrêt, écran « Gardien devant », pronostic, choix **Engager / Farmer / Camper**, potion utilisable avant.
+- Portail à **100 m** : arrêt, écran « Gardien devant », pronostic, choix **Engager / Farmer / Camper**, potion utilisable avant.
 - Modificateur et capacité **annoncés** avant l'engagement ; un reroll de modificateur peut être proposé au camp contre de l'or.
 
 **Mesure 0.21.1** (`balance_sim.py --curve code --modifier auto --runs 500`) :

@@ -85,7 +85,6 @@ import com.brunothesatellite.idlesteprpg.R
 import com.brunothesatellite.idlesteprpg.audio.SoundFx
 import com.brunothesatellite.idlesteprpg.engine.BIOMES
 import com.brunothesatellite.idlesteprpg.engine.Buff
-import com.brunothesatellite.idlesteprpg.engine.FLOOR_METERS
 import com.brunothesatellite.idlesteprpg.engine.GATE_METERS
 import com.brunothesatellite.idlesteprpg.engine.FightData
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
@@ -1984,7 +1983,7 @@ private fun ProgressHeader(state: GameState, modifier: Modifier = Modifier) {
         ) {
             Box(
                 Modifier
-                    .fillMaxWidth((state.distance / FLOOR_METERS).toFloat().coerceIn(0f, 1f))
+                    .fillMaxWidth((state.distance / GATE_METERS).toFloat().coerceIn(0f, 1f))
                     .fillMaxSize()
                     .background(Brush.horizontalGradient(listOf(GoldDeep, Gold, GoldLight)))
             )
@@ -1996,7 +1995,7 @@ private fun ProgressHeader(state: GameState, modifier: Modifier = Modifier) {
         }
         Spacer(Modifier.width(6.dp))
         Text(
-            "${state.distance.roundToInt()} / $FLOOR_METERS m",
+            "${state.distance.roundToInt()} / ${GATE_METERS.toInt()} m",
             fontSize = 6.5.sp,
             color = Parchment.copy(alpha = 0.75f),
             minLines = 1
@@ -2687,8 +2686,8 @@ private fun GateView(
                     )
                 }
             }
-            if (showGuardian && state.distance < FLOOR_METERS) {
-                val remaining = (FLOOR_METERS - state.distance).roundToInt().coerceAtLeast(0)
+            if (showGuardian && state.mode == "walk" && state.distance < GATE_METERS) {
+                val remaining = (GATE_METERS - state.distance).roundToInt().coerceAtLeast(0)
                 val waiting = state.stepBank <= 0.0 && state.fight == null
                 Text(
                     if (waiting) stringResource(R.string.scene_waiting_steps) else stringResource(R.string.scene_away, remaining),

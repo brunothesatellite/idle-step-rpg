@@ -47,6 +47,67 @@ class GameEngineTest {
     }
 
     @Test
+    fun guardianGateRequiresOneThousandSteps() {
+        fun walk(steps: Double): GameState {
+            val state = GameState().apply {
+                floor = 7
+                distance = 0.0
+                nextFight = GATE_METERS.toInt()
+                stepBank = steps
+                mode = "walk"
+            }
+            GameEngine.tick(state, 20_000.0)
+            return state
+        }
+
+        val nineHundred = walk(900.0)
+        assertEquals("walk", nineHundred.mode)
+        assertEquals(90.0, nineHundred.distance, 0.001)
+
+        val thousand = walk(1_000.0)
+        assertEquals("gate", thousand.mode)
+        assertEquals(GATE_METERS, thousand.distance, 0.001)
+        assertNotNull(thousand.pendingBoss)
+    }
+
+    @Test
+    fun orphanSpecialModeResumesWalking() {
+        val state = GameState().apply {
+            floor = 8
+            mode = "special"
+            special = null
+            distance = 80.0
+            nextFight = 80
+            stepBank = 1_000.0
+        }
+        GameEngine.tick(state, 1_000.0)
+        assertEquals("walk", state.mode)
+        assertEquals(90, state.nextFight)
+        assertTrue(state.distance > 80.0)
+    }
+
+    @Test
+    fun dayResetClosesPendingSpecialAndResumesWalking() {
+        val state = GameState().apply {
+            day = LocalDate.now().minusDays(1).toString()
+            floor = 8
+            mode = "special"
+            distance = 80.0
+            nextFight = 80
+            special = SpecialData(
+                type = "source",
+                title = "SOURCE CLAIRE",
+                text = "Une eau tiède miroite entre les dalles.",
+                acceptLabel = "BOIRE · 1 RATION"
+            )
+        }
+        GameEngine.ensureDay(state)
+        assertNull(state.special)
+        assertEquals("walk", state.mode)
+        assertEquals(90, state.nextFight)
+    }
+
+    @Test
     fun inconsistentNextFightStopsAtGuardianGate() {
         val state = GameState().apply {
             floor = 11
@@ -1521,8 +1582,8 @@ class GameEngineTest {
         val state = GameState().apply {
             floor = 5
             level = 10
-            distance = 89.0
-            nextFight = 90
+            distance = 99.0
+            nextFight = GATE_METERS.toInt()
             stepBank = 500.0
             mode = "walk"
         }
@@ -1540,8 +1601,8 @@ class GameEngineTest {
         val state = GameState().apply {
             floor = 5
             level = 10
-            distance = 89.0
-            nextFight = 90
+            distance = 99.0
+            nextFight = GATE_METERS.toInt()
             stepBank = 500.0
             mode = "walk"
         }
@@ -2086,8 +2147,8 @@ class GameEngineTest {
     fun autoOptimizeDoesNotOpenChestAtGuardianGate() {
         val state = GameState().apply {
             mode = "walk"
-            distance = 89.999
-            nextFight = 90
+            distance = 99.999
+            nextFight = GATE_METERS.toInt()
             stepBank = 1_000.0
             chest = ChestData(
                 type = "bois",

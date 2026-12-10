@@ -188,7 +188,7 @@ private fun GameRoot(vm: GameViewModel) {
 
     // Un coffre peut disparaître ou être ouvert pendant que sa fenêtre est
     // encore marquée ouverte. Sans ce garde-fou, le drapeau restait vrai et
-    // masquait le portail du gardien alors que le héros était bloqué à 90 m.
+    // masquait le portail du gardien alors que le héros était bloqué au portail.
     LaunchedEffect(state.chest) {
         if (state.chest == null && ui.chestOpen) vm.closeChest()
     }
