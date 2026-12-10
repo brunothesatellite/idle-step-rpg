@@ -1,0 +1,11 @@
+{
+  "name": "lma-webapp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "La Marche des Âmes — webapp desktop (P1 : tranche verticale 10 paliers)",
+  "scripts": {
+    "test": "node --test tests/",
+    "serve": "python -m http.server 8000"
+  }
+}
