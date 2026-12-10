@@ -51,7 +51,7 @@ export function createScene({ els, config }) {
     // L'ennemi se dresse DEVANT Kaelen, sur son chemin, pas à un emplacement
     // fixe : il est toujours un peu plus loin dans la direction de la marche.
     if (els.enemy && inCombat) {
-      const enemyPos = clamp(heroPos + 18, 12, 88);
+      const enemyPos = clamp(heroPos + 24, 12, 88);
       els.enemy.style.left = `${enemyPos.toFixed(3)}%`;
     }
 
