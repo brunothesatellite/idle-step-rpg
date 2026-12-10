@@ -1,7 +1,7 @@
 # Historique des releases GitHub
 
-> Archive créée le 26/11/2026 avant le ménage des releases GitHub, mise à jour le 08/12/2026.
-> Les releases **v0.34.3** (dernière) et **v0.34.0** restent en ligne ; les versions antérieures sont archivées ci-dessous pour mémoire.
+> Archive créée le 26/11/2026 avant le ménage des releases GitHub, mise à jour le 10/12/2026.
+> Les releases **v0.34.5** (dernière), **v0.34.4** et **v0.34.3** restent en ligne ; les versions antérieures sont archivées ci-dessous pour mémoire.
 > Les **tags Git** de toutes les versions sont conservés : le code reste accessible.
 > Les binaires des releases ci-dessous ne sont plus disponibles sur GitHub.
 
