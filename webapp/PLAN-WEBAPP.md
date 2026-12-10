@@ -1,9 +1,9 @@
 # La Marche des Âmes — Conversion en webapp desktop
 
-> **Statut :** analyse et plan de conception. **Aucune implémentation n'est faite ici.**
+> **Statut :** plan de conception — **décisions P0 validées** (voir § 10). Aucune implémentation n'est faite ici.
 > **Cible :** navigateur desktop (1280 × 720 minimum), HTML / CSS / JS.
 > **Source auditée :** dépôt `idle-step-rpg`, moteur Kotlin `0.34.4`, règles `0.29.0`.
-> **Date :** 9 décembre 2026.
+> **Date :** 9 décembre 2026 — décisions de cadrage du 10 décembre 2026.
 
 ---
 
@@ -19,7 +19,7 @@
 - **7.** UI/UX desktop
 - **8.** Contenu, textes et localisation
 - **9.** Plan de réalisation, tests, risques
-- **10.** Décisions à valider
+- **10.** Décisions validées (P0)
 - **Annexes A–E.** Formules, pseudo-code, tuning, purge Garmin/Santé Connect, correspondance des écrans
 
 ---
@@ -821,7 +821,7 @@ Le contenu existant est un atout, mais il ne faut pas commencer par les 500 pali
 
 | Phase | Contenu | Livrable | Estimation |
 |---|---|---|---:|
-| **P0 — Cadrage** | Validation des décisions, export des données, prototype de clic | `PLAN-WEBAPP.md` validé + `data/*.json` | 3–5 j |
+| **P0 — Cadrage** | Validation des décisions **(fait)**, export des données, prototype de clic | `PLAN-WEBAPP.md` validé **(fait)** + `data/*.json` + prototype clic | 3–5 j |
 | **P1 — Cœur** | Boucle, état, scène, clic, distance, combat simple, sauvegarde | 10 paliers jouables, 1 biome | 10–15 j |
 | **P2 — Gestion** | Camp, équipement, butin, coffres, forge, inventaire | Boucle de puissance complète | 10–15 j |
 | **P3 — Systèmes** | Gardiens 2.0, capacités, pression, spéciaux, serments, exploits, codex | Chapitre I complet (100 paliers) | 10–15 j |
@@ -882,16 +882,38 @@ Sans ce simulateur, l'équilibrage sera de l'intuition, et l'intuition se trompe
 
 ---
 
-## 10. Décisions à valider
+## 10. Décisions validées (P0 — cadrage)
 
-1. **Acceptez-vous la couche passive (compagnons) ?** Sans elle, le jeu devient un clicker pur et perd son identité idle. C'est la décision la plus structurante.
-2. **Quel rythme de session ?** 20–30 min (recommandé) ou sessions courtes de 5 min ? Cela change les coûts et les cibles de serments.
-3. **Garde-t-on le reset quotidien et les serments ?** Recommandation : oui pour les serments, non pour la ferveur.
-4. **Quel périmètre pour la v1 ?** 10 paliers (vertical slice), 100 (chapitre I) ou 500 (portage complet) ?
-5. **FR seul ou FR + EN ?** Recommandation : FR en v1, EN en V2.
-6. **Quelle intensité pour la frénésie ?** ×2 distance + +25 % vitesse d'attaque (recommandé), ou plus discret ?
-7. **Quel traitement pour la musique ?** Ré-encoder 8–12 pistes (recommandé) ou partir sur des boucles générées plus courtes ?
-8. **Que fait-on de la maquette racine ?** La garder comme archive, la déplacer dans `legacy/`, ou la remplacer par la webapp ?
+**Arrêtées le 10 décembre 2026.** Elles font foi pour P1 et au-delà ; toute remise en cause doit être explicitement documentée ici.
+
+| # | Décision | Choix retenu | Impact |
+|---:|---|---|---|
+| 1 | **Couche passive (compagnons)** | **Oui.** | Le jeu reste un idle game. Deux sources de pas : clic actif + compagnons. Production hors ligne incluse dès le MVP (au moins 2 compagnons). |
+| 2 | **Rythme de session** | **20–30 min** par session. | Cibles des serments, coûts des améliorations et courbe de progression calibrés sur ce format (§ 5.3). Objectif : 5–8 sessions pour 100 paliers. |
+| 3 | **Reset quotidien** | **Serments : oui** (conservés, cibles recalibrées 2 000–6 000 pas). **Ferveur : non** (combo temps réel, jamais remis à zéro). | La ferveur suit la cinétique du § 4.2. Les compteurs de jour, la série et les serments repartent à minuit local. |
+| 4 | **Périmètre v1** | **10 paliers — vertical slice** (1 biome : Cryptes, 8 monstres, 2 gardiens, camp, butin, équipement, coffres). | P1–P2 visent le MVP ; P3–P5 restent planifiés mais hors périmètre de la première livraison. |
+| 5 | **Langues** | **FR en v1, EN en V2.** | Toutes les chaînes passent par des clés i18n dès le MVP (`strings.fr.json`) ; aucun texte en dur dans le rendu. |
+| 6 | **Intensité de la frénésie** | **×2 distance + +25 % vitesse d'attaque** pendant 12 s, cooldown 60 s, retour de ferveur à 50. | Tuning de l'annexe C conservé tel quel. Pas de clics fantômes (§ 4.5). |
+| 7 | **Musique** | **Ré-encoder 8–12 pistes** (une par famille de biomes) en OGG/Opus 64–96 kbps, chargement paresseux, fondu enchaîné. | Ne pas embarquer les 99 Mo d'origine. Budget cible : 300–600 Ko par piste (§ 6.8). |
+| 8 | **Maquette racine** | **Conservée comme archive et déplacée dans `legacy/`.** | Voir la note de migration ci-dessous : le déplacement physique ne doit pas casser la démo GitHub Pages publiée. |
+
+### 10.1 Note de migration de la maquette racine
+
+La maquette mobile (`index.html`, `styles.css`, `game.js` + `assets/` à la racine) **est actuellement la démo publiée** sur `https://brunothesatellite.github.io/idle-step-rpg/` (Pages servies depuis la racine du dépôt). Un simple `git mv` vers `legacy/` rendrait cette URL orpheline.
+
+Séquence retenue :
+
+1. **Maintenant (P0)** : créer `legacy/` avec un `README.md` qui explique que c'est l'archive de la maquette mobile, **sans déplacer les fichiers** (la démo reste en ligne).
+2. **Quand la webapp est publiable (fin P1)** : déplacer `index.html`, `styles.css`, `game.js` et `assets/` de la maquette vers `legacy/`, puis faire pointer la Pages sur `webapp/` (ou publier la webapp à la racine).
+3. **Mettre à jour les liens du `README.md` racine** (lignes « Web demo ») vers le nouvel emplacement, et retirer la mention « démonstration jouable » de la maquette au profit de « archive ».
+
+Aucun fichier n'est supprimé : l'archive sert de référence visuelle (tokens CSS, scène, sprites).
+
+### 10.2 Reste à trancher (non bloquant pour P0)
+
+- **Tuning fin** du combo et des coûts de compagnons : à valider par le simulateur headless (§ 9.2), pas à l'intuition.
+- **Cap du passif total** : retenu à 6 m/s pour la v1 (§ 5.2), à réévaluer après simulation.
+- **Sort de `assets/music`** : sélection exacte des 8–12 pistes à ré-encoder.
 
 ---
 
