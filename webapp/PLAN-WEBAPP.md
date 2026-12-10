@@ -1,6 +1,6 @@
 # La Marche des Âmes — Conversion en webapp desktop
 
-> **Statut :** plan de conception — **décisions P0 validées** (voir § 10). Aucune implémentation n'est faite ici.
+> **Statut :** P0 (cadrage) **terminé le 10 décembre 2026** : décisions validées, contenu exporté, prototype de clic validé. La suite relève de P1 (cœur du moteur). Aucune implémentation du moteur n'est faite ici.
 > **Cible :** navigateur desktop (1280 × 720 minimum), HTML / CSS / JS.
 > **Source auditée :** dépôt `idle-step-rpg`, moteur Kotlin `0.34.4`, règles `0.29.0`.
 > **Date :** 9 décembre 2026 — décisions de cadrage du 10 décembre 2026.
@@ -823,7 +823,7 @@ Le contenu existant est un atout, mais il ne faut pas commencer par les 500 pali
 
 | Phase | Contenu | Livrable | Estimation |
 |---|---|---|---:|
-| **P0 — Cadrage** | Validation des décisions **(fait)**, export des données, prototype de clic | `PLAN-WEBAPP.md` validé **(fait)** + `data/*.json` + prototype clic | 3–5 j |
+| **P0 — Cadrage** | Validation des décisions, export des données, prototype de clic — **terminé** | `PLAN-WEBAPP.md` validé + `js/data/*.json` + prototype validé | 3–5 j |
 | **P1 — Cœur** | Boucle, état, scène, clic, distance, combat simple, sauvegarde | 10 paliers jouables, 1 biome | 10–15 j |
 | **P2 — Gestion** | Camp, équipement, butin, coffres, forge, inventaire | Boucle de puissance complète | 10–15 j |
 | **P3 — Systèmes** | Gardiens 2.0, capacités, pression, spéciaux, serments, exploits, codex | Chapitre I complet (100 paliers) | 10–15 j |
@@ -955,7 +955,7 @@ Premier test joué sur `webapp/prototype/` (10 paliers) :
 
 **Longueur de palier — variante A (portail à 100 m).** L'app Android s'arrête au portail à 90 m puis engage le gardien sans marcher : un palier y vaut donc **900 pas réels**, alors que les docs et le simulateur en annoncent 1 000. La webapp ne reproduit pas cette anomalie : le portail est placé **en fin de palier, à 100 m**, et le franchir engage immédiatement le gardien. Conséquences : 100 clics par palier au départ (+11 %), 20 m d'approche après le dernier combat (80 m), rations et éclats à nouveau calculés sur 1 000 pas (5 rations et 2 éclats par palier), et cohérence restaurée avec `docs/equilibrage.md` et `docs/analyse-progression-025.md`. Le portail reste un repère de décision (engager / farmer / camper) et prime sur toute rencontre à 100 m.
 
-Ces valeurs doivent être **reconfirmées par un second test** avant d'être figées dans P1 ; le tuning du prototype (`TUNING` en tête de `prototype.js`) reste la référence provisoire.
+Ces valeurs ont été **validées au second test le 10 décembre 2026** (20 clics entre rencontres, portail à 100 m, bourse de départ). Elles constituent la référence de tuning de P1 ; le prototype reste la démonstration de référence, pas la base de code du moteur.
 
 ---
 
