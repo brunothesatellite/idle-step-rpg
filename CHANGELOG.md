@@ -1,5 +1,12 @@
 # Journal des versions
 
+## v0.34.5 - 10 décembre 2026
+- **Guide complet, annexe des ensembles** : les **26 ensembles** (11 de base, 15 d'extension), leurs paliers et leurs bonus 2/4/6, générés au build depuis les sources du jeu en FR et EN.
+- **Guide complet, annexe équipement** : la planche intégrée prend sa hauteur réelle, sans barre de défilement interne ni double scrollbar.
+- **Noms de créatures** : **153 corrections FR** (hommes-poissons, araignées, hybrides) et **59 noms EN** rendus descriptifs (`Hydra 5` → **Five-Headed Hydra**, `Butterfly 1` → **Blue Butterfly**). Codex et guide FR/EN régénérés, 636 noms par langue.
+- **Documentation** : plan de la webapp consigné dans `webapp/PLAN-WEBAPP.md`.
+- **Tests** : **323 / 323**, lint Android OK, encodage propre, documents alignés (`tools/check_docs.py`).
+
 ## v0.34.4 - 9 décembre 2026
 - **Bandeau de scène** : passage à une rangée à trois slots (boutons, statut, chips `SAC`/`COFFRE`). Les tags de statut sont centrés et contraints à la largeur libre, sans recouvrement en portrait comme en paysage.
 - **Tags de statut** : centrage, deux à trois lignes autorisées, ellipse en dernier recours. Les chips ont un fond opaque et la barre du coffre passe à 40 dp en compact.
