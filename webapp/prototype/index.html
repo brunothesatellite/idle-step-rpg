@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Prototype de clic P0 — La Marche des Âmes, webapp desktop.">
+  <title>La Marche des Âmes — prototype de clic (P0)</title>
+  <link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- ================= BARRE HAUTE / HUD ================= -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">La Marche des Âmes <small>prototype P0</small></span>
+      </div>
+
+      <div class="chips" role="group" aria-label="État de la partie">
+        <div class="chip"><span class="chip-label">Palier</span><strong id="hud-palier">1 / 10</strong></div>
+        <div class="chip"><span class="chip-label">Distance</span><strong id="hud-distance">0 / 100 m</strong></div>
+        <div class="chip"><span class="chip-label">Pas</span><strong id="hud-steps">0</strong></div>
+        <div class="chip"><span class="chip-label">Or</span><strong id="hud-gold">0</strong></div>
+        <div class="chip"><span class="chip-label">Passif</span><strong id="hud-passive">0,0 m/s</strong></div>
+        <div class="chip"><span class="chip-label">Mode</span><strong id="hud-mode">Marche</strong></div>
+      </div>
+    </header>
+
+    <!-- ================= FERVEUR / COMBO ================= -->
+    <div class="ferveur-strip">
+      <div class="ferveur-label">
+        <span class="eyebrow">Ferveur</span>
+        <span id="hud-tier" class="tier" data-tier="tison">Tison</span>
+      </div>
+      <div class="ferveur-track" role="progressbar" aria-label="Ferveur" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="ferveur-meter">
+        <div class="ferveur-fill" id="ferveur-fill"></div>
+      </div>
+      <div class="ferveur-value">
+        <strong id="hud-ferveur">0 / 100</strong>
+        <span id="hud-frenzy" class="frenzy-state"></span>
+      </div>
+    </div>
+
+    <!-- ================= SCÈNE + CAMP ================= -->
+    <main class="layout">
+      <section id="scene" class="scene" tabindex="0"
+               aria-label="Scène de marche. Cliquez ou appuyez sur Espace pour avancer d'un pas."
+               aria-keyshortcuts="Space Enter">
+        <div class="scene-sky" aria-hidden="true"></div>
+        <div class="scene-arches" aria-hidden="true"></div>
+        <div class="scene-vignette" aria-hidden="true"></div>
+        <div class="ground" aria-hidden="true"></div>
+
+        <!-- Portail, à 90 m -->
+        <div class="gate" id="gate-visual" aria-hidden="true">
+          <div class="gate-inner"></div>
+        </div>
+
+        <!-- Héros et ennemi (formes CSS, pas de sprites) -->
+        <div class="stage" id="stage">
+          <div class="hero" id="hero" aria-hidden="true">
+            <span class="hero-head"></span>
+            <span class="hero-cloak"></span>
+            <span class="hero-ember"></span>
+          </div>
+          <div class="enemy" id="enemy" hidden aria-hidden="true">
+            <span class="enemy-body"></span>
+            <span class="enemy-eye"></span>
+          </div>
+        </div>
+
+        <!-- Barre de progression du palier (0–100 m, portail à 90 m) -->
+        <div class="progress" aria-hidden="true">
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+            <div class="progress-gate-mark"></div>
+          </div>
+          <div class="progress-label">
+            <span id="progress-text">0 m</span>
+            <span>Portail à 90 m</span>
+          </div>
+        </div>
+
+        <!-- Barres de combat -->
+        <div class="fighter-bar hero-bar" id="hero-bar" hidden>
+          <span class="fighter-name">Kaelen</span>
+          <div class="bar"><div class="bar-fill hero-fill" id="hero-hp-fill"></div></div>
+        </div>
+        <div class="fighter-bar enemy-bar" id="enemy-bar" hidden>
+          <span class="fighter-name" id="enemy-name">Rôdeur</span>
+          <div class="bar"><div class="bar-fill enemy-fill" id="enemy-hp-fill"></div></div>
+        </div>
+
+        <p class="scene-hint">Cliquez dans la scène — ou <kbd>Espace</kbd> / <kbd>Entrée</kbd> — pour faire un pas.</p>
+
+        <div class="combat-log" id="combat-log" aria-live="polite" aria-atomic="false"></div>
+
+        <!-- Choix du portail (90 m) -->
+        <div class="gate-panel" id="gate-panel" role="dialog" aria-labelledby="gate-title" hidden>
+          <h2 id="gate-title">Le portail attend</h2>
+          <p>La braise pulse au seuil du palier. Choisissez votre passage.</p>
+          <div class="gate-actions">
+            <button type="button" class="btn btn-primary" id="gate-pass">Franchir le portail</button>
+            <button type="button" class="btn btn-ghost" id="gate-camp">Camper au seuil</button>
+          </div>
+        </div>
+
+        <!-- Bannière de frénésie -->
+        <div class="frenzy-banner" id="frenzy-banner" aria-live="polite" hidden>Frénésie</div>
+
+        <!-- Couche FX : nombres flottants -->
+        <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+      </section>
+
+      <!-- ================= COLONNE CAMP / RÉGLAGES ================= -->
+      <aside class="sidebar">
+        <section class="panel" data-ui="camp" aria-labelledby="camp-title">
+          <h2 id="camp-title">Camp</h2>
+          <p class="muted">Dépensez l'or gagné en chemin.</p>
+
+          <button type="button" class="buy" id="buy-staff" data-ui="buy">
+            <span class="buy-line">
+              <span class="buy-name">Bâton de marche</span>
+              <span class="buy-cost" id="staff-cost">80 or</span>
+            </span>
+            <span class="buy-desc" id="staff-desc">+0,2 m par clic · niveau 0 / 10</span>
+          </button>
+
+          <button type="button" class="buy" id="buy-soul" data-ui="buy">
+            <span class="buy-line">
+              <span class="buy-name">Âme errante</span>
+              <span class="buy-cost" id="soul-cost">150 or</span>
+            </span>
+            <span class="buy-desc" id="soul-desc">+0,1 m/s de marche passive · niveau 0 / 10</span>
+          </button>
+        </section>
+
+        <section class="panel">
+          <h2>Réglages</h2>
+          <div class="settings">
+            <button type="button" class="btn btn-ghost" id="btn-sound" aria-pressed="true">Sons : activés</button>
+            <button type="button" class="btn btn-ghost" id="btn-restart">Recommencer</button>
+          </div>
+          <p class="muted small">Le prototype est volontairement court : 10 paliers, puis un écran de mesures.</p>
+        </section>
+
+        <section class="panel">
+          <h2>Rappel des règles</h2>
+          <ul class="rules">
+            <li>1 clic = 1 m = 10 pas (avant améliorations).</li>
+            <li>1 rencontre tous les 10 m ; portail à 90 m.</li>
+            <li>100 m = 1 palier ; 10 paliers dans ce prototype.</li>
+            <li>La ferveur monte au rythme régulier (120–350 ms).</li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ================= ÉCRAN DE FIN ================= -->
+  <div class="modal" id="end-screen" role="dialog" aria-modal="true" aria-labelledby="end-title" hidden>
+    <div class="modal-card">
+      <p class="eyebrow">Prototype P0 — mesures de session</p>
+      <h1 id="end-title">Les dix paliers sont franchis</h1>
+      <p class="muted">Ces chiffres servent à valider ou ajuster la valeur « 1 clic = 1 m ».</p>
+      <div class="end-stats" id="end-stats"></div>
+      <div class="end-paliers" id="end-paliers"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="end-restart">Rejouer le prototype</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="prototype.js" defer></script>
+</body>
+</html>
