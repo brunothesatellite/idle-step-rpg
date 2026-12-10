@@ -344,7 +344,8 @@
     <li><a href="#credits">Licences et crédits</a></li>
     <li><a href="#exploits-annexe">Annexe : Exploits</a></li>
     <li><a href="#codex-annexe">Annexe : Codex complet</a></li>
-    <li><a href="#equipement-annexe">Annexe : Équipement</a></li>
+    <li><a href="#ensembles-annexe">Annexe : Ensembles</a></li>
+<li><a href="#equipement-annexe">Annexe : Équipement</a></li>
   </ol>
 </nav>
 
@@ -1609,17 +1610,26 @@
   <p class="top"><a href="#top">Haut de page</a></p>
 </section>
 
+<section id="ensembles-annexe">
+  <h2>Annexe — Ensembles</h2>
+  <p>Les <strong>26 ensembles</strong> du jeu : 11 de base et 15 d'extension. Chaque ensemble couvre les six emplacements (arme, tête, torse, mains, bottes, talisman) et donne un bonus à 2, 4 et 6 pièces équipées. La collection du Codex est permanente ; seules les pièces équipées comptent pour le bonus.</p>
+  <p>Les paliers indiquent les biomes où l'ensemble peut tomber ; les bonus sont cumulatifs au palier atteint (2, 4 ou 6 pièces).</p>
+  {{SETS}}
+  <p class="top"><a href="#top">Haut de page</a></p>
+</section>
+
 <!-- EQUIPMENT-ANNEX-START -->
 <section id="equipement-annexe">
   <h2>Annexe — Équipement</h2>
   <p>Planche de contrôle du paper doll : chaque ligne montre Kaelen portant uniquement l'objet, dans les cinq raretés. La colonne <strong>0.30.0</strong> correspond au rendu actuel du jeu.</p>
   <p><a href="equipement.html" target="_blank" rel="noopener">Ouvrir la planche complète</a></p>
   <div style="border:1px solid #3a2d4b;border-radius:6px;overflow:hidden;background:#08060c;margin:12px 0">
-    <iframe src="equipement.html" title="Planche des équipements" loading="lazy" style="width:100%;height:1200px;border:0;display:block"></iframe>
+    <iframe src="equipement.html" title="Planche des équipements" class="equipment-frame" scrolling="no" style="width:100%;height:1200px;border:0;display:block"></iframe>
   </div>
   <p class="top"><a href="#top">Haut de page</a></p>
 </section>
 <!-- EQUIPMENT-ANNEX-END -->
+
 
 <footer>
   La Marche des Âmes · manuel v{{APP_VERSION}} · <a href="#top">Retour au sommaire</a><br>
@@ -1627,6 +1637,37 @@
 </footer>
 
 </div>
+
+<script>
+(function () {
+  function fit(frame) {
+    try {
+      var doc = frame.contentDocument || frame.contentWindow.document;
+      if (!doc) return;
+      var h = doc.body ? Math.max(doc.body.scrollHeight, doc.body.offsetHeight) : 0;
+      if (h > 0) frame.style.height = (h + 16) + 'px';
+    } catch (e) {}
+  }
+  var frames = document.querySelectorAll('iframe.equipment-frame');
+  for (var i = 0; i < frames.length; i++) {
+    (function (frame) {
+      frame.addEventListener('load', function () { fit(frame); });
+      if (frame.contentDocument && frame.contentDocument.readyState === 'complete') fit(frame);
+    })(frames[i]);
+  }
+  window.addEventListener('resize', function () {
+    for (var i = 0; i < frames.length; i++) fit(frames[i]);
+  });
+  window.addEventListener('message', function (event) {
+    if (!event.data || event.data.type !== 'equipment-height') return;
+    for (var i = 0; i < frames.length; i++) {
+      if (event.source === frames[i].contentWindow) {
+        frames[i].style.height = (event.data.height + 16) + 'px';
+      }
+    }
+  });
+})();
+</script>
 </body>
 </html>
 

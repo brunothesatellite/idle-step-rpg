@@ -461,5 +461,23 @@ h2{margin:20px 0 8px;color:var(--gold);font-size:11px;letter-spacing:.12em;text-
 <img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAV0lEQVR4nGNgGAWjYBSMglEwDMB/SjQzUWr5/9d9FDmCiVLL71beYriTkkG2I5gocADYchCYe/nigEXBgIP/leaW/ylNiJSCAbV8FIyCUTAKRsEoGPoAAKYYFyJXAgsWAAAAAElFTkSuQmCC" alt=""></div></div><div class="cell-label">Legendary</div></div></div></div></section>
 <div class="note"><b>Reading.</b> Rarity is a subtle tint on the two lightest tones of the item. Shields keep the recoloured paper-doll layers; over-detailed pieces (elven helm, gnoll mask) are reduced to three tones. The abyss carapace is the item icon moulded onto the torso, talismans are 32 px pendants, and the engraved helm has small spikes. Fusion has no visual marker. No commit.</div>
 </div>
+<script>
+(function () {
+  var lastHeight = 0;
+  function postHeight() {
+    var h = document.body ? Math.max(document.body.scrollHeight, document.body.offsetHeight) : 0;
+    if (window.parent && window.parent !== window && h > 0 && h !== lastHeight) {
+      lastHeight = h;
+      window.parent.postMessage({ type: 'equipment-height', height: h }, '*');
+    }
+  }
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+  if (window.ResizeObserver) {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+  postHeight();
+})();
+</script>
 </body>
 </html>

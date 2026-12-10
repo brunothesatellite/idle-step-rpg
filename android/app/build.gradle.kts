@@ -261,6 +261,34 @@ val generateFullGuide by tasks.registering {
             .orEmpty()
         val setCount = Regex("\"([^\"]+)\"").findAll(setsBlock).count()
 
+        // --- Annexe : ensembles, mêmes sources que le jeu ---
+        val setKeys = Regex("\"([^\"]+)\"").findAll(setsBlock)
+            .map { it.groupValues[1] }
+            .toList()
+        val baseSetKeys = setKeys.take(11)
+        val biomeSetsBlock = Regex("val BIOME_SETS = mapOf\\(([\\s\\S]*?)\\n\\)")
+            .find(model)?.groupValues?.get(1).orEmpty()
+        val biomeSets = Regex("\"([^\"]+)\" to listOf\\(([^)]*)\\)")
+            .findAll(biomeSetsBlock)
+            .associate { match ->
+                val sets = Regex("\"([^\"]+)\"").findAll(match.groupValues[2])
+                    .map { it.groupValues[1] }
+                    .toList()
+                match.groupValues[1] to sets
+            }
+        val bonusBlock = Regex(
+            "fun setBonusDescription\\(name: String, pieces: Int\\): String \\{([\\s\\S]*?)\\n\\}"
+        ).find(model)?.groupValues?.get(1).orEmpty()
+        val bonusMap = Regex(
+            "\"([^\"]+)\" -> if \\(pieces >= 6\\) \"([^\"]*)\" else if \\(pieces >= 4\\) \"([^\"]*)\" else \"([^\"]*)\""
+        ).findAll(bonusBlock).associate {
+            it.groupValues[1] to Triple(
+                it.groupValues[2],
+                it.groupValues[3],
+                it.groupValues[4]
+            )
+        }
+
         // --- Annexe : codex complet, extrait des mêmes sources que le jeu ---
         fun xmlStrings(source: File): Map<String, String> =
             Regex("<string name=\"([^\"]+)\"[^>]*>(.*?)</string>", setOf(RegexOption.DOT_MATCHES_ALL))
@@ -473,16 +501,106 @@ val generateFullGuide by tasks.registering {
             return sb.toString()
         }
 
+        fun escapeHtml(value: String): String = value
+            .replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+
+        fun englishBonus(value: String): String = value
+            .replace("PV/s", "HP/s")
+            .replace("ATQ", "ATK")
+            .replace("PV", "HP")
+            .replace("VIT", "SPD")
+            .replace("dégâts gardiens", "guardian damage")
+            .replace("dégâts critiques", "critical damage")
+            .replace("dégâts crit.", "critical damage")
+            .replace("dégâts", "damage")
+            .replace("vol de vie", "lifesteal")
+            .replace("crit.", "crit")
+            .replace("réduction", "reduction")
+            .replace("gardiens", "guardian damage")
+            .replace("−", "-")
+            .replace(Regex("(\\d),(\\d)")) { match ->
+                match.groupValues[1] + "." + match.groupValues[2]
+            }
+            .replace(" %", "%")
+
+        val allFloors = biomeOrder.mapNotNull { biomeFloors[it] }.distinct().sorted()
+
+        fun floorRangesFor(setName: String): List<IntRange> {
+            val starts = biomeSets.filterValues { setName in it }.keys
+                .mapNotNull { biomeFloors[it] }
+                .distinct()
+                .sorted()
+            val ranges = mutableListOf<IntRange>()
+            for (start in starts) {
+                val next = allFloors.firstOrNull { it > start }
+                val end = if (next == null) 9999 else next - 1
+                val last = ranges.lastOrNull()
+                if (last != null && start <= last.last + 1) {
+                    ranges[ranges.size - 1] = last.first..maxOf(last.last, end)
+                } else {
+                    ranges += start..end
+                }
+            }
+            return ranges
+        }
+
+        fun renderSets(lang: String): String {
+            val isFr = lang == "fr"
+            val labels = if (isFr) labelsFr else labelsEn
+            val setHeader = if (isFr) "Ensemble" else "Set"
+            val sourceHeader = if (isFr) "Série / Paliers" else "Series / Floors"
+            val bonusHeader = if (isFr) "Bonus (2 / 4 / 6 pièces)" else "Bonus (2 / 4 / 6 pieces)"
+            val sb = StringBuilder()
+            sb.append("<table class=\"stack\">\n")
+            sb.append("  <tr><th>").append(setHeader).append("</th><th>").append(sourceHeader)
+                .append("</th><th>").append(bonusHeader).append("</th></tr>\n")
+            setKeys.forEachIndexed { index, key ->
+                val name = labels["dashboard_set_$key"] ?: key.uppercase()
+                val kind = if (index < baseSetKeys.size) "Base" else "Extension"
+                val ranges = floorRangesFor(key)
+                val floors = if (ranges.isEmpty()) {
+                    "—"
+                } else {
+                    ranges.joinToString(" · ") { range ->
+                        if (range.last >= 9999) "${range.first}+" else "${range.first}–${range.last}"
+                    }
+                }
+                val bonus = bonusMap[key] ?: Triple("", "", "")
+                fun bonusText(value: String): String {
+                    val translated = if (isFr) value else englishBonus(value)
+                    return if (translated.isBlank()) "—" else escapeHtml(translated)
+                }
+                val bonusCell = "<strong>2</strong> : " + bonusText(bonus.third) +
+                    "<br><strong>4</strong> : " + bonusText(bonus.second) +
+                    "<br><strong>6</strong> : " + bonusText(bonus.first)
+                sb.append("  <tr><td><strong>").append(escapeHtml(name))
+                    .append("</strong></td><td data-label=\"").append(sourceHeader).append("\">")
+                    .append(escapeHtml(kind)).append(" · ").append(escapeHtml(floors))
+                    .append("</td><td data-label=\"").append(bonusHeader).append("\">")
+                    .append(bonusCell).append("</td></tr>\n")
+            }
+            sb.append("</table>\n")
+            return sb.toString()
+        }
+
         fun render(template: File): String = template.readText()
             .replace("{{MOB_COUNT}}", mobCount.toString())
             .replace("{{BOSS_COUNT}}", bossCount.toString())
             .replace("{{SET_COUNT}}", setCount.toString())
             .replace("{{APP_VERSION}}", appVersionName)
 
-        guideRepo.writeText(render(guideTemplate).replace("{{CODEX}}", renderCodex("fr", "")))
+        guideRepo.writeText(
+            render(guideTemplate)
+                .replace("{{CODEX}}", renderCodex("fr", ""))
+                .replace("{{SETS}}", renderSets("fr"))
+        )
         guideRepoEn.parentFile.mkdirs()
         guideRepoEn.writeText(
-            render(guideTemplateEn).replace("{{CODEX}}", renderCodex("en", "../"))
+            render(guideTemplateEn)
+                .replace("{{CODEX}}", renderCodex("en", "../"))
+                .replace("{{SETS}}", renderSets("en"))
         )
         guideSprites.deleteRecursively()
         monSprites.copyRecursively(guideSprites, overwrite = true)

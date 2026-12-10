@@ -461,5 +461,23 @@ h2{margin:20px 0 8px;color:var(--gold);font-size:11px;letter-spacing:.12em;text-
 <img class="wear" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAV0lEQVR4nGNgGAWjYBSMglEwDMB/SjQzUWr5/9d9FDmCiVLL71beYriTkkG2I5gocADYchCYe/nigEXBgIP/leaW/ylNiJSCAbV8FIyCUTAKRsEoGPoAAKYYFyJXAgsWAAAAAElFTkSuQmCC" alt=""></div></div><div class="cell-label">Légendaire</div></div></div></div></section>
 <div class="note"><b>Lecture.</b> La rareté est une <b>teinte discrète sur les reflets</b> de la pièce. Les boucliers restent les couches du paper doll recolorées ; les pièces trop détaillées (heaume elfique, masque de gnoll) sont simplifiées en trois tons. La carapace d’abîme reprend l’icône moulée sur le torse, les talismans sont des pendentifs 32 px et le heaume gravé porte de petites piques. La fusion n’a plus de marqueur visuel. Aucun commit.</div>
 </div>
+<script>
+(function () {
+  var lastHeight = 0;
+  function postHeight() {
+    var h = document.body ? Math.max(document.body.scrollHeight, document.body.offsetHeight) : 0;
+    if (window.parent && window.parent !== window && h > 0 && h !== lastHeight) {
+      lastHeight = h;
+      window.parent.postMessage({ type: 'equipment-height', height: h }, '*');
+    }
+  }
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+  if (window.ResizeObserver) {
+    new ResizeObserver(postHeight).observe(document.body);
+  }
+  postHeight();
+})();
+</script>
 </body>
 </html>
