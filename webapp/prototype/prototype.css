@@ -272,7 +272,7 @@ kbd {
   border-top: 1px solid rgba(122, 92, 52, 0.5);
 }
 
-/* Portail à 90 m */
+/* Portail en fin de palier (100 m) */
 .gate {
   position: absolute;
   right: 7%;
@@ -457,7 +457,7 @@ kbd {
   position: absolute;
   top: -3px;
   bottom: -3px;
-  left: 90%;
+  right: 0;
   width: 2px;
   background: var(--ember);
   box-shadow: 0 0 6px var(--ember);

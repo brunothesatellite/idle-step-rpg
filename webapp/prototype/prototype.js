@@ -23,9 +23,9 @@ const TUNING = Object.freeze({
   STEPS_PER_METER: 10,
   MAX_METERS_PER_CLICK: 5.0,    // plafond : au moins 2 clics par segment
   PALIER_LENGTH_M: 100,
-  PORTAL_AT_M: 90,
+  PORTAL_AT_M: 100,
   // Retour du test P0 : 10 m (10 clics) entre deux rencontres donnait trop de
-  // combats et usait le clic. 20 m = 4 rencontres + le gardien par palier.
+  // combats et usait le clic. 20 m = 4 rencontres + 20 m d'approche du portail.
   ENCOUNTER_EVERY_M: 20,
   PALIERS: 10,
   // Bourse de départ (onboarding, § 7.6) : de quoi acheter le bâton et une âme.
@@ -509,17 +509,18 @@ function advanceDistance(amount) {
 function nextBoundaryM() {
   const s = state;
   let limit = Math.min(s.nextEncounterM, TUNING.PALIER_LENGTH_M);
-  if (!s.portalPassed && TUNING.PORTAL_AT_M < limit) limit = TUNING.PORTAL_AT_M;
+  if (!s.portalPassed && TUNING.PORTAL_AT_M <= limit) limit = TUNING.PORTAL_AT_M;
   return limit;
 }
 
 function onBoundary() {
   const s = state;
   const at = s.distance;
-  if (at >= TUNING.PALIER_LENGTH_M - 1e-9) {
-    startEncounter('boss');
-  } else if (!s.portalPassed && at >= TUNING.PORTAL_AT_M - 1e-9) {
+  // Le portail prime sur la rencontre : à 100 m, c'est le gardien qui suit.
+  if (!s.portalPassed && at >= TUNING.PORTAL_AT_M - 1e-9) {
     openGate();
+  } else if (at >= TUNING.PALIER_LENGTH_M - 1e-9) {
+    startEncounter('boss');
   } else {
     startEncounter('normal');
   }
@@ -902,7 +903,10 @@ function render(now) {
   }
 
   // Portail : de plus en plus visible à l'approche.
-  const gateOpacity = s.distance < 60 ? 0.18 : 0.18 + 0.72 * clamp((s.distance - 60) / 30, 0, 1);
+  const revealFrom = Math.min(60, TUNING.PORTAL_AT_M - 10);
+  const gateOpacity = s.distance < revealFrom
+    ? 0.18
+    : 0.18 + 0.72 * clamp((s.distance - revealFrom) / Math.max(1, TUNING.PORTAL_AT_M - revealFrom), 0, 1);
   dom.gateVisual.style.opacity = String(gateOpacity);
 
   const inCombat = s.mode === 'fight' || s.mode === 'boss' || s.mode === 'recover';

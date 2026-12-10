@@ -52,9 +52,10 @@ compté comme un clic.
 ## Ce que le prototype valide
 
 1. **Le ratio 1 m / clic** : nombre de clics par palier, temps de marche, fatigue réelle.
-2. **Le rythme des rencontres** : 4 rencontres normales (20, 40, 60, 80 m), puis le portail
-   à 90 m qui **engage immédiatement le gardien** (comme `engageBoss` côté Android).
-   *(Réglé à 20 m après le premier test : 10 m donnait trop de combats.)*
+2. **Le rythme des rencontres** : 4 rencontres normales (20, 40, 60, 80 m), puis 20 m
+   d'approche jusqu'au portail à **100 m, fin du palier**, qui **engage immédiatement le
+   gardien**. Un palier = 100 clics = **1 000 pas**. *(Espacement réglé à 20 m après le
+   premier test : 10 m donnait trop de combats.)*
 3. **La ferveur / combo** : gain de 1 par clic, bonus de régularité ×1,25 (120–350 ms),
    malus ×0,5 (< 80 ms ou > 600 ms), plafond 100, décroissance −5/s après 2 s.
 4. **La frénésie** : maintien à 100 pendant 5 s → 12 s de ×2 distance et +25 % de vitesse
@@ -109,7 +110,7 @@ Si les chiffres observés s'écartent fortement de ces repères, c'est le tuning
 |---|---|---|
 | Gardien | Un gardien à **chaque** fin de palier (100 m) | Gardiens de palier, contenu réel à porter |
 | Camp | Panneau latéral toujours visible ; les clics dans la scène continuent de marcher | Mode `camp` dédié où le clic est ignoré |
-| Portail | Trois choix : **franchir** (combat immédiat du gardien), **farmer** (retour à 0 m), **camper** (ouvre le camp) | Trois choix engagement / farm / camp |
+| Portail | **Fin de palier à 100 m** : franchir engage immédiatement le gardien ; farmer repart à 0 m ; camper ouvre le camp | Trois choix engagement / farm / camp |
 | Défaite | Repli de 2,5 s puis reprise de la rencontre, sans perte | Règles de défaite du moteur |
 | Hors ligne | Aucune production quand l'onglet est caché | Production hors ligne plafonnée |
 | Sauvegarde | Aucune (session en mémoire) | `localStorage` + export/import |
@@ -150,7 +151,7 @@ plan). Les valeurs principales :
 | `SOUL_MPS_PER_LEVEL` / `MAX_LEVEL` | 0,1 / 10 | Âme errante |
 | `SOUL_BASE_COST` / `GROWTH` | 150 / 1,45 | Coût de l'âme |
 | `PALIERS` | 10 | Longueur du prototype |
-| `PORTAL_AT_M` | 90 | Position du portail |
+| `PORTAL_AT_M` | 100 | Portail en fin de palier |
 | `ENCOUNTER_EVERY_M` | 20 | Distance entre deux rencontres |
 | `STARTING_GOLD` | 250 | Bourse de départ (onboarding) |
 

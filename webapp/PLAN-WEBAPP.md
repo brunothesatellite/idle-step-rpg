@@ -949,8 +949,11 @@ Premier test joué sur `webapp/prototype/` (10 paliers) :
 | Ratio marche / combat | **trop de combats** | découle de l'espacement à 20 m : la part de marche remonte à ~35–50 % |
 | Âme errante | **très utile** | conservée ; le passif reste la soupape anti-fatigue |
 | Portail | **faux** dans le prototype : on marchait encore 10 m après le franchissement | franchir **engage immédiatement le gardien**, comme `prepareGate` → `engageBoss` dans Android |
+| Longueur de palier | Android : portail à 90 m, soit **900 pas** réels (les 1 000 pas des docs ne sont jamais atteints) | **variante A retenue** : portail et gardien à **100 m**, donc **1 000 pas** par palier, conformes aux docs, au simulateur et à l'économie |
 
 **Conséquence pour la conception :** le postulat « 10 clics = 1 rencontre » (§ 3.2) est **invalidé par le ressenti** au profit de **20 clics = 1 rencontre**. Le ratio 1 m/clic reste bon ; c'est la densité de rencontres qui était trop élevée. La cible de durée de palier (§ 3.3) doit être revue en conséquence : moins de combats, donc un temps de palier dominé à parts proches par la marche et le combat.
+
+**Longueur de palier — variante A (portail à 100 m).** L'app Android s'arrête au portail à 90 m puis engage le gardien sans marcher : un palier y vaut donc **900 pas réels**, alors que les docs et le simulateur en annoncent 1 000. La webapp ne reproduit pas cette anomalie : le portail est placé **en fin de palier, à 100 m**, et le franchir engage immédiatement le gardien. Conséquences : 100 clics par palier au départ (+11 %), 20 m d'approche après le dernier combat (80 m), rations et éclats à nouveau calculés sur 1 000 pas (5 rations et 2 éclats par palier), et cohérence restaurée avec `docs/equilibrage.md` et `docs/analyse-progression-025.md`. Le portail reste un repère de décision (engager / farmer / camper) et prime sur toute rencontre à 100 m.
 
 Ces valeurs doivent être **reconfirmées par un second test** avant d'être figées dans P1 ; le tuning du prototype (`TUNING` en tête de `prototype.js`) reste la référence provisoire.
 
@@ -961,9 +964,9 @@ Ces valeurs doivent être **reconfirmées par un second test** avant d'être fig
 Les formules complètes sont dans `docs/règles.md`. Les plus critiques :
 
 ```text
-Distance        : 10 pas = 1 m ; 100 m = 1 palier ; portail à 90 m.
-Portail         : franchir engage immédiatement le gardien (prepareGate -> engageBoss) ;
-                  farmer repart à 0 m ; aucun combat n'est gagné par la marche seule.
+Distance        : 10 pas = 1 m ; 100 m = 1 palier = 1 000 pas.
+Portail webapp   : portail et gardien à 100 m : franchir engage immédiatement le gardien ;
+                  farmer repart à 0 m. (Android : portail à 90 m, soit 900 pas — divergence assumée.)
 Marche          : 60 pas/s si réserve > 600, sinon 30 pas/s.
 Rencontres      : tous les 10 m ; 8 % de rencontre spéciale.
 Stats           : ATQ = 18 + 3(N−1) + 2×floor(P/10), etc.
