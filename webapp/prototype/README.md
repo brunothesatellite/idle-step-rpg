@@ -52,8 +52,9 @@ compté comme un clic.
 ## Ce que le prototype valide
 
 1. **Le ratio 1 m / clic** : nombre de clics par palier, temps de marche, fatigue réelle.
-2. **Le rythme des rencontres** : 4 rencontres normales (20, 40, 60, 80 m), portail à 90 m,
-   gardien à 100 m. *(Réglé à 20 m après le premier test : 10 m donnait trop de combats.)*
+2. **Le rythme des rencontres** : 4 rencontres normales (20, 40, 60, 80 m), puis le portail
+   à 90 m qui **engage immédiatement le gardien** (comme `engageBoss` côté Android).
+   *(Réglé à 20 m après le premier test : 10 m donnait trop de combats.)*
 3. **La ferveur / combo** : gain de 1 par clic, bonus de régularité ×1,25 (120–350 ms),
    malus ×0,5 (< 80 ms ou > 600 ms), plafond 100, décroissance −5/s après 2 s.
 4. **La frénésie** : maintien à 100 pendant 5 s → 12 s de ×2 distance et +25 % de vitesse
@@ -108,7 +109,7 @@ Si les chiffres observés s'écartent fortement de ces repères, c'est le tuning
 |---|---|---|
 | Gardien | Un gardien à **chaque** fin de palier (100 m) | Gardiens de palier, contenu réel à porter |
 | Camp | Panneau latéral toujours visible ; les clics dans la scène continuent de marcher | Mode `camp` dédié où le clic est ignoré |
-| Portail | Deux choix : franchir / camper au seuil (met le focus sur le camp) | Trois choix engagement / farm / camp |
+| Portail | Trois choix : **franchir** (combat immédiat du gardien), **farmer** (retour à 0 m), **camper** (ouvre le camp) | Trois choix engagement / farm / camp |
 | Défaite | Repli de 2,5 s puis reprise de la rencontre, sans perte | Règles de défaite du moteur |
 | Hors ligne | Aucune production quand l'onglet est caché | Production hors ligne plafonnée |
 | Sauvegarde | Aucune (session en mémoire) | `localStorage` + export/import |

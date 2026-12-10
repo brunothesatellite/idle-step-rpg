@@ -224,6 +224,7 @@ const dom = {
   gateVisual: document.getElementById('gate-visual'),
   gatePanel: document.getElementById('gate-panel'),
   gatePass: document.getElementById('gate-pass'),
+  gateFarm: document.getElementById('gate-farm'),
   gateCamp: document.getElementById('gate-camp'),
   heroBar: document.getElementById('hero-bar'),
   enemyBar: document.getElementById('enemy-bar'),
@@ -534,11 +535,25 @@ function openGate() {
 function passGate() {
   const s = state;
   if (s.mode !== 'gate') return;
+  // Comme le moteur Android (prepareGate -> engageBoss) : franchir le portail
+  // engage immédiatement le gardien, sans marche intermédiaire.
   s.portalPassed = true;
   s.nextEncounterM = TUNING.PALIER_LENGTH_M;
+  dom.gatePanel.hidden = true;
+  pushLog('Vous franchissez le portail — le gardien se dresse devant vous.', 'log-danger');
+  startEncounter('boss');
+}
+
+/** Comme le moteur Android (farmFromGate) : repartir du début du palier. */
+function farmFromGate() {
+  const s = state;
+  if (s.mode !== 'gate') return;
+  s.portalPassed = false;
+  s.distance = 0;
+  s.nextEncounterM = TUNING.ENCOUNTER_EVERY_M;
   s.mode = 'walk';
   dom.gatePanel.hidden = true;
-  pushLog('Vous franchissez le portail. Le gardien approche.', '');
+  pushLog('Vous rebroussez chemin pour farmer le palier.', '');
 }
 
 function startEncounter(kind) {
@@ -1077,6 +1092,7 @@ window.addEventListener('keydown', (event) => {
 dom.buyStaff.addEventListener('click', buyStaff);
 dom.buySoul.addEventListener('click', buySoul);
 dom.gatePass.addEventListener('click', passGate);
+dom.gateFarm.addEventListener('click', farmFromGate);
 dom.gateCamp.addEventListener('click', () => {
   pushLog('Vous campez au seuil. Le portail attend toujours.', '');
   dom.buyStaff.focus();

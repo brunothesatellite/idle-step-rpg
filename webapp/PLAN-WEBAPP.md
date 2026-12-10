@@ -948,6 +948,7 @@ Premier test joué sur `webapp/prototype/` (10 paliers) :
 | Frénésie | **bien calibrée** | inchangée |
 | Ratio marche / combat | **trop de combats** | découle de l'espacement à 20 m : la part de marche remonte à ~35–50 % |
 | Âme errante | **très utile** | conservée ; le passif reste la soupape anti-fatigue |
+| Portail | **faux** dans le prototype : on marchait encore 10 m après le franchissement | franchir **engage immédiatement le gardien**, comme `prepareGate` → `engageBoss` dans Android |
 
 **Conséquence pour la conception :** le postulat « 10 clics = 1 rencontre » (§ 3.2) est **invalidé par le ressenti** au profit de **20 clics = 1 rencontre**. Le ratio 1 m/clic reste bon ; c'est la densité de rencontres qui était trop élevée. La cible de durée de palier (§ 3.3) doit être revue en conséquence : moins de combats, donc un temps de palier dominé à parts proches par la marche et le combat.
 
@@ -961,6 +962,8 @@ Les formules complètes sont dans `docs/règles.md`. Les plus critiques :
 
 ```text
 Distance        : 10 pas = 1 m ; 100 m = 1 palier ; portail à 90 m.
+Portail         : franchir engage immédiatement le gardien (prepareGate -> engageBoss) ;
+                  farmer repart à 0 m ; aucun combat n'est gagné par la marche seule.
 Marche          : 60 pas/s si réserve > 600, sinon 30 pas/s.
 Rencontres      : tous les 10 m ; 8 % de rencontre spéciale.
 Stats           : ATQ = 18 + 3(N−1) + 2×floor(P/10), etc.
