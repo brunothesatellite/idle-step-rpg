@@ -1,0 +1,552 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "engineVersion": "0.34.5",
+    "engineFiles": [
+      "Model.kt",
+      "Balance.kt",
+      "Rewards.kt",
+      "OathEngine.kt",
+      "Achievements.kt",
+      "AnnexContent.kt",
+      "GameEngine.kt"
+    ]
+  },
+  "biomes": [
+    {
+      "key": "crypts",
+      "name": "CRYPTES DE VAEL",
+      "fromFloor": 1,
+      "title": "Pèlerin des Cryptes",
+      "poolKey": "crypts",
+      "lootBiome": "crypts",
+      "setFamilies": [
+        "veilleur",
+        "os"
+      ]
+    },
+    {
+      "key": "catacombs",
+      "name": "CATACOMBES",
+      "fromFloor": 11,
+      "title": "Pèlerin des Abysses",
+      "poolKey": "catacombs",
+      "lootBiome": "catacombs",
+      "setFamilies": [
+        "os",
+        "toile"
+      ]
+    },
+    {
+      "key": "ash",
+      "name": "CAVERNES DE CENDRE",
+      "fromFloor": 21,
+      "title": "Marcheur de Cendre",
+      "poolKey": "ash",
+      "lootBiome": "ash",
+      "setFamilies": [
+        "braise",
+        "cendre"
+      ]
+    },
+    {
+      "key": "forge",
+      "name": "FORGE NOYÉE",
+      "fromFloor": 31,
+      "title": "Gardien de la Forge",
+      "poolKey": "forge",
+      "lootBiome": "forge",
+      "setFamilies": [
+        "forge"
+      ]
+    },
+    {
+      "key": "peaks",
+      "name": "CIMES DU SERMENT",
+      "fromFloor": 41,
+      "title": "Souverain des Cimes",
+      "poolKey": "peaks",
+      "lootBiome": "peaks",
+      "setFamilies": [
+        "givre",
+        "serment"
+      ]
+    },
+    {
+      "key": "woods",
+      "name": "BOIS DES ÂMES",
+      "fromFloor": 51,
+      "title": "Veilleur du Bois",
+      "poolKey": "woods",
+      "lootBiome": "woods",
+      "setFamilies": [
+        "bois"
+      ]
+    },
+    {
+      "key": "abyss",
+      "name": "ABÎME ORGANIQUE",
+      "fromFloor": 61,
+      "title": "Marcheur de l'Abîme",
+      "poolKey": "abyss",
+      "lootBiome": "abyss",
+      "setFamilies": [
+        "abysse"
+      ]
+    },
+    {
+      "key": "throne",
+      "name": "TRÔNE DES ÂMES",
+      "fromFloor": 71,
+      "title": "Légende des Âmes",
+      "poolKey": "throne",
+      "lootBiome": "throne",
+      "setFamilies": [
+        "trone"
+      ]
+    },
+    {
+      "key": "marais_putride",
+      "name": "MARAIS PUTRIDE",
+      "fromFloor": 101,
+      "title": "Marcheur de Marais putride",
+      "poolKey": "marais_putride",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "marais"
+      ]
+    },
+    {
+      "key": "hauts_fonds",
+      "name": "HAUTS-FONDS",
+      "fromFloor": 111,
+      "title": "Marcheur de Hauts-fonds",
+      "poolKey": "hauts_fonds",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "maree"
+      ]
+    },
+    {
+      "key": "nid_de_serpents",
+      "name": "NID DE SERPENTS",
+      "fromFloor": 121,
+      "title": "Marcheur de Nid de serpents",
+      "poolKey": "nid_de_serpents",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "profondeurs"
+      ]
+    },
+    {
+      "key": "nid_d_araignees",
+      "name": "NID D'ARAIGNÉES",
+      "fromFloor": 131,
+      "title": "Marcheur de Nid d'araignées",
+      "poolKey": "nid_d_araignees",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "toile"
+      ]
+    },
+    {
+      "key": "fosses_de_vase",
+      "name": "FOSSES DE VASE",
+      "fromFloor": 141,
+      "title": "Marcheur de Fosses de vase",
+      "poolKey": "fosses_de_vase",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "mangrove"
+      ]
+    },
+    {
+      "key": "cavernes_fongiques",
+      "name": "CAVERNES FONGIQUES",
+      "fromFloor": 151,
+      "title": "Marcheur de Cavernes fongiques",
+      "poolKey": "cavernes_fongiques",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "mangrove"
+      ]
+    },
+    {
+      "key": "ruche",
+      "name": "RUCHE",
+      "fromFloor": 161,
+      "title": "Marcheur de Ruche",
+      "poolKey": "ruche",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "ruche"
+      ]
+    },
+    {
+      "key": "jungle_de_lianes",
+      "name": "JUNGLE DE LIANES",
+      "fromFloor": 171,
+      "title": "Marcheur de Jungle de lianes",
+      "poolKey": "jungle_de_lianes",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "jungle"
+      ]
+    },
+    {
+      "key": "ossuaire",
+      "name": "OSSUAIRE",
+      "fromFloor": 181,
+      "title": "Marcheur de Ossuaire",
+      "poolKey": "ossuaire",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "os"
+      ]
+    },
+    {
+      "key": "cathedrale_des_marees",
+      "name": "CATHÉDRALE DES MARÉES",
+      "fromFloor": 191,
+      "title": "Marcheur de Cathédrale des marées",
+      "poolKey": "cathedrale_des_marees",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "maree"
+      ]
+    },
+    {
+      "key": "glaciers",
+      "name": "GLACIERS",
+      "fromFloor": 201,
+      "title": "Marcheur de Glaciers",
+      "poolKey": "glaciers",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "glace"
+      ]
+    },
+    {
+      "key": "volcan",
+      "name": "VOLCAN",
+      "fromFloor": 211,
+      "title": "Marcheur de Volcan",
+      "poolKey": "volcan",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "enfer"
+      ]
+    },
+    {
+      "key": "cavernes_de_cristal",
+      "name": "CAVERNES DE CRISTAL",
+      "fromFloor": 221,
+      "title": "Marcheur de Cavernes de cristal",
+      "poolKey": "cavernes_de_cristal",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "prisme"
+      ]
+    },
+    {
+      "key": "mechanopolis",
+      "name": "MECHANOPOLIS",
+      "fromFloor": 231,
+      "title": "Marcheur de Mechanopolis",
+      "poolKey": "mechanopolis",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "machine"
+      ]
+    },
+    {
+      "key": "laboratoire_interdit",
+      "name": "LABORATOIRE INTERDIT",
+      "fromFloor": 241,
+      "title": "Marcheur de Laboratoire interdit",
+      "poolKey": "laboratoire_interdit",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "prisme"
+      ]
+    },
+    {
+      "key": "coffres_forts",
+      "name": "COFFRES-FORTS",
+      "fromFloor": 251,
+      "title": "Marcheur de Coffres-forts",
+      "poolKey": "coffres_forts",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "machine"
+      ]
+    },
+    {
+      "key": "tombes_royales",
+      "name": "TOMBES ROYALES",
+      "fromFloor": 261,
+      "title": "Marcheur de Tombes royales",
+      "poolKey": "tombes_royales",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "os"
+      ]
+    },
+    {
+      "key": "desert_de_verre",
+      "name": "DÉSERT DE VERRE",
+      "fromFloor": 271,
+      "title": "Marcheur de Désert de verre",
+      "poolKey": "desert_de_verre",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "zenith"
+      ]
+    },
+    {
+      "key": "cite_celeste",
+      "name": "CITÉ CÉLESTE",
+      "fromFloor": 281,
+      "title": "Marcheur de Cité céleste",
+      "poolKey": "cite_celeste",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "aube"
+      ]
+    },
+    {
+      "key": "ziggurat",
+      "name": "ZIGGURAT",
+      "fromFloor": 291,
+      "title": "Marcheur de Ziggurat",
+      "poolKey": "ziggurat",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "zenith"
+      ]
+    },
+    {
+      "key": "dis_cite_de_fer",
+      "name": "DIS, CITÉ DE FER",
+      "fromFloor": 301,
+      "title": "Marcheur de Dis, cité de fer",
+      "poolKey": "dis_cite_de_fer",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "enfer"
+      ]
+    },
+    {
+      "key": "gehenna",
+      "name": "GEHENNA",
+      "fromFloor": 311,
+      "title": "Marcheur de Gehenna",
+      "poolKey": "gehenna",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "enfer"
+      ]
+    },
+    {
+      "key": "cocytus",
+      "name": "COCYTUS",
+      "fromFloor": 321,
+      "title": "Marcheur de Cocytus",
+      "poolKey": "cocytus",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "enfer"
+      ]
+    },
+    {
+      "key": "tartarus",
+      "name": "TARTARUS",
+      "fromFloor": 331,
+      "title": "Marcheur de Tartarus",
+      "poolKey": "tartarus",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "enfer"
+      ]
+    },
+    {
+      "key": "pandemonium",
+      "name": "PANDÉMONIUM",
+      "fromFloor": 341,
+      "title": "Marcheur de Pandémonium",
+      "poolKey": "pandemonium",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "enfer"
+      ]
+    },
+    {
+      "key": "chair_et_nerfs",
+      "name": "CHAIR ET NERFS",
+      "fromFloor": 351,
+      "title": "Marcheur de Chair et nerfs",
+      "poolKey": "chair_et_nerfs",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "enfer"
+      ]
+    },
+    {
+      "key": "braise_eternelle",
+      "name": "BRAISE ÉTERNELLE",
+      "fromFloor": 361,
+      "title": "Marcheur de Braise éternelle",
+      "poolKey": "braise_eternelle",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "braise"
+      ]
+    },
+    {
+      "key": "trone_brise",
+      "name": "TRÔNE BRISÉ",
+      "fromFloor": 371,
+      "title": "Marcheur de Trône brisé",
+      "poolKey": "trone_brise",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "eternite"
+      ]
+    },
+    {
+      "key": "palais_des_miroirs",
+      "name": "PALAIS DES MIROIRS",
+      "fromFloor": 381,
+      "title": "Marcheur de Palais des miroirs",
+      "poolKey": "palais_des_miroirs",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "cristal"
+      ]
+    },
+    {
+      "key": "reve_fievreux",
+      "name": "RÊVE FIÉVREUX",
+      "fromFloor": 391,
+      "title": "Marcheur de Rêve fiévreux",
+      "poolKey": "reve_fievreux",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "vide"
+      ]
+    },
+    {
+      "key": "horloge_de_sable",
+      "name": "HORLOGE DE SABLE",
+      "fromFloor": 401,
+      "title": "Marcheur de Horloge de sable",
+      "poolKey": "horloge_de_sable",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "machine"
+      ]
+    },
+    {
+      "key": "cite_de_cuivre",
+      "name": "CITÉ DE CUIVRE",
+      "fromFloor": 411,
+      "title": "Marcheur de Cité de cuivre",
+      "poolKey": "cite_de_cuivre",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "machine"
+      ]
+    },
+    {
+      "key": "vide",
+      "name": "VIDE",
+      "fromFloor": 421,
+      "title": "Marcheur de Vide",
+      "poolKey": "vide",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "vide"
+      ]
+    },
+    {
+      "key": "foret_petrifiee",
+      "name": "FORÊT PÉTRIFIÉE",
+      "fromFloor": 431,
+      "title": "Marcheur de Forêt pétrifiée",
+      "poolKey": "foret_petrifiee",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "bois"
+      ]
+    },
+    {
+      "key": "jardin_d_os",
+      "name": "JARDIN D'OS",
+      "fromFloor": 441,
+      "title": "Marcheur de Jardin d'os",
+      "poolKey": "jardin_d_os",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "os"
+      ]
+    },
+    {
+      "key": "necropole_de_sel",
+      "name": "NÉCROPOLE DE SEL",
+      "fromFloor": 451,
+      "title": "Marcheur de Nécropole de sel",
+      "poolKey": "necropole_de_sel",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "os"
+      ]
+    },
+    {
+      "key": "bibliotheque_noyee",
+      "name": "BIBLIOTHÈQUE NOYÉE",
+      "fromFloor": 461,
+      "title": "Marcheur de Bibliothèque noyée",
+      "poolKey": "bibliotheque_noyee",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "profondeurs"
+      ]
+    },
+    {
+      "key": "noyau_abyssal",
+      "name": "NOYAU ABYSSAL",
+      "fromFloor": 471,
+      "title": "Marcheur de Noyau abyssal",
+      "poolKey": "noyau_abyssal",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "vide"
+      ]
+    },
+    {
+      "key": "cathedrale_de_cendre",
+      "name": "CATHÉDRALE DE CENDRE",
+      "fromFloor": 481,
+      "title": "Marcheur de Cathédrale de cendre",
+      "poolKey": "cathedrale_de_cendre",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "cendre"
+      ]
+    },
+    {
+      "key": "trone_de_l_ultra",
+      "name": "TRÔNE DE L'ULTRA",
+      "fromFloor": 491,
+      "title": "Marcheur de Trône de l'Ultra",
+      "poolKey": "trone_de_l_ultra",
+      "lootBiome": "generic",
+      "setFamilies": [
+        "eternite"
+      ]
+    }
+  ],
+  "counts": {
+    "biomes": 48
+  }
+}

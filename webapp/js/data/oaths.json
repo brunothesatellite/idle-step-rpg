@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "engineVersion": "0.34.5",
+    "engineFiles": [
+      "Model.kt",
+      "Balance.kt",
+      "Rewards.kt",
+      "OathEngine.kt",
+      "Achievements.kt",
+      "AnnexContent.kt",
+      "GameEngine.kt"
+    ]
+  },
+  "poolVersion": 1,
+  "oaths": [
+    {
+      "id": "oath_steps_3k",
+      "family": "WALK",
+      "titleFr": "3 000 pas",
+      "titleEn": "3,000 steps",
+      "metric": "STEPS",
+      "baseTarget": 3000,
+      "scale": "STEPS"
+    },
+    {
+      "id": "oath_steps_5k",
+      "family": "WALK",
+      "titleFr": "5 000 pas",
+      "titleEn": "5,000 steps",
+      "metric": "STEPS",
+      "baseTarget": 5000,
+      "scale": "STEPS"
+    },
+    {
+      "id": "oath_steps_8k",
+      "family": "WALK",
+      "titleFr": "8 000 pas",
+      "titleEn": "8,000 steps",
+      "metric": "STEPS",
+      "baseTarget": 8000,
+      "scale": "STEPS"
+    },
+    {
+      "id": "oath_floor_1",
+      "family": "DISTANCE",
+      "titleFr": "Gagner 1 palier",
+      "titleEn": "Gain 1 floor",
+      "metric": "FLOORS_GAINED",
+      "baseTarget": 1,
+      "scale": "NONE"
+    },
+    {
+      "id": "oath_floor_2",
+      "family": "DISTANCE",
+      "titleFr": "Gagner 2 paliers",
+      "titleEn": "Gain 2 floors",
+      "metric": "FLOORS_GAINED",
+      "baseTarget": 2,
+      "scale": "NONE"
+    },
+    {
+      "id": "oath_floor_3",
+      "family": "DISTANCE",
+      "titleFr": "Gagner 3 paliers",
+      "titleEn": "Gain 3 floors",
+      "metric": "FLOORS_GAINED",
+      "baseTarget": 3,
+      "scale": "NONE"
+    },
+    {
+      "id": "oath_boss_1",
+      "family": "GUARDIANS",
+      "titleFr": "Vaincre 1 gardien",
+      "titleEn": "Defeat 1 guardian",
+      "metric": "BOSSES",
+      "baseTarget": 1,
+      "scale": "NONE"
+    },
+    {
+      "id": "oath_boss_2",
+      "family": "GUARDIANS",
+      "titleFr": "Vaincre 2 gardiens",
+      "titleEn": "Defeat 2 guardians",
+      "metric": "BOSSES",
+      "baseTarget": 2,
+      "scale": "NONE"
+    },
+    {
+      "id": "oath_boss_3",
+      "family": "GUARDIANS",
+      "titleFr": "Vaincre 3 gardiens",
+      "titleEn": "Defeat 3 guardians",
+      "metric": "BOSSES",
+      "baseTarget": 3,
+      "scale": "NONE"
+    },
+    {
+      "id": "oath_hunt_1",
+      "family": "HUNT",
+      "titleFr": "Réussir 1 Chasse",
+      "titleEn": "Complete 1 Hunt",
+      "metric": "HUNTS",
+      "baseTarget": 1,
+      "scale": "NONE"
+    },
+    {
+      "id": "oath_elite_3",
+      "family": "HUNT",
+      "titleFr": "Vaincre 3 élites",
+      "titleEn": "Defeat 3 elites",
+      "metric": "ELITES",
+      "baseTarget": 3,
+      "scale": "NONE"
+    },
+    {
+      "id": "oath_elite_5",
+      "family": "HUNT",
+      "titleFr": "Vaincre 5 élites",
+      "titleEn": "Defeat 5 elites",
+      "metric": "ELITES",
+      "baseTarget": 5,
+      "scale": "NONE"
+    },
+    {
+      "id": "oath_chest_1",
+      "family": "CHESTS",
+      "titleFr": "Ouvrir 1 coffre",
+      "titleEn": "Open 1 chest",
+      "metric": "CHESTS",
+      "baseTarget": 1,
+      "scale": "NONE"
+    },
+    {
+      "id": "oath_chest_2",
+      "family": "CHESTS",
+      "titleFr": "Ouvrir 2 coffres",
+      "titleEn": "Open 2 chests",
+      "metric": "CHESTS",
+      "baseTarget": 2,
+      "scale": "NONE"
+    },
+    {
+      "id": "oath_chest_3",
+      "family": "CHESTS",
+      "titleFr": "Ouvrir 3 coffres",
+      "titleEn": "Open 3 chests",
+      "metric": "CHESTS",
+      "baseTarget": 3,
+      "scale": "NONE"
+    },
+    {
+      "id": "oath_fusion_1",
+      "family": "FORGE",
+      "titleFr": "Fusionner 1 objet",
+      "titleEn": "Fuse 1 item",
+      "metric": "FUSIONS",
+      "baseTarget": 1,
+      "scale": "NONE"
+    },
+    {
+      "id": "oath_fusion_2",
+      "family": "FORGE",
+      "titleFr": "Fusionner 2 objets",
+      "titleEn": "Fuse 2 items",
+      "metric": "FUSIONS",
+      "baseTarget": 2,
+      "scale": "NONE"
+    },
+    {
+      "id": "oath_upgrade_1",
+      "family": "FORGE",
+      "titleFr": "Améliorer 1 pièce",
+      "titleEn": "Upgrade 1 item",
+      "metric": "UPGRADES",
+      "baseTarget": 1,
+      "scale": "NONE"
+    },
+    {
+      "id": "oath_rest_1",
+      "family": "CAMP",
+      "titleFr": "Se reposer 1 fois",
+      "titleEn": "Rest once",
+      "metric": "RESTS",
+      "baseTarget": 1,
+      "scale": "NONE"
+    },
+    {
+      "id": "oath_gold_500",
+      "family": "CAMP",
+      "titleFr": "Gagner 500 or",
+      "titleEn": "Earn 500 gold",
+      "metric": "GOLD_EARNED",
+      "baseTarget": 500,
+      "scale": "GOLD"
+    },
+    {
+      "id": "oath_gold_spend_300",
+      "family": "CAMP",
+      "titleFr": "Dépenser 300 or",
+      "titleEn": "Spend 300 gold",
+      "metric": "GOLD_SPENT",
+      "baseTarget": 300,
+      "scale": "GOLD"
+    },
+    {
+      "id": "oath_special_1",
+      "family": "ENCOUNTERS",
+      "titleFr": "Résoudre 1 rencontre",
+      "titleEn": "Resolve 1 encounter",
+      "metric": "SPECIALS",
+      "baseTarget": 1,
+      "scale": "NONE"
+    },
+    {
+      "id": "oath_creature_1",
+      "family": "ENCOUNTERS",
+      "titleFr": "Découvrir 1 créature",
+      "titleEn": "Discover 1 creature",
+      "metric": "CREATURES_DISCOVERED",
+      "baseTarget": 1,
+      "scale": "NONE"
+    },
+    {
+      "id": "oath_set_1",
+      "family": "ENCOUNTERS",
+      "titleFr": "Trouver 1 pièce de set",
+      "titleEn": "Find 1 set piece",
+      "metric": "SET_PIECES",
+      "baseTarget": 1,
+      "scale": "NONE"
+    }
+  ],
+  "rewards": {
+    "WALK": {
+      "gold": 120,
+      "shards": 1,
+      "itemChance": 0.0
+    },
+    "DISTANCE": {
+      "gold": 150,
+      "shards": 1,
+      "itemChance": 0.0
+    },
+    "GUARDIANS": {
+      "gold": 220,
+      "shards": 2,
+      "itemChance": 0.0
+    },
+    "HUNT": {
+      "gold": 200,
+      "shards": 2,
+      "itemChance": 0.0
+    },
+    "CHESTS": {
+      "gold": 140,
+      "shards": 1,
+      "itemChance": 0.25
+    },
+    "FORGE": {
+      "gold": 150,
+      "shards": 1,
+      "itemChance": 0.2
+    },
+    "CAMP": {
+      "gold": 100,
+      "shards": 1,
+      "itemChance": 0.0
+    },
+    "ENCOUNTERS": {
+      "gold": 180,
+      "shards": 1,
+      "itemChance": 0.2
+    }
+  },
+  "counts": {
+    "oaths": 24
+  }
+}

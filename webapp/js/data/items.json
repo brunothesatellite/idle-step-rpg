@@ -1,0 +1,1261 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "engineVersion": "0.34.5",
+    "engineFiles": [
+      "Model.kt",
+      "Balance.kt",
+      "Rewards.kt",
+      "OathEngine.kt",
+      "Achievements.kt",
+      "AnnexContent.kt",
+      "GameEngine.kt"
+    ]
+  },
+  "templates": [
+    {
+      "id": "loot_sword",
+      "name": "Lame runique",
+      "slot": "weapon",
+      "rarity": "rare",
+      "icon": "item/long_sword3.png",
+      "level": 1,
+      "atk": 12,
+      "hp": 0,
+      "vitPct": 0,
+      "critPct": 0,
+      "regen": 0.0,
+      "value": 90,
+      "effect": ""
+    },
+    {
+      "id": "loot_axe",
+      "name": "Hache de guerre",
+      "slot": "weapon",
+      "rarity": "uncommon",
+      "icon": "item/hand_axe2.png",
+      "level": 1,
+      "atk": 10,
+      "hp": 0,
+      "vitPct": 0,
+      "critPct": 2,
+      "regen": 0.0,
+      "value": 65,
+      "effect": ""
+    },
+    {
+      "id": "loot_mace",
+      "name": "Masse d'armes",
+      "slot": "weapon",
+      "rarity": "rare",
+      "icon": "item/mace2.png",
+      "level": 1,
+      "atk": 9,
+      "hp": 0,
+      "vitPct": 0,
+      "critPct": 3,
+      "regen": 0.0,
+      "value": 75,
+      "effect": ""
+    },
+    {
+      "id": "loot_spear",
+      "name": "Lance du guet",
+      "slot": "weapon",
+      "rarity": "common",
+      "icon": "item/spear2.png",
+      "level": 1,
+      "atk": 8,
+      "hp": 0,
+      "vitPct": 0,
+      "critPct": 0,
+      "regen": 0.0,
+      "value": 35,
+      "effect": ""
+    },
+    {
+      "id": "loot_mail",
+      "name": "Cotte de mailles",
+      "slot": "body",
+      "rarity": "uncommon",
+      "icon": "item/scale_mail1.png",
+      "level": 1,
+      "atk": 0,
+      "hp": 34,
+      "vitPct": 2,
+      "critPct": 0,
+      "regen": 0.0,
+      "value": 70,
+      "effect": ""
+    },
+    {
+      "id": "loot_plate",
+      "name": "Plate du gardien",
+      "slot": "body",
+      "rarity": "rare",
+      "icon": "item/plate1.png",
+      "level": 1,
+      "atk": 0,
+      "hp": 52,
+      "vitPct": 0,
+      "critPct": 0,
+      "regen": 0.0,
+      "value": 110,
+      "effect": ""
+    },
+    {
+      "id": "loot_helm",
+      "name": "Heaume gravé",
+      "slot": "head",
+      "rarity": "rare",
+      "icon": "item/helmet3.png",
+      "level": 1,
+      "atk": 0,
+      "hp": 22,
+      "vitPct": 0,
+      "critPct": 3,
+      "regen": 0.0,
+      "value": 80,
+      "effect": ""
+    },
+    {
+      "id": "loot_glove",
+      "name": "Gants de braise",
+      "slot": "hands",
+      "rarity": "uncommon",
+      "icon": "item/glove1.png",
+      "level": 1,
+      "atk": 6,
+      "hp": 0,
+      "vitPct": 0,
+      "critPct": 0,
+      "regen": 0.0,
+      "value": 55,
+      "effect": ""
+    },
+    {
+      "id": "loot_boots",
+      "name": "Bottes de mousse",
+      "slot": "feet",
+      "rarity": "uncommon",
+      "icon": "item/boots4_green.png",
+      "level": 1,
+      "atk": 0,
+      "hp": 0,
+      "vitPct": 5,
+      "critPct": 0,
+      "regen": 0.0,
+      "value": 55,
+      "effect": ""
+    },
+    {
+      "id": "loot_ring",
+      "name": "Anneau d'âme",
+      "slot": "talisman",
+      "rarity": "epic",
+      "icon": "item/ring-regen.png",
+      "level": 1,
+      "atk": 0,
+      "hp": 0,
+      "vitPct": 0,
+      "critPct": 2,
+      "regen": 0.4,
+      "value": 140,
+      "effect": ""
+    },
+    {
+      "id": "loot_idol",
+      "name": "Idole dorée",
+      "slot": "talisman",
+      "rarity": "rare",
+      "icon": "item/04.png",
+      "level": 1,
+      "atk": 4,
+      "hp": 0,
+      "vitPct": 0,
+      "critPct": 0,
+      "regen": 0.0,
+      "value": 180,
+      "effect": ""
+    },
+    {
+      "id": "loot_art_helm",
+      "name": "Heaume d'art",
+      "slot": "head",
+      "rarity": "epic",
+      "icon": "item/helmet_art1.png",
+      "level": 1,
+      "atk": 0,
+      "hp": 24,
+      "vitPct": 0,
+      "critPct": 4,
+      "regen": 0.0,
+      "value": 125,
+      "effect": ""
+    },
+    {
+      "id": "loot_reliquary",
+      "name": "Coffret-reliquaire",
+      "slot": "talisman",
+      "rarity": "rare",
+      "icon": "item/misc_box.png",
+      "level": 1,
+      "atk": 0,
+      "hp": 18,
+      "vitPct": 0,
+      "critPct": 0,
+      "regen": 0.3,
+      "value": 110,
+      "effect": ""
+    },
+    {
+      "id": "loot_lantern",
+      "name": "Lanterne des âmes",
+      "slot": "talisman",
+      "rarity": "epic",
+      "icon": "item/misc_lantern.png",
+      "level": 1,
+      "atk": 6,
+      "hp": 0,
+      "vitPct": 0,
+      "critPct": 0,
+      "regen": 0.4,
+      "value": 145,
+      "effect": ""
+    },
+    {
+      "id": "crypt_blade",
+      "name": "Lame d'ossuaire",
+      "slot": "weapon",
+      "rarity": "uncommon",
+      "icon": "item/short_sword1.png",
+      "level": 1,
+      "atk": 11,
+      "hp": 0,
+      "vitPct": 0,
+      "critPct": 1,
+      "regen": 0.0,
+      "value": 58,
+      "effect": ""
+    },
+    {
+      "id": "crypt_shroud",
+      "name": "Suaire du veilleur",
+      "slot": "body",
+      "rarity": "rare",
+      "icon": "item/leather_armour1.png",
+      "level": 1,
+      "atk": 0,
+      "hp": 30,
+      "vitPct": 2,
+      "critPct": 0,
+      "regen": 0.0,
+      "value": 72,
+      "effect": ""
+    },
+    {
+      "id": "crypt_helm",
+      "name": "Heaume des cryptes",
+      "slot": "head",
+      "rarity": "rare",
+      "icon": "item/helmet2.png",
+      "level": 1,
+      "atk": 0,
+      "hp": 20,
+      "vitPct": 0,
+      "critPct": 3,
+      "regen": 0.0,
+      "value": 76,
+      "effect": ""
+    },
+    {
+      "id": "crypt_ward",
+      "name": "Amulette de garde",
+      "slot": "talisman",
+      "rarity": "epic",
+      "icon": "item/i-warding.png",
+      "level": 1,
+      "atk": 0,
+      "hp": 26,
+      "vitPct": 0,
+      "critPct": 0,
+      "regen": 0.3,
+      "value": 135,
+      "effect": ""
+    },
+    {
+      "id": "cat_axe",
+      "name": "Hache gnoll",
+      "slot": "weapon",
+      "rarity": "uncommon",
+      "icon": "item/hand_axe1.png",
+      "level": 1,
+      "atk": 10,
+      "hp": 0,
+      "vitPct": 0,
+      "critPct": 2,
+      "regen": 0.0,
+      "value": 62,
+      "effect": ""
+    },
+    {
+      "id": "cat_shell",
+      "name": "Carapace de coléoptère",
+      "slot": "body",
+      "rarity": "rare",
+      "icon": "item/animal_skin1.png",
+      "level": 1,
+      "atk": 0,
+      "hp": 38,
+      "vitPct": 2,
+      "critPct": 0,
+      "regen": 0.0,
+      "value": 80,
+      "effect": ""
+    },
+    {
+      "id": "cat_boots",
+      "name": "Bottes de soie",
+      "slot": "feet",
+      "rarity": "rare",
+      "icon": "item/boots3_stripe.png",
+      "level": 1,
+      "atk": 0,
+      "hp": 0,
+      "vitPct": 7,
+      "critPct": 0,
+      "regen": 0.0,
+      "value": 68,
+      "effect": ""
+    },
+    {
+      "id": "cat_mask",
+      "name": "Masque de gnoll",
+      "slot": "head",
+      "rarity": "epic",
+      "icon": "item/helmet4.png",
+      "level": 1,
+      "atk": 0,
+      "hp": 18,
+      "vitPct": 0,
+      "critPct": 5,
+      "regen": 0.0,
+      "value": 120,
+      "effect": ""
+    },
+    {
+      "id": "ash_blade",
+      "name": "Lame de braise",
+      "slot": "weapon",
+      "rarity": "rare",
+      "icon": "item/falchion1.png",
+      "level": 1,
+      "atk": 14,
+      "hp": 0,
+      "vitPct": 0,
+      "critPct": 3,
+      "regen": 0.0,
+      "value": 92,
+      "effect": ""
+    },
+    {
+      "id": "ash_plate",
+      "name": "Plate de cendre",
+      "slot": "body",
+      "rarity": "epic",
+      "icon": "item/ring_mail1.png",
+      "level": 1,
+      "atk": 4,
+      "hp": 48,
+      "vitPct": 0,
+      "critPct": 0,
+      "regen": 0.0,
+      "value": 140,
+      "effect": ""
+    },
+    {
+      "id": "ash_boots",
+      "name": "Bottes de limier",
+      "slot": "feet",
+      "rarity": "rare",
+      "icon": "item/boots2_jackboots.png",
+      "level": 1,
+      "atk": 0,
+      "hp": 8,
+      "vitPct": 6,
+      "critPct": 0,
+      "regen": 0.0,
+      "value": 76,
+      "effect": ""
+    },
+    {
+      "id": "ash_ring",
+      "name": "Anneau de soufre",
+      "slot": "talisman",
+      "rarity": "epic",
+      "icon": "item/i-rage.png",
+      "level": 1,
+      "atk": 9,
+      "hp": 0,
+      "vitPct": 0,
+      "critPct": 3,
+      "regen": 0.0,
+      "value": 130,
+      "effect": ""
+    },
+    {
+      "id": "forge_hammer",
+      "name": "Marteau de forge",
+      "slot": "weapon",
+      "rarity": "rare",
+      "icon": "item/eveningstar1.png",
+      "level": 1,
+      "atk": 16,
+      "hp": 0,
+      "vitPct": 0,
+      "critPct": 2,
+      "regen": 0.0,
+      "value": 98,
+      "effect": ""
+    },
+    {
+      "id": "forge_plate",
+      "name": "Harnois de forge",
+      "slot": "body",
+      "rarity": "epic",
+      "icon": "item/ring_mail1.png",
+      "level": 1,
+      "atk": 0,
+      "hp": 55,
+      "vitPct": 1,
+      "critPct": 0,
+      "regen": 0.0,
+      "value": 150,
+      "effect": ""
+    },
+    {
+      "id": "forge_gauntlets",
+      "name": "Gantelets de fer",
+      "slot": "hands",
+      "rarity": "rare",
+      "icon": "item/glove2.png",
+      "level": 1,
+      "atk": 8,
+      "hp": 10,
+      "vitPct": 0,
+      "critPct": 0,
+      "regen": 0.0,
+      "value": 80,
+      "effect": ""
+    },
+    {
+      "id": "forge_ring",
+      "name": "Anneau de vif-argent",
+      "slot": "talisman",
+      "rarity": "legendary",
+      "icon": "item/i-protection.png",
+      "level": 1,
+      "atk": 0,
+      "hp": 30,
+      "vitPct": 0,
+      "critPct": 0,
+      "regen": 0.4,
+      "value": 190,
+      "effect": ""
+    },
+    {
+      "id": "peak_blade",
+      "name": "Lame de givre",
+      "slot": "weapon",
+      "rarity": "rare",
+      "icon": "item/rapier1.png",
+      "level": 1,
+      "atk": 13,
+      "hp": 0,
+      "vitPct": 0,
+      "critPct": 4,
+      "regen": 0.0,
+      "value": 94,
+      "effect": ""
+    },
+    {
+      "id": "peak_mail",
+      "name": "Cotte de glace",
+      "slot": "body",
+      "rarity": "epic",
+      "icon": "item/ice_dragon_armour.png",
+      "level": 1,
+      "atk": 0,
+      "hp": 42,
+      "vitPct": 4,
+      "critPct": 0,
+      "regen": 0.0,
+      "value": 145,
+      "effect": ""
+    },
+    {
+      "id": "peak_boots",
+      "name": "Bottes des cimes",
+      "slot": "feet",
+      "rarity": "rare",
+      "icon": "item/boots1_brown.png",
+      "level": 1,
+      "atk": 0,
+      "hp": 0,
+      "vitPct": 7,
+      "critPct": 0,
+      "regen": 0.2,
+      "value": 78,
+      "effect": ""
+    },
+    {
+      "id": "peak_ring",
+      "name": "Anneau d'orage",
+      "slot": "talisman",
+      "rarity": "legendary",
+      "icon": "item/i-r-cold.png",
+      "level": 1,
+      "atk": 10,
+      "hp": 0,
+      "vitPct": 0,
+      "critPct": 4,
+      "regen": 0.0,
+      "value": 195,
+      "effect": ""
+    },
+    {
+      "id": "wood_staff",
+      "name": "Bâton de dryade",
+      "slot": "weapon",
+      "rarity": "rare",
+      "icon": "item/quarterstaff.png",
+      "level": 1,
+      "atk": 12,
+      "hp": 0,
+      "vitPct": 0,
+      "critPct": 0,
+      "regen": 0.3,
+      "value": 90,
+      "effect": ""
+    },
+    {
+      "id": "wood_mail",
+      "name": "Armure d'écorce",
+      "slot": "body",
+      "rarity": "rare",
+      "icon": "item/animal_skin1.png",
+      "level": 1,
+      "atk": 0,
+      "hp": 36,
+      "vitPct": 3,
+      "critPct": 0,
+      "regen": 0.0,
+      "value": 84,
+      "effect": ""
+    },
+    {
+      "id": "wood_boots",
+      "name": "Bottes de feuilles",
+      "slot": "feet",
+      "rarity": "uncommon",
+      "icon": "item/boots3_stripe.png",
+      "level": 1,
+      "atk": 0,
+      "hp": 0,
+      "vitPct": 6,
+      "critPct": 0,
+      "regen": 0.0,
+      "value": 64,
+      "effect": ""
+    },
+    {
+      "id": "wood_horn",
+      "name": "Corne de satyre",
+      "slot": "talisman",
+      "rarity": "epic",
+      "icon": "item/misc_horn.png",
+      "level": 1,
+      "atk": 7,
+      "hp": 0,
+      "vitPct": 4,
+      "critPct": 0,
+      "regen": 0.0,
+      "value": 125,
+      "effect": ""
+    },
+    {
+      "id": "abyss_whip",
+      "name": "Fouet de tentacule",
+      "slot": "weapon",
+      "rarity": "epic",
+      "icon": "item/bullwhip2.png",
+      "level": 1,
+      "atk": 15,
+      "hp": 0,
+      "vitPct": 0,
+      "critPct": 3,
+      "regen": 0.0,
+      "value": 130,
+      "effect": ""
+    },
+    {
+      "id": "abyss_plate",
+      "name": "Carapace d'abîme",
+      "slot": "body",
+      "rarity": "epic",
+      "icon": "item/shadow_dragon_scale_mail.png",
+      "level": 1,
+      "atk": 5,
+      "hp": 44,
+      "vitPct": 0,
+      "critPct": 0,
+      "regen": 0.0,
+      "value": 148,
+      "effect": ""
+    },
+    {
+      "id": "abyss_ring",
+      "name": "Anneau de mucilage",
+      "slot": "talisman",
+      "rarity": "rare",
+      "icon": "item/i-r-poison.png",
+      "level": 1,
+      "atk": 0,
+      "hp": 20,
+      "vitPct": 0,
+      "critPct": 0,
+      "regen": 0.4,
+      "value": 96,
+      "effect": ""
+    },
+    {
+      "id": "abyss_orb",
+      "name": "Orbe du néant",
+      "slot": "talisman",
+      "rarity": "legendary",
+      "icon": "item/misc_orb2.png",
+      "level": 1,
+      "atk": 12,
+      "hp": 30,
+      "vitPct": 0,
+      "critPct": 0,
+      "regen": 0.0,
+      "value": 200,
+      "effect": ""
+    },
+    {
+      "id": "throne_blade",
+      "name": "Lame du trône",
+      "slot": "weapon",
+      "rarity": "legendary",
+      "icon": "item/greatsword3.png",
+      "level": 1,
+      "atk": 20,
+      "hp": 0,
+      "vitPct": 0,
+      "critPct": 5,
+      "regen": 0.0,
+      "value": 220,
+      "effect": ""
+    },
+    {
+      "id": "throne_mail",
+      "name": "Harnois du trône",
+      "slot": "body",
+      "rarity": "legendary",
+      "icon": "item/gold_dragon_armour.png",
+      "level": 1,
+      "atk": 6,
+      "hp": 70,
+      "vitPct": 0,
+      "critPct": 0,
+      "regen": 0.0,
+      "value": 230,
+      "effect": ""
+    },
+    {
+      "id": "throne_crown",
+      "name": "Couronne des âmes",
+      "slot": "head",
+      "rarity": "legendary",
+      "icon": "item/helmet_art2.png",
+      "level": 1,
+      "atk": 0,
+      "hp": 28,
+      "vitPct": 0,
+      "critPct": 6,
+      "regen": 0.0,
+      "value": 210,
+      "effect": ""
+    },
+    {
+      "id": "throne_ring",
+      "name": "Anneau des âmes",
+      "slot": "talisman",
+      "rarity": "legendary",
+      "icon": "item/i-slaying.png",
+      "level": 1,
+      "atk": 14,
+      "hp": 0,
+      "vitPct": 0,
+      "critPct": 5,
+      "regen": 0.0,
+      "value": 240,
+      "effect": ""
+    }
+  ],
+  "byBiome": {
+    "crypts": [
+      "loot_sword",
+      "loot_axe",
+      "loot_mace",
+      "loot_spear",
+      "loot_mail",
+      "loot_plate",
+      "loot_helm",
+      "loot_glove",
+      "loot_boots",
+      "loot_ring",
+      "loot_idol",
+      "loot_art_helm",
+      "loot_reliquary",
+      "loot_lantern",
+      "crypt_blade",
+      "crypt_shroud",
+      "crypt_helm",
+      "crypt_ward"
+    ],
+    "catacombs": [
+      "loot_sword",
+      "loot_axe",
+      "loot_mace",
+      "loot_spear",
+      "loot_mail",
+      "loot_plate",
+      "loot_helm",
+      "loot_glove",
+      "loot_boots",
+      "loot_ring",
+      "loot_idol",
+      "loot_art_helm",
+      "loot_reliquary",
+      "loot_lantern",
+      "cat_axe",
+      "cat_shell",
+      "cat_boots",
+      "cat_mask"
+    ],
+    "ash": [
+      "loot_sword",
+      "loot_axe",
+      "loot_mace",
+      "loot_spear",
+      "loot_mail",
+      "loot_plate",
+      "loot_helm",
+      "loot_glove",
+      "loot_boots",
+      "loot_ring",
+      "loot_idol",
+      "loot_art_helm",
+      "loot_reliquary",
+      "loot_lantern",
+      "ash_blade",
+      "ash_plate",
+      "ash_boots",
+      "ash_ring"
+    ],
+    "forge": [
+      "loot_sword",
+      "loot_axe",
+      "loot_mace",
+      "loot_spear",
+      "loot_mail",
+      "loot_plate",
+      "loot_helm",
+      "loot_glove",
+      "loot_boots",
+      "loot_ring",
+      "loot_idol",
+      "loot_art_helm",
+      "loot_reliquary",
+      "loot_lantern",
+      "forge_hammer",
+      "forge_plate",
+      "forge_gauntlets",
+      "forge_ring"
+    ],
+    "peaks": [
+      "loot_sword",
+      "loot_axe",
+      "loot_mace",
+      "loot_spear",
+      "loot_mail",
+      "loot_plate",
+      "loot_helm",
+      "loot_glove",
+      "loot_boots",
+      "loot_ring",
+      "loot_idol",
+      "loot_art_helm",
+      "loot_reliquary",
+      "loot_lantern",
+      "peak_blade",
+      "peak_mail",
+      "peak_boots",
+      "peak_ring"
+    ],
+    "woods": [
+      "loot_sword",
+      "loot_axe",
+      "loot_mace",
+      "loot_spear",
+      "loot_mail",
+      "loot_plate",
+      "loot_helm",
+      "loot_glove",
+      "loot_boots",
+      "loot_ring",
+      "loot_idol",
+      "loot_art_helm",
+      "loot_reliquary",
+      "loot_lantern",
+      "wood_staff",
+      "wood_mail",
+      "wood_boots",
+      "wood_horn"
+    ],
+    "abyss": [
+      "loot_sword",
+      "loot_axe",
+      "loot_mace",
+      "loot_spear",
+      "loot_mail",
+      "loot_plate",
+      "loot_helm",
+      "loot_glove",
+      "loot_boots",
+      "loot_ring",
+      "loot_idol",
+      "loot_art_helm",
+      "loot_reliquary",
+      "loot_lantern",
+      "abyss_whip",
+      "abyss_plate",
+      "abyss_ring",
+      "abyss_orb"
+    ],
+    "throne": [
+      "loot_sword",
+      "loot_axe",
+      "loot_mace",
+      "loot_spear",
+      "loot_mail",
+      "loot_plate",
+      "loot_helm",
+      "loot_glove",
+      "loot_boots",
+      "loot_ring",
+      "loot_idol",
+      "loot_art_helm",
+      "loot_reliquary",
+      "loot_lantern",
+      "throne_blade",
+      "throne_mail",
+      "throne_crown",
+      "throne_ring"
+    ],
+    "generic": [
+      "loot_sword",
+      "loot_axe",
+      "loot_mace",
+      "loot_spear",
+      "loot_mail",
+      "loot_plate",
+      "loot_helm",
+      "loot_glove",
+      "loot_boots",
+      "loot_ring",
+      "loot_idol",
+      "loot_art_helm",
+      "loot_reliquary",
+      "loot_lantern"
+    ]
+  },
+  "sets": [
+    {
+      "id": "veilleur",
+      "label": "SERVICE DU VEILLEUR",
+      "biomes": [
+        "crypts"
+      ],
+      "bonuses": {
+        "2": "+4 % ATQ, +4 % PV",
+        "4": "+8 % ATQ, +8 % PV",
+        "6": "+12 % ATQ, +12 % PV"
+      }
+    },
+    {
+      "id": "braise",
+      "label": "BRAISE ANCIENNE",
+      "biomes": [
+        "ash",
+        "braise_eternelle"
+      ],
+      "bonuses": {
+        "2": "+3 % crit., +5 % vol de vie",
+        "4": "+6 % crit., +10 % vol de vie",
+        "6": "+9 % crit., +15 % vol de vie"
+      }
+    },
+    {
+      "id": "givre",
+      "label": "SERMENT DE GIVRE",
+      "biomes": [
+        "peaks"
+      ],
+      "bonuses": {
+        "2": "+5 % VIT, +0,3 PV/s",
+        "4": "+10 % VIT, +0,6 PV/s",
+        "6": "+15 % VIT, +0,9 PV/s"
+      }
+    },
+    {
+      "id": "os",
+      "label": "OSSATURE ANCIENNE",
+      "biomes": [
+        "catacombs",
+        "crypts",
+        "jardin_d_os",
+        "necropole_de_sel",
+        "ossuaire",
+        "tombes_royales"
+      ],
+      "bonuses": {
+        "2": "+4 % ATQ, +4 % PV",
+        "4": "+8 % ATQ, +8 % PV",
+        "6": "+12 % ATQ, +12 % PV"
+      }
+    },
+    {
+      "id": "toile",
+      "label": "TOILE DES CATACOMBES",
+      "biomes": [
+        "catacombs",
+        "nid_d_araignees"
+      ],
+      "bonuses": {
+        "2": "+3 % VIT, +2 % crit.",
+        "4": "+6 % VIT, +4 % crit.",
+        "6": "+9 % VIT, +6 % crit."
+      }
+    },
+    {
+      "id": "cendre",
+      "label": "CENDRE ÉTERNELLE",
+      "biomes": [
+        "ash",
+        "cathedrale_de_cendre"
+      ],
+      "bonuses": {
+        "2": "+4 % ATQ, +2 % crit.",
+        "4": "+8 % ATQ, +4 % crit.",
+        "6": "+12 % ATQ, +6 % crit."
+      }
+    },
+    {
+      "id": "forge",
+      "label": "FORGE ABYSSALE",
+      "biomes": [
+        "forge"
+      ],
+      "bonuses": {
+        "2": "+4 % PV, −3 % dégâts",
+        "4": "+8 % PV, −6 % dégâts",
+        "6": "+12 % PV, −9 % dégâts"
+      }
+    },
+    {
+      "id": "serment",
+      "label": "SERMENT DES CIMES",
+      "biomes": [
+        "peaks"
+      ],
+      "bonuses": {
+        "2": "+4 % ATQ, +8 % dégâts gardiens",
+        "4": "+8 % ATQ, +16 % dégâts gardiens",
+        "6": "+12 % ATQ, +24 % dégâts gardiens"
+      }
+    },
+    {
+      "id": "bois",
+      "label": "BOIS DES ÂMES",
+      "biomes": [
+        "foret_petrifiee",
+        "woods"
+      ],
+      "bonuses": {
+        "2": "+4 % VIT",
+        "4": "+8 % VIT, +0,7 PV/s",
+        "6": "+12 % VIT, +1,2 PV/s"
+      }
+    },
+    {
+      "id": "abysse",
+      "label": "ABÎME ORGANIQUE",
+      "biomes": [
+        "abyss"
+      ],
+      "bonuses": {
+        "2": "+4 % PV, +4 % vol de vie",
+        "4": "+8 % PV, +8 % vol de vie",
+        "6": "+12 % PV, +12 % vol de vie"
+      }
+    },
+    {
+      "id": "trone",
+      "label": "TRÔNE DES ÂMES",
+      "biomes": [
+        "throne"
+      ],
+      "bonuses": {
+        "2": "+4 % ATQ, +15 % dégâts critiques",
+        "4": "+8 % ATQ, +30 % dégâts critiques",
+        "6": "+12 % ATQ, +45 % dégâts critiques"
+      }
+    },
+    {
+      "id": "marais",
+      "label": "MARÉCAGES",
+      "biomes": [
+        "marais_putride"
+      ],
+      "bonuses": {
+        "2": "+4 % ATQ, +4 % PV",
+        "4": "+8 % ATQ, +8 % PV",
+        "6": "+12 % ATQ, +12 % PV"
+      }
+    },
+    {
+      "id": "profondeurs",
+      "label": "PROFONDEURS",
+      "biomes": [
+        "bibliotheque_noyee",
+        "nid_de_serpents"
+      ],
+      "bonuses": {
+        "2": "+4 % ATQ, +4 % PV",
+        "4": "+8 % ATQ, +8 % PV",
+        "6": "+12 % ATQ, +12 % PV"
+      }
+    },
+    {
+      "id": "ruche",
+      "label": "ESSAIM",
+      "biomes": [
+        "ruche"
+      ],
+      "bonuses": {
+        "2": "+3 % VIT, +2 % crit.",
+        "4": "+6 % VIT, +4 % crit.",
+        "6": "+9 % VIT, +6 % crit."
+      }
+    },
+    {
+      "id": "jungle",
+      "label": "JUNGLE",
+      "biomes": [
+        "jungle_de_lianes"
+      ],
+      "bonuses": {
+        "2": "+4 % VIT, +0,3 PV/s",
+        "4": "+8 % VIT, +0,6 PV/s",
+        "6": "+12 % VIT, +0,9 PV/s"
+      }
+    },
+    {
+      "id": "glace",
+      "label": "GLACE ÉTERNELLE",
+      "biomes": [
+        "glaciers"
+      ],
+      "bonuses": {
+        "2": "+5 % VIT, -2 % dégâts",
+        "4": "+10 % VIT, -4 % dégâts",
+        "6": "+15 % VIT, -6 % dégâts"
+      }
+    },
+    {
+      "id": "cristal",
+      "label": "CRISTAL",
+      "biomes": [
+        "palais_des_miroirs"
+      ],
+      "bonuses": {
+        "2": "+3 % crit., +10 % crit. dmg",
+        "4": "+6 % crit., +20 % crit. dmg",
+        "6": "+9 % crit., +30 % crit. dmg"
+      }
+    },
+    {
+      "id": "machine",
+      "label": "MACHINE",
+      "biomes": [
+        "cite_de_cuivre",
+        "coffres_forts",
+        "horloge_de_sable",
+        "mechanopolis"
+      ],
+      "bonuses": {
+        "2": "+4 % PV, -3 % dégâts",
+        "4": "+8 % PV, -6 % dégâts",
+        "6": "+12 % PV, -9 % dégâts"
+      }
+    },
+    {
+      "id": "enfer",
+      "label": "ENFER",
+      "biomes": [
+        "chair_et_nerfs",
+        "cocytus",
+        "dis_cite_de_fer",
+        "gehenna",
+        "pandemonium",
+        "tartarus",
+        "volcan"
+      ],
+      "bonuses": {
+        "2": "+5 % ATQ, +6 % gardiens",
+        "4": "+10 % ATQ, +12 % gardiens",
+        "6": "+15 % ATQ, +18 % gardiens"
+      }
+    },
+    {
+      "id": "vide",
+      "label": "VIDE",
+      "biomes": [
+        "noyau_abyssal",
+        "reve_fievreux",
+        "vide"
+      ],
+      "bonuses": {
+        "2": "+2 % crit., +4 % vol de vie",
+        "4": "+4 % crit., +8 % vol de vie",
+        "6": "+6 % crit., +12 % vol de vie"
+      }
+    },
+    {
+      "id": "aube",
+      "label": "AUBE",
+      "biomes": [
+        "cite_celeste"
+      ],
+      "bonuses": {
+        "2": "+4 % PV, +0,3 PV/s",
+        "4": "+8 % PV, +0,6 PV/s",
+        "6": "+12 % PV, +0,9 PV/s"
+      }
+    },
+    {
+      "id": "mangrove",
+      "label": "MANGROVE",
+      "biomes": [
+        "cavernes_fongiques",
+        "fosses_de_vase"
+      ],
+      "bonuses": {
+        "2": "+4 % VIT",
+        "4": "+8 % VIT, +0,4 PV/s",
+        "6": "+12 % VIT, +0,8 PV/s, -4 % dégâts subis"
+      }
+    },
+    {
+      "id": "maree",
+      "label": "MARÉE NOIRE",
+      "biomes": [
+        "cathedrale_des_marees",
+        "hauts_fonds"
+      ],
+      "bonuses": {
+        "2": "+4 % PV",
+        "4": "+8 % PV, +4 % vol de vie",
+        "6": "+12 % PV, +8 % vol de vie, +0,4 PV/s"
+      }
+    },
+    {
+      "id": "prisme",
+      "label": "PRISME",
+      "biomes": [
+        "cavernes_de_cristal",
+        "laboratoire_interdit"
+      ],
+      "bonuses": {
+        "2": "+2 % crit.",
+        "4": "+4 % crit., +12 % dégâts crit.",
+        "6": "+6 % crit., +24 % dégâts crit., +4 % ATQ"
+      }
+    },
+    {
+      "id": "zenith",
+      "label": "ZÉNITH",
+      "biomes": [
+        "desert_de_verre",
+        "ziggurat"
+      ],
+      "bonuses": {
+        "2": "+4 % ATQ",
+        "4": "+8 % ATQ, +8 % dégâts gardiens",
+        "6": "+12 % ATQ, +16 % dégâts gardiens, +4 % VIT"
+      }
+    },
+    {
+      "id": "eternite",
+      "label": "ÉTERNITÉ",
+      "biomes": [
+        "trone_brise",
+        "trone_de_l_ultra"
+      ],
+      "bonuses": {
+        "2": "+4 % ATQ, +4 % PV",
+        "4": "+8 % ATQ, +8 % PV, +3 % réduction",
+        "6": "+12 % ATQ, +12 % PV, +4 % réduction, +6 % dégâts crit."
+      }
+    }
+  ],
+  "effects": [
+    {
+      "id": "vampirisme",
+      "label": "VAMPIRISME",
+      "description": "+8 % des dégâts infligés rendus en PV"
+    },
+    {
+      "id": "rempart",
+      "label": "REMPART",
+      "description": "−10 % de dégâts subis"
+    },
+    {
+      "id": "frenesie",
+      "label": "FRÉNÉSIE",
+      "description": "+40 % de dégâts critiques"
+    },
+    {
+      "id": "chasse",
+      "label": "CHASSE",
+      "description": "+25 % de dégâts contre les gardiens"
+    },
+    {
+      "id": "vitalite",
+      "label": "VITALITÉ",
+      "description": "+1,2 PV/s"
+    },
+    {
+      "id": "precision",
+      "label": "PRÉCISION",
+      "description": "+5 % critique"
+    }
+  ],
+  "counts": {
+    "templates": 46,
+    "sets": 26
+  }
+}

@@ -1,0 +1,4348 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "engineVersion": "0.34.5",
+    "engineFiles": [
+      "Model.kt",
+      "Balance.kt",
+      "Rewards.kt",
+      "OathEngine.kt",
+      "Achievements.kt",
+      "AnnexContent.kt",
+      "GameEngine.kt"
+    ]
+  },
+  "creatures": [
+    {
+      "id": "bat",
+      "name": "Chauve-souris",
+      "icon": "mon/bat.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "ghoul",
+      "name": "Goule",
+      "icon": "mon/ghoul.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "crawling_corpse",
+      "name": "Cadavre rampant",
+      "icon": "mon/crawling_corpse.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "flying_skull",
+      "name": "Crâne volant",
+      "icon": "mon/flying_skull.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "worm",
+      "name": "Ver des tombes",
+      "icon": "mon/worm.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "skeletal_warrior",
+      "name": "Guerrier squelette",
+      "icon": "mon/skeletal_warrior.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "ghost",
+      "name": "Spectre",
+      "icon": "mon/ghost.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "revenant",
+      "name": "Revenant",
+      "icon": "mon/revenant.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "silent_spectre",
+      "name": "Spectre silencieux",
+      "icon": "mon/silent_spectre.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "wight",
+      "name": "Wight",
+      "icon": "mon/wight.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "drowned_soul",
+      "name": "Âme noyée",
+      "icon": "mon/drowned_soul.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "vampire",
+      "name": "Vampire",
+      "icon": "mon/vampire.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "vampire_squire",
+      "name": "Écuyer vampire",
+      "icon": "mon/vampire_squire.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "sigmund",
+      "name": "Sigmund le reclus",
+      "icon": "mon/sigmund.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "bone_dragon_ancient",
+      "name": "Dragon d'os ancien",
+      "icon": "mon/bone_dragon_ancient.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "kobold",
+      "name": "Kobold",
+      "icon": "mon/kobold.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "goblin",
+      "name": "Gobelin",
+      "icon": "mon/goblin.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spider",
+      "name": "Araignée",
+      "icon": "mon/spider.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "jumping_spider",
+      "name": "Araignée sauteuse",
+      "icon": "mon/jumping_spider.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "giant_cockroach",
+      "name": "Cafard géant",
+      "icon": "mon/giant_cockroach.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "giant_frog",
+      "name": "Grenouille géante",
+      "icon": "mon/giant_frog.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "bat_galeries",
+      "name": "Chauve-souris des galeries",
+      "icon": "mon/bat_galeries.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "gnoll",
+      "name": "Gnoll",
+      "icon": "mon/gnoll.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "gnoll_sergeant",
+      "name": "Sergent gnoll",
+      "icon": "mon/gnoll_sergeant.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "hobgoblin",
+      "name": "Hobgobelin",
+      "icon": "mon/hobgoblin.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "orc",
+      "name": "Orc",
+      "icon": "mon/orc.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "naga",
+      "name": "Naga",
+      "icon": "mon/naga.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "boulder_beetle",
+      "name": "Coléoptère blindé",
+      "icon": "mon/boulder_beetle.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "orc_warrior",
+      "name": "Guerrier orc",
+      "icon": "mon/orc_warrior.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "orc_knight",
+      "name": "Chevalier orc",
+      "icon": "mon/orc_knight.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "big_kobold",
+      "name": "Grand kobold",
+      "icon": "mon/big_kobold.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "ogre",
+      "name": "Ogre",
+      "icon": "mon/ogre.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "deep_troll",
+      "name": "Troll des abîmes",
+      "icon": "mon/deep_troll.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "crimson_imp_scarlet",
+      "name": "Diablotin écarlate",
+      "icon": "mon/crimson_imp_scarlet.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "hell_hound",
+      "name": "Limier des enfers",
+      "icon": "mon/hell_hound.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "fire_bat",
+      "name": "Chauve-souris de feu",
+      "icon": "mon/fire_bat.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "scorpion",
+      "name": "Scorpion",
+      "icon": "mon/scorpion.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "fire_elemental",
+      "name": "Élémentaire de feu",
+      "icon": "mon/fire_elemental.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "efreet",
+      "name": "Éfrit",
+      "icon": "mon/efreet.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "manticore_ember",
+      "name": "Manticore de cendre",
+      "icon": "mon/manticore_ember.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "hellion",
+      "name": "Légionnaire infernal",
+      "icon": "mon/hellion.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "balrug_fallen",
+      "name": "Balrug déchu",
+      "icon": "mon/balrug_fallen.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "sun_demon_minor",
+      "name": "Démon solaire mineur",
+      "icon": "mon/sun_demon_minor.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "brimstone_fiend_ash",
+      "name": "Flagellant cendreux",
+      "icon": "mon/brimstone_fiend_ash.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "hell_sentinel_ember",
+      "name": "Sentinelle des braises",
+      "icon": "mon/hell_sentinel_ember.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "iron_elemental",
+      "name": "Élémentaire de fer",
+      "icon": "mon/iron_elemental.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "ushabti",
+      "name": "Oushabti",
+      "icon": "mon/ushabti.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "deep_dwarf",
+      "name": "Nain des profondeurs",
+      "icon": "mon/deep_dwarf.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "kobold_mineur",
+      "name": "Kobold mineur",
+      "icon": "mon/kobold_mineur.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "iron_golem_workshop",
+      "name": "Golem d'atelier",
+      "icon": "mon/iron_golem_workshop.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "guardian_golem",
+      "name": "Golem gardien",
+      "icon": "mon/guardian_golem.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "deep_troll_slag",
+      "name": "Troll des scories",
+      "icon": "mon/deep_troll_slag.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "iron_troll_molten",
+      "name": "Troll de fonte",
+      "icon": "mon/iron_troll_molten.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "crystal_guardian_cracked",
+      "name": "Gardien de cristal fissuré",
+      "icon": "mon/crystal_guardian_cracked.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spellforged_servitor_rusted",
+      "name": "Serviteur runique rouillé",
+      "icon": "mon/spellforged_servitor_rusted.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "iron_troll",
+      "name": "Troll de fer",
+      "icon": "mon/iron_troll.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "iron_golem_chipped",
+      "name": "Golem de fer ébréché",
+      "icon": "mon/iron_golem_chipped.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "wolf_snow",
+      "name": "Loup des neiges",
+      "icon": "mon/wolf_snow.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "ice_beast",
+      "name": "Bête de glace",
+      "icon": "mon/ice_beast.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "raiju",
+      "name": "Raiju",
+      "icon": "mon/raiju.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "bat_neiges",
+      "name": "Chauve-souris des neiges",
+      "icon": "mon/bat_neiges.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "polar_bear",
+      "name": "Ours polaire",
+      "icon": "mon/polar_bear.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "griffon",
+      "name": "Griffon",
+      "icon": "mon/griffon.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "ice_devil",
+      "name": "Diable de glace",
+      "icon": "mon/ice_devil.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "harpy",
+      "name": "Harpie",
+      "icon": "mon/harpy.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "wyvern",
+      "name": "Wyverne",
+      "icon": "mon/wyvern.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "frost_giant_old",
+      "name": "Géant de givre ancien",
+      "icon": "mon/frost_giant_old.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "blizzard_demon",
+      "name": "Démon blizzard",
+      "icon": "mon/blizzard_demon.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "storm_dragon_young",
+      "name": "Dragon d'orage juvénile",
+      "icon": "mon/storm_dragon_young.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "shadow_dragon_crawling",
+      "name": "Dragon d'ombre rampant",
+      "icon": "mon/shadow_dragon_crawling.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "quicksilver_dragon",
+      "name": "Dragon de vif-argent",
+      "icon": "mon/quicksilver_dragon.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "faun",
+      "name": "Faune",
+      "icon": "mon/faun.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "killer_bee",
+      "name": "Abeille tueuse",
+      "icon": "mon/killer_bee.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "giant_frog_woods",
+      "name": "Grenouille des sous-bois",
+      "icon": "mon/giant_frog_woods.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "wolf",
+      "name": "Loup noir",
+      "icon": "mon/wolf.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "dryad_withered",
+      "name": "Dryade flétrie",
+      "icon": "mon/dryad_withered.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "harpy_woods",
+      "name": "Harpie sylvestre",
+      "icon": "mon/harpy_woods.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "satyr",
+      "name": "Satyre",
+      "icon": "mon/satyr.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "queen_bee",
+      "name": "Reine des abeilles",
+      "icon": "mon/queen_bee.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "vine_stalker_roots",
+      "name": "Rôdeur des racines",
+      "icon": "mon/vine_stalker_roots.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "black_bear",
+      "name": "Ours noir",
+      "icon": "mon/black_bear.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "treant_mossy",
+      "name": "Tréant moussu",
+      "icon": "mon/treant_mossy.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "thorn_hunter_faded",
+      "name": "Chasseur d'épines fané",
+      "icon": "mon/thorn_hunter_faded.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "vine_stalker_brush",
+      "name": "Rôdeur des broussailles",
+      "icon": "mon/vine_stalker_brush.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "griffon_woods",
+      "name": "Griffon des bois",
+      "icon": "mon/griffon_woods.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "ooze",
+      "name": "Vase",
+      "icon": "mon/ooze.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "jelly",
+      "name": "Gelée",
+      "icon": "mon/jelly.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "azure_jelly",
+      "name": "Gelée d'azur",
+      "icon": "mon/azure_jelly.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "giant_eyeball",
+      "name": "Œil géant",
+      "icon": "mon/giant_eyeball.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "wandering_mushroom",
+      "name": "Champignon errant",
+      "icon": "mon/wandering_mushroom.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "death_ooze_putrid",
+      "name": "Vase putride",
+      "icon": "mon/death_ooze_putrid.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "deathcap",
+      "name": "Chapeau de mort",
+      "icon": "mon/deathcap.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "eye_of_draining",
+      "name": "Œil drainant",
+      "icon": "mon/eye_of_draining.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "tentacled_starspawn",
+      "name": "Rejeton étoilé",
+      "icon": "mon/tentacled_starspawn.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "lurking_horror_hidden",
+      "name": "Horreur tapie",
+      "icon": "mon/lurking_horror_hidden.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "starcursed_mass",
+      "name": "Masse stellaire",
+      "icon": "mon/starcursed_mass.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "great_orb_of_eyes_small",
+      "name": "Orbe d'yeux",
+      "icon": "mon/great_orb_of_eyes_small.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "ancient_zyme_minor",
+      "name": "Zyme mineure",
+      "icon": "mon/ancient_zyme_minor.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "crimson_imp_ember",
+      "name": "Diablotin de braise",
+      "icon": "mon/crimson_imp_ember.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "shadow_imp",
+      "name": "Diablotin d'ombre",
+      "icon": "mon/shadow_imp.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "iron_imp",
+      "name": "Diablotin de fer",
+      "icon": "mon/iron_imp.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "ufetubus",
+      "name": "Ufetubus",
+      "icon": "mon/ufetubus.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "throne_goule",
+      "name": "Goule du Trône",
+      "icon": "mon/throne_goule.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "throne_araignee",
+      "name": "Araignée de braise",
+      "icon": "mon/throne_araignee.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "hellion_abyss",
+      "name": "Légionnaire des abysses",
+      "icon": "mon/hellion_abyss.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "hell_sentinel_throne",
+      "name": "Sentinelle du trône",
+      "icon": "mon/hell_sentinel_throne.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "ice_devil_lava",
+      "name": "Diable de lave",
+      "icon": "mon/ice_devil_lava.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "balrug_pit",
+      "name": "Balrug de la fosse",
+      "icon": "mon/balrug_pit.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "throne_golem",
+      "name": "Golem de scories",
+      "icon": "mon/throne_golem.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "throne_treant",
+      "name": "Tréant noirci",
+      "icon": "mon/throne_treant.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "throne_horreur",
+      "name": "Horreur du Trône",
+      "icon": "mon/throne_horreur.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "executioner",
+      "name": "Bourreau",
+      "icon": "mon/executioner.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "reaper",
+      "name": "Faucheur",
+      "icon": "mon/reaper.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "soul_eater",
+      "name": "Mangeur d'âmes",
+      "icon": "mon/soul_eater.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "iron_giant",
+      "name": "Géant de fer",
+      "icon": "mon/iron_giant.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "throne_efrit",
+      "name": "Éfrit du Trône",
+      "icon": "mon/throne_efrit.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "throne_ogre",
+      "name": "Ogre du Trône",
+      "icon": "mon/throne_ogre.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "throne_griffon",
+      "name": "Griffon des cimes",
+      "icon": "mon/throne_griffon.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "alligator",
+      "name": "Alligator",
+      "icon": "mon/alligator.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "alligator_baby",
+      "name": "Alligator baby",
+      "icon": "mon/alligator_baby.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "alligator_snapping_turtle",
+      "name": "Alligator snapping tortue",
+      "icon": "mon/alligator_snapping_turtle.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "blink_frog",
+      "name": "Blink grenouille",
+      "icon": "mon/blink_frog.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "crocodile",
+      "name": "Crocodile",
+      "icon": "mon/crocodile.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "elephant_slug",
+      "name": "Éléphant limace",
+      "icon": "mon/elephant_slug.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "giant_toad",
+      "name": "Géant crapaud",
+      "icon": "mon/giant_toad.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spiny_frog",
+      "name": "Épineux grenouille",
+      "icon": "mon/spiny_frog.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "fire_crab",
+      "name": "Feu crabe",
+      "icon": "mon/fire_crab.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "lava_fish",
+      "name": "Lave poisson",
+      "icon": "mon/lava_fish.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "merfolk",
+      "name": "Homme-poisson",
+      "icon": "mon/merfolk.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "merfolk_aquamancer",
+      "name": "Homme-poisson aquamancer",
+      "icon": "mon/merfolk_aquamancer.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "merfolk_avatar",
+      "name": "Homme-poisson avatar",
+      "icon": "mon/merfolk_avatar.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "merfolk_fighter",
+      "name": "Homme-poisson fighter",
+      "icon": "mon/merfolk_fighter.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "merfolk_impaler",
+      "name": "Homme-poisson impaler",
+      "icon": "mon/merfolk_impaler.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "merfolk_javelineer",
+      "name": "Homme-poisson javelineer",
+      "icon": "mon/merfolk_javelineer.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "black_mamba",
+      "name": "Mamba noir",
+      "icon": "mon/black_mamba.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "grey_snake",
+      "name": "Serpent gris",
+      "icon": "mon/grey_snake.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "lava_snake",
+      "name": "Lave serpent",
+      "icon": "mon/lava_snake.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "mana_viper",
+      "name": "Mana vipère",
+      "icon": "mon/mana_viper.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "naga_mage",
+      "name": "Naga mage",
+      "icon": "mon/naga_mage.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "naga_ritualist",
+      "name": "Naga ritualiste",
+      "icon": "mon/naga_ritualist.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "naga_sharpshooter",
+      "name": "Naga tireur d'élite",
+      "icon": "mon/naga_sharpshooter.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "naga_warrior",
+      "name": "Naga guerrier",
+      "icon": "mon/naga_warrior.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "boring_beetle",
+      "name": "Foreur scarabée",
+      "icon": "mon/boring_beetle.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "moth_of_wrath",
+      "name": "Papillon de nuit de wrath",
+      "icon": "mon/moth_of_wrath.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "red_wasp",
+      "name": "Guêpe rouge",
+      "icon": "mon/red_wasp.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "redback",
+      "name": "Redback",
+      "icon": "mon/redback.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "tarantella",
+      "name": "Tarantella",
+      "icon": "mon/tarantella.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "trapdoor_spider",
+      "name": "Trapdoor araignée",
+      "icon": "mon/trapdoor_spider.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "wolf_spider",
+      "name": "Loup araignée",
+      "icon": "mon/wolf_spider.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "yellow_wasp",
+      "name": "Jaune guêpe",
+      "icon": "mon/yellow_wasp.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "acid_blob",
+      "name": "Acid blob",
+      "icon": "mon/acid_blob.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "adder",
+      "name": "Vipère",
+      "icon": "mon/adder.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "bear",
+      "name": "Ours",
+      "icon": "mon/bear.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "black_sheep",
+      "name": "Mouton noir",
+      "icon": "mon/black_sheep.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "brain_worm",
+      "name": "Ver cérébral",
+      "icon": "mon/brain_worm.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "brown_ooze",
+      "name": "Ooze brun",
+      "icon": "mon/brown_ooze.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "catoblepas",
+      "name": "Catoblepas",
+      "icon": "mon/catoblepas.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "royal_jelly",
+      "name": "Royal jelly",
+      "icon": "mon/royal_jelly.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "giant_mite",
+      "name": "Géant mite",
+      "icon": "mon/giant_mite.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "giant_mosquito",
+      "name": "Géant moustique",
+      "icon": "mon/giant_mosquito.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "giant_scorpion",
+      "name": "Géant scorpion",
+      "icon": "mon/giant_scorpion.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "hyperactive_ballistomycete",
+      "name": "Hyperactive ballistomycète",
+      "icon": "mon/hyperactive_ballistomycete.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "oklob_plant",
+      "name": "Oklob plante",
+      "icon": "mon/oklob_plant.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "plant",
+      "name": "Plante",
+      "icon": "mon/plant.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "plant_crypt",
+      "name": "Plante crypt",
+      "icon": "mon/plant_crypt.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "thorn_lotus",
+      "name": "Épine lotus",
+      "icon": "mon/thorn_lotus.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "bumblebee",
+      "name": "Bumblebee",
+      "icon": "mon/bumblebee.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "butterfly",
+      "name": "Papillon",
+      "icon": "mon/butterfly.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "butterfly_1",
+      "name": "Papillon I",
+      "icon": "mon/butterfly_1.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "butterfly_10",
+      "name": "Papillon 10",
+      "icon": "mon/butterfly_10.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "butterfly_2",
+      "name": "Papillon II",
+      "icon": "mon/butterfly_2.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "butterfly_3",
+      "name": "Papillon III",
+      "icon": "mon/butterfly_3.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "butterfly_4",
+      "name": "Papillon IV",
+      "icon": "mon/butterfly_4.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "butterfly_5",
+      "name": "Papillon V",
+      "icon": "mon/butterfly_5.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "basilisk",
+      "name": "Basilic",
+      "icon": "mon/basilisk.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "caustic_shrike",
+      "name": "Caustic shrike",
+      "icon": "mon/caustic_shrike.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "elephant",
+      "name": "Éléphant",
+      "icon": "mon/elephant.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "elephant_dire",
+      "name": "Éléphant sinistre",
+      "icon": "mon/elephant_dire.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "sea_snake",
+      "name": "Sea serpent",
+      "icon": "mon/sea_snake.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "small_snake",
+      "name": "Petit serpent",
+      "icon": "mon/small_snake.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "snake",
+      "name": "Serpent",
+      "icon": "mon/snake.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "yellow_snake",
+      "name": "Jaune serpent",
+      "icon": "mon/yellow_snake.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "curse_skull",
+      "name": "Curse crâne",
+      "icon": "mon/curse_skull.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "skeleton_hydra_1",
+      "name": "Squelette de hydre I",
+      "icon": "mon/skeleton_hydra_1.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "skeleton_hydra_2",
+      "name": "Squelette de hydre II",
+      "icon": "mon/skeleton_hydra_2.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "skeleton_hydra_3",
+      "name": "Squelette de hydre III",
+      "icon": "mon/skeleton_hydra_3.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "skeleton_hydra_4",
+      "name": "Squelette de hydre IV",
+      "icon": "mon/skeleton_hydra_4.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "skeleton_hydra_5",
+      "name": "Squelette de hydre V",
+      "icon": "mon/skeleton_hydra_5.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "zonguldrok_lich_1",
+      "name": "Zonguldrok liche I",
+      "icon": "mon/zonguldrok_lich_1.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "zonguldrok_lich_2",
+      "name": "Zonguldrok liche II",
+      "icon": "mon/zonguldrok_lich_2.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "gila_monster",
+      "name": "Gila monster",
+      "icon": "mon/gila_monster.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "grizzly_bear",
+      "name": "Grizzly ours",
+      "icon": "mon/grizzly_bear.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "hog",
+      "name": "Porc",
+      "icon": "mon/hog.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "hound",
+      "name": "Chien de chasse",
+      "icon": "mon/hound.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "iguana",
+      "name": "Iguana",
+      "icon": "mon/iguana.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "jackal",
+      "name": "Chacal",
+      "icon": "mon/jackal.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "jellyfish",
+      "name": "Jellyfish",
+      "icon": "mon/jellyfish.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "mermaid_abyss",
+      "name": "Sirène des abysses",
+      "icon": "mon/mermaid_abyss.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "ettin",
+      "name": "Ettin",
+      "icon": "mon/ettin.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "giant_orange_brain",
+      "name": "Géant orange brain",
+      "icon": "mon/giant_orange_brain.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "hill_giant",
+      "name": "Hill géant",
+      "icon": "mon/hill_giant.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "kobold_demonologist",
+      "name": "Kobold demonologist",
+      "icon": "mon/kobold_demonologist.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "minotaur",
+      "name": "Minotaure",
+      "icon": "mon/minotaur.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "moon_troll",
+      "name": "Moon troll",
+      "icon": "mon/moon_troll.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "ogre_mage",
+      "name": "Ogre mage",
+      "icon": "mon/ogre_mage.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "orc_warlord",
+      "name": "Orc warlord",
+      "icon": "mon/orc_warlord.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "holy_dragon",
+      "name": "Sacré dragon",
+      "icon": "mon/holy_dragon.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "iron_dragon",
+      "name": "Fer dragon",
+      "icon": "mon/iron_dragon.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "komodo_dragon",
+      "name": "Komodo dragon",
+      "icon": "mon/komodo_dragon.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "mottled_dragon",
+      "name": "Mottled dragon",
+      "icon": "mon/mottled_dragon.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "orange_demon",
+      "name": "Orange démon",
+      "icon": "mon/orange_demon.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "pandemonium_demon",
+      "name": "Pandémonium démon",
+      "icon": "mon/pandemonium_demon.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "shadow_demon",
+      "name": "Ombre démon",
+      "icon": "mon/shadow_demon.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "simulacrum_dragon",
+      "name": "Simulacre de dragon",
+      "icon": "mon/simulacrum_dragon.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "earth_elemental",
+      "name": "Terre elemental",
+      "icon": "mon/earth_elemental.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "electric_golem",
+      "name": "Electric golem",
+      "icon": "mon/electric_golem.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "flesh_golem",
+      "name": "Chair golem",
+      "icon": "mon/flesh_golem.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "orange_crystal_statue",
+      "name": "Orange cristal statue",
+      "icon": "mon/orange_crystal_statue.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "stone_golem",
+      "name": "Pierre golem",
+      "icon": "mon/stone_golem.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "toenail_golem",
+      "name": "Toenail golem",
+      "icon": "mon/toenail_golem.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "water_elemental",
+      "name": "Eau elemental",
+      "icon": "mon/water_elemental.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "wood_golem",
+      "name": "Bois golem",
+      "icon": "mon/wood_golem.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "air_elementalist_statue",
+      "name": "Air elementalist statue",
+      "icon": "mon/air_elementalist_statue.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "earth_elementalist_statue",
+      "name": "Terre elementalist statue",
+      "icon": "mon/earth_elementalist_statue.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "fire_elementalist_statue",
+      "name": "Feu elementalist statue",
+      "icon": "mon/fire_elementalist_statue.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "fire_giant",
+      "name": "Feu géant",
+      "icon": "mon/fire_giant.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "metal_gargoyle",
+      "name": "Métal gargouille",
+      "icon": "mon/metal_gargoyle.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "stone_giant",
+      "name": "Pierre géant",
+      "icon": "mon/stone_giant.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "titan",
+      "name": "Titan",
+      "icon": "mon/titan.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "two_headed_ogre",
+      "name": "Two à deux têtes ogre",
+      "icon": "mon/two_headed_ogre.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "anubis_guard",
+      "name": "Anubis garde",
+      "icon": "mon/anubis_guard.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "ball_lightning",
+      "name": "Ball foudre",
+      "icon": "mon/ball_lightning.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "block_of_ice",
+      "name": "Bloc de glace",
+      "icon": "mon/block_of_ice.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "block_of_ice_2",
+      "name": "Bloc de glace II",
+      "icon": "mon/block_of_ice_2.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "centaur_warrior",
+      "name": "Centaure guerrier",
+      "icon": "mon/centaur_warrior.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "chilling_statue",
+      "name": "Chilling statue",
+      "icon": "mon/chilling_statue.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "death_knight",
+      "name": "Chevalier mort",
+      "icon": "mon/death_knight.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "deep_dwarf_artificer",
+      "name": "Des profondeurs nain artificier",
+      "icon": "mon/deep_dwarf_artificer.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "deep_dwarf_berserker",
+      "name": "Des profondeurs nain berserker",
+      "icon": "mon/deep_dwarf_berserker.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "deep_elf_conjurer",
+      "name": "Des profondeurs elfe conjurateur",
+      "icon": "mon/deep_elf_conjurer.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "deep_elf_death_mage",
+      "name": "Des profondeurs elfe mort mage",
+      "icon": "mon/deep_elf_death_mage.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "deep_elf_high_priest",
+      "name": "Des profondeurs elfe grand prêtre",
+      "icon": "mon/deep_elf_high_priest.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "deep_elf_knight",
+      "name": "Des profondeurs elfe chevalier",
+      "icon": "mon/deep_elf_knight.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "deep_elf_mage",
+      "name": "Des profondeurs elfe mage",
+      "icon": "mon/deep_elf_mage.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "deep_elf_priest",
+      "name": "Des profondeurs elfe prêtre",
+      "icon": "mon/deep_elf_priest.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "deep_elf_soldier",
+      "name": "Des profondeurs elfe soldat",
+      "icon": "mon/deep_elf_soldier.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "rock_troll_monk_ghost",
+      "name": "Rock troll moine fantôme",
+      "icon": "mon/rock_troll_monk_ghost.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "shadow_wraith",
+      "name": "Ombre spectre",
+      "icon": "mon/shadow_wraith.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "simulacrum_drake",
+      "name": "Simulacre de drake",
+      "icon": "mon/simulacrum_drake.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "simulacrum_hydra_1",
+      "name": "Simulacre de hydre I",
+      "icon": "mon/simulacrum_hydra_1.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "simulacrum_hydra_2",
+      "name": "Simulacre de hydre II",
+      "icon": "mon/simulacrum_hydra_2.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "simulacrum_hydra_3",
+      "name": "Simulacre de hydre III",
+      "icon": "mon/simulacrum_hydra_3.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "simulacrum_hydra_4",
+      "name": "Simulacre de hydre IV",
+      "icon": "mon/simulacrum_hydra_4.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "simulacrum_hydra_5",
+      "name": "Simulacre de hydre V",
+      "icon": "mon/simulacrum_hydra_5.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "quokka",
+      "name": "Quokka",
+      "icon": "mon/quokka.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "rat",
+      "name": "Rat",
+      "icon": "mon/rat.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "rock_worm",
+      "name": "Rock ver",
+      "icon": "mon/rock_worm.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "shark",
+      "name": "Requin",
+      "icon": "mon/shark.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "sheep",
+      "name": "Mouton",
+      "icon": "mon/sheep.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "snapping_turtle",
+      "name": "Snapping tortue",
+      "icon": "mon/snapping_turtle.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spiny_worm",
+      "name": "Épineux ver",
+      "icon": "mon/spiny_worm.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "swamp_worm",
+      "name": "Swamp ver",
+      "icon": "mon/swamp_worm.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "centaur_paladin",
+      "name": "Centaure paladin",
+      "icon": "mon/centaur_paladin.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "daeva",
+      "name": "Daeva",
+      "icon": "mon/daeva.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "forest_drake",
+      "name": "Forest drake",
+      "icon": "mon/forest_drake.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "hydra_1",
+      "name": "Hydre I",
+      "icon": "mon/hydra_1.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "hydra_2",
+      "name": "Hydre II",
+      "icon": "mon/hydra_2.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "hydra_3",
+      "name": "Hydre III",
+      "icon": "mon/hydra_3.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "ophan",
+      "name": "Ophan",
+      "icon": "mon/ophan.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "paladin",
+      "name": "Paladin",
+      "icon": "mon/paladin.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spectral_hydra_1",
+      "name": "Spectre de hydre I",
+      "icon": "mon/spectral_hydra_1.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spectral_hydra_2",
+      "name": "Spectre de hydre II",
+      "icon": "mon/spectral_hydra_2.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spectral_hydra_3",
+      "name": "Spectre de hydre III",
+      "icon": "mon/spectral_hydra_3.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spectral_hydra_4",
+      "name": "Spectre de hydre IV",
+      "icon": "mon/spectral_hydra_4.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spectral_hydra_5",
+      "name": "Spectre de hydre V",
+      "icon": "mon/spectral_hydra_5.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spectral_kraken",
+      "name": "Spectre de kraken",
+      "icon": "mon/spectral_kraken.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "vampire_mage",
+      "name": "Vampire mage",
+      "icon": "mon/vampire_mage.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "wraith",
+      "name": "Spectre errant",
+      "icon": "mon/wraith.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "hell_knight",
+      "name": "Enfer chevalier",
+      "icon": "mon/hell_knight.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "hell_wizard_100",
+      "name": "Enfer sorcier 100",
+      "icon": "mon/hell_wizard_100.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "hell_wizard_50",
+      "name": "Enfer sorcier 50",
+      "icon": "mon/hell_wizard_50.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "hell_wizard_75",
+      "name": "Enfer sorcier 75",
+      "icon": "mon/hell_wizard_75.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "red_devil",
+      "name": "Diable rouge",
+      "icon": "mon/red_devil.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "rotting_devil",
+      "name": "Putride diable",
+      "icon": "mon/rotting_devil.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "rust_devil",
+      "name": "Rust diable",
+      "icon": "mon/rust_devil.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "serpent_of_hell",
+      "name": "Serpent de d'enfer",
+      "icon": "mon/serpent_of_hell.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "hellwing",
+      "name": "Hellwing",
+      "icon": "mon/hellwing.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "hydra_4",
+      "name": "Hydre IV",
+      "icon": "mon/hydra_4.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "hydra_5",
+      "name": "Hydre V",
+      "icon": "mon/hydra_5.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "lernaean_hydra",
+      "name": "Lernaean hydre",
+      "icon": "mon/lernaean_hydra.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "pit_fiend",
+      "name": "Pit fiélon",
+      "icon": "mon/pit_fiend.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "shadow_fiend",
+      "name": "Ombre fiélon",
+      "icon": "mon/shadow_fiend.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "steam_dragon",
+      "name": "Steam dragon",
+      "icon": "mon/steam_dragon.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "swamp_dragon",
+      "name": "Swamp dragon",
+      "icon": "mon/swamp_dragon.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "abomination_large",
+      "name": "Abomination large",
+      "icon": "mon/abomination_large.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "abomination_large_1",
+      "name": "Abomination large I",
+      "icon": "mon/abomination_large_1.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "abomination_large_2",
+      "name": "Abomination large II",
+      "icon": "mon/abomination_large_2.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "abomination_large_3",
+      "name": "Abomination large III",
+      "icon": "mon/abomination_large_3.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "abomination_large_4",
+      "name": "Abomination large IV",
+      "icon": "mon/abomination_large_4.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "abomination_large_5",
+      "name": "Abomination large V",
+      "icon": "mon/abomination_large_5.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "abomination_large_6",
+      "name": "Abomination large VI",
+      "icon": "mon/abomination_large_6.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "zombie_ogre",
+      "name": "Zombi de ogre",
+      "icon": "mon/zombie_ogre.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "black_sun",
+      "name": "Sun noir",
+      "icon": "mon/black_sun.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "blood_saint",
+      "name": "Blood saint",
+      "icon": "mon/blood_saint.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "bog_body",
+      "name": "Bog body",
+      "icon": "mon/bog_body.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "chaos_champion",
+      "name": "Chaos champion",
+      "icon": "mon/chaos_champion.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "chaos_spawn_1",
+      "name": "Chaos rejeton I",
+      "icon": "mon/chaos_spawn_1.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "chaos_spawn_2",
+      "name": "Chaos rejeton II",
+      "icon": "mon/chaos_spawn_2.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "death_cob",
+      "name": "Cob mort",
+      "icon": "mon/death_cob.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "shadow",
+      "name": "Ombre",
+      "icon": "mon/shadow.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "corrupter",
+      "name": "Corrupter",
+      "icon": "mon/corrupter.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "curse_toe",
+      "name": "Curse toe",
+      "icon": "mon/curse_toe.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "dimme",
+      "name": "Dimme",
+      "icon": "mon/dimme.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "draconian_monk_ghost",
+      "name": "Draconian moine fantôme",
+      "icon": "mon/draconian_monk_ghost.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "eidolon",
+      "name": "Eidolon",
+      "icon": "mon/eidolon.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "flayed_ghost",
+      "name": "Flayed fantôme",
+      "icon": "mon/flayed_ghost.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "gelid",
+      "name": "Gelid",
+      "icon": "mon/gelid.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "ghost_moth",
+      "name": "Fantôme papillon de nuit",
+      "icon": "mon/ghost_moth.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "putrid",
+      "name": "Putride",
+      "icon": "mon/putrid.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "skeleton_ugly_thing",
+      "name": "Squelette de chose hideuse",
+      "icon": "mon/skeleton_ugly_thing.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "ugly_thing_4",
+      "name": "Hideux thing IV",
+      "icon": "mon/ugly_thing_4.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "ugly_thing_5",
+      "name": "Hideux thing V",
+      "icon": "mon/ugly_thing_5.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "very_ugly_thing",
+      "name": "Abomination",
+      "icon": "mon/very_ugly_thing.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "very_ugly_thing_1",
+      "name": "Très hideux thing I",
+      "icon": "mon/very_ugly_thing_1.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "very_ugly_thing_2",
+      "name": "Très hideux thing II",
+      "icon": "mon/very_ugly_thing_2.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "very_ugly_thing_3",
+      "name": "Très hideux thing III",
+      "icon": "mon/very_ugly_thing_3.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "azrael",
+      "name": "Azrael",
+      "icon": "mon/azrael.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "blork_the_orc",
+      "name": "Blork orc",
+      "icon": "mon/blork_the_orc.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "boris",
+      "name": "Boris",
+      "icon": "mon/boris.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "chuck",
+      "name": "Chuck",
+      "icon": "mon/chuck.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "crazy_yiuf",
+      "name": "Fou yiuf",
+      "icon": "mon/crazy_yiuf.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "dissolution",
+      "name": "Dissolution",
+      "icon": "mon/dissolution.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "donald",
+      "name": "Donald",
+      "icon": "mon/donald.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "duane",
+      "name": "Duane",
+      "icon": "mon/duane.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "eustachio",
+      "name": "Eustachio",
+      "icon": "mon/eustachio.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "fannar",
+      "name": "Fannar",
+      "icon": "mon/fannar.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "frances",
+      "name": "Frances",
+      "icon": "mon/frances.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "frances_male",
+      "name": "Frances male",
+      "icon": "mon/frances_male.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "francis",
+      "name": "Francis",
+      "icon": "mon/francis.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "frederick",
+      "name": "Frederick",
+      "icon": "mon/frederick.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "gastronok",
+      "name": "Gastronok",
+      "icon": "mon/gastronok.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "geryon",
+      "name": "Geryon",
+      "icon": "mon/geryon.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "simulacrum_centaur",
+      "name": "Simulacre de centaure",
+      "icon": "mon/simulacrum_centaur.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "simulacrum_fish",
+      "name": "Simulacre de poisson",
+      "icon": "mon/simulacrum_fish.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "simulacrum_large",
+      "name": "Simulacre de large",
+      "icon": "mon/simulacrum_large.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "simulacrum_lizard",
+      "name": "Simulacre de lézard",
+      "icon": "mon/simulacrum_lizard.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "simulacrum_naga",
+      "name": "Simulacre de naga",
+      "icon": "mon/simulacrum_naga.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "simulacrum_quadruped_large",
+      "name": "Simulacre de quadruped large",
+      "icon": "mon/simulacrum_quadruped_large.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "simulacrum_snake",
+      "name": "Simulacre de serpent",
+      "icon": "mon/simulacrum_snake.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "simulacrum_spider",
+      "name": "Simulacre de araignée",
+      "icon": "mon/simulacrum_spider.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "apocalypse_crab",
+      "name": "Apocalypse crabe",
+      "icon": "mon/apocalypse_crab.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "eye_of_devastation",
+      "name": "Œil de devastation",
+      "icon": "mon/eye_of_devastation.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "golden_eye",
+      "name": "Œil doré",
+      "icon": "mon/golden_eye.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "human_monk_ghost",
+      "name": "Humain moine fantôme",
+      "icon": "mon/human_monk_ghost.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "hungry_ghost",
+      "name": "Affamé fantôme",
+      "icon": "mon/hungry_ghost.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "kraken_tentacle_6",
+      "name": "Kraken tentacule VI",
+      "icon": "mon/kraken_tentacle_6.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "missing_ghost",
+      "name": "Missing fantôme",
+      "icon": "mon/missing_ghost.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "shining_eye",
+      "name": "Brillant œil",
+      "icon": "mon/shining_eye.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "firespitter_statue",
+      "name": "Firespitter statue",
+      "icon": "mon/firespitter_statue.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "formicid_venom_mage",
+      "name": "Formicid venom mage",
+      "icon": "mon/formicid_venom_mage.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "gargoyle",
+      "name": "Gargouille",
+      "icon": "mon/gargoyle.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "gnoll_shaman",
+      "name": "Gnoll chaman",
+      "icon": "mon/gnoll_shaman.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "ice_statue",
+      "name": "Glace statue",
+      "icon": "mon/ice_statue.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "insubstantial_wisp",
+      "name": "Insubstantial feu follet",
+      "icon": "mon/insubstantial_wisp.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "molten_gargoyle",
+      "name": "Molten gargouille",
+      "icon": "mon/molten_gargoyle.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "necromancer",
+      "name": "Nécromancien",
+      "icon": "mon/necromancer.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "obelisk",
+      "name": "Obélisque",
+      "icon": "mon/obelisk.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "orc_high_priest",
+      "name": "Orc grand prêtre",
+      "icon": "mon/orc_high_priest.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "orc_priest",
+      "name": "Orc prêtre",
+      "icon": "mon/orc_priest.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "orc_sorcerer",
+      "name": "Orc sorcier",
+      "icon": "mon/orc_sorcerer.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "orc_wizard",
+      "name": "Orc sorcier ancien",
+      "icon": "mon/orc_wizard.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "pillar_of_salt",
+      "name": "Pilier de sel",
+      "icon": "mon/pillar_of_salt.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spatial_vortex",
+      "name": "Spatial vortex",
+      "icon": "mon/spatial_vortex.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "zot_statue",
+      "name": "Zot statue",
+      "icon": "mon/zot_statue.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "eldritch_tentacle_10",
+      "name": "Eldritch tentacule 10",
+      "icon": "mon/eldritch_tentacle_10.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "eldritch_tentacle_2",
+      "name": "Eldritch tentacule II",
+      "icon": "mon/eldritch_tentacle_2.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "eldritch_tentacle_3",
+      "name": "Eldritch tentacule III",
+      "icon": "mon/eldritch_tentacle_3.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "eldritch_tentacle_4",
+      "name": "Eldritch tentacule IV",
+      "icon": "mon/eldritch_tentacle_4.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "eldritch_tentacle_5",
+      "name": "Eldritch tentacule V",
+      "icon": "mon/eldritch_tentacle_5.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "eldritch_tentacle_6",
+      "name": "Eldritch tentacule VI",
+      "icon": "mon/eldritch_tentacle_6.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "eldritch_tentacle_7",
+      "name": "Eldritch tentacule VII",
+      "icon": "mon/eldritch_tentacle_7.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "eldritch_tentacle_8",
+      "name": "Eldritch tentacule VIII",
+      "icon": "mon/eldritch_tentacle_8.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "boggart",
+      "name": "Boggart",
+      "icon": "mon/boggart.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "briar_patch",
+      "name": "Roncier patch",
+      "icon": "mon/briar_patch.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "bush_2",
+      "name": "Buisson II",
+      "icon": "mon/bush_2.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "bush_3",
+      "name": "Buisson III",
+      "icon": "mon/bush_3.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "bush_4",
+      "name": "Buisson IV",
+      "icon": "mon/bush_4.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "butterfly_6",
+      "name": "Papillon VI",
+      "icon": "mon/butterfly_6.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "butterfly_7",
+      "name": "Papillon VII",
+      "icon": "mon/butterfly_7.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "sphinx",
+      "name": "Sphinx",
+      "icon": "mon/sphinx.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "jiangshi",
+      "name": "Jiangshi",
+      "icon": "mon/jiangshi.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "lost_soul",
+      "name": "Perdu âme",
+      "icon": "mon/lost_soul.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "macabre_mass",
+      "name": "Macabre masse",
+      "icon": "mon/macabre_mass.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "manes",
+      "name": "Manes",
+      "icon": "mon/manes.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "necrophage",
+      "name": "Necrophage",
+      "icon": "mon/necrophage.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "skeleton_naga",
+      "name": "Squelette de naga",
+      "icon": "mon/skeleton_naga.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "skeleton_quadruped_large",
+      "name": "Squelette de quadruped large",
+      "icon": "mon/skeleton_quadruped_large.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "skeleton_snake",
+      "name": "Squelette de serpent",
+      "icon": "mon/skeleton_snake.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spectral_ant",
+      "name": "Spectre de fourmi",
+      "icon": "mon/spectral_ant.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spectral_bat",
+      "name": "Spectre de chauve-souris",
+      "icon": "mon/spectral_bat.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spectral_bee",
+      "name": "Spectre de abeille",
+      "icon": "mon/spectral_bee.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spectral_centaur",
+      "name": "Spectre de centaure",
+      "icon": "mon/spectral_centaur.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spectral_fish",
+      "name": "Spectre de poisson",
+      "icon": "mon/spectral_fish.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spectral_large",
+      "name": "Spectre de large",
+      "icon": "mon/spectral_large.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spectral_lizard",
+      "name": "Spectre de lézard",
+      "icon": "mon/spectral_lizard.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spectral_naga",
+      "name": "Spectre de naga",
+      "icon": "mon/spectral_naga.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spectral_warrior",
+      "name": "Spectre de guerrier",
+      "icon": "mon/spectral_warrior.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spectral_worm",
+      "name": "Spectre de ver",
+      "icon": "mon/spectral_worm.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "unborn",
+      "name": "Unborn",
+      "icon": "mon/unborn.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "zombie_crab",
+      "name": "Zombi de crabe",
+      "icon": "mon/zombie_crab.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "zombie_hound",
+      "name": "Zombi de chien de chasse",
+      "icon": "mon/zombie_hound.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "zombie_lizard",
+      "name": "Zombi de lézard",
+      "icon": "mon/zombie_lizard.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "zombie_octopode",
+      "name": "Zombi de octopode",
+      "icon": "mon/zombie_octopode.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "zombie_toad",
+      "name": "Zombi de crapaud",
+      "icon": "mon/zombie_toad.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "eldritch_tentacle_9",
+      "name": "Eldritch tentacule IX",
+      "icon": "mon/eldritch_tentacle_9.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "infernal",
+      "name": "Infernal",
+      "icon": "mon/infernal.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "monstrous",
+      "name": "Monstrueux",
+      "icon": "mon/monstrous.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "neqoxec",
+      "name": "Neqoxec",
+      "icon": "mon/neqoxec.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "quasit",
+      "name": "Quasit",
+      "icon": "mon/quasit.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "rakshasa",
+      "name": "Rakshasa",
+      "icon": "mon/rakshasa.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "sixfirhy",
+      "name": "Sixfirhy",
+      "icon": "mon/sixfirhy.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "tentacled_monstrosity",
+      "name": "Tentaculaire monstrosity",
+      "icon": "mon/tentacled_monstrosity.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "shedu",
+      "name": "Shedu",
+      "icon": "mon/shedu.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spriggan_air_mage",
+      "name": "Spriggan air mage",
+      "icon": "mon/spriggan_air_mage.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spriggan_berserker",
+      "name": "Spriggan berserker",
+      "icon": "mon/spriggan_berserker.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spriggan_druid",
+      "name": "Spriggan druide",
+      "icon": "mon/spriggan_druid.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "spriggan_enchanter",
+      "name": "Spriggan enchanteur",
+      "icon": "mon/spriggan_enchanter.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "tengu_conjurer",
+      "name": "Tengu conjurateur",
+      "icon": "mon/tengu_conjurer.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "tengu_warrior",
+      "name": "Tengu guerrier",
+      "icon": "mon/tengu_warrior.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "wizard",
+      "name": "Sorcier",
+      "icon": "mon/wizard.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "harold",
+      "name": "Harold",
+      "icon": "mon/harold.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "ignacio",
+      "name": "Ignacio",
+      "icon": "mon/ignacio.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "ijyb",
+      "name": "Ijyb",
+      "icon": "mon/ijyb.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "ilsuiw",
+      "name": "Ilsuiw",
+      "icon": "mon/ilsuiw.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "jessica",
+      "name": "Jessica",
+      "icon": "mon/jessica.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "jorgrun",
+      "name": "Jorgrun",
+      "icon": "mon/jorgrun.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "jormungandr",
+      "name": "Jormungandr",
+      "icon": "mon/jormungandr.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    },
+    {
+      "id": "jory",
+      "name": "Jory",
+      "icon": "mon/jory.png",
+      "hpMult": 1.0,
+      "atkMult": 1.0,
+      "intervalMult": 1.0
+    }
+  ],
+  "pools": {
+    "crypts": {
+      "easy": [
+        "bat",
+        "ghoul",
+        "crawling_corpse",
+        "flying_skull",
+        "worm"
+      ],
+      "mid": [
+        "skeletal_warrior",
+        "ghost",
+        "revenant",
+        "silent_spectre",
+        "wight",
+        "drowned_soul"
+      ],
+      "hard": [
+        "vampire",
+        "vampire_squire",
+        "sigmund",
+        "bone_dragon_ancient"
+      ]
+    },
+    "catacombs": {
+      "easy": [
+        "kobold",
+        "goblin",
+        "spider",
+        "jumping_spider",
+        "giant_cockroach",
+        "giant_frog",
+        "bat_galeries"
+      ],
+      "mid": [
+        "gnoll",
+        "gnoll_sergeant",
+        "hobgoblin",
+        "orc",
+        "naga",
+        "boulder_beetle"
+      ],
+      "hard": [
+        "orc_warrior",
+        "orc_knight",
+        "big_kobold",
+        "ogre",
+        "deep_troll"
+      ]
+    },
+    "ash": {
+      "easy": [
+        "crimson_imp_scarlet",
+        "hell_hound",
+        "fire_bat",
+        "scorpion"
+      ],
+      "mid": [
+        "fire_elemental",
+        "efreet",
+        "manticore_ember",
+        "hellion"
+      ],
+      "hard": [
+        "balrug_fallen",
+        "sun_demon_minor",
+        "brimstone_fiend_ash",
+        "hell_sentinel_ember"
+      ]
+    },
+    "forge": {
+      "easy": [
+        "iron_elemental",
+        "ushabti",
+        "deep_dwarf",
+        "kobold_mineur"
+      ],
+      "mid": [
+        "iron_golem_workshop",
+        "guardian_golem",
+        "deep_troll_slag",
+        "iron_troll_molten"
+      ],
+      "hard": [
+        "crystal_guardian_cracked",
+        "spellforged_servitor_rusted",
+        "iron_troll",
+        "iron_golem_chipped"
+      ]
+    },
+    "peaks": {
+      "easy": [
+        "wolf_snow",
+        "ice_beast",
+        "raiju",
+        "bat_neiges"
+      ],
+      "mid": [
+        "polar_bear",
+        "griffon",
+        "ice_devil",
+        "harpy",
+        "wyvern"
+      ],
+      "hard": [
+        "frost_giant_old",
+        "blizzard_demon",
+        "storm_dragon_young",
+        "shadow_dragon_crawling",
+        "quicksilver_dragon"
+      ]
+    },
+    "woods": {
+      "easy": [
+        "faun",
+        "killer_bee",
+        "giant_frog_woods",
+        "wolf"
+      ],
+      "mid": [
+        "dryad_withered",
+        "harpy_woods",
+        "satyr",
+        "queen_bee",
+        "vine_stalker_roots",
+        "black_bear"
+      ],
+      "hard": [
+        "treant_mossy",
+        "thorn_hunter_faded",
+        "vine_stalker_brush",
+        "griffon_woods"
+      ]
+    },
+    "abyss": {
+      "easy": [
+        "ooze",
+        "jelly",
+        "azure_jelly",
+        "giant_eyeball",
+        "wandering_mushroom"
+      ],
+      "mid": [
+        "death_ooze_putrid",
+        "deathcap",
+        "eye_of_draining",
+        "tentacled_starspawn"
+      ],
+      "hard": [
+        "lurking_horror_hidden",
+        "starcursed_mass",
+        "great_orb_of_eyes_small",
+        "ancient_zyme_minor"
+      ]
+    },
+    "throne": {
+      "easy": [
+        "crimson_imp_ember",
+        "shadow_imp",
+        "iron_imp",
+        "ufetubus",
+        "throne_goule",
+        "throne_araignee"
+      ],
+      "mid": [
+        "hellion_abyss",
+        "hell_sentinel_throne",
+        "ice_devil_lava",
+        "balrug_pit",
+        "throne_golem",
+        "throne_treant",
+        "throne_horreur"
+      ],
+      "hard": [
+        "executioner",
+        "reaper",
+        "soul_eater",
+        "iron_giant",
+        "throne_efrit",
+        "throne_ogre",
+        "throne_griffon"
+      ]
+    },
+    "marais_putride": {
+      "easy": [
+        "alligator",
+        "alligator_baby",
+        "alligator_snapping_turtle",
+        "blink_frog"
+      ],
+      "mid": [
+        "crocodile",
+        "elephant_slug"
+      ],
+      "hard": [
+        "giant_toad",
+        "spiny_frog"
+      ]
+    },
+    "hauts_fonds": {
+      "easy": [
+        "fire_crab",
+        "lava_fish",
+        "merfolk",
+        "merfolk_aquamancer"
+      ],
+      "mid": [
+        "merfolk_avatar",
+        "merfolk_fighter"
+      ],
+      "hard": [
+        "merfolk_impaler",
+        "merfolk_javelineer"
+      ]
+    },
+    "nid_de_serpents": {
+      "easy": [
+        "black_mamba",
+        "grey_snake",
+        "lava_snake",
+        "mana_viper"
+      ],
+      "mid": [
+        "naga_mage",
+        "naga_ritualist"
+      ],
+      "hard": [
+        "naga_sharpshooter",
+        "naga_warrior"
+      ]
+    },
+    "nid_d_araignees": {
+      "easy": [
+        "boring_beetle",
+        "moth_of_wrath",
+        "red_wasp",
+        "redback"
+      ],
+      "mid": [
+        "tarantella",
+        "trapdoor_spider"
+      ],
+      "hard": [
+        "wolf_spider",
+        "yellow_wasp"
+      ]
+    },
+    "fosses_de_vase": {
+      "easy": [
+        "acid_blob",
+        "adder",
+        "bear",
+        "black_sheep"
+      ],
+      "mid": [
+        "brain_worm",
+        "brown_ooze"
+      ],
+      "hard": [
+        "catoblepas",
+        "royal_jelly"
+      ]
+    },
+    "cavernes_fongiques": {
+      "easy": [
+        "giant_mite",
+        "giant_mosquito",
+        "giant_scorpion",
+        "hyperactive_ballistomycete"
+      ],
+      "mid": [
+        "oklob_plant",
+        "plant"
+      ],
+      "hard": [
+        "plant_crypt",
+        "thorn_lotus"
+      ]
+    },
+    "ruche": {
+      "easy": [
+        "bumblebee",
+        "butterfly",
+        "butterfly_1",
+        "butterfly_10"
+      ],
+      "mid": [
+        "butterfly_2",
+        "butterfly_3"
+      ],
+      "hard": [
+        "butterfly_4",
+        "butterfly_5"
+      ]
+    },
+    "jungle_de_lianes": {
+      "easy": [
+        "basilisk",
+        "caustic_shrike",
+        "elephant",
+        "elephant_dire"
+      ],
+      "mid": [
+        "sea_snake",
+        "small_snake"
+      ],
+      "hard": [
+        "snake",
+        "yellow_snake"
+      ]
+    },
+    "ossuaire": {
+      "easy": [
+        "curse_skull",
+        "skeleton_hydra_1",
+        "skeleton_hydra_2",
+        "skeleton_hydra_3"
+      ],
+      "mid": [
+        "skeleton_hydra_4",
+        "skeleton_hydra_5"
+      ],
+      "hard": [
+        "zonguldrok_lich_1",
+        "zonguldrok_lich_2"
+      ]
+    },
+    "cathedrale_des_marees": {
+      "easy": [
+        "gila_monster",
+        "grizzly_bear",
+        "hog",
+        "hound"
+      ],
+      "mid": [
+        "iguana",
+        "jackal"
+      ],
+      "hard": [
+        "jellyfish",
+        "mermaid_abyss"
+      ]
+    },
+    "glaciers": {
+      "easy": [
+        "ettin",
+        "giant_orange_brain",
+        "hill_giant",
+        "kobold_demonologist"
+      ],
+      "mid": [
+        "minotaur",
+        "moon_troll"
+      ],
+      "hard": [
+        "ogre_mage",
+        "orc_warlord"
+      ]
+    },
+    "volcan": {
+      "easy": [
+        "holy_dragon",
+        "iron_dragon",
+        "komodo_dragon",
+        "mottled_dragon"
+      ],
+      "mid": [
+        "orange_demon",
+        "pandemonium_demon"
+      ],
+      "hard": [
+        "shadow_demon",
+        "simulacrum_dragon"
+      ]
+    },
+    "cavernes_de_cristal": {
+      "easy": [
+        "earth_elemental",
+        "electric_golem",
+        "flesh_golem",
+        "orange_crystal_statue"
+      ],
+      "mid": [
+        "stone_golem",
+        "toenail_golem"
+      ],
+      "hard": [
+        "water_elemental",
+        "wood_golem"
+      ]
+    },
+    "mechanopolis": {
+      "easy": [
+        "air_elementalist_statue",
+        "earth_elementalist_statue",
+        "fire_elementalist_statue",
+        "fire_giant"
+      ],
+      "mid": [
+        "metal_gargoyle",
+        "stone_giant"
+      ],
+      "hard": [
+        "titan",
+        "two_headed_ogre"
+      ]
+    },
+    "laboratoire_interdit": {
+      "easy": [
+        "anubis_guard",
+        "ball_lightning",
+        "block_of_ice",
+        "block_of_ice_2"
+      ],
+      "mid": [
+        "centaur_warrior",
+        "chilling_statue"
+      ],
+      "hard": [
+        "death_knight",
+        "deep_dwarf_artificer"
+      ]
+    },
+    "coffres_forts": {
+      "easy": [
+        "deep_dwarf_berserker",
+        "deep_elf_conjurer",
+        "deep_elf_death_mage",
+        "deep_elf_high_priest"
+      ],
+      "mid": [
+        "deep_elf_knight",
+        "deep_elf_mage"
+      ],
+      "hard": [
+        "deep_elf_priest",
+        "deep_elf_soldier"
+      ]
+    },
+    "tombes_royales": {
+      "easy": [
+        "rock_troll_monk_ghost",
+        "shadow_wraith",
+        "simulacrum_drake",
+        "simulacrum_hydra_1"
+      ],
+      "mid": [
+        "simulacrum_hydra_2",
+        "simulacrum_hydra_3"
+      ],
+      "hard": [
+        "simulacrum_hydra_4",
+        "simulacrum_hydra_5"
+      ]
+    },
+    "desert_de_verre": {
+      "easy": [
+        "quokka",
+        "rat",
+        "rock_worm",
+        "shark"
+      ],
+      "mid": [
+        "sheep",
+        "snapping_turtle"
+      ],
+      "hard": [
+        "spiny_worm",
+        "swamp_worm"
+      ]
+    },
+    "cite_celeste": {
+      "easy": [
+        "centaur_paladin",
+        "daeva",
+        "forest_drake",
+        "hydra_1"
+      ],
+      "mid": [
+        "hydra_2",
+        "hydra_3"
+      ],
+      "hard": [
+        "ophan",
+        "paladin"
+      ]
+    },
+    "ziggurat": {
+      "easy": [
+        "spectral_hydra_1",
+        "spectral_hydra_2",
+        "spectral_hydra_3",
+        "spectral_hydra_4"
+      ],
+      "mid": [
+        "spectral_hydra_5",
+        "spectral_kraken"
+      ],
+      "hard": [
+        "vampire_mage",
+        "wraith"
+      ]
+    },
+    "dis_cite_de_fer": {
+      "easy": [
+        "hell_knight",
+        "hell_wizard_100",
+        "hell_wizard_50",
+        "hell_wizard_75"
+      ],
+      "mid": [
+        "red_devil",
+        "rotting_devil"
+      ],
+      "hard": [
+        "rust_devil",
+        "serpent_of_hell"
+      ]
+    },
+    "gehenna": {
+      "easy": [
+        "hellwing",
+        "hydra_4",
+        "hydra_5",
+        "lernaean_hydra"
+      ],
+      "mid": [
+        "pit_fiend",
+        "shadow_fiend"
+      ],
+      "hard": [
+        "steam_dragon",
+        "swamp_dragon"
+      ]
+    },
+    "cocytus": {
+      "easy": [
+        "abomination_large",
+        "abomination_large_1",
+        "abomination_large_2",
+        "abomination_large_3"
+      ],
+      "mid": [
+        "abomination_large_4",
+        "abomination_large_5"
+      ],
+      "hard": [
+        "abomination_large_6",
+        "zombie_ogre"
+      ]
+    },
+    "tartarus": {
+      "easy": [
+        "black_sun",
+        "blood_saint",
+        "bog_body",
+        "chaos_champion"
+      ],
+      "mid": [
+        "chaos_spawn_1",
+        "chaos_spawn_2"
+      ],
+      "hard": [
+        "death_cob",
+        "shadow"
+      ]
+    },
+    "pandemonium": {
+      "easy": [
+        "corrupter",
+        "curse_toe",
+        "dimme",
+        "draconian_monk_ghost"
+      ],
+      "mid": [
+        "eidolon",
+        "flayed_ghost"
+      ],
+      "hard": [
+        "gelid",
+        "ghost_moth"
+      ]
+    },
+    "chair_et_nerfs": {
+      "easy": [
+        "putrid",
+        "skeleton_ugly_thing",
+        "ugly_thing_4",
+        "ugly_thing_5"
+      ],
+      "mid": [
+        "very_ugly_thing",
+        "very_ugly_thing_1"
+      ],
+      "hard": [
+        "very_ugly_thing_2",
+        "very_ugly_thing_3"
+      ]
+    },
+    "braise_eternelle": {
+      "easy": [
+        "azrael",
+        "blork_the_orc",
+        "boris",
+        "chuck"
+      ],
+      "mid": [
+        "crazy_yiuf",
+        "dissolution"
+      ],
+      "hard": [
+        "donald",
+        "duane"
+      ]
+    },
+    "trone_brise": {
+      "easy": [
+        "eustachio",
+        "fannar",
+        "frances",
+        "frances_male"
+      ],
+      "mid": [
+        "francis",
+        "frederick"
+      ],
+      "hard": [
+        "gastronok",
+        "geryon"
+      ]
+    },
+    "palais_des_miroirs": {
+      "easy": [
+        "simulacrum_centaur",
+        "simulacrum_fish",
+        "simulacrum_large",
+        "simulacrum_lizard"
+      ],
+      "mid": [
+        "simulacrum_naga",
+        "simulacrum_quadruped_large"
+      ],
+      "hard": [
+        "simulacrum_snake",
+        "simulacrum_spider"
+      ]
+    },
+    "reve_fievreux": {
+      "easy": [
+        "apocalypse_crab",
+        "eye_of_devastation",
+        "golden_eye",
+        "human_monk_ghost"
+      ],
+      "mid": [
+        "hungry_ghost",
+        "kraken_tentacle_6"
+      ],
+      "hard": [
+        "missing_ghost",
+        "shining_eye"
+      ]
+    },
+    "horloge_de_sable": {
+      "easy": [
+        "firespitter_statue",
+        "formicid_venom_mage",
+        "gargoyle",
+        "gnoll_shaman"
+      ],
+      "mid": [
+        "ice_statue",
+        "insubstantial_wisp"
+      ],
+      "hard": [
+        "molten_gargoyle",
+        "necromancer"
+      ]
+    },
+    "cite_de_cuivre": {
+      "easy": [
+        "obelisk",
+        "orc_high_priest",
+        "orc_priest",
+        "orc_sorcerer"
+      ],
+      "mid": [
+        "orc_wizard",
+        "pillar_of_salt"
+      ],
+      "hard": [
+        "spatial_vortex",
+        "zot_statue"
+      ]
+    },
+    "vide": {
+      "easy": [
+        "eldritch_tentacle_10",
+        "eldritch_tentacle_2",
+        "eldritch_tentacle_3",
+        "eldritch_tentacle_4"
+      ],
+      "mid": [
+        "eldritch_tentacle_5",
+        "eldritch_tentacle_6"
+      ],
+      "hard": [
+        "eldritch_tentacle_7",
+        "eldritch_tentacle_8"
+      ]
+    },
+    "foret_petrifiee": {
+      "easy": [
+        "boggart",
+        "briar_patch",
+        "bush_2",
+        "bush_3"
+      ],
+      "mid": [
+        "bush_4",
+        "butterfly_6"
+      ],
+      "hard": [
+        "butterfly_7",
+        "sphinx"
+      ]
+    },
+    "jardin_d_os": {
+      "easy": [
+        "jiangshi",
+        "lost_soul",
+        "macabre_mass",
+        "manes"
+      ],
+      "mid": [
+        "necrophage",
+        "skeleton_naga"
+      ],
+      "hard": [
+        "skeleton_quadruped_large",
+        "skeleton_snake"
+      ]
+    },
+    "necropole_de_sel": {
+      "easy": [
+        "spectral_ant",
+        "spectral_bat",
+        "spectral_bee",
+        "spectral_centaur"
+      ],
+      "mid": [
+        "spectral_fish",
+        "spectral_large"
+      ],
+      "hard": [
+        "spectral_lizard",
+        "spectral_naga"
+      ]
+    },
+    "bibliotheque_noyee": {
+      "easy": [
+        "spectral_warrior",
+        "spectral_worm",
+        "unborn",
+        "zombie_crab"
+      ],
+      "mid": [
+        "zombie_hound",
+        "zombie_lizard"
+      ],
+      "hard": [
+        "zombie_octopode",
+        "zombie_toad"
+      ]
+    },
+    "noyau_abyssal": {
+      "easy": [
+        "eldritch_tentacle_9",
+        "infernal",
+        "monstrous",
+        "neqoxec"
+      ],
+      "mid": [
+        "quasit",
+        "rakshasa"
+      ],
+      "hard": [
+        "sixfirhy",
+        "tentacled_monstrosity"
+      ]
+    },
+    "cathedrale_de_cendre": {
+      "easy": [
+        "shedu",
+        "spriggan_air_mage",
+        "spriggan_berserker",
+        "spriggan_druid"
+      ],
+      "mid": [
+        "spriggan_enchanter",
+        "tengu_conjurer"
+      ],
+      "hard": [
+        "tengu_warrior",
+        "wizard"
+      ]
+    },
+    "trone_de_l_ultra": {
+      "easy": [
+        "harold",
+        "ignacio",
+        "ijyb",
+        "ilsuiw"
+      ],
+      "mid": [
+        "jessica",
+        "jorgrun"
+      ],
+      "hard": [
+        "jormungandr",
+        "jory"
+      ]
+    }
+  },
+  "counts": {
+    "creatures": 438
+  }
+}

@@ -1,0 +1,1229 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "engineVersion": "0.34.5",
+    "engineFiles": [
+      "Model.kt",
+      "Balance.kt",
+      "Rewards.kt",
+      "OathEngine.kt",
+      "Achievements.kt",
+      "AnnexContent.kt",
+      "GameEngine.kt"
+    ]
+  },
+  "metaId": "ach_meta_100",
+  "categoryIcons": {
+    "FLOOR": "ach/floor",
+    "COMBAT": "ach/combat",
+    "LOOT": "ach/loot",
+    "EXPLORE": "ach/explore",
+    "OATH": "ach/oath",
+    "SECRET": "ach/secret"
+  },
+  "achievements": [
+    {
+      "id": "ach_floor_02",
+      "category": "FLOOR",
+      "titleFr": "Premier palier franchi",
+      "titleEn": "First floor cleared",
+      "metric": "FLOOR",
+      "target": 2,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_floor_10",
+      "category": "FLOOR",
+      "titleFr": "Palier 10",
+      "titleEn": "Floor 10",
+      "metric": "FLOOR",
+      "target": 10,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_floor_25",
+      "category": "FLOOR",
+      "titleFr": "Palier 25",
+      "titleEn": "Floor 25",
+      "metric": "FLOOR",
+      "target": 25,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_floor_50",
+      "category": "FLOOR",
+      "titleFr": "Palier 50",
+      "titleEn": "Floor 50",
+      "metric": "FLOOR",
+      "target": 50,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_floor_100",
+      "category": "FLOOR",
+      "titleFr": "Palier 100",
+      "titleEn": "Floor 100",
+      "metric": "FLOOR",
+      "target": 100,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_floor_150",
+      "category": "FLOOR",
+      "titleFr": "Palier 150",
+      "titleEn": "Floor 150",
+      "metric": "FLOOR",
+      "target": 150,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_floor_200",
+      "category": "FLOOR",
+      "titleFr": "Palier 200",
+      "titleEn": "Floor 200",
+      "metric": "FLOOR",
+      "target": 200,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_floor_250",
+      "category": "FLOOR",
+      "titleFr": "Palier 250",
+      "titleEn": "Floor 250",
+      "metric": "FLOOR",
+      "target": 250,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_floor_300",
+      "category": "FLOOR",
+      "titleFr": "Palier 300",
+      "titleEn": "Floor 300",
+      "metric": "FLOOR",
+      "target": 300,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_floor_350",
+      "category": "FLOOR",
+      "titleFr": "Palier 350",
+      "titleEn": "Floor 350",
+      "metric": "FLOOR",
+      "target": 350,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_floor_400",
+      "category": "FLOOR",
+      "titleFr": "Palier 400",
+      "titleEn": "Floor 400",
+      "metric": "FLOOR",
+      "target": 400,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_floor_450",
+      "category": "FLOOR",
+      "titleFr": "Palier 450",
+      "titleEn": "Floor 450",
+      "metric": "FLOOR",
+      "target": 450,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_floor_500",
+      "category": "FLOOR",
+      "titleFr": "Palier 500",
+      "titleEn": "Floor 500",
+      "metric": "FLOOR",
+      "target": 500,
+      "capstone": true,
+      "hidden": false
+    },
+    {
+      "id": "ach_biome_08",
+      "category": "FLOOR",
+      "titleFr": "Huit biomes",
+      "titleEn": "Eight biomes",
+      "metric": "BIOMES",
+      "target": 8,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_biome_16",
+      "category": "FLOOR",
+      "titleFr": "Seize biomes",
+      "titleEn": "Sixteen biomes",
+      "metric": "BIOMES",
+      "target": 16,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_biome_24",
+      "category": "FLOOR",
+      "titleFr": "Vingt-quatre biomes",
+      "titleEn": "Twenty-four biomes",
+      "metric": "BIOMES",
+      "target": 24,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_biome_32",
+      "category": "FLOOR",
+      "titleFr": "Trente-deux biomes",
+      "titleEn": "Thirty-two biomes",
+      "metric": "BIOMES",
+      "target": 32,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_biome_40",
+      "category": "FLOOR",
+      "titleFr": "Quarante biomes",
+      "titleEn": "Forty biomes",
+      "metric": "BIOMES",
+      "target": 40,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_biome_48",
+      "category": "FLOOR",
+      "titleFr": "Tous les biomes",
+      "titleEn": "All biomes",
+      "metric": "BIOMES",
+      "target": 48,
+      "capstone": true,
+      "hidden": false
+    },
+    {
+      "id": "ach_steps_50k",
+      "category": "FLOOR",
+      "titleFr": "50 000 pas",
+      "titleEn": "50,000 steps",
+      "metric": "TOTAL_STEPS",
+      "target": 50000,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_steps_100k",
+      "category": "FLOOR",
+      "titleFr": "100 000 pas",
+      "titleEn": "100,000 steps",
+      "metric": "TOTAL_STEPS",
+      "target": 100000,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_steps_250k",
+      "category": "FLOOR",
+      "titleFr": "250 000 pas",
+      "titleEn": "250,000 steps",
+      "metric": "TOTAL_STEPS",
+      "target": 250000,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_steps_500k",
+      "category": "FLOOR",
+      "titleFr": "500 000 pas",
+      "titleEn": "500,000 steps",
+      "metric": "TOTAL_STEPS",
+      "target": 500000,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_steps_1m",
+      "category": "FLOOR",
+      "titleFr": "Un million de pas",
+      "titleEn": "One million steps",
+      "metric": "TOTAL_STEPS",
+      "target": 1000000,
+      "capstone": true,
+      "hidden": false
+    },
+    {
+      "id": "ach_boss_01",
+      "category": "COMBAT",
+      "titleFr": "Premier gardien vaincu",
+      "titleEn": "First guardian defeated",
+      "metric": "BOSSES",
+      "target": 1,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_boss_10",
+      "category": "COMBAT",
+      "titleFr": "Dix gardiens vaincus",
+      "titleEn": "Ten guardians defeated",
+      "metric": "BOSSES",
+      "target": 10,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_boss_25",
+      "category": "COMBAT",
+      "titleFr": "Vingt-cinq gardiens vaincus",
+      "titleEn": "Twenty-five guardians defeated",
+      "metric": "BOSSES",
+      "target": 25,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_boss_50",
+      "category": "COMBAT",
+      "titleFr": "Cinquante gardiens vaincus",
+      "titleEn": "Fifty guardians defeated",
+      "metric": "BOSSES",
+      "target": 50,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_boss_100",
+      "category": "COMBAT",
+      "titleFr": "Cent gardiens vaincus",
+      "titleEn": "One hundred guardians defeated",
+      "metric": "BOSSES",
+      "target": 100,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_boss_150",
+      "category": "COMBAT",
+      "titleFr": "Cent cinquante gardiens vaincus",
+      "titleEn": "One hundred fifty guardians defeated",
+      "metric": "BOSSES",
+      "target": 150,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_boss_195",
+      "category": "COMBAT",
+      "titleFr": "195 gardiens vaincus",
+      "titleEn": "195 guardians defeated",
+      "metric": "BOSSES",
+      "target": 195,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_kills_100",
+      "category": "COMBAT",
+      "titleFr": "Cent créatures",
+      "titleEn": "One hundred creatures",
+      "metric": "KILLS",
+      "target": 100,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_kills_1000",
+      "category": "COMBAT",
+      "titleFr": "Mille créatures",
+      "titleEn": "One thousand creatures",
+      "metric": "KILLS",
+      "target": 1000,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_kills_5000",
+      "category": "COMBAT",
+      "titleFr": "Cinq mille créatures",
+      "titleEn": "Five thousand creatures",
+      "metric": "KILLS",
+      "target": 5000,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_kills_10000",
+      "category": "COMBAT",
+      "titleFr": "Dix mille créatures",
+      "titleEn": "Ten thousand creatures",
+      "metric": "KILLS",
+      "target": 10000,
+      "capstone": true,
+      "hidden": false
+    },
+    {
+      "id": "ach_elites_25",
+      "category": "COMBAT",
+      "titleFr": "Vingt-cinq élites",
+      "titleEn": "Twenty-five elites",
+      "metric": "ELITES",
+      "target": 25,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_elites_100",
+      "category": "COMBAT",
+      "titleFr": "Cent élites",
+      "titleEn": "One hundred elites",
+      "metric": "ELITES",
+      "target": 100,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_no_retreat_50",
+      "category": "COMBAT",
+      "titleFr": "Cinquante paliers sans repli",
+      "titleEn": "Fifty floors without retreat",
+      "metric": "FLOORS_SINCE_RETREAT",
+      "target": 50,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_boss_low_hp",
+      "category": "COMBAT",
+      "titleFr": "Dernier souffle",
+      "titleEn": "Last breath",
+      "metric": "BOSS_LOW_HP",
+      "target": 1,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_boss_no_potion",
+      "category": "COMBAT",
+      "titleFr": "Sans potion",
+      "titleEn": "No potion",
+      "metric": "BOSS_NO_POTION",
+      "target": 1,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_boss_underlevel",
+      "category": "COMBAT",
+      "titleFr": "Défi de niveau",
+      "titleEn": "Underleveled",
+      "metric": "BOSS_UNDERLEVEL",
+      "target": 1,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_tenacity_max",
+      "category": "COMBAT",
+      "titleFr": "Ténacité maximale",
+      "titleEn": "Max tenacity",
+      "metric": "TENACITY_MAX",
+      "target": 5,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_smite_10",
+      "category": "COMBAT",
+      "titleFr": "Dix châtiments",
+      "titleEn": "Ten smites",
+      "metric": "TOTAL_SMITES",
+      "target": 10,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_boss_speed",
+      "category": "COMBAT",
+      "titleFr": "Exécution rapide",
+      "titleEn": "Quick kill",
+      "metric": "BOSS_UNDER_10S",
+      "target": 1,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_rarity_uncommon",
+      "category": "LOOT",
+      "titleFr": "Premier inhabituel",
+      "titleEn": "First uncommon",
+      "metric": "RARITY_RANK",
+      "target": 2,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_rarity_rare",
+      "category": "LOOT",
+      "titleFr": "Premier rare",
+      "titleEn": "First rare",
+      "metric": "RARITY_RANK",
+      "target": 3,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_rarity_epic",
+      "category": "LOOT",
+      "titleFr": "Premier épique",
+      "titleEn": "First epic",
+      "metric": "RARITY_RANK",
+      "target": 4,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_rarity_legendary",
+      "category": "LOOT",
+      "titleFr": "Premier légendaire",
+      "titleEn": "First legendary",
+      "metric": "RARITY_RANK",
+      "target": 5,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_legendary_10",
+      "category": "LOOT",
+      "titleFr": "Dix légendaires",
+      "titleEn": "Ten legendaries",
+      "metric": "LEGENDARY_DROPS",
+      "target": 10,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_legendary_50",
+      "category": "LOOT",
+      "titleFr": "Cinquante légendaires",
+      "titleEn": "Fifty legendaries",
+      "metric": "LEGENDARY_DROPS",
+      "target": 50,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_sets_complete_1",
+      "category": "LOOT",
+      "titleFr": "Premier set complet",
+      "titleEn": "First complete set",
+      "metric": "SETS_COMPLETE",
+      "target": 1,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_sets_complete_5",
+      "category": "LOOT",
+      "titleFr": "Cinq sets complets",
+      "titleEn": "Five complete sets",
+      "metric": "SETS_COMPLETE",
+      "target": 5,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_sets_complete_10",
+      "category": "LOOT",
+      "titleFr": "Dix sets complets",
+      "titleEn": "Ten complete sets",
+      "metric": "SETS_COMPLETE",
+      "target": 10,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_shields_3",
+      "category": "LOOT",
+      "titleFr": "Trois boucliers",
+      "titleEn": "Three shields",
+      "metric": "SHIELDS_FOUND",
+      "target": 3,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_shields_9",
+      "category": "LOOT",
+      "titleFr": "Neuf boucliers",
+      "titleEn": "Nine shields",
+      "metric": "SHIELDS_FOUND",
+      "target": 9,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_fusion_1",
+      "category": "LOOT",
+      "titleFr": "Première fusion",
+      "titleEn": "First fusion",
+      "metric": "MAX_FUSION_LEVEL",
+      "target": 1,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_fusion_2",
+      "category": "LOOT",
+      "titleFr": "Fusion II",
+      "titleEn": "Fusion II",
+      "metric": "MAX_FUSION_LEVEL",
+      "target": 2,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_fusion_3",
+      "category": "LOOT",
+      "titleFr": "Fusion III",
+      "titleEn": "Fusion III",
+      "metric": "MAX_FUSION_LEVEL",
+      "target": 3,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_fusion_5",
+      "category": "LOOT",
+      "titleFr": "Fusion V",
+      "titleEn": "Fusion V",
+      "metric": "MAX_FUSION_LEVEL",
+      "target": 5,
+      "capstone": true,
+      "hidden": false
+    },
+    {
+      "id": "ach_upgrade_max",
+      "category": "LOOT",
+      "titleFr": "Pièce au maximum",
+      "titleEn": "Maxed item",
+      "metric": "ITEM_MAX_LEVEL",
+      "target": 1,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_upgrades_50",
+      "category": "LOOT",
+      "titleFr": "Cinquante améliorations",
+      "titleEn": "Fifty upgrades",
+      "metric": "UPGRADES_TOTAL",
+      "target": 50,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_gold_10k",
+      "category": "LOOT",
+      "titleFr": "10 000 or gagné",
+      "titleEn": "10,000 gold earned",
+      "metric": "GOLD_EARNED",
+      "target": 10000,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_gold_100k",
+      "category": "LOOT",
+      "titleFr": "100 000 or gagné",
+      "titleEn": "100,000 gold earned",
+      "metric": "GOLD_EARNED",
+      "target": 100000,
+      "capstone": true,
+      "hidden": false
+    },
+    {
+      "id": "ach_full_legendary",
+      "category": "LOOT",
+      "titleFr": "Équipement légendaire complet",
+      "titleEn": "Full legendary gear",
+      "metric": "LEGENDARY_EQUIPPED",
+      "target": 6,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_camp_10",
+      "category": "LOOT",
+      "titleFr": "Camp : 10 niveaux",
+      "titleEn": "Camp: 10 levels",
+      "metric": "CAMP_LEVELS",
+      "target": 10,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_sets_started_10",
+      "category": "LOOT",
+      "titleFr": "Dix sets entamés",
+      "titleEn": "Ten sets started",
+      "metric": "SETS_STARTED",
+      "target": 10,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_chests_10",
+      "category": "EXPLORE",
+      "titleFr": "Dix coffres",
+      "titleEn": "Ten chests",
+      "metric": "CHESTS_OPENED",
+      "target": 10,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_chests_50",
+      "category": "EXPLORE",
+      "titleFr": "Cinquante coffres",
+      "titleEn": "Fifty chests",
+      "metric": "CHESTS_OPENED",
+      "target": 50,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_chests_100",
+      "category": "EXPLORE",
+      "titleFr": "Cent coffres",
+      "titleEn": "One hundred chests",
+      "metric": "CHESTS_OPENED",
+      "target": 100,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_chests_250",
+      "category": "EXPLORE",
+      "titleFr": "Deux cent cinquante coffres",
+      "titleEn": "Two hundred fifty chests",
+      "metric": "CHESTS_OPENED",
+      "target": 250,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_chests_500",
+      "category": "EXPLORE",
+      "titleFr": "Cinq cents coffres",
+      "titleEn": "Five hundred chests",
+      "metric": "CHESTS_OPENED",
+      "target": 500,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_specials_10",
+      "category": "EXPLORE",
+      "titleFr": "Dix rencontres",
+      "titleEn": "Ten encounters",
+      "metric": "SPECIALS_RESOLVED",
+      "target": 10,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_specials_25",
+      "category": "EXPLORE",
+      "titleFr": "Vingt-cinq rencontres",
+      "titleEn": "Twenty-five encounters",
+      "metric": "SPECIALS_RESOLVED",
+      "target": 25,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_specials_50",
+      "category": "EXPLORE",
+      "titleFr": "Cinquante rencontres",
+      "titleEn": "Fifty encounters",
+      "metric": "SPECIALS_RESOLVED",
+      "target": 50,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_hunts_1",
+      "category": "EXPLORE",
+      "titleFr": "Première proie",
+      "titleEn": "First prey",
+      "metric": "HUNTS_COMPLETED",
+      "target": 1,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_hunts_10",
+      "category": "EXPLORE",
+      "titleFr": "Dix proies",
+      "titleEn": "Ten prey",
+      "metric": "HUNTS_COMPLETED",
+      "target": 10,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_hunts_20",
+      "category": "EXPLORE",
+      "titleFr": "Vingt proies",
+      "titleEn": "Twenty prey",
+      "metric": "HUNTS_COMPLETED",
+      "target": 20,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_annex_1",
+      "category": "EXPLORE",
+      "titleFr": "Première annexe",
+      "titleEn": "First annex",
+      "metric": "ANNEX_CLEARED",
+      "target": 1,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_annex_4",
+      "category": "EXPLORE",
+      "titleFr": "Quatre annexes",
+      "titleEn": "Four annexes",
+      "metric": "ANNEX_CLEARED",
+      "target": 4,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_annex_8",
+      "category": "EXPLORE",
+      "titleFr": "Huit annexes",
+      "titleEn": "Eight annexes",
+      "metric": "ANNEX_CLEARED",
+      "target": 8,
+      "capstone": true,
+      "hidden": false
+    },
+    {
+      "id": "ach_creatures_50",
+      "category": "EXPLORE",
+      "titleFr": "50 créatures",
+      "titleEn": "50 creatures",
+      "metric": "CREATURES_FOUND",
+      "target": 50,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_creatures_150",
+      "category": "EXPLORE",
+      "titleFr": "150 créatures",
+      "titleEn": "150 creatures",
+      "metric": "CREATURES_FOUND",
+      "target": 150,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_creatures_300",
+      "category": "EXPLORE",
+      "titleFr": "300 créatures",
+      "titleEn": "300 creatures",
+      "metric": "CREATURES_FOUND",
+      "target": 300,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_creatures_430",
+      "category": "EXPLORE",
+      "titleFr": "Toutes les créatures",
+      "titleEn": "All creatures",
+      "metric": "CREATURES_FOUND",
+      "target": 438,
+      "capstone": true,
+      "hidden": false
+    },
+    {
+      "id": "ach_codex_guardians_25",
+      "category": "EXPLORE",
+      "titleFr": "25 gardiens au Codex",
+      "titleEn": "25 guardians in the Codex",
+      "metric": "GUARDIANS_FOUND",
+      "target": 25,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_codex_guardians_75",
+      "category": "EXPLORE",
+      "titleFr": "75 gardiens au Codex",
+      "titleEn": "75 guardians in the Codex",
+      "metric": "GUARDIANS_FOUND",
+      "target": 75,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_codex_guardians_150",
+      "category": "EXPLORE",
+      "titleFr": "150 gardiens au Codex",
+      "titleEn": "150 guardians in the Codex",
+      "metric": "GUARDIANS_FOUND",
+      "target": 150,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_codex_guardians_195",
+      "category": "EXPLORE",
+      "titleFr": "Tous les gardiens",
+      "titleEn": "All guardians",
+      "metric": "GUARDIANS_FOUND",
+      "target": 201,
+      "capstone": true,
+      "hidden": false
+    },
+    {
+      "id": "ach_streak_3",
+      "category": "OATH",
+      "titleFr": "Série de 3 jours",
+      "titleEn": "3-day streak",
+      "metric": "STREAK",
+      "target": 3,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_streak_7",
+      "category": "OATH",
+      "titleFr": "Série de 7 jours",
+      "titleEn": "7-day streak",
+      "metric": "STREAK",
+      "target": 7,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_streak_14",
+      "category": "OATH",
+      "titleFr": "Série de 14 jours",
+      "titleEn": "14-day streak",
+      "metric": "STREAK",
+      "target": 14,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_streak_30",
+      "category": "OATH",
+      "titleFr": "Série de 30 jours",
+      "titleEn": "30-day streak",
+      "metric": "STREAK",
+      "target": 30,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_streak_60",
+      "category": "OATH",
+      "titleFr": "Série de 60 jours",
+      "titleEn": "60-day streak",
+      "metric": "STREAK",
+      "target": 60,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_oaths_10",
+      "category": "OATH",
+      "titleFr": "Dix serments",
+      "titleEn": "Ten oaths",
+      "metric": "OATHS_COMPLETED",
+      "target": 10,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_oaths_50",
+      "category": "OATH",
+      "titleFr": "Cinquante serments",
+      "titleEn": "Fifty oaths",
+      "metric": "OATHS_COMPLETED",
+      "target": 50,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_oaths_100",
+      "category": "OATH",
+      "titleFr": "Cent serments",
+      "titleEn": "One hundred oaths",
+      "metric": "OATHS_COMPLETED",
+      "target": 100,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_oaths_250",
+      "category": "OATH",
+      "titleFr": "Deux cent cinquante serments",
+      "titleEn": "Two hundred fifty oaths",
+      "metric": "OATHS_COMPLETED",
+      "target": 250,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_perfect_1",
+      "category": "OATH",
+      "titleFr": "Journée parfaite",
+      "titleEn": "Perfect day",
+      "metric": "PERFECT_DAYS",
+      "target": 1,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_perfect_10",
+      "category": "OATH",
+      "titleFr": "Dix journées parfaites",
+      "titleEn": "Ten perfect days",
+      "metric": "PERFECT_DAYS",
+      "target": 10,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_steps_day_10k",
+      "category": "OATH",
+      "titleFr": "10 000 pas en un jour",
+      "titleEn": "10,000 steps in a day",
+      "metric": "MAX_DAILY_STEPS",
+      "target": 10000,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_steps_day_20k",
+      "category": "OATH",
+      "titleFr": "20 000 pas en un jour",
+      "titleEn": "20,000 steps in a day",
+      "metric": "MAX_DAILY_STEPS",
+      "target": 20000,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_weekly_70k",
+      "category": "OATH",
+      "titleFr": "70 000 pas en une semaine",
+      "titleEn": "70,000 steps in a week",
+      "metric": "BEST_WEEKLY_STEPS",
+      "target": 70000,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_story_end",
+      "category": "SECRET",
+      "titleFr": "La fin du chemin",
+      "titleEn": "The end of the road",
+      "metric": "ENDING_SEEN",
+      "target": 1,
+      "capstone": true,
+      "hidden": false
+    },
+    {
+      "id": "ach_no_retreat_100",
+      "category": "SECRET",
+      "titleFr": "Cent paliers sans repli",
+      "titleEn": "One hundred floors without retreat",
+      "metric": "FLOORS_SINCE_RETREAT",
+      "target": 100,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_no_retreat_200",
+      "category": "SECRET",
+      "titleFr": "Deux cents paliers sans repli",
+      "titleEn": "Two hundred floors without retreat",
+      "metric": "FLOORS_SINCE_RETREAT",
+      "target": 200,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_one_hp_win",
+      "category": "SECRET",
+      "titleFr": "À un souffle",
+      "titleEn": "One breath left",
+      "metric": "ONE_HP_WIN",
+      "target": 1,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_boss_no_ration",
+      "category": "SECRET",
+      "titleFr": "Sans ration",
+      "titleEn": "No ration",
+      "metric": "BOSS_NO_RATION",
+      "target": 1,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_boss_no_consumable_10",
+      "category": "SECRET",
+      "titleFr": "Dix gardiens sans soin",
+      "titleEn": "Ten guardians without healing",
+      "metric": "BOSS_NO_CONSUMABLE",
+      "target": 10,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_boss_low_hp_10",
+      "category": "SECRET",
+      "titleFr": "Dix victoires à un souffle",
+      "titleEn": "Ten last-breath wins",
+      "metric": "BOSS_LOW_HP",
+      "target": 10,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_no_potion_100",
+      "category": "SECRET",
+      "titleFr": "Cent paliers sans potion",
+      "titleEn": "One hundred floors without potions",
+      "metric": "FLOORS_NO_POTION",
+      "target": 100,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_no_ration_100",
+      "category": "SECRET",
+      "titleFr": "Cent paliers sans ration",
+      "titleEn": "One hundred floors without rations",
+      "metric": "FLOORS_NO_RATION",
+      "target": 100,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_retreat_10",
+      "category": "SECRET",
+      "titleFr": "Dix replis",
+      "titleEn": "Ten retreats",
+      "metric": "RETREATS",
+      "target": 10,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_special_types",
+      "category": "SECRET",
+      "titleFr": "Les cinq rencontres",
+      "titleEn": "All five encounters",
+      "metric": "SPECIAL_TYPES",
+      "target": 5,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_boss_no_weapon",
+      "category": "SECRET",
+      "titleFr": "Mains nues",
+      "titleEn": "Bare hands",
+      "metric": "BOSS_NO_WEAPON",
+      "target": 1,
+      "capstone": false,
+      "hidden": false
+    },
+    {
+      "id": "ach_secret_chests_750",
+      "category": "SECRET",
+      "titleFr": "Le gardien des coffres",
+      "titleEn": "The chest keeper",
+      "metric": "CHESTS_OPENED",
+      "target": 750,
+      "capstone": false,
+      "hidden": true
+    },
+    {
+      "id": "ach_secret_gold_300k",
+      "category": "SECRET",
+      "titleFr": "Fortune de la Marche",
+      "titleEn": "Fortune of the March",
+      "metric": "GOLD_EARNED",
+      "target": 300000,
+      "capstone": false,
+      "hidden": true
+    },
+    {
+      "id": "ach_secret_kills_15k",
+      "category": "SECRET",
+      "titleFr": "Moissonneur d'âmes",
+      "titleEn": "Soul harvester",
+      "metric": "KILLS",
+      "target": 15000,
+      "capstone": false,
+      "hidden": true
+    },
+    {
+      "id": "ach_secret_steps_1_2m",
+      "category": "SECRET",
+      "titleFr": "Marcheur d'éternité",
+      "titleEn": "Eternal walker",
+      "metric": "TOTAL_STEPS",
+      "target": 1200000,
+      "capstone": false,
+      "hidden": true
+    },
+    {
+      "id": "ach_secret_all_sets",
+      "category": "SECRET",
+      "titleFr": "Maître des ensembles",
+      "titleEn": "Master of sets",
+      "metric": "SETS_COMPLETE",
+      "target": 26,
+      "capstone": true,
+      "hidden": true
+    },
+    {
+      "id": "ach_meta_100",
+      "category": "SECRET",
+      "titleFr": "Légende de la Marche",
+      "titleEn": "Legend of the March",
+      "metric": "OTHER_ACHIEVEMENTS",
+      "target": 119,
+      "capstone": true,
+      "hidden": true
+    }
+  ],
+  "counts": {
+    "achievements": 120
+  }
+}

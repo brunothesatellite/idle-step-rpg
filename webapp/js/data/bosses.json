@@ -1,0 +1,1374 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "engineVersion": "0.34.5",
+    "engineFiles": [
+      "Model.kt",
+      "Balance.kt",
+      "Rewards.kt",
+      "OathEngine.kt",
+      "Achievements.kt",
+      "AnnexContent.kt",
+      "GameEngine.kt"
+    ]
+  },
+  "guardians": [
+    {
+      "id": "lich",
+      "name": "Roi des Cryptes",
+      "icon": "mon/lich.png"
+    },
+    {
+      "id": "bone_dragon",
+      "name": "Dragon d'os",
+      "icon": "mon/bone_dragon.png"
+    },
+    {
+      "id": "ancient_lich",
+      "name": "Liche ancienne",
+      "icon": "mon/ancient_lich.png"
+    },
+    {
+      "id": "vampire_knight",
+      "name": "Chevalier vampire",
+      "icon": "mon/vampire_knight.png"
+    },
+    {
+      "id": "lernaean_hydra01",
+      "name": "Hydre de Lerne",
+      "icon": "mon/lernaean_hydra01.png"
+    },
+    {
+      "id": "greater_naga",
+      "name": "Grande naga",
+      "icon": "mon/greater_naga.png"
+    },
+    {
+      "id": "manticore",
+      "name": "Manticore",
+      "icon": "mon/manticore.png"
+    },
+    {
+      "id": "hydra1",
+      "name": "Hydre mineure",
+      "icon": "mon/hydra1.png"
+    },
+    {
+      "id": "balrug",
+      "name": "Balrug",
+      "icon": "mon/balrug.png"
+    },
+    {
+      "id": "sun_demon",
+      "name": "Démon solaire",
+      "icon": "mon/sun_demon.png"
+    },
+    {
+      "id": "brimstone_fiend",
+      "name": "Flagellant de soufre",
+      "icon": "mon/brimstone_fiend.png"
+    },
+    {
+      "id": "hell_sentinel",
+      "name": "Sentinelle des enfers",
+      "icon": "mon/hell_sentinel.png"
+    },
+    {
+      "id": "iron_giant_lord",
+      "name": "Seigneur de la Forge",
+      "icon": "mon/iron_giant_lord.png"
+    },
+    {
+      "id": "crystal_guardian",
+      "name": "Gardien de cristal",
+      "icon": "mon/crystal_guardian.png"
+    },
+    {
+      "id": "spellforged_servitor",
+      "name": "Serviteur runique",
+      "icon": "mon/spellforged_servitor.png"
+    },
+    {
+      "id": "iron_golem",
+      "name": "Golem de fer",
+      "icon": "mon/iron_golem.png"
+    },
+    {
+      "id": "ice_dragon",
+      "name": "Dragon de givre",
+      "icon": "mon/ice_dragon.png"
+    },
+    {
+      "id": "storm_dragon",
+      "name": "Dragon d'orage",
+      "icon": "mon/storm_dragon.png"
+    },
+    {
+      "id": "frost_giant",
+      "name": "Géant de givre",
+      "icon": "mon/frost_giant.png"
+    },
+    {
+      "id": "shadow_dragon",
+      "name": "Dragon d'ombre",
+      "icon": "mon/shadow_dragon.png"
+    },
+    {
+      "id": "treant",
+      "name": "Tréant",
+      "icon": "mon/treant.png"
+    },
+    {
+      "id": "dryad",
+      "name": "Dryade",
+      "icon": "mon/dryad.png"
+    },
+    {
+      "id": "thorn_hunter",
+      "name": "Chasseur d'épines",
+      "icon": "mon/thorn_hunter.png"
+    },
+    {
+      "id": "vine_stalker",
+      "name": "Rôdeur des lianes",
+      "icon": "mon/vine_stalker.png"
+    },
+    {
+      "id": "death_ooze",
+      "name": "Vase mortelle",
+      "icon": "mon/death_ooze.png"
+    },
+    {
+      "id": "ancient_zyme",
+      "name": "Zyme ancienne",
+      "icon": "mon/ancient_zyme.png"
+    },
+    {
+      "id": "great_orb_of_eyes",
+      "name": "Grand orbe d'yeux",
+      "icon": "mon/great_orb_of_eyes.png"
+    },
+    {
+      "id": "lurking_horror",
+      "name": "Horreur rampante",
+      "icon": "mon/lurking_horror.png"
+    },
+    {
+      "id": "dispater",
+      "name": "Dispater",
+      "icon": "mon/dispater.png"
+    },
+    {
+      "id": "antaeus",
+      "name": "Antée, le Seuil",
+      "icon": "mon/antaeus.png"
+    },
+    {
+      "id": "ereshkigal",
+      "name": "Éreshkigal",
+      "icon": "mon/ereshkigal.png"
+    },
+    {
+      "id": "gloorx_vloq",
+      "name": "Gloorx Vloq",
+      "icon": "mon/gloorx_vloq.png"
+    },
+    {
+      "id": "mnoleg",
+      "name": "Mnoleg",
+      "icon": "mon/mnoleg.png"
+    },
+    {
+      "id": "alligator_snapping_turtle_shell",
+      "name": "Alligator snapping tortue shell",
+      "icon": "mon/alligator_snapping_turtle_shell.png"
+    },
+    {
+      "id": "giant_leech",
+      "name": "Géant sangsue",
+      "icon": "mon/giant_leech.png"
+    },
+    {
+      "id": "giant_slug",
+      "name": "Géant limace",
+      "icon": "mon/giant_slug.png"
+    },
+    {
+      "id": "giant_snail",
+      "name": "Géant escargot",
+      "icon": "mon/giant_snail.png"
+    },
+    {
+      "id": "big_fish",
+      "name": "Grand poisson",
+      "icon": "mon/big_fish.png"
+    },
+    {
+      "id": "electric_eel",
+      "name": "Electric anguille",
+      "icon": "mon/electric_eel.png"
+    },
+    {
+      "id": "kraken_head",
+      "name": "Kraken head",
+      "icon": "mon/kraken_head.png"
+    },
+    {
+      "id": "snapping_turtle_shell",
+      "name": "Snapping tortue shell",
+      "icon": "mon/snapping_turtle_shell.png"
+    },
+    {
+      "id": "anaconda",
+      "name": "Anaconda",
+      "icon": "mon/anaconda.png"
+    },
+    {
+      "id": "ball_python",
+      "name": "Ball python",
+      "icon": "mon/ball_python.png"
+    },
+    {
+      "id": "guardian_naga",
+      "name": "Gardien naga",
+      "icon": "mon/guardian_naga.png"
+    },
+    {
+      "id": "shock_serpent",
+      "name": "Shock serpent",
+      "icon": "mon/shock_serpent.png"
+    },
+    {
+      "id": "elephant_demonic",
+      "name": "Éléphant démoniaque",
+      "icon": "mon/elephant_demonic.png"
+    },
+    {
+      "id": "giant_ant",
+      "name": "Géant fourmi",
+      "icon": "mon/giant_ant.png"
+    },
+    {
+      "id": "giant_beetle",
+      "name": "Géant scarabée",
+      "icon": "mon/giant_beetle.png"
+    },
+    {
+      "id": "giant_centipede",
+      "name": "Géant mille-pattes",
+      "icon": "mon/giant_centipede.png"
+    },
+    {
+      "id": "giant_amoeba",
+      "name": "Géant amoeba",
+      "icon": "mon/giant_amoeba.png"
+    },
+    {
+      "id": "giant_bat",
+      "name": "Géant chauve-souris",
+      "icon": "mon/giant_bat.png"
+    },
+    {
+      "id": "giant_blowfly",
+      "name": "Géant blowfly",
+      "icon": "mon/giant_blowfly.png"
+    },
+    {
+      "id": "giant_spore",
+      "name": "Géant spore",
+      "icon": "mon/giant_spore.png"
+    },
+    {
+      "id": "deep_elf_demonologist",
+      "name": "Des profondeurs elfe demonologist",
+      "icon": "mon/deep_elf_demonologist.png"
+    },
+    {
+      "id": "demonspawn",
+      "name": "Demonspawn",
+      "icon": "mon/demonspawn.png"
+    },
+    {
+      "id": "giant_firefly",
+      "name": "Géant firefly",
+      "icon": "mon/giant_firefly.png"
+    },
+    {
+      "id": "plant_demonic",
+      "name": "Plante démoniaque",
+      "icon": "mon/plant_demonic.png"
+    },
+    {
+      "id": "killer_bee_larva",
+      "name": "Killer abeille larva",
+      "icon": "mon/killer_bee_larva.png"
+    },
+    {
+      "id": "queen_ant",
+      "name": "Reine fourmi",
+      "icon": "mon/queen_ant.png"
+    },
+    {
+      "id": "soldier_ant",
+      "name": "Soldat fourmi",
+      "icon": "mon/soldier_ant.png"
+    },
+    {
+      "id": "worker_ant",
+      "name": "Ouvrier fourmi",
+      "icon": "mon/worker_ant.png"
+    },
+    {
+      "id": "giant_gecko",
+      "name": "Géant gecko",
+      "icon": "mon/giant_gecko.png"
+    },
+    {
+      "id": "giant_goldfish",
+      "name": "Géant goldfish",
+      "icon": "mon/giant_goldfish.png"
+    },
+    {
+      "id": "giant_lizard",
+      "name": "Géant lézard",
+      "icon": "mon/giant_lizard.png"
+    },
+    {
+      "id": "giant_newt",
+      "name": "Géant triton",
+      "icon": "mon/giant_newt.png"
+    },
+    {
+      "id": "greater_mummy",
+      "name": "Grand momie",
+      "icon": "mon/greater_mummy.png"
+    },
+    {
+      "id": "guardian_mummy",
+      "name": "Gardien momie",
+      "icon": "mon/guardian_mummy.png"
+    },
+    {
+      "id": "mummy",
+      "name": "Momie",
+      "icon": "mon/mummy.png"
+    },
+    {
+      "id": "mummy_priest",
+      "name": "Momie prêtre",
+      "icon": "mon/mummy_priest.png"
+    },
+    {
+      "id": "death_yak",
+      "name": "Yak mort",
+      "icon": "mon/death_yak.png"
+    },
+    {
+      "id": "holy_swine",
+      "name": "Sacré swine",
+      "icon": "mon/holy_swine.png"
+    },
+    {
+      "id": "merfolk_plain",
+      "name": "Homme-poisson plain",
+      "icon": "mon/merfolk_plain.png"
+    },
+    {
+      "id": "siren",
+      "name": "Sirène",
+      "icon": "mon/siren.png"
+    },
+    {
+      "id": "cyclops",
+      "name": "Cyclope",
+      "icon": "mon/cyclops.png"
+    },
+    {
+      "id": "deep_troll_berserker",
+      "name": "Des profondeurs troll berserker",
+      "icon": "mon/deep_troll_berserker.png"
+    },
+    {
+      "id": "deep_troll_earth_mage",
+      "name": "Des profondeurs troll terre mage",
+      "icon": "mon/deep_troll_earth_mage.png"
+    },
+    {
+      "id": "deep_troll_shaman",
+      "name": "Des profondeurs troll chaman",
+      "icon": "mon/deep_troll_shaman.png"
+    },
+    {
+      "id": "dragon",
+      "name": "Dragon",
+      "icon": "mon/dragon.png"
+    },
+    {
+      "id": "eastern_dragon",
+      "name": "Eastern dragon",
+      "icon": "mon/eastern_dragon.png"
+    },
+    {
+      "id": "fire_drake",
+      "name": "Feu drake",
+      "icon": "mon/fire_drake.png"
+    },
+    {
+      "id": "golden_dragon",
+      "name": "Dragon doré",
+      "icon": "mon/golden_dragon.png"
+    },
+    {
+      "id": "air_elemental",
+      "name": "Air elemental",
+      "icon": "mon/air_elemental.png"
+    },
+    {
+      "id": "clay_golem",
+      "name": "Argile golem",
+      "icon": "mon/clay_golem.png"
+    },
+    {
+      "id": "crystal_golem",
+      "name": "Cristal golem",
+      "icon": "mon/crystal_golem.png"
+    },
+    {
+      "id": "orb_guardian",
+      "name": "Orbe gardien",
+      "icon": "mon/orb_guardian.png"
+    },
+    {
+      "id": "orb_of_electricity",
+      "name": "Orbe de d'electricity",
+      "icon": "mon/orb_of_electricity.png"
+    },
+    {
+      "id": "orb_of_fire",
+      "name": "Orbe de feu",
+      "icon": "mon/orb_of_fire.png"
+    },
+    {
+      "id": "orb_of_ice",
+      "name": "Orbe de glace",
+      "icon": "mon/orb_of_ice.png"
+    },
+    {
+      "id": "orb_spider",
+      "name": "Orbe araignée",
+      "icon": "mon/orb_spider.png"
+    },
+    {
+      "id": "deep_elf_master_archer",
+      "name": "Des profondeurs elfe maître archer",
+      "icon": "mon/deep_elf_master_archer.png"
+    },
+    {
+      "id": "rock_troll",
+      "name": "Rock troll",
+      "icon": "mon/rock_troll.png"
+    },
+    {
+      "id": "troll",
+      "name": "Troll",
+      "icon": "mon/troll.png"
+    },
+    {
+      "id": "water_elementalist_statue",
+      "name": "Eau elementalist statue",
+      "icon": "mon/water_elementalist_statue.png"
+    },
+    {
+      "id": "deep_dwarf_death_knight",
+      "name": "Des profondeurs nain mort chevalier",
+      "icon": "mon/deep_dwarf_death_knight.png"
+    },
+    {
+      "id": "vault_guard",
+      "name": "Coffre garde",
+      "icon": "mon/vault_guard.png"
+    },
+    {
+      "id": "vault_sentinel",
+      "name": "Coffre sentinelle",
+      "icon": "mon/vault_sentinel.png"
+    },
+    {
+      "id": "vault_warden",
+      "name": "Coffre gardien",
+      "icon": "mon/vault_warden.png"
+    },
+    {
+      "id": "demonspawn_monk_ghost",
+      "name": "Demonspawn moine fantôme",
+      "icon": "mon/demonspawn_monk_ghost.png"
+    },
+    {
+      "id": "freezing_wraith",
+      "name": "Glaçant spectre",
+      "icon": "mon/freezing_wraith.png"
+    },
+    {
+      "id": "iron_troll_monk_ghost",
+      "name": "Fer troll moine fantôme",
+      "icon": "mon/iron_troll_monk_ghost.png"
+    },
+    {
+      "id": "wight_king",
+      "name": "Wight roi",
+      "icon": "mon/wight_king.png"
+    },
+    {
+      "id": "green_rat",
+      "name": "Rat vert",
+      "icon": "mon/green_rat.png"
+    },
+    {
+      "id": "grey_rat",
+      "name": "Rat gris",
+      "icon": "mon/grey_rat.png"
+    },
+    {
+      "id": "naga_warrior_unique",
+      "name": "Naga guerrier unique",
+      "icon": "mon/naga_warrior_unique.png"
+    },
+    {
+      "id": "orange_rat",
+      "name": "Orange rat",
+      "icon": "mon/orange_rat.png"
+    },
+    {
+      "id": "angel",
+      "name": "Ange",
+      "icon": "mon/angel.png"
+    },
+    {
+      "id": "angel_mace",
+      "name": "Ange mace",
+      "icon": "mon/angel_mace.png"
+    },
+    {
+      "id": "cherub",
+      "name": "Chérubin",
+      "icon": "mon/cherub.png"
+    },
+    {
+      "id": "death_drake",
+      "name": "Drake mort",
+      "icon": "mon/death_drake.png"
+    },
+    {
+      "id": "simulacrum_kraken",
+      "name": "Simulacre de kraken",
+      "icon": "mon/simulacrum_kraken.png"
+    },
+    {
+      "id": "skeleton_dragon",
+      "name": "Squelette de dragon",
+      "icon": "mon/skeleton_dragon.png"
+    },
+    {
+      "id": "spectral_dragon",
+      "name": "Spectre de dragon",
+      "icon": "mon/spectral_dragon.png"
+    },
+    {
+      "id": "spectral_drake",
+      "name": "Spectre de drake",
+      "icon": "mon/spectral_drake.png"
+    },
+    {
+      "id": "blue_devil",
+      "name": "Diable bleu",
+      "icon": "mon/blue_devil.png"
+    },
+    {
+      "id": "hairy_devil",
+      "name": "Hairy diable",
+      "icon": "mon/hairy_devil.png"
+    },
+    {
+      "id": "hell_hog",
+      "name": "Enfer porc",
+      "icon": "mon/hell_hog.png"
+    },
+    {
+      "id": "iron_devil",
+      "name": "Fer diable",
+      "icon": "mon/iron_devil.png"
+    },
+    {
+      "id": "cacodemon",
+      "name": "Cacodémon",
+      "icon": "mon/cacodemon.png"
+    },
+    {
+      "id": "demonic_crawler",
+      "name": "Démoniaque crawler",
+      "icon": "mon/demonic_crawler.png"
+    },
+    {
+      "id": "fiend",
+      "name": "Fiélon",
+      "icon": "mon/fiend.png"
+    },
+    {
+      "id": "smoke_demon",
+      "name": "Fumée démon",
+      "icon": "mon/smoke_demon.png"
+    },
+    {
+      "id": "ice_fiend",
+      "name": "Glace fiélon",
+      "icon": "mon/ice_fiend.png"
+    },
+    {
+      "id": "swamp_drake",
+      "name": "Swamp drake",
+      "icon": "mon/swamp_drake.png"
+    },
+    {
+      "id": "zombie_drake",
+      "name": "Zombi de drake",
+      "icon": "mon/zombie_drake.png"
+    },
+    {
+      "id": "zombie_kraken_head",
+      "name": "Zombi de kraken head",
+      "icon": "mon/zombie_kraken_head.png"
+    },
+    {
+      "id": "beast",
+      "name": "Beast",
+      "icon": "mon/beast.png"
+    },
+    {
+      "id": "blue_death",
+      "name": "Mort bleu",
+      "icon": "mon/blue_death.png"
+    },
+    {
+      "id": "chaos_spawn",
+      "name": "Chaos rejeton",
+      "icon": "mon/chaos_spawn.png"
+    },
+    {
+      "id": "green_death",
+      "name": "Mort vert",
+      "icon": "mon/green_death.png"
+    },
+    {
+      "id": "chaos_spawn_3",
+      "name": "Chaos rejeton III",
+      "icon": "mon/chaos_spawn_3.png"
+    },
+    {
+      "id": "chaos_spawn_4",
+      "name": "Chaos rejeton IV",
+      "icon": "mon/chaos_spawn_4.png"
+    },
+    {
+      "id": "chaos_spawn_5",
+      "name": "Chaos rejeton V",
+      "icon": "mon/chaos_spawn_5.png"
+    },
+    {
+      "id": "cigotuvis_monster",
+      "name": "Cigotuvis monster",
+      "icon": "mon/cigotuvis_monster.png"
+    },
+    {
+      "id": "ugly_thing",
+      "name": "Chose hideuse",
+      "icon": "mon/ugly_thing.png"
+    },
+    {
+      "id": "ugly_thing_1",
+      "name": "Hideux thing I",
+      "icon": "mon/ugly_thing_1.png"
+    },
+    {
+      "id": "ugly_thing_2",
+      "name": "Hideux thing II",
+      "icon": "mon/ugly_thing_2.png"
+    },
+    {
+      "id": "ugly_thing_3",
+      "name": "Hideux thing III",
+      "icon": "mon/ugly_thing_3.png"
+    },
+    {
+      "id": "agnes",
+      "name": "Agnes",
+      "icon": "mon/agnes.png"
+    },
+    {
+      "id": "aizul",
+      "name": "Aizul",
+      "icon": "mon/aizul.png"
+    },
+    {
+      "id": "norbert",
+      "name": "Norbert",
+      "icon": "mon/norbert.png"
+    },
+    {
+      "id": "prince_ribbit",
+      "name": "Prince ribbit",
+      "icon": "mon/prince_ribbit.png"
+    },
+    {
+      "id": "edmund",
+      "name": "Edmund",
+      "icon": "mon/edmund.png"
+    },
+    {
+      "id": "enchantress",
+      "name": "Enchantress",
+      "icon": "mon/enchantress.png"
+    },
+    {
+      "id": "erica",
+      "name": "Erica",
+      "icon": "mon/erica.png"
+    },
+    {
+      "id": "erolcha",
+      "name": "Erolcha",
+      "icon": "mon/erolcha.png"
+    },
+    {
+      "id": "kraken_tentacle_1",
+      "name": "Kraken tentacule I",
+      "icon": "mon/kraken_tentacle_1.png"
+    },
+    {
+      "id": "simulacrum_ant",
+      "name": "Simulacre de fourmi",
+      "icon": "mon/simulacrum_ant.png"
+    },
+    {
+      "id": "simulacrum_bat",
+      "name": "Simulacre de chauve-souris",
+      "icon": "mon/simulacrum_bat.png"
+    },
+    {
+      "id": "simulacrum_bee",
+      "name": "Simulacre de abeille",
+      "icon": "mon/simulacrum_bee.png"
+    },
+    {
+      "id": "kraken_tentacle_2",
+      "name": "Kraken tentacule II",
+      "icon": "mon/kraken_tentacle_2.png"
+    },
+    {
+      "id": "kraken_tentacle_3",
+      "name": "Kraken tentacule III",
+      "icon": "mon/kraken_tentacle_3.png"
+    },
+    {
+      "id": "kraken_tentacle_4",
+      "name": "Kraken tentacule IV",
+      "icon": "mon/kraken_tentacle_4.png"
+    },
+    {
+      "id": "kraken_tentacle_5",
+      "name": "Kraken tentacule V",
+      "icon": "mon/kraken_tentacle_5.png"
+    },
+    {
+      "id": "deep_elf_sorcerer",
+      "name": "Des profondeurs elfe sorcier",
+      "icon": "mon/deep_elf_sorcerer.png"
+    },
+    {
+      "id": "deep_elf_summoner",
+      "name": "Des profondeurs elfe invocateur",
+      "icon": "mon/deep_elf_summoner.png"
+    },
+    {
+      "id": "deformed_orc",
+      "name": "Difforme orc",
+      "icon": "mon/deformed_orc.png"
+    },
+    {
+      "id": "fire_vortex",
+      "name": "Feu vortex",
+      "icon": "mon/fire_vortex.png"
+    },
+    {
+      "id": "silver_statue",
+      "name": "Statue argenté",
+      "icon": "mon/silver_statue.png"
+    },
+    {
+      "id": "snail_statue",
+      "name": "Escargot statue",
+      "icon": "mon/snail_statue.png"
+    },
+    {
+      "id": "spooky_statue",
+      "name": "Spooky statue",
+      "icon": "mon/spooky_statue.png"
+    },
+    {
+      "id": "wucad_mu_statue",
+      "name": "Wucad mu statue",
+      "icon": "mon/wucad_mu_statue.png"
+    },
+    {
+      "id": "eldritch_tentacle_1",
+      "name": "Eldritch tentacule I",
+      "icon": "mon/eldritch_tentacle_1.png"
+    },
+    {
+      "id": "silver_star",
+      "name": "Star argenté",
+      "icon": "mon/silver_star.png"
+    },
+    {
+      "id": "unseen_horror",
+      "name": "Unseen horreur",
+      "icon": "mon/unseen_horror.png"
+    },
+    {
+      "id": "wretched_star",
+      "name": "Wretched star",
+      "icon": "mon/wretched_star.png"
+    },
+    {
+      "id": "guardian_serpent",
+      "name": "Gardien serpent",
+      "icon": "mon/guardian_serpent.png"
+    },
+    {
+      "id": "hellbinder",
+      "name": "Hellbinder",
+      "icon": "mon/hellbinder.png"
+    },
+    {
+      "id": "hydrataur",
+      "name": "Hydrataur",
+      "icon": "mon/hydrataur.png"
+    },
+    {
+      "id": "juggernaut",
+      "name": "Juggernaut",
+      "icon": "mon/juggernaut.png"
+    },
+    {
+      "id": "skeleton_bat",
+      "name": "Squelette de chauve-souris",
+      "icon": "mon/skeleton_bat.png"
+    },
+    {
+      "id": "skeleton_centaur",
+      "name": "Squelette de centaure",
+      "icon": "mon/skeleton_centaur.png"
+    },
+    {
+      "id": "skeleton_fish",
+      "name": "Squelette de poisson",
+      "icon": "mon/skeleton_fish.png"
+    },
+    {
+      "id": "skeleton_humanoid_large",
+      "name": "Squelette de humanoid large",
+      "icon": "mon/skeleton_humanoid_large.png"
+    },
+    {
+      "id": "phantasmal_warrior",
+      "name": "Phantasmal guerrier",
+      "icon": "mon/phantasmal_warrior.png"
+    },
+    {
+      "id": "phantom",
+      "name": "Fantôme",
+      "icon": "mon/phantom.png"
+    },
+    {
+      "id": "profane_servitor",
+      "name": "Profane serviteur",
+      "icon": "mon/profane_servitor.png"
+    },
+    {
+      "id": "rotting_hulk",
+      "name": "Putride hulk",
+      "icon": "mon/rotting_hulk.png"
+    },
+    {
+      "id": "spectral_quadruped_large",
+      "name": "Spectre de quadruped large",
+      "icon": "mon/spectral_quadruped_large.png"
+    },
+    {
+      "id": "spectral_snake",
+      "name": "Spectre de serpent",
+      "icon": "mon/spectral_snake.png"
+    },
+    {
+      "id": "spectral_spider",
+      "name": "Spectre de araignée",
+      "icon": "mon/spectral_spider.png"
+    },
+    {
+      "id": "spectral_thing",
+      "name": "Spectre de thing",
+      "icon": "mon/spectral_thing.png"
+    },
+    {
+      "id": "imp",
+      "name": "Diablotin",
+      "icon": "mon/imp.png"
+    },
+    {
+      "id": "lemure",
+      "name": "Lémure",
+      "icon": "mon/lemure.png"
+    },
+    {
+      "id": "lorocyproca",
+      "name": "Lorocyproca",
+      "icon": "mon/lorocyproca.png"
+    },
+    {
+      "id": "midge",
+      "name": "Midge",
+      "icon": "mon/midge.png"
+    },
+    {
+      "id": "apis",
+      "name": "Apis",
+      "icon": "mon/apis.png"
+    },
+    {
+      "id": "zombie_rat",
+      "name": "Zombi de rat",
+      "icon": "mon/zombie_rat.png"
+    },
+    {
+      "id": "zombie_turtle",
+      "name": "Zombi de tortue",
+      "icon": "mon/zombie_turtle.png"
+    },
+    {
+      "id": "zombie_ugly_thing",
+      "name": "Zombi de chose hideuse",
+      "icon": "mon/zombie_ugly_thing.png"
+    },
+    {
+      "id": "giaggostuono",
+      "name": "Giaggostuono",
+      "icon": "mon/giaggostuono.png"
+    },
+    {
+      "id": "grinder",
+      "name": "Grinder",
+      "icon": "mon/grinder.png"
+    },
+    {
+      "id": "grinder_cleaver",
+      "name": "Grinder cleaver",
+      "icon": "mon/grinder_cleaver.png"
+    },
+    {
+      "id": "grum",
+      "name": "Grum",
+      "icon": "mon/grum.png"
+    },
+    {
+      "id": "jormungandr_mother",
+      "name": "Mère des Abysses",
+      "icon": "mon/jormungandr_mother.png"
+    },
+    {
+      "id": "throne_heraut",
+      "name": "Héraut du Trône",
+      "icon": "mon/throne_heraut.png"
+    },
+    {
+      "id": "throne_vice_roi",
+      "name": "Vice-roi déchu",
+      "icon": "mon/throne_vice_roi.png"
+    },
+    {
+      "id": "asmodeus",
+      "name": "Asmodée",
+      "icon": "mon/asmodeus.png"
+    },
+    {
+      "id": "geryon_new",
+      "name": "Géryon, le Triple",
+      "icon": "mon/geryon_new.png"
+    },
+    {
+      "id": "tiamat",
+      "name": "Tiamat, la Mère",
+      "icon": "mon/tiamat.png"
+    },
+    {
+      "id": "lom_lobon",
+      "name": "Lom Lobon, le Vent",
+      "icon": "mon/lom_lobon.png"
+    },
+    {
+      "id": "cerebov",
+      "name": "L'Âme Première",
+      "icon": "mon/cerebov.png"
+    }
+  ],
+  "pools": {
+    "crypts": [
+      "lich",
+      "bone_dragon",
+      "ancient_lich",
+      "vampire_knight"
+    ],
+    "catacombs": [
+      "lernaean_hydra01",
+      "greater_naga",
+      "manticore",
+      "hydra1"
+    ],
+    "ash": [
+      "balrug",
+      "sun_demon",
+      "brimstone_fiend",
+      "hell_sentinel"
+    ],
+    "forge": [
+      "iron_giant_lord",
+      "crystal_guardian",
+      "spellforged_servitor",
+      "iron_golem"
+    ],
+    "peaks": [
+      "ice_dragon",
+      "storm_dragon",
+      "frost_giant",
+      "shadow_dragon"
+    ],
+    "woods": [
+      "treant",
+      "dryad",
+      "thorn_hunter",
+      "vine_stalker"
+    ],
+    "abyss": [
+      "death_ooze",
+      "ancient_zyme",
+      "great_orb_of_eyes",
+      "lurking_horror"
+    ],
+    "throne": [
+      "dispater",
+      "antaeus",
+      "ereshkigal",
+      "gloorx_vloq",
+      "mnoleg"
+    ],
+    "marais_putride": [
+      "alligator_snapping_turtle_shell",
+      "giant_leech",
+      "giant_slug",
+      "giant_snail"
+    ],
+    "hauts_fonds": [
+      "big_fish",
+      "electric_eel",
+      "kraken_head",
+      "snapping_turtle_shell"
+    ],
+    "nid_de_serpents": [
+      "anaconda",
+      "ball_python",
+      "guardian_naga",
+      "shock_serpent"
+    ],
+    "nid_d_araignees": [
+      "elephant_demonic",
+      "giant_ant",
+      "giant_beetle",
+      "giant_centipede"
+    ],
+    "fosses_de_vase": [
+      "giant_amoeba",
+      "giant_bat",
+      "giant_blowfly",
+      "giant_spore"
+    ],
+    "cavernes_fongiques": [
+      "deep_elf_demonologist",
+      "demonspawn",
+      "giant_firefly",
+      "plant_demonic"
+    ],
+    "ruche": [
+      "killer_bee_larva",
+      "queen_ant",
+      "soldier_ant",
+      "worker_ant"
+    ],
+    "jungle_de_lianes": [
+      "giant_gecko",
+      "giant_goldfish",
+      "giant_lizard",
+      "giant_newt"
+    ],
+    "ossuaire": [
+      "greater_mummy",
+      "guardian_mummy",
+      "mummy",
+      "mummy_priest"
+    ],
+    "cathedrale_des_marees": [
+      "death_yak",
+      "holy_swine",
+      "merfolk_plain",
+      "siren"
+    ],
+    "glaciers": [
+      "cyclops",
+      "deep_troll_berserker",
+      "deep_troll_earth_mage",
+      "deep_troll_shaman"
+    ],
+    "volcan": [
+      "dragon",
+      "eastern_dragon",
+      "fire_drake",
+      "golden_dragon"
+    ],
+    "cavernes_de_cristal": [
+      "air_elemental",
+      "clay_golem",
+      "crystal_golem",
+      "orb_guardian"
+    ],
+    "mechanopolis": [
+      "orb_of_electricity",
+      "orb_of_fire",
+      "orb_of_ice",
+      "orb_spider"
+    ],
+    "laboratoire_interdit": [
+      "deep_elf_master_archer",
+      "rock_troll",
+      "troll",
+      "water_elementalist_statue"
+    ],
+    "coffres_forts": [
+      "deep_dwarf_death_knight",
+      "vault_guard",
+      "vault_sentinel",
+      "vault_warden"
+    ],
+    "tombes_royales": [
+      "demonspawn_monk_ghost",
+      "freezing_wraith",
+      "iron_troll_monk_ghost",
+      "wight_king"
+    ],
+    "desert_de_verre": [
+      "green_rat",
+      "grey_rat",
+      "naga_warrior_unique",
+      "orange_rat"
+    ],
+    "cite_celeste": [
+      "angel",
+      "angel_mace",
+      "cherub",
+      "death_drake"
+    ],
+    "ziggurat": [
+      "simulacrum_kraken",
+      "skeleton_dragon",
+      "spectral_dragon",
+      "spectral_drake"
+    ],
+    "dis_cite_de_fer": [
+      "blue_devil",
+      "hairy_devil",
+      "hell_hog",
+      "iron_devil"
+    ],
+    "gehenna": [
+      "cacodemon",
+      "demonic_crawler",
+      "fiend",
+      "smoke_demon"
+    ],
+    "cocytus": [
+      "ice_fiend",
+      "swamp_drake",
+      "zombie_drake",
+      "zombie_kraken_head"
+    ],
+    "tartarus": [
+      "beast",
+      "blue_death",
+      "chaos_spawn",
+      "green_death"
+    ],
+    "pandemonium": [
+      "chaos_spawn_3",
+      "chaos_spawn_4",
+      "chaos_spawn_5",
+      "cigotuvis_monster"
+    ],
+    "chair_et_nerfs": [
+      "ugly_thing",
+      "ugly_thing_1",
+      "ugly_thing_2",
+      "ugly_thing_3"
+    ],
+    "braise_eternelle": [
+      "agnes",
+      "aizul",
+      "norbert",
+      "prince_ribbit"
+    ],
+    "trone_brise": [
+      "edmund",
+      "enchantress",
+      "erica",
+      "erolcha"
+    ],
+    "palais_des_miroirs": [
+      "kraken_tentacle_1",
+      "simulacrum_ant",
+      "simulacrum_bat",
+      "simulacrum_bee"
+    ],
+    "reve_fievreux": [
+      "kraken_tentacle_2",
+      "kraken_tentacle_3",
+      "kraken_tentacle_4",
+      "kraken_tentacle_5"
+    ],
+    "horloge_de_sable": [
+      "deep_elf_sorcerer",
+      "deep_elf_summoner",
+      "deformed_orc",
+      "fire_vortex"
+    ],
+    "cite_de_cuivre": [
+      "silver_statue",
+      "snail_statue",
+      "spooky_statue",
+      "wucad_mu_statue"
+    ],
+    "vide": [
+      "eldritch_tentacle_1",
+      "silver_star",
+      "unseen_horror",
+      "wretched_star"
+    ],
+    "foret_petrifiee": [
+      "guardian_serpent",
+      "hellbinder",
+      "hydrataur",
+      "juggernaut"
+    ],
+    "jardin_d_os": [
+      "skeleton_bat",
+      "skeleton_centaur",
+      "skeleton_fish",
+      "skeleton_humanoid_large"
+    ],
+    "necropole_de_sel": [
+      "phantasmal_warrior",
+      "phantom",
+      "profane_servitor",
+      "rotting_hulk"
+    ],
+    "bibliotheque_noyee": [
+      "spectral_quadruped_large",
+      "spectral_snake",
+      "spectral_spider",
+      "spectral_thing"
+    ],
+    "noyau_abyssal": [
+      "imp",
+      "lemure",
+      "lorocyproca",
+      "midge"
+    ],
+    "cathedrale_de_cendre": [
+      "apis",
+      "zombie_rat",
+      "zombie_turtle",
+      "zombie_ugly_thing"
+    ],
+    "trone_de_l_ultra": [
+      "giaggostuono",
+      "grinder",
+      "grinder_cleaver",
+      "grum"
+    ]
+  },
+  "special": [
+    {
+      "id": "jormungandr_mother",
+      "name": "Mère des Abysses",
+      "icon": "mon/jormungandr_mother.png",
+      "floor": 25,
+      "step": 50
+    },
+    {
+      "id": "throne_heraut",
+      "name": "Héraut du Trône",
+      "icon": "mon/throne_heraut.png",
+      "floor": 80,
+      "step": null
+    },
+    {
+      "id": "throne_vice_roi",
+      "name": "Vice-roi déchu",
+      "icon": "mon/throne_vice_roi.png",
+      "floor": 90,
+      "step": null
+    },
+    {
+      "id": "asmodeus",
+      "name": "Asmodée",
+      "icon": "mon/asmodeus.png",
+      "floor": 100,
+      "step": null
+    },
+    {
+      "id": "geryon_new",
+      "name": "Géryon, le Triple",
+      "icon": "mon/geryon_new.png",
+      "floor": 200,
+      "step": null
+    },
+    {
+      "id": "tiamat",
+      "name": "Tiamat, la Mère",
+      "icon": "mon/tiamat.png",
+      "floor": 300,
+      "step": null
+    },
+    {
+      "id": "lom_lobon",
+      "name": "Lom Lobon, le Vent",
+      "icon": "mon/lom_lobon.png",
+      "floor": 400,
+      "step": null
+    },
+    {
+      "id": "cerebov",
+      "name": "L'Âme Première",
+      "icon": "mon/cerebov.png",
+      "floor": 500,
+      "step": null
+    }
+  ],
+  "counts": {
+    "guardians": 201
+  }
+}
