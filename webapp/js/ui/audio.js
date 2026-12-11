@@ -1,13 +1,63 @@
 /* =========================================================================
-   ui/audio.js — synthèse WebAudio minimale, déverrouillée au premier geste
-   Aucun fichier audio, aucune dépendance. Volume bas et variations légères.
+   ui/audio.js — SFX WebAudio depuis les WAV réels de `assets/audio/`
+
+   - Déverrouillage au premier geste (politique navigateur).
+   - Décodage à la demande puis cache des buffers : rien n'est chargé avant
+     le premier son joué.
+   - Volumes séparés : master + gain SFX + gain par effet.
+   - Mute conservé (`setEnabled`), repli silencieux si un fichier manque.
    ========================================================================= */
 
-const MASTER_VOLUME = 0.035;
+import { assetUrl } from './sprites.js';
+
+const MASTER_VOLUME = 0.55;
+const SFX_VOLUME = 0.85;
+
+/** Alias d'API → fichier WAV (14 SFX disponibles dans le dépôt). */
+const SOUND_FILES = Object.freeze({
+  step: 'ui_tap',
+  tap: 'ui_tap',
+  ui_tap: 'ui_tap',
+  hit: 'hit',
+  hurt: 'hurt',
+  crit: 'crit',
+  gold: 'level',
+  chest: 'chest',
+  consume: 'consume',
+  purchase: 'upgrade',
+  upgrade: 'upgrade',
+  boss: 'boss',
+  victory: 'victory',
+  defeat: 'defeat',
+  portal: 'level',
+  floor: 'level',
+  level: 'level',
+  frenzy: 'spell_fire',
+  spell_fire: 'spell_fire',
+  spell_ice: 'spell_ice',
+  spell_bell: 'spell_bell',
+  end: 'spell_bell',
+  rest: 'consume',
+});
+
+/** Gain relatif par effet : évite que le gardien ou la victoire saturent. */
+const SOUND_GAIN = Object.freeze({
+  boss: 0.65,
+  victory: 0.8,
+  defeat: 0.8,
+  crit: 0.9,
+  spell_fire: 0.6,
+  spell_ice: 0.6,
+  spell_bell: 0.6,
+});
 
 export function createAudio() {
   let ctx = null;
   let enabled = true;
+  let master = null;
+  let sfxBus = null;
+  const buffers = new Map();
+  const pending = new Map();
 
   function ensureContext() {
     if (!enabled) return null;
@@ -16,7 +66,13 @@ export function createAudio() {
       if (!AudioCtor) return null;
       try {
         ctx = new AudioCtor();
+        master = ctx.createGain();
+        master.gain.value = MASTER_VOLUME;
+        sfxBus = ctx.createGain();
+        sfxBus.gain.value = SFX_VOLUME;
+        sfxBus.connect(master).connect(ctx.destination);
       } catch {
+        ctx = null;
         return null;
       }
     }
@@ -26,81 +82,62 @@ export function createAudio() {
     return ctx;
   }
 
-  function tone(freq, duration = 0.06, type = 'sine', volume = 1, delay = 0) {
-    const audio = ensureContext();
-    if (!audio) return;
-
-    const start = audio.currentTime + delay;
-    const osc = audio.createOscillator();
-    const gain = audio.createGain();
-
-    osc.type = type;
-    osc.frequency.setValueAtTime(Math.max(20, freq), start);
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(
-      Math.max(0.0002, MASTER_VOLUME * volume),
-      start + 0.008,
-    );
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + Math.max(0.02, duration));
-
-    osc.connect(gain).connect(audio.destination);
-    osc.start(start);
-    osc.stop(start + Math.max(0.02, duration) + 0.02);
+  function fileFor(name) {
+    return SOUND_FILES[name] || null;
   }
 
-  const sounds = Object.freeze({
-    step() {
-      tone(180 + Math.random() * 70, 0.05, 'sine', 1);
-    },
-    hit() {
-      tone(110 + Math.random() * 45, 0.045, 'triangle', 0.7);
-    },
-    gold() {
-      tone(520, 0.07, 'triangle', 0.9);
-      tone(680, 0.08, 'triangle', 0.8, 0.07);
-    },
-    purchase() {
-      tone(440, 0.08, 'triangle', 0.8);
-      tone(560, 0.1, 'triangle', 0.75, 0.08);
-    },
-    boss() {
-      tone(92, 0.22, 'sawtooth', 0.5);
-      tone(64, 0.28, 'sawtooth', 0.4, 0.09);
-    },
-    victory() {
-      tone(420, 0.09, 'triangle', 0.75);
-      tone(560, 0.09, 'triangle', 0.7, 0.09);
-      tone(700, 0.12, 'triangle', 0.65, 0.18);
-    },
-    defeat() {
-      tone(150, 0.16, 'triangle', 0.6);
-      tone(96, 0.22, 'triangle', 0.5, 0.12);
-    },
-    portal() {
-      [300, 400, 520].forEach((freq, index) => {
-        tone(freq, 0.14, 'sine', 0.65, index * 0.08);
-      });
-    },
-    floor() {
-      tone(330, 0.12, 'triangle', 0.65);
-      tone(495, 0.16, 'triangle', 0.6, 0.1);
-    },
-    frenzy() {
-      [330, 440, 660].forEach((freq, index) => {
-        tone(freq, 0.16, 'sawtooth', 0.55, index * 0.1);
-      });
-    },
-    end() {
-      [262, 330, 392, 523].forEach((freq, index) => {
-        tone(freq, 0.2, 'triangle', 0.55, index * 0.12);
-      });
-    },
-  });
+  async function loadBuffer(audio, file) {
+    if (buffers.has(file)) return buffers.get(file);
+    if (pending.has(file)) return pending.get(file);
+
+    const task = (async () => {
+      try {
+        const response = await fetch(assetUrl(`audio/${file}.wav`));
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const bytes = await response.arrayBuffer();
+        const buffer = await audio.decodeAudioData(bytes);
+        buffers.set(file, buffer);
+        return buffer;
+      } catch (error) {
+        console.warn(`[lma] SFX introuvable : ${file}.wav`, error);
+        return null;
+      } finally {
+        pending.delete(file);
+      }
+    })();
+
+    pending.set(file, task);
+    return task;
+  }
+
+  function playBuffer(buffer, name) {
+    if (!ctx || !buffer) return;
+    const gain = ctx.createGain();
+    gain.gain.value = SOUND_GAIN[name] ?? 1;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(gain).connect(sfxBus);
+    source.start();
+  }
 
   function play(name) {
     if (!enabled) return;
-    const fn = sounds[name];
-    if (typeof fn === 'function') fn();
+    const file = fileFor(name);
+    if (!file) return;
+    const audio = ensureContext();
+    if (!audio) return;
+
+    const cached = buffers.get(file);
+    if (cached) {
+      playBuffer(cached, name);
+      return;
+    }
+
+    // Décodage à la demande : le premier clic peut arriver avant la fin du
+    // fetch, les clics suivants utilisent le buffer en cache.
+    loadBuffer(audio, file).then((buffer) => {
+      if (buffer && enabled) playBuffer(buffer, name);
+    });
   }
 
   function unlock() {
@@ -110,6 +147,9 @@ export function createAudio() {
   function setEnabled(value) {
     enabled = Boolean(value);
     if (enabled) ensureContext();
+    if (master && ctx) {
+      master.gain.setTargetAtTime(enabled ? MASTER_VOLUME : 0.0001, ctx.currentTime, 0.02);
+    }
   }
 
   function isEnabled() {

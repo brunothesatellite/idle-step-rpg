@@ -16,6 +16,7 @@ import { createHud, formatDecimal, formatInt } from './ui/hud.js';
 import { createInput } from './ui/input.js';
 import { createFx } from './ui/fx.js';
 import { createAudio } from './ui/audio.js';
+import { createMusic } from './ui/music.js';
 import { createBuffs } from './ui/buffs.js';
 import { createConsumables } from './ui/consumables.js';
 import {
@@ -196,6 +197,7 @@ let data = null;
 let state = null;
 
 let audio = null;
+let music = null;
 let fx = null;
 let scene = null;
 let hud = null;
@@ -217,6 +219,7 @@ let lastFrame = 0;
 let accumulator = 0;
 let lastAutosave = 0;
 let lastShopAt = -Infinity;
+let lastMusicPalier = null;
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -636,6 +639,7 @@ function emit(type, payload = {}) {
   switch (type) {
     case 'log': {
       const text = String(safePayload.text ?? '');
+      if (/critique/i.test(text)) audio?.play('crit');
       if (skipNextLogPattern) {
         const pattern = skipNextLogPattern;
         skipNextLogPattern = null;
@@ -660,7 +664,7 @@ function emit(type, payload = {}) {
       break;
 
     case 'victory':
-      audio?.play('gold');
+      audio?.play('victory');
       if (safePayload.gold != null) {
         fx?.floatText(`+${formatInt(safePayload.gold)} or`, null, null, 'is-gold');
       }
@@ -702,7 +706,7 @@ function emit(type, payload = {}) {
       break;
 
     case 'purchase':
-      audio?.play('purchase');
+      audio?.play('upgrade');
       hud?.announce(`${itemLabel(safePayload.item)} — niveau ${safePayload.level ?? ''}`);
       updateShop(performance.now(), true);
       break;
@@ -768,7 +772,7 @@ function emit(type, payload = {}) {
       // Le moteur journalise déjà la fusion : on ne duplique pas le message.
       inventory?.showFusionBanner(item);
       hud?.announce(`Fusion — ${item.name ?? 'objet'} (${rarityLabel(item.rarity)})`);
-      audio?.play('purchase');
+      audio?.play('upgrade');
       inventory?.invalidate();
       inventory?.render(performance.now(), true);
       break;
@@ -784,7 +788,7 @@ function emit(type, payload = {}) {
       );
       hud?.announce(`Coffre ouvert : +${formatInt(gold)} or.`);
       if (item) inventory?.showLootBanner(item);
-      audio?.play('gold');
+      audio?.play('chest');
       inventory?.invalidate();
       inventory?.render(performance.now(), true);
       break;
@@ -798,6 +802,7 @@ function emit(type, payload = {}) {
         'good',
       );
       hud?.announce(`Repos : +${formatInt(healed)} PV.`);
+      audio?.play('consume');
       inventory?.render(performance.now(), true);
       break;
     }
@@ -815,6 +820,7 @@ function emit(type, payload = {}) {
       consumables?.render(performance.now(), true);
       buffs?.render(performance.now(), true);
       if (item?.name) hud?.announce(`Consommable : ${item.name}`);
+      audio?.play('consume');
       break;
     }
 
@@ -863,6 +869,7 @@ function doStep(clientX, clientY) {
   if (!state) return;
 
   audio?.unlock();
+  music?.start();
 
   if (state.mode === 'end') return;
 
@@ -1212,9 +1219,13 @@ function toggleSound() {
   if (!audio) return;
   const next = !audio.isEnabled();
   audio.setEnabled(next);
+  music?.setEnabled(next);
   safeSetItem(SOUND_KEY, next ? '1' : '0');
   updateSoundButton();
-  if (next) audio.play('purchase');
+  if (next) {
+    audio.play('purchase');
+    music?.start();
+  }
 }
 
 /* -------------------------------------------------------------------------
@@ -1298,8 +1309,16 @@ function wireUi() {
     scene: els.scene,
     onStep: doStep,
     isEnabled: () => Boolean(state) && state.mode !== 'end',
-    onGesture: () => audio?.unlock(),
+    onGesture: () => {
+      audio?.unlock();
+      music?.start();
+    },
   });
+
+  // La musique attend une interaction réelle : jamais de lecture au boot.
+  const startMusicOnGesture = () => music?.start();
+  window.addEventListener('pointerdown', startMusicOnGesture, { once: true });
+  window.addEventListener('keydown', startMusicOnGesture, { once: true });
 }
 
 /* -------------------------------------------------------------------------
@@ -1356,6 +1375,12 @@ function frame(nowMs) {
     buffs?.render(nowMs);
     syncUiState();
 
+    if (state.palier !== lastMusicPalier) {
+      lastMusicPalier = state.palier;
+      music?.setBiome(currentBiomeName());
+      music?.setPalier(state.palier);
+    }
+
     if (nowMs - lastAutosave >= 10000) {
       lastAutosave = nowMs;
       saveNow('auto');
@@ -1372,6 +1397,8 @@ function frame(nowMs) {
 async function boot() {
   audio = createAudio();
   audio.setEnabled(readSoundPreference());
+  music = createMusic();
+  music.setEnabled(readSoundPreference());
   updateSoundButton();
 
   fx = createFx({
@@ -1389,6 +1416,7 @@ async function boot() {
       revealFromM: PORTAL_REVEAL_FROM_M,
       paliers: PALIERS,
     },
+    reducedMotion,
   });
 
   hud = createHud({
@@ -1462,7 +1490,10 @@ async function boot() {
   updateShop(performance.now(), true);
   hud.update(state, performance.now(), hudExtras());
   hud.updateBars(state, performance.now());
+  scene.warm(state);
   scene.render(state);
+  music.setBiome(currentBiomeName());
+  music.setPalier(state.palier);
   inventory?.render(performance.now(), true);
   consumables?.render(performance.now(), true);
   buffs?.render(performance.now(), true);

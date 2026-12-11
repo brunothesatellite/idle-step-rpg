@@ -1,25 +1,126 @@
 /* =========================================================================
-   ui/scene.js — scène DOM : héros, ennemi, portail, parallaxe, mode
-   Lit l'état et met à jour le DOM. Ne mute jamais l'état du moteur.
+   ui/scene.js — scène DOM : paper-doll du héros, ennemi, portail,
+   parallaxe et mode. Lit l'état et met à jour le DOM ; ne mute jamais l'état.
    ========================================================================= */
+
+import {
+  heroLookLayers,
+  heroLookSignature,
+  heroAssetPath,
+  hasTalismanHalo,
+} from './hero-look.js';
+import { createSpriteImage, assetUrl } from './sprites.js';
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
 
-export function createScene({ els, config }) {
+export function createScene({ els, config, reducedMotion = null }) {
   const palierLength = Number(config?.palierLength) || 100;
   const portalAtM = Number(config?.portalAtM) || 100;
   const revealFromM = Number(config?.revealFromM) || 60;
 
   let lastMode = null;
+  let heroSignature = '';
+  let lastEnemyIcon = '';
+  let enemyImage = null;
+  const heroLayers = new Map();
+
+  function motionReduced() {
+    return Boolean(reducedMotion && reducedMotion.matches);
+  }
 
   function setParallax(progress) {
     if (!els.scene) return;
-    // Valeurs en pixels : évite les multiplications calc() fragiles.
-    els.scene.style.setProperty('--scroll', `${(-progress * 26).toFixed(2)}px`);
-    els.scene.style.setProperty('--scroll-far', `${(-progress * 10).toFixed(2)}px`);
+    // En mouvement réduit, le décor reste fixe (aucune parallaxe animée).
+    const p = motionReduced() ? 0 : progress;
+    els.scene.style.setProperty('--scroll', `${(-p * 26).toFixed(2)}px`);
+    els.scene.style.setProperty('--scroll-far', `${(-p * 10).toFixed(2)}px`);
   }
+
+  /* ------------------------------ héros ------------------------------- */
+
+  function renderHero(state) {
+    if (!els.hero) return;
+
+    const layers = heroLookLayers(state);
+    const signature = `${heroLookSignature(layers)}#${hasTalismanHalo(state) ? 1 : 0}`;
+    if (signature === heroSignature) return;
+    heroSignature = signature;
+
+    // Conserve les <img> déjà décodées : recomposition uniquement quand
+    // l'équipement change (cache par signature de couches).
+    const fragment = document.createDocumentFragment();
+    for (const layer of layers) {
+      let node = heroLayers.get(layer);
+      if (!node) {
+        node = createSpriteImage(layer, { className: 'hero-layer' });
+        heroLayers.set(layer, node);
+      }
+      fragment.appendChild(node);
+    }
+
+    if (hasTalismanHalo(state)) {
+      const halo = document.createElement('span');
+      halo.className = 'hero-halo';
+      halo.setAttribute('aria-hidden', 'true');
+      fragment.appendChild(halo);
+    }
+
+    els.hero.replaceChildren(fragment);
+    els.hero.dataset.hasSprite = 'true';
+  }
+
+  /* ------------------------------ ennemi ------------------------------ */
+
+  function ensureEnemyImage() {
+    if (!els.enemy) return null;
+    if (enemyImage && enemyImage.isConnected) return enemyImage;
+
+    // Repli CSS conservé sous l'image : si le fichier manque, on garde une
+    // silhouette lisible plutôt qu'un trou dans la scène.
+    if (!els.enemy.querySelector('.enemy-body')) {
+      const body = document.createElement('span');
+      body.className = 'enemy-body';
+      body.setAttribute('aria-hidden', 'true');
+      els.enemy.prepend(body);
+    }
+
+    enemyImage = createSpriteImage('', {
+      className: 'enemy-sprite',
+      onError: () => {
+        els.enemy?.classList.remove('has-sprite');
+        if (enemyImage) enemyImage.hidden = true;
+      },
+    });
+    enemyImage.addEventListener('load', () => {
+      els.enemy?.classList.add('has-sprite');
+      enemyImage.hidden = false;
+    });
+    els.enemy.appendChild(enemyImage);
+    return enemyImage;
+  }
+
+  function renderEnemy(state, mode) {
+    if (!els.enemy) return;
+    const icon = String(state?.enemy?.icon ?? '');
+    const boss = mode === 'boss';
+
+    if (icon && icon !== lastEnemyIcon) {
+      lastEnemyIcon = icon;
+      const img = ensureEnemyImage();
+      if (img) {
+        img.hidden = false;
+        img.src = assetUrl(icon);
+        els.enemy.classList.remove('has-sprite');
+      }
+    }
+
+    els.enemy.dataset.kind = boss ? 'boss' : 'normal';
+    els.enemy.classList.toggle('is-boss', boss);
+  }
+
+  /* ------------------------------ rendu ------------------------------- */
 
   function render(state) {
     if (!state || !els.scene) return;
@@ -55,12 +156,16 @@ export function createScene({ els, config }) {
       els.enemy.style.left = `${enemyPos.toFixed(3)}%`;
     }
 
+    renderHero(state);
     if (state.enemy) {
       if (els.enemyName) {
         const name = String(state.enemy.name ?? '');
         if (els.enemyName.textContent !== name) els.enemyName.textContent = name;
       }
-      if (els.enemy) els.enemy.dataset.kind = mode === 'boss' ? 'boss' : 'normal';
+      renderEnemy(state, mode);
+    } else if (els.enemy) {
+      els.enemy.classList.remove('has-sprite');
+      lastEnemyIcon = '';
     }
 
     if (lastMode !== mode) {
@@ -76,15 +181,25 @@ export function createScene({ els, config }) {
 
   function reset() {
     lastMode = 'walk';
+    heroSignature = '';
+    lastEnemyIcon = '';
     if (els.scene) {
       els.scene.dataset.mode = 'walk';
       setParallax(0);
     }
-    if (els.hero) els.hero.style.left = '8%';
+    if (els.hero) {
+      els.hero.style.left = '8%';
+      els.hero.replaceChildren();
+      delete els.hero.dataset.hasSprite;
+    }
+    heroLayers.clear();
     if (els.gateVisual) els.gateVisual.style.opacity = '0.16';
     if (els.enemy) {
       els.enemy.hidden = true;
+      els.enemy.classList.remove('has-sprite');
       delete els.enemy.dataset.kind;
+      if (enemyImage) enemyImage.remove();
+      enemyImage = null;
     }
     if (els.enemyBar) els.enemyBar.hidden = true;
     if (els.heroBar) els.heroBar.hidden = true;
@@ -92,5 +207,18 @@ export function createScene({ els, config }) {
     document.body.classList.remove('is-frenzy');
   }
 
-  return { render, reset };
+  /**
+   * Précharge les couches du héros pour l'équipement courant. Appelé à
+   * l'amorçage : évite un premier rendu incomplet si l'état est chargé.
+   */
+  function warm(state) {
+    if (!state) return;
+    for (const layer of heroLookLayers(state)) {
+      if (!heroLayers.has(layer)) {
+        heroLayers.set(layer, createSpriteImage(layer, { className: 'hero-layer' }));
+      }
+    }
+  }
+
+  return { render, reset, warm };
 }

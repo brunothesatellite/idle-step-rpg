@@ -1,0 +1,486 @@
+/* =========================================================================
+   p4.css — P3.5 « Habillage » : polices pixel, paper-doll, décors Cryptes,
+   icônes d'objets, sprite d'ennemi, mouvement réduit.
+   Chargé après tous les autres feuilles pour surcharger le prototype CSS.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   Typographie locale (aucun appel réseau)
+   ------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("../assets/fonts/press-start-2p.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("../assets/fonts/pixelify-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-display: "Press Start 2P", "Cascadia Mono", "Consolas", monospace;
+  --font-body: "Pixelify Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Mono", "Consolas", "Lucida Console", monospace;
+  --pixel-scale: 4;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 14px;
+  letter-spacing: 0.01em;
+}
+
+/* Titres et chiffres du HUD : Press Start 2P, jamais au-dessous de 10 px. */
+h1,
+h2,
+h3,
+.brand-text strong,
+.chip strong,
+.tier,
+.ferveur-value strong,
+.inv-count,
+.buy-cost,
+.scene-hint,
+.float-num,
+.frenzy-banner,
+.progress-label,
+.fighter-name,
+.modal-card h1,
+.gate-panel h2 {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}
+
+h1,
+h2 {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--gold-bright);
+}
+
+h3 {
+  font-size: 11px;
+}
+
+p,
+li,
+dd,
+dt,
+small,
+.muted,
+.small,
+button,
+input,
+label,
+.tab,
+.slot-item,
+.inv-name,
+.detail-name {
+  font-family: var(--font-body);
+}
+
+.brand-text strong {
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.brand-sub {
+  font-size: 8px;
+}
+
+.chip strong {
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.chip-label {
+  font-size: 9px;
+}
+
+.tab {
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.btn {
+  font-size: 12px;
+}
+
+.buy-cost,
+.inv-count {
+  font-size: 11px;
+}
+
+/* Le corps de texte ne descend jamais sous 12 px. */
+.small,
+.cons-desc,
+.detail-effect,
+.detail-value,
+.compare-list,
+.rules li,
+.help-text,
+.combat-log {
+  font-size: 12px;
+}
+
+/* -------------------------------------------------------------------------
+   Scène : décor Cryptes plein cadre
+   ------------------------------------------------------------------------- */
+
+.scene {
+  --world-scale: 1;
+  background:
+    linear-gradient(180deg, #150f0a 0%, #0f0a07 55%, #090605 100%);
+}
+
+.scene-sky {
+  inset: 0;
+  background:
+    radial-gradient(520px 220px at 22% 6%, rgba(255, 138, 56, 0.12), transparent 68%),
+    radial-gradient(460px 200px at 78% 10%, rgba(212, 175, 55, 0.07), transparent 62%),
+    linear-gradient(180deg, #1b130c 0%, #120d09 68%, transparent 100%);
+  transform: translate3d(var(--scroll-far, 0px), 0, 0);
+}
+
+/* Mur de briques CC0 (tuiles 32×32 rendues ×4). */
+.scene-wall {
+  position: absolute;
+  left: -32px;
+  right: -32px;
+  top: 7%;
+  bottom: 36%;
+  background-image: url("../assets/env/brick_gray1.png");
+  background-repeat: repeat;
+  background-size: 128px 128px;
+  image-rendering: pixelated;
+  opacity: 0.62;
+  filter: brightness(0.52) saturate(0.85);
+  transform: translate3d(var(--scroll-far, 0px), 0, 0);
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Arches / portes issues des tuiles `gate_*`. */
+.scene-arches {
+  inset: 14% -32px 26% -32px;
+  background-image:
+    url("../assets/env/gate_closed_left.png"),
+    url("../assets/env/gate_closed_middle.png"),
+    url("../assets/env/gate_closed_right.png");
+  background-position: left bottom, center bottom, right bottom;
+  background-repeat: no-repeat, repeat-x, no-repeat;
+  background-size: 192px 192px, 192px 192px, 192px 192px;
+  image-rendering: pixelated;
+  opacity: 0.55;
+  filter: brightness(0.7);
+  transform: translate3d(var(--scroll, 0px), 0, 0);
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Sol : dalles de crypte, répétées horizontalement. */
+.ground {
+  height: 46%;
+  background-image:
+    linear-gradient(180deg, rgba(12, 8, 5, 0.08), rgba(8, 5, 3, 0.78)),
+    url("../assets/env/crypt10.png");
+  background-repeat: no-repeat, repeat-x;
+  background-position: center, left bottom;
+  background-size: 100% 100%, 128px 128px;
+  image-rendering: pixelated;
+  border-top: 1px solid rgba(122, 92, 52, 0.45);
+  transform: translate3d(calc(var(--scroll, 0px) * 0.35), 0, 0);
+  will-change: transform;
+}
+
+.scene-vignette {
+  z-index: 5;
+}
+
+/* Torches : support de pierre (tuile env) + flamme CSS discrète. */
+.scene-torches {
+  z-index: 6;
+}
+
+.scene-torches span {
+  top: 24%;
+  width: 40px;
+  height: 48px;
+  border-radius: 0;
+  background-color: transparent;
+  background-image: url("../assets/env/crumbled_column_3.png");
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: 40px 48px;
+  image-rendering: pixelated;
+  box-shadow: none;
+  opacity: 0.8;
+  animation: none;
+}
+
+.scene-torches span::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  width: 12px;
+  height: 13px;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(circle at 50% 60%, #ffe4a8, var(--ember) 60%, transparent 78%);
+  box-shadow: 0 0 24px 8px rgba(255, 122, 47, 0.28);
+  animation: emberPulse 2.6s ease-in-out infinite;
+}
+
+.scene-torches span:first-child { left: 8%; }
+.scene-torches span:last-child { right: 11%; }
+.scene-torches span:last-child::before { animation-delay: -1.1s; }
+
+/* Portail : tuiles runiques en trois tranches + braise. */
+.gate {
+  width: 140px;
+  height: 200px;
+  right: 6%;
+  bottom: 27%;
+  z-index: 6;
+  transform: none;
+}
+
+.gate-inner {
+  border: none;
+  border-radius: 0;
+  background-image:
+    url("../assets/env/gate_runed_left.png"),
+    url("../assets/env/gate_runed_middle.png"),
+    url("../assets/env/gate_runed_right.png"),
+    radial-gradient(60% 55% at 50% 70%, rgba(255, 138, 56, 0.38), transparent 72%);
+  background-position: left bottom, center bottom, right bottom, center;
+  background-repeat: no-repeat, repeat-x, no-repeat, no-repeat;
+  background-size: 48px 200px, 44px 200px, 48px 200px, 100% 100%;
+  image-rendering: pixelated;
+  border-bottom: none;
+  box-shadow:
+    0 0 28px rgba(255, 122, 47, 0.38),
+    inset 0 0 32px rgba(255, 122, 47, 0.26);
+}
+
+.stage {
+  z-index: 8;
+}
+
+/* -------------------------------------------------------------------------
+   Héros : paper-doll par couches, 32×32 rendu ×4
+   ------------------------------------------------------------------------- */
+
+.hero {
+  bottom: 24%;
+  width: calc(32px * var(--pixel-scale));
+  height: calc(32px * var(--pixel-scale));
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  transition: left 90ms linear;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+}
+
+.hero-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-halo {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 74%;
+  height: 74%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 210, 122, 0.34), transparent 68%);
+  box-shadow: 0 0 18px rgba(242, 210, 122, 0.4);
+  animation: emberPulse 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* -------------------------------------------------------------------------
+   Ennemi : sprite réel 128 px (160 px pour un gardien) + repli CSS
+   ------------------------------------------------------------------------- */
+
+.enemy {
+  bottom: 24%;
+  width: calc(32px * var(--pixel-scale));
+  height: calc(32px * var(--pixel-scale));
+  transform: translateX(-50%);
+  transition: left 180ms ease;
+  filter: drop-shadow(0 0 16px rgba(168, 60, 23, 0.55));
+}
+
+.enemy[data-kind="boss"],
+.enemy.is-boss {
+  width: calc(32px * 5);
+  height: calc(32px * 5);
+  transform: translateX(-50%);
+  filter: drop-shadow(0 0 26px rgba(255, 122, 47, 0.7));
+}
+
+.enemy-sprite {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.enemy.has-sprite .enemy-body,
+.enemy.has-sprite .enemy-eye {
+  display: none;
+}
+
+.enemy-body,
+.enemy-eye {
+  z-index: 1;
+}
+
+.enemy-sprite {
+  z-index: 2;
+}
+
+/* Rebond léger, uniquement sur le sprite (le centrage reste intact). */
+.enemy-sprite {
+  animation: enemyBounce 1.6s ease-in-out infinite;
+}
+
+.enemy[data-kind="boss"] .enemy-sprite {
+  animation-duration: 1.15s;
+}
+
+/* -------------------------------------------------------------------------
+   Icônes d'objets : image réelle, repli glyphe
+   ------------------------------------------------------------------------- */
+
+.inv-icon,
+.slot-glyph,
+.detail-glyph,
+.cons-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.inv-icon {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.icon-image {
+  display: block;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.inv-icon .icon-image {
+  width: 34px;
+  height: 34px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
+}
+
+.inv-icon .icon-fallback-glyph {
+  font-size: 19px;
+}
+
+.slot-glyph .icon-image {
+  width: 24px;
+  height: 24px;
+}
+
+.slot-glyph .icon-fallback-glyph {
+  font-size: 16px;
+}
+
+.detail-glyph .icon-image {
+  width: 48px;
+  height: 48px;
+}
+
+.detail-glyph .icon-fallback-glyph {
+  font-size: 28px;
+}
+
+.cons-icon .icon-image {
+  width: 30px;
+  height: 30px;
+}
+
+.cons-icon .icon-fallback-glyph {
+  font-size: 20px;
+}
+
+/* -------------------------------------------------------------------------
+   Couches de premier plan au-dessus du décor
+   ------------------------------------------------------------------------- */
+
+.progress,
+.fighter-bar,
+.scene-hint,
+.combat-log {
+  z-index: 9;
+}
+
+.gate-panel,
+.frenzy-banner,
+.loot-banner,
+.repli-banner {
+  z-index: 11;
+}
+
+.fx-layer {
+  z-index: 14;
+}
+
+/* -------------------------------------------------------------------------
+   Mouvement réduit : plus de parallaxe, de rebond ni de pulsation
+   ------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-sky,
+  .scene-wall,
+  .scene-arches,
+  .ground {
+    transform: none !important;
+  }
+
+  .scene-torches span::before,
+  .hero-halo,
+  .enemy-sprite,
+  .enemy[data-kind="boss"] .enemy-sprite {
+    animation: none !important;
+  }
+
+  .scene.is-shake .stage,
+  .scene.is-shake-strong .stage {
+    animation: none !important;
+  }
+}
+
+@keyframes enemyBounce {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-5px); }
+  60% { transform: translateY(-2px); }
+}

@@ -827,7 +827,7 @@ Le contenu existant est un atout, mais il ne faut pas commencer par les 500 pali
 | **P1 — Cœur** | Boucle, état, scène, clic, distance, combat simple, sauvegarde — **terminé** | 10 paliers jouables, 1 biome | 10–15 j |
 | **P2 — Gestion** | Camp, équipement, butin, coffres, forge, inventaire — **terminé** | Boucle de puissance complète | 10–15 j |
 | **P3 — Systèmes** | Gardiens 2.0, capacités, pression, spéciaux, serments, exploits, codex | Chapitre I complet (100 paliers) | 10–15 j |
-| **P3.5 — Habillage** | Assets réels : paper-doll, monstres, décors, typo, icônes, SFX, musique sélectionnée | Rendu quasi final de la tranche Cryptes | 5–6 j |
+| **P3.5 — Habillage** | Assets réels : paper-doll, monstres, décors, typo, icônes, SFX, musique sélectionnée — **terminé** | Rendu quasi final de la tranche Cryptes | 5–6 j |
 | **P4 — Polish** | Audio, FX, onboarding, accessibilité, perf, tests, équilibrage | Build public | 15–20 j |
 | **P5 — Extension** | 500 paliers, 48 biomes, annexes, fin, EN | Portage complet | 15–25 j |
 
@@ -1012,6 +1012,16 @@ P3 est découpé en vagues pour maîtriser le risque :
 5. **P4 — Polish** : onboarding, accessibilité, performance, équilibrage, tests E2E.
 
 L'habillage est placé **avant** P3.2/P3.3 : quand il arrive, l'équipement est complet (slots + sets) et le paper-doll peut être composé fidèlement ; le rendu valide le rythme et la lisibilité avant d'ajouter du contenu, et les risques lourds (musique, sprites, perf) sont traités tôt.
+
+### 10.9 P3.5 livré — habillage (11 décembre 2026)
+
+- Assets copiés dans `webapp/assets/` : polices, 43 couches de paper-doll, 758 sprites de monstres, 80 icônes, 138 tuiles de décor, 14 SFX WAV, **10 pistes musicales** (9,55 Mo, chargées à la demande).
+- **Paper-doll** porté de `HeroLook.kt` : `human_m → body → legs → boots → head → shield → weapon`, 32 × 32 rendus ×4, cache par signature d'équipement. Équiper une armure change immédiatement le sprite.
+- Scène Cryptes réelle : murs de briques, sol, arches, portail, torches ; ennemis réels (128 px, gardiens 160 px).
+- Typo du jeu (Press Start 2P / Pixelify Sans), icônes d'objets, SFX réels, musique `crypts_1/2` au premier clic.
+- `webapp/tools/validate_assets.mjs` : **698 icônes** référencées par les JSON vérifiées, toutes présentes.
+- Poids initial mesuré : **≈ 0,4–0,6 Mo hors musique** (budget 1,5 Mo). 66/66 tests, 60 fps, aucune exception.
+- Écarts : 14 WAV au lieu de 15 ; sprites manquants complétés depuis `guide-complet/mon/` (CC0) ; OGG non ré-encodés faute d'encodeur (Opus = P4).
 
 ---
 

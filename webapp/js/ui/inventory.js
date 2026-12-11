@@ -13,6 +13,7 @@
    ========================================================================= */
 
 import { formatInt, formatDecimal } from './hud.js';
+import { setIconNode } from './sprites.js';
 
 export const INVENTORY_MAX = 24;
 export const CHEST_COOLDOWN_MS = 2 * 60 * 60 * 1000;
@@ -443,7 +444,9 @@ export function createInventory({
       button.title = label;
     }
 
-    button.appendChild(makeNode('span', 'inv-glyph', slotInfo(item.slot).glyph));
+    const iconNode = makeNode('span', 'inv-icon');
+    setIconNode(iconNode, item.icon, slotInfo(item.slot).glyph);
+    button.appendChild(iconNode);
     if (item.setName) {
       const label = setLabel(item.setName, getData());
       const tag = makeNode('span', 'inv-set-tag', label);
@@ -526,6 +529,7 @@ export function createInventory({
       const item = findItem(state, equipment[slot.key]);
       const nameNode = node.querySelector('.slot-name');
       const itemNode = node.querySelector('.slot-item');
+      const glyphNode = node.querySelector('.slot-glyph');
 
       if (!item) {
         node.dataset.filled = 'false';
@@ -534,6 +538,7 @@ export function createInventory({
         node.title = `${slot.label} : vide`;
         setText(nameNode, slot.label);
         setText(itemNode, 'Vide');
+        if (glyphNode) setIconNode(glyphNode, null, slot.glyph);
         continue;
       }
 
@@ -541,6 +546,7 @@ export function createInventory({
       const level = Number(item.level) || 1;
       node.dataset.filled = 'true';
       node.dataset.rarity = rarity;
+      if (glyphNode) setIconNode(glyphNode, item.icon, slot.glyph);
       setText(nameNode, `${slot.label} · ${rarityLabel(rarity)} · niv. ${level}`);
       setText(itemNode, itemDisplayName(item));
       node.setAttribute(
@@ -836,7 +842,7 @@ export function createInventory({
     els.itemDetailEmpty.hidden = true;
     els.itemDetailBody.hidden = false;
 
-    if (els.itemDetailGlyph) setText(els.itemDetailGlyph, slotInfo(item.slot).glyph);
+    if (els.itemDetailGlyph) setIconNode(els.itemDetailGlyph, item.icon, slotInfo(item.slot).glyph);
     setText(els.itemDetailName, itemDisplayName(item));
     if (els.itemDetailName) els.itemDetailName.dataset.rarity = rarity;
 

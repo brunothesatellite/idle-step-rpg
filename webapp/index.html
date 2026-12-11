@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="La Marche des Âmes — tranche verticale P2, webapp desktop.">
+  <meta name="description" content="La Marche des Âmes — tranche verticale P3.5, webapp desktop.">
   <title>La Marche des Âmes</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23f2d27a'/%3E%3Ccircle cx='8' cy='8' r='3' fill='%23ff7a2f'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/tokens.css">
@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/inventory.css">
   <link rel="stylesheet" href="css/p3.css">
+  <link rel="stylesheet" href="css/p4.css">
   <link rel="stylesheet" href="css/a11y.css">
 </head>
 <body>
@@ -34,7 +35,7 @@
         <span class="brand-mark" aria-hidden="true"></span>
         <div class="brand-text">
           <strong>La Marche des Âmes</strong>
-          <span class="brand-sub">P2 · Cryptes de Vael</span>
+          <span class="brand-sub">P3.5 · Cryptes de Vael</span>
         </div>
       </div>
 
@@ -127,6 +128,7 @@
                aria-label="Scène de marche. Cliquez ou appuyez sur Espace pour avancer."
                aria-keyshortcuts="Space Enter">
         <div class="scene-sky" aria-hidden="true"></div>
+        <div class="scene-wall" aria-hidden="true"></div>
         <div class="scene-arches" aria-hidden="true"></div>
         <div class="scene-torches" aria-hidden="true"><span></span><span></span></div>
         <div class="scene-vignette" aria-hidden="true"></div>
@@ -139,11 +141,7 @@
 
         <!-- Héros et ennemi (formes CSS, pas de sprites externes) -->
         <div class="stage" id="stage" aria-hidden="true">
-          <div class="hero" id="hero">
-            <span class="hero-head"></span>
-            <span class="hero-cloak"></span>
-            <span class="hero-ember"></span>
-          </div>
+          <div class="hero" id="hero"></div>
           <div class="enemy" id="enemy" hidden>
             <span class="enemy-body"></span>
             <span class="enemy-eye"></span>

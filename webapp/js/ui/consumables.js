@@ -9,6 +9,7 @@
    ========================================================================= */
 
 import { formatInt } from './hud.js';
+import { setIconNode } from './sprites.js';
 
 /** Icône de repli par effet (aucune image externe n'est requise). */
 const ICON_BY_EFFECT = Object.freeze({
@@ -173,7 +174,8 @@ export function createConsumables({
     row.dataset.rarity = entry.rarity;
     if (entry.count <= 0) row.classList.add('is-depleted');
 
-    const icon = makeNode('span', 'cons-icon', iconFor(entry.def));
+    const icon = makeNode('span', 'cons-icon');
+    setIconNode(icon, entry.def?.icon, iconFor(entry.def));
     icon.setAttribute('aria-hidden', 'true');
 
     const info = makeNode('div', 'cons-info');

@@ -299,6 +299,10 @@ body.is-frenzy .ferveur-fill {
 .enemy-bar { right: 16px; align-items: flex-end; }
 
 .fighter-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -347,6 +351,13 @@ body.is-frenzy .ferveur-fill {
   color: var(--muted);
   pointer-events: none;
   white-space: nowrap;
+}
+
+/* Pendant le combat, l'aide laisse la place aux barres de vie et aux noms. */
+.scene[data-mode="fight"] .scene-hint,
+.scene[data-mode="boss"] .scene-hint,
+.scene[data-mode="recover"] .scene-hint {
+  display: none;
 }
 
 .combat-log {
