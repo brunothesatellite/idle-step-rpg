@@ -139,7 +139,8 @@ Le 2026-12-11, branche `pad-google-play`, JDK 21 :
   `split_soundtrack_pack.apk` présent, musique `ready` dans logcat, données
   conservées ;
 - téléphone Pixel 7a : APK release et debug installés avec `adb install -r`,
-  `firstInstallTime` inchangé, palier conservé, musique jouée.
+  `firstInstallTime` inchangé, palier conservé, musique jouée et **confirmée à
+  l'écoute par l'utilisateur** sur les deux variantes.
 
 ## 9. Retour arrière
 
