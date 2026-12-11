@@ -453,12 +453,12 @@
     <li><strong>Daily cap:</strong> 60,000 steps.</li>
     <li><strong>Suspicious rate:</strong> above 250 steps/minute on average since the last sync, excess steps are ignored and reported in the journal.</li>
     <li><strong>Reserve at zero:</strong> the hero stops. He sets off again as soon as a sync brings new steps.</li>
-    <li><strong>Encounters:</strong> every 10 m. <strong>Guardian gate:</strong> at 90 m; the fight starts at 100 m if you engage.</li>
+    <li><strong>Encounters:</strong> every 10 m. <strong>Guardian gate:</strong> at 100 m; it closes the floor and the fight only starts after ENGAGE.</li>
   </ul>
   <h3>Reset at 00:00</h3>
   <p>At local midnight: the daily counter, fervour, ration/shard quotas and oaths reset. Distance already travelled, gold, equipment and floors are kept.</p>
   <div class="ok"><strong>Tip:</strong> sync after a walk rather than every five minutes. The reserve then drains automatically in the background.</div>
-  <div class="note"><strong>Absence:</strong> if you close the app with a reserve, it keeps draining on your behalf, within <strong>30% of the day's steps</strong> (adjustable in <a href="#reglages">Advanced settings</a>) and 4 simulated minutes. The simulation stops on a special encounter, a new chest, a camp visit or the <strong>guardian gate at 90 m</strong>. The guardian is never engaged automatically: the Engage / Farm / Camp choice waits for you on return, and the remaining reserve is kept. See <a href="#absence">Absence summary</a>.</div>
+  <div class="note"><strong>Absence:</strong> if you close the app with a reserve, it keeps draining on your behalf, within <strong>30% of the day's steps</strong> (adjustable in <a href="#reglages">Advanced settings</a>) and 4 simulated minutes. The simulation stops on a special encounter, a new chest, a camp visit or the <strong>guardian gate at 100 m</strong>. The guardian is never engaged automatically: the Engage / Farm / Camp choice waits for you on return, and the remaining reserve is kept. See <a href="#absence">Absence summary</a>.</div>
 </section>
 
 <section id="interface">
@@ -476,7 +476,7 @@
     <li><strong>Floor</strong> — current level. One floor is 100 m; 48 biomes, including 40 new 10-floor biomes.</li>
     <li><strong>Biome</strong> — name of the biome you are crossing, with its active rule below.</li>
     <li><strong>Gold</strong> — game currency (forge, camp, merchant).</li>
-    <li><strong>Distance</strong> — progress within the floor (0 to 100 m). The guardian gate appears at 90 m; the fight starts at 100 m if you engage.</li>
+    <li><strong>Distance</strong> — progress within the floor (0 to 100 m). The guardian gate appears at 100 m; it closes the floor and the fight only starts after ENGAGE.</li>
     <li><strong>BAG</strong> — stored consumables; tap to open them.</li>
     <li><strong>Scene</strong> — the biome corridor: arches, torches, floor props, hero on the left, enemy or waiting silhouette on the right.</li>
     <li><strong>Fervour</strong> — 0 to 100, gained with steps, decaying after 2 h without steps; it speeds up SPD and regeneration.</li>
@@ -495,7 +495,7 @@
   <ul>
     <li><strong>Floor</strong> and biome name.</li>
     <li><strong>Gold</strong> and <strong>campfire</strong> button.</li>
-    <li><strong>Floor gauge</strong>: 0 to 100 m, with the guardian gate in the last 10 metres.</li>
+    <li><strong>Floor gauge</strong>: 0 to 100 m, with the guardian gate at the end of the 100 m.</li>
     <li><strong>BAG</strong>: consumables, healing and buffs.</li>
     <li><strong>CHEST</strong>: number of waiting chests and remaining time. A chest never blocks the walk.</li>
     <li><strong>Sync button</strong>: small square top-left, aligned with the BAG. ↻ icon and status dot (green = recent, amber = old, red = error). Tap to sync; if the source is not ready (Garmin key missing, Health Connect permission denied), it opens <strong>Settings → Step source</strong>.</li>
@@ -539,9 +539,9 @@
   </table>
   <h3>Guardians</h3>
   <ul>
-    <li><strong>Gate at 90 m</strong>: the walk stops and the guardian is revealed with its HP, ATK, ability and modifier.</li>
+    <li><strong>Gate at 100 m</strong>: the walk stops and the guardian is revealed with its HP, ATK, ability and modifier.</li>
     <li>The panel also shows the hero's <strong>current / max HP</strong> and <strong>ATK</strong> to help you prepare.</li>
-    <li>Choice: <strong>ENGAGE</strong>, <strong>FARM THIS FLOOR</strong> or <strong>CAMP</strong>. The fight only starts after ENGAGE, at 100 m.</li>
+    <li>Choice: <strong>ENGAGE</strong>, <strong>FARM THIS FLOOR</strong> or <strong>CAMP</strong>. The fight only starts after ENGAGE, at the gate.</li>
     <li><strong>Phases</strong>: abilities remain telegraphed. The <strong>floor 100</strong> guardian gains <strong>+15% ATK</strong> at 66% and 33%; the final 500 boss has its own phases. The generic phase 2 below 50% remains a warning, with no permanent speed-up.</li>
     <li><strong>Pity</strong>: each defeat weakens the guardian by <strong>-3% HP/ATK</strong>, up to <strong>-15%</strong>, reset on victory.</li>
     <li><strong>Reroll</strong>: at the gate, once per guardian, you can reroll its modifier for gold (cost scales with the floor).</li>
@@ -611,8 +611,8 @@
   <h2>7. Resources</h2>
   <div class="kpi">
     <div><b>Gold</b><span>monsters, guardians, chests, sales</span></div>
-    <div><b>Rations</b><span>1 per 200 steps, max 24/day</span></div>
-    <div><b>Shards</b><span>1 per 500 steps, max 12/day</span></div>
+    <div><b>Rations</b><span>1 per 200 steps, max 30/day</span></div>
+    <div><b>Shards</b><span>1 per 500 steps, max 12/day (stock 24)</span></div>
     <div><b>Consumables</b><span>loot from monsters and chests</span></div>
   </div>
   <p>The <strong>RESOURCES</strong> card in the Stats tab always shows: rations, shards, gold and the number of consumables. Rations are also visible in the header and in camp.</p>
@@ -731,7 +731,7 @@
   <ul>
     <li><strong>Rest:</strong> +40% HP for 1 ration.</li>
     <li><strong>Resupply:</strong> full HP for 1 shard.</li>
-    <li><strong>Free vigil:</strong> +15% HP, once a day.</li>
+    <li><strong>Free vigil:</strong> +20% HP, twice a day.</li>
     <li><strong>POTIONS:</strong> opens the consumable bag.</li>
     <li><strong>INVENTORY / JOURNAL:</strong> management and history.</li>
     <li><strong>Resume expedition:</strong> closes camp and applies waiting steps.</li>
@@ -890,9 +890,9 @@
     </figure>
   </div>
   <ul>
-    <li><strong>Honed blade:</strong> +3 ATK per level.</li>
-    <li><strong>Ancient breath:</strong> +30 max HP per level.</li>
-    <li><strong>Swift steps:</strong> +2.5% SPD per level.</li>
+    <li><strong>Honed blade:</strong> +1.5% of base ATK per level.</li>
+    <li><strong>Ancient breath:</strong> +1.5% of base HP per level.</li>
+    <li><strong>Swift steps:</strong> +1% of base SPD per level.</li>
   </ul>
   <h3>Milestones</h3>
   <ul>
@@ -1334,7 +1334,7 @@
     <div><b>100%</b><span>of the active rate</span></div>
     <div><b>7 days</b><span>maximum counted absence</span></div>
   </div>
-  <p>The first limit reached stops the simulation. The budget is <strong>daily</strong>: two absences on the same day share the same envelope. It also stops on an <strong>event</strong>: special encounter, new chest, camp visit or the <strong>guardian gate at 90 m</strong>. The guardian is never engaged automatically: the Engage / Farm / Camp choice waits for you on return. <strong>The remaining reserve is not destroyed</strong>: it waits for you and will be spent normally on your return.</p>
+  <p>The first limit reached stops the simulation. The budget is <strong>daily</strong>: two absences on the same day share the same envelope. It also stops on an <strong>event</strong>: special encounter, new chest, camp visit or the <strong>guardian gate at 100 m</strong>. The guardian is never engaged automatically: the Engage / Farm / Camp choice waits for you on return. <strong>The remaining reserve is not destroyed</strong>: it waits for you and will be spent normally on your return.</p>
   <div class="note"><strong>Floors and guardians:</strong> when the simulation stops at the gate, the summary shows <strong>GATE</strong> instead of “Floors / Guardians”. Those two counters can only be above zero if a guardian fight was <strong>already engaged</strong> when the app was closed; in that case the simulation finishes that fight, then stops at the next gate.</div>
   <h3>Summary contents</h3>
   <ul>
@@ -1361,7 +1361,7 @@
   <h2>20. Frequently asked questions</h2>
   <details>
     <summary>Why did the game advance while I was away?</summary>
-    <p>That is the absence summary: the step reserve drains while the app is closed, within the absence budget (30% of the day's steps by default, adjustable in Advanced settings) and 4 simulated minutes. The remaining reserve is kept. The simulation stops at the <strong>guardian gate at 90 m</strong>; the guardian is never engaged automatically. See <a href="#absence">Absence summary</a>.</p>
+    <p>That is the absence summary: the step reserve drains while the app is closed, within the absence budget (30% of the day's steps by default, adjustable in Advanced settings) and 4 simulated minutes. The remaining reserve is kept. The simulation stops at the <strong>guardian gate at 100 m</strong>; the guardian is never engaged automatically. See <a href="#absence">Absence summary</a>.</p>
   </details>
   <details>
     <summary>The hero is stuck and no longer advances.</summary>
@@ -1369,7 +1369,7 @@
   </details>
   <details>
     <summary>I am in front of the guardian door but there is no monster.</summary>
-    <p>The gate appears from 90 m. The guardian only appears after <strong>ENGAGE</strong>; the fight then takes place at 100 m. If a few metres are missing, that is 10 steps per metre. The "WAITING FOR STEPS" label shows when the reserve is empty.</p>
+    <p>The gate appears at 100 m and closes the floor. The guardian only appears after <strong>ENGAGE</strong>; the fight then takes place at the gate. If a few metres are missing, that is 10 steps per metre. The "WAITING FOR STEPS" label shows when the reserve is empty.</p>
   </details>
   <details>
     <summary>The chest is blocking me.</summary>

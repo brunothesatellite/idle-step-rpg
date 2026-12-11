@@ -1,6 +1,6 @@
 # Règles de La Marche des Âmes
 
-> Version de référence : **0.29.0**. Ce document décrit le comportement réel du moteur : formules, seuils, probabilités et règles de progression.
+> Version de référence : **0.35.0**. Ce document décrit le comportement réel du moteur : formules, seuils, probabilités et règles de progression.
 > Les valeurs sont arrondies comme dans le jeu ; `round` désigne l'arrondi au plus proche, `floor` l'arrondi vers le bas.
 
 ## 1. Unités et boucle de jeu
@@ -257,7 +257,7 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 
 ### 4.7 Victoire
 
-- Monstre normal : or, XP, butin éventuel, 18 % de chance de coffre, 10 % de chance de ration, pity rare après 5 victoires.
+- Monstre normal : or, XP, butin éventuel, 18 % de chance de coffre, 20 % de chance de ration, pity rare après 5 victoires.
 - Gardien : 3 éclats, 2 rations, butin, plafond de PV à **65 %** après le combat.
 - Jalon tous les 10 paliers : **8 éclats** + or plat.
 - Farm de gardien : 1 éclat et 1 ration, dans la limite de **5 gardiens récompensés par jour**.
@@ -308,8 +308,8 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 | Bois | +0,5 PV/s | PV ×0,95, ATQ ×1,05 |
 | Abîme | +12 % ATQ, −5 % PV max | PV ×0,90, ATQ ×1,10 |
 | Trône (71–80) | +12 % dégâts gardiens, −8 % PV max | PV ×1,10, ATQ ×1,10 |
-| Trône — Échos (81–90) | +6 % ATQ, +12 % dégâts gardiens, −8 % PV max | PV et ATQ de fin de jeu · PV +6 % |
-| Trône — Le Seuil (91–100) | +6 % PV max, +12 % dégâts gardiens, −8 % PV max | PV et ATQ de fin de jeu · ATQ +6 % |
+| Trône — Échos (81–90) | +6 % ATQ | PV et ATQ de fin de jeu, PV ennemis +6 % |
+| Trône — Le Seuil (91–100) | +6 % PV max | PV et ATQ de fin de jeu, ATQ ennemis +6 % |
 
 À partir du palier 101, le biome étendu applique le multiplicateur de fin de jeu (+15 % à +35 % PV/ATQ) et les gardiens ×1,10 PV / ×1,05 ATQ.
 
