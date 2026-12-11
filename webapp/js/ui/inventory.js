@@ -50,7 +50,7 @@ const STATS = Object.freeze([
 ]);
 
 const EMPTY_INVENTORY = 'Aucun objet. Le butin tombe après les combats.';
-const EMPTY_FUSION = 'Aucun équipement fusionnable.';
+const EMPTY_FUSION = 'Aucun équipement fusionnable : il faut 3 objets du même emplacement ET de la même rareté.';
 const FUSION_CONFIRM_KEY = 'lma.ui.fusionConfirm';
 const FUSION_CONFIRM_MS = 4000;
 
@@ -374,6 +374,12 @@ export function createInventory({
     cellByUid = new Map();
 
     const sorted = sortItems(items);
+    const fusibleCount = sorted.filter((item) => canFuseUid(current, item.uid)).length;
+    if (els.filterFusion) {
+      els.filterFusion.title = fusibleCount > 0
+        ? `Afficher les équipements fusionnables (${fusibleCount} prêt(s))`
+        : 'Aucun équipement fusionnable : il faut 3 objets du même emplacement ET de la même rareté.';
+    }
     const visible = fusionOnly
       ? sorted.filter((item) => canFuseUid(current, item.uid))
       : sorted;
@@ -815,6 +821,16 @@ export function createInventory({
     render(performance.now(), true);
     els.filterFusion?.focus?.();
     onAnnounce(value ? 'Filtre Fusion activé.' : 'Filtre Fusion désactivé.');
+
+    if (value) {
+      const current = state();
+      const fusible = current ? sortItems(itemsOf(current)).filter(
+        (item) => canFuseUid(current, item.uid),
+      ) : [];
+      if (fusible.length === 0) {
+        log('Aucun équipement fusionnable : il faut 3 objets du même emplacement ET de la même rareté.', 'neutral');
+      }
+    }
   }
 
   function handleFilterClick() {
