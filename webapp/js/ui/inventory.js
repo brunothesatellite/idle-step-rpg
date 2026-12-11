@@ -1,14 +1,15 @@
 /* =========================================================================
-   ui/inventory.js — P2 : équipement, inventaire, fiche d'objet, forge,
-   coffre, repos et bannière de butin.
+   ui/inventory.js — P2 : équipement, inventaire, fiche d'objet, fusion
+   façon Android, coffre, repos et bannières de butin/fusion.
 
    La coquille lit `state` et appelle les actions du moteur ; elle ne mute
    jamais l'état. Les exports P2 sont résolus à l'appel : si le moteur n'est
    pas encore intégré, l'UI reste utilisable et le signale dans le journal.
 
-   Performance : la grille n'est reconstruite que sur changement d'inventaire
-   ou d'équipement (signature), au plus à 10 Hz. Les écouteurs sont délégués.
-   Aucun innerHTML avec des données : uniquement des nœuds + textContent.
+   Performance : la grille n'est reconstruite que sur changement d'inventaire,
+   d'équipement ou de filtre (signature), au plus à 10 Hz. Les écouteurs sont
+   délégués. Aucun innerHTML avec des données : uniquement des nœuds +
+   textContent.
    ========================================================================= */
 
 import { formatInt, formatDecimal } from './hud.js';
@@ -48,7 +49,10 @@ const STATS = Object.freeze([
   Object.freeze({ key: 'regen', label: 'Régén', suffix: ' /s' }),
 ]);
 
-const EMPTY_SELECT_LABEL = '— Choisir —';
+const EMPTY_INVENTORY = 'Aucun objet. Le butin tombe après les combats.';
+const EMPTY_FUSION = 'Aucun équipement fusionnable.';
+const FUSION_CONFIRM_KEY = 'lma.ui.fusionConfirm';
+const FUSION_CONFIRM_MS = 4000;
 
 export function rarityKeyOf(rarity) {
   return RARITY_KEYS.includes(rarity) ? rarity : 'common';
@@ -61,6 +65,19 @@ export function rarityInfo(rarity) {
 /** Libellé de rareté (pour le journal et la bannière). */
 export function rarityLabel(rarity) {
   return rarityInfo(rarity).label;
+}
+
+/** Nom affiché : suffixe « — Fusion N » quand l'objet a déjà fusionné. */
+export function itemDisplayName(item) {
+  const name = String(item?.name ?? 'Objet');
+  const fusionLevel = Math.max(0, Math.floor(Number(item?.fusionLevel) || 0));
+  return fusionLevel > 0 ? `${name} — Fusion ${fusionLevel}` : name;
+}
+
+/** Rareté obtenue par une fusion (le légendaire reste légendaire). */
+export function targetRarity(rarity) {
+  const index = RARITY_KEYS.indexOf(rarityKeyOf(rarity));
+  return RARITY_KEYS[Math.min(RARITY_KEYS.length - 1, index + 1)];
 }
 
 export function slotInfo(slot) {
@@ -177,6 +194,22 @@ function formatCooldown(remainMs) {
   return hours > 0 ? `${hours}:${pad(minutes)}:${pad(seconds)}` : `${pad(minutes)}:${pad(seconds)}`;
 }
 
+function readFusionConfirm() {
+  try {
+    return window.localStorage.getItem(FUSION_CONFIRM_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeFusionConfirm(value) {
+  try {
+    window.localStorage.setItem(FUSION_CONFIRM_KEY, value ? '1' : '0');
+  } catch {
+    /* stockage indisponible : la préférence reste en mémoire */
+  }
+}
+
 /* -------------------------------------------------------------------------
    Module
    ------------------------------------------------------------------------- */
@@ -208,6 +241,31 @@ export function createInventory({
   const engineFn = (name) => (typeof engine?.[name] === 'function' ? engine[name] : null);
   const has = (name) => Boolean(engineFn(name));
 
+  /** Groupe de fusion d'un objet (défensif : tableau vide si indisponible). */
+  function fusionGroupOf(current, uid) {
+    const fn = engineFn('fusionGroup');
+    if (!fn) return [];
+    try {
+      const group = fn(current, Number(uid));
+      return Array.isArray(group) ? group : [];
+    } catch {
+      return [];
+    }
+  }
+
+  /** Vrai si l'objet peut être fusionné (groupe d'au moins 3). */
+  function canFuseUid(current, uid) {
+    const fn = engineFn('canFuse');
+    if (fn) {
+      try {
+        return Boolean(fn(current, Number(uid)));
+      } catch {
+        return false;
+      }
+    }
+    return fusionGroupOf(current, uid).length >= 3;
+  }
+
   function log(text, tone = 'danger') {
     try {
       emit('log', { text, tone });
@@ -219,37 +277,49 @@ export function createInventory({
   let selectedUid = null;
   let gridSignature = '';
   let detailKey = '';
-  let forgeSignature = '';
-  const forgeSelection = { a: null, b: null };
   let cellByUid = new Map();
   let lastRenderAt = -Infinity;
   let lastChestStatus = '';
   let lootTimer = 0;
+  let fusionTimer = 0;
   let destroyed = false;
+
+  let fusionOnly = false;
+  let fusionConfirm = readFusionConfirm();
+  let armedUid = null;
+  let armedTimer = 0;
+
+  if (els.fusionConfirm) els.fusionConfirm.checked = fusionConfirm;
 
   /* ----------------------------- grille -------------------------------- */
 
   function buildGridSignature(items, equipment) {
     const parts = sortItems(items).map(
-      (item) => `${item.uid}:${item.level}:${rarityKeyOf(item.rarity)}:${item.locked ? 1 : 0}`,
+      (item) => `${item.uid}:${item.level}:${item.fusionLevel || 0}:${rarityKeyOf(item.rarity)}:${item.locked ? 1 : 0}`,
     );
     const slots = SLOTS.map((slot) => `${slot.key}=${equipment[slot.key] ?? ''}`).join(',');
-    return `${parts.join('|')}#${slots}`;
+    return `${parts.join('|')}#${slots}#fusion=${fusionOnly ? 1 : 0}`;
   }
 
   function cellLabel(item, equipped) {
     const parts = [
-      String(item.name ?? 'Objet'),
+      itemDisplayName(item),
       rarityLabel(item.rarity),
       `niveau ${Number(item.level) || 1}`,
       slotInfo(item.slot).label,
     ];
     if (equipped) parts.push('équipé');
     if (item.locked) parts.push('verrouillé');
+    if (fusionOnly) {
+      const group = fusionGroupOf(state(), item.uid);
+      parts.push(`fusionnable ×${group.length}`);
+      parts.push(`rareté cible ${rarityLabel(targetRarity(item.rarity))}`);
+    }
     return parts.join(', ');
   }
 
   function buildCell(item, equipped) {
+    const current = state();
     const rarity = rarityKeyOf(item.rarity);
     const button = document.createElement('button');
     button.type = 'button';
@@ -259,19 +329,44 @@ export function createInventory({
     button.setAttribute('aria-pressed', 'false');
     if (equipped) button.classList.add('is-equipped');
     if (item.locked) button.classList.add('is-locked');
-    button.setAttribute('aria-label', cellLabel(item, equipped));
-    button.title = cellLabel(item, equipped);
+
+    if (fusionOnly) {
+      button.classList.add('is-fusion');
+      const group = fusionGroupOf(current, item.uid);
+      const count = group.length;
+      const label = cellLabel(item, equipped);
+      button.dataset.baseLabel = label;
+      button.dataset.baseTitle = `${itemDisplayName(item)} → ${rarityLabel(targetRarity(item.rarity))} (${count}/3)`;
+      button.setAttribute('aria-label', label);
+      button.title = button.dataset.baseTitle;
+      button.dataset.fuseCount = String(count);
+
+      if (armedUid != null && Number(armedUid) === Number(item.uid)) {
+        button.classList.add('is-armed');
+        button.setAttribute('aria-label', `${label}. Cliquer pour confirmer la fusion.`);
+      }
+    } else {
+      const label = cellLabel(item, equipped);
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
 
     button.appendChild(makeNode('span', 'inv-glyph', slotInfo(item.slot).glyph));
     button.appendChild(makeNode('span', 'inv-level', String(Number(item.level) || 1)));
     button.appendChild(makeNode('span', 'inv-rarity-tag', rarityInfo(item.rarity).short));
+    if (fusionOnly) {
+      button.appendChild(makeNode('span', 'inv-fuse-count', `x${button.dataset.fuseCount || 0}`));
+      if (armedUid != null && Number(armedUid) === Number(item.uid)) {
+        button.appendChild(makeNode('span', 'inv-armed-hint', 'Cliquer pour confirmer'));
+      }
+    }
     if (equipped) button.appendChild(makeNode('span', 'inv-equipped', 'E'));
     if (item.locked) button.appendChild(makeNode('span', 'inv-lock', '🔒'));
 
     return button;
   }
 
-  function rebuildGrid(state, items, equipment) {
+  function rebuildGrid(current, items, equipment) {
     const grid = els.inventoryGrid;
     if (!grid) return;
 
@@ -279,14 +374,33 @@ export function createInventory({
     cellByUid = new Map();
 
     const sorted = sortItems(items);
-    for (const item of sorted) {
-      const equipped = isEquipped(state, item);
+    const visible = fusionOnly
+      ? sorted.filter((item) => canFuseUid(current, item.uid))
+      : sorted;
+
+    for (const item of visible) {
+      const equipped = isEquipped(current, item);
       const button = buildCell(item, equipped);
       cellByUid.set(Number(item.uid), button);
       grid.appendChild(button);
     }
 
-    if (els.inventoryEmpty) els.inventoryEmpty.hidden = sorted.length > 0;
+    const empty = visible.length === 0;
+    if (els.inventoryEmpty) {
+      els.inventoryEmpty.hidden = !empty;
+      setText(els.inventoryEmpty, fusionOnly ? EMPTY_FUSION : EMPTY_INVENTORY);
+    }
+
+    grid.setAttribute(
+      'aria-label',
+      fusionOnly
+        ? 'Objets fusionnables. Un clic fusionne immédiatement. Tab pour parcourir.'
+        : 'Objets possédés. Tab pour parcourir, Entrée pour examiner.',
+    );
+
+    if (fusionOnly && armedUid != null && !cellByUid.has(Number(armedUid))) {
+      disarmFusion();
+    }
   }
 
   /* --------------------------- équipement ------------------------------ */
@@ -324,12 +438,12 @@ export function createInventory({
       node.dataset.filled = 'true';
       node.dataset.rarity = rarity;
       setText(nameNode, `${slot.label} · ${rarityLabel(rarity)} · niv. ${level}`);
-      setText(itemNode, String(item.name ?? 'Objet'));
+      setText(itemNode, itemDisplayName(item));
       node.setAttribute(
         'aria-label',
-        `${slot.label} : ${item.name}, ${rarityLabel(rarity)}, niveau ${level}. Cliquer pour examiner.`,
+        `${slot.label} : ${itemDisplayName(item)}, ${rarityLabel(rarity)}, niveau ${level}. Cliquer pour examiner.`,
       );
-      node.title = `${item.name} — ${rarityLabel(rarity)} · niveau ${level}`;
+      node.title = `${itemDisplayName(item)} — ${rarityLabel(rarity)} · niveau ${level}`;
     }
   }
 
@@ -349,17 +463,74 @@ export function createInventory({
       const item = findItem(state(), uid);
       if (!item) return;
       selectedUid = Number(item.uid);
-      onAnnounce(`${item.name}, ${rarityLabel(item.rarity)}, niveau ${Number(item.level) || 1}`);
+      onAnnounce(`${itemDisplayName(item)}, ${rarityLabel(item.rarity)}, niveau ${Number(item.level) || 1}`);
     }
     detailKey = '';
     updateGridSelection();
     renderDetail(state(), itemsOf(state()), equipmentOf(state()));
   }
 
+  function applyArmedState() {
+    for (const [uid, button] of cellByUid) {
+      const on = armedUid != null && Number(armedUid) === uid;
+      button.classList.toggle('is-armed', on);
+      const base = button.dataset.baseLabel || button.getAttribute('aria-label') || '';
+      button.setAttribute('aria-label', on ? `${base}. Cliquer pour confirmer la fusion.` : base);
+      const hint = button.querySelector('.inv-armed-hint');
+      if (on && !hint) {
+        button.appendChild(makeNode('span', 'inv-armed-hint', 'Cliquer pour confirmer'));
+      } else if (!on && hint) {
+        hint.remove();
+      }
+    }
+  }
+
+  function disarmFusion() {
+    if (armedUid == null) return;
+    window.clearTimeout(armedTimer);
+    armedUid = null;
+    applyArmedState();
+  }
+
+  function armFusion(uid) {
+    armedUid = Number(uid);
+    window.clearTimeout(armedTimer);
+    armedTimer = window.setTimeout(() => {
+      if (armedUid === Number(uid)) {
+        armedUid = null;
+        applyArmedState();
+      }
+    }, FUSION_CONFIRM_MS);
+    applyArmedState();
+  }
+
   function handleGridClick(event) {
     const cell = event.target.closest?.('.inv-cell');
     if (!cell || !els.inventoryGrid?.contains(cell)) return;
-    selectItem(Number(cell.dataset.uid));
+
+    const uid = Number(cell.dataset.uid);
+    if (!fusionOnly) {
+      // Jamais de fusion depuis la grille normale : clic = fiche.
+      disarmFusion();
+      selectItem(uid);
+      return;
+    }
+
+    const current = state();
+    if (!current || !canFuseUid(current, uid)) return;
+
+    if (fusionConfirm) {
+      if (armedUid != null && Number(armedUid) === uid) {
+        disarmFusion();
+        fuseFromGrid(uid, cell);
+        return;
+      }
+      armFusion(uid);
+      onAnnounce('Fusion armée. Cliquez à nouveau pour confirmer.');
+      return;
+    }
+
+    fuseFromGrid(uid, cell);
   }
 
   function handleGridKeys(event) {
@@ -440,7 +611,7 @@ export function createInventory({
     box.hidden = false;
     setText(
       els.itemCompareName,
-      `${equippedFound.name} (niv. ${Number(equippedFound.level) || 1})`,
+      `${itemDisplayName(equippedFound)} (niv. ${Number(equippedFound.level) || 1})`,
     );
 
     list.replaceChildren();
@@ -494,7 +665,7 @@ export function createInventory({
     els.itemDetailBody.hidden = false;
 
     if (els.itemDetailGlyph) setText(els.itemDetailGlyph, slotInfo(item.slot).glyph);
-    setText(els.itemDetailName, item.name || 'Objet');
+    setText(els.itemDetailName, itemDisplayName(item));
     if (els.itemDetailName) els.itemDetailName.dataset.rarity = rarity;
 
     setText(els.itemDetailRarity, rarityLabel(item.rarity));
@@ -527,6 +698,25 @@ export function createInventory({
       els.btnEquip.setAttribute('aria-label', equipped ? `Déséquiper ${item.name}` : `Équiper ${item.name}`);
     }
 
+    if (els.btnFuse) {
+      const groupCount = fusionGroupOf(state, item.uid).length;
+      const supported = has('fuseItem');
+      const canFuse = !equipped && !item.locked && groupCount >= 3 && supported;
+      setText(els.btnFuse, `Fusionner (${groupCount}/3)`);
+      els.btnFuse.disabled = !canFuse;
+      els.btnFuse.title = equipped
+        ? 'Déséquipez l’objet avant de le fusionner.'
+        : (item.locked
+          ? 'Objet verrouillé : déverrouillez-le pour le fusionner.'
+          : (supported
+            ? `Consomme cet objet et les 2 meilleurs du même emplacement et de même rareté (${groupCount} disponibles).`
+            : 'La fusion sera active avec l’intégration du moteur.'));
+      els.btnFuse.setAttribute(
+        'aria-label',
+        `Fusionner ${itemDisplayName(item)} (${groupCount}/3)`,
+      );
+    }
+
     if (els.btnSell) {
       setText(els.btnSell, `Vendre (${formatInt(saleValue(item))} or)`);
       els.btnSell.disabled = equipped || Boolean(item.locked);
@@ -547,107 +737,117 @@ export function createInventory({
     }
   }
 
-  /* ----------------------------- forge --------------------------------- */
+  /* ----------------------------- fusion -------------------------------- */
 
-  function fillForgeSelect(select, items, selected) {
-    if (!select) return null;
-    select.replaceChildren();
-
-    const placeholder = document.createElement('option');
-    placeholder.value = '';
-    placeholder.textContent = EMPTY_SELECT_LABEL;
-    select.appendChild(placeholder);
-
-    const groups = new Map();
-    for (const slot of SLOTS) groups.set(slot.key, []);
-
-    for (const item of sortItems(items)) {
-      const slotKey = slotInfo(item.slot).key;
-      if (!groups.has(slotKey)) groups.set(slotKey, []);
-      groups.get(slotKey).push(item);
-    }
-
-    for (const [slotKey, slotItems] of groups) {
-      if (slotItems.length === 0) continue;
-      const group = document.createElement('optgroup');
-      group.label = slotInfo(slotKey).label;
-      for (const item of slotItems) {
-        const option = document.createElement('option');
-        option.value = String(item.uid);
-        option.textContent = `${item.name} · niv. ${Number(item.level) || 1} · ${rarityLabel(item.rarity)}`;
-        group.appendChild(option);
-      }
-      select.appendChild(group);
-    }
-
-    const wanted = selected == null ? '' : String(selected);
-    const exists = wanted !== '' && Array.from(select.options).some((option) => option.value === wanted);
-    select.value = exists ? wanted : '';
-    return select.value === '' ? null : Number(select.value);
+  function focusableAfterFusion() {
+    const cell = els.inventoryGrid?.querySelector('.inv-cell');
+    return cell || els.filterFusion || els.tabInventory || null;
   }
 
-  function rebuildForgeOptions(state, items, equipment) {
-    const equippedSet = new Set(
-      Object.values(equipment)
-        .filter((uid) => uid != null)
-        .map((uid) => Number(uid)),
+  /** Appelle `fuseItem` et rafraîchit l'UI sans dupliquer le journal moteur. */
+  function runFusion(uid) {
+    const current = state();
+    if (!current) return null;
+
+    const fn = engineFn('fuseItem');
+    if (!fn) {
+      log('Fusion indisponible : le moteur n’expose pas encore fuseItem.');
+      return null;
+    }
+
+    let fused = null;
+    try {
+      fused = fn(current, Number(uid), emit);
+    } catch (error) {
+      console.error('[lma] fuseItem a échoué', error);
+      log('Fusion impossible : erreur du moteur.');
+      return null;
+    }
+
+    if (!fused) return null;
+
+    window.clearTimeout(armedTimer);
+    armedUid = null;
+
+    // Le handler 'fuse' de main.js a normalement déjà invalidé/rendu la grille.
+    const items = itemsOf(current);
+    const equipment = equipmentOf(current);
+    if (buildGridSignature(items, equipment) !== gridSignature) {
+      invalidate();
+      render(performance.now(), true);
+    } else {
+      updateGridSelection();
+      renderDetail(current, items, equipment);
+    }
+    return fused;
+  }
+
+  function fuseFromGrid(uid, cell) {
+    const grid = els.inventoryGrid;
+    const cells = grid ? Array.from(grid.querySelectorAll('.inv-cell')) : [];
+    const index = cells.indexOf(cell);
+
+    const fused = runFusion(uid);
+    if (!fused) return;
+
+    // La cellule cliquée a disparu : on garde un focus valide, à la même place.
+    const remaining = grid ? Array.from(grid.querySelectorAll('.inv-cell')) : [];
+    const target = remaining[Math.min(Math.max(index, 0), remaining.length - 1)]
+      || focusableAfterFusion();
+    target?.focus?.();
+  }
+
+  function setFusionOnly(next) {
+    const value = Boolean(next);
+    if (value === fusionOnly) return;
+
+    fusionOnly = value;
+    if (!value) disarmFusion();
+
+    if (els.filterFusion) {
+      els.filterFusion.setAttribute('aria-pressed', String(value));
+      els.filterFusion.classList.toggle('is-active', value);
+    }
+
+    selectedUid = null;
+    detailKey = '';
+    invalidate();
+    render(performance.now(), true);
+    els.filterFusion?.focus?.();
+    onAnnounce(value ? 'Filtre Fusion activé.' : 'Filtre Fusion désactivé.');
+  }
+
+  function handleFilterClick() {
+    setFusionOnly(!fusionOnly);
+  }
+
+  function handleConfirmChange() {
+    fusionConfirm = Boolean(els.fusionConfirm?.checked);
+    writeFusionConfirm(fusionConfirm);
+    if (!fusionConfirm) disarmFusion();
+    onAnnounce(
+      fusionConfirm ? 'Confirmation de fusion activée.' : 'Confirmation de fusion désactivée.',
     );
-    const available = items.filter((item) => !equippedSet.has(Number(item.uid)));
-
-    forgeSelection.a = fillForgeSelect(els.forgeA, available, forgeSelection.a);
-    forgeSelection.b = fillForgeSelect(els.forgeB, available, forgeSelection.b);
-    forgeSignature = buildGridSignature(items, equipment);
   }
 
-  function forgeCostFor(a, b) {
-    return 60 + 40 * Math.max(Number(a.level) || 1, Number(b.level) || 1);
-  }
+  function showFusionBanner(item) {
+    const banner = els.fusionBanner;
+    if (!banner || !item) return;
 
-  function renderForge(state, items) {
-    const a = findItem(state, forgeSelection.a);
-    const b = findItem(state, forgeSelection.b);
-    const gold = Number(state?.gold) || 0;
+    setText(els.fusionBannerName, itemDisplayName(item));
+    setText(els.fusionBannerRarity, rarityLabel(item.rarity));
+    banner.dataset.rarity = rarityKeyOf(item.rarity);
+    banner.hidden = false;
+    banner.classList.remove('is-visible');
+    // Reflow léger pour rejouer l'apparition sur des fusions rapprochées.
+    void banner.offsetWidth;
+    banner.classList.add('is-visible');
 
-    let cost = null;
-    let hint = 'Choisissez deux objets du même emplacement.';
-    let valid = false;
-
-    if (a && b) {
-      if (Number(a.uid) === Number(b.uid)) {
-        hint = 'Choisissez deux objets différents.';
-      } else if (a.slot !== b.slot) {
-        hint = 'Les deux objets doivent partager le même emplacement.';
-      } else {
-        cost = forgeCostFor(a, b);
-        if (Math.max(Number(a.level) || 1, Number(b.level) || 1) >= 20) {
-          hint = 'Un des objets est déjà au niveau maximum (20).';
-        } else if (gold < cost) {
-          hint = `Il manque ${formatInt(cost - gold)} or pour cette fusion.`;
-        } else if (!has('fuseItems')) {
-          hint = 'Forge indisponible : le moteur n’expose pas encore fuseItems.';
-        } else {
-          valid = true;
-          const nextLevel = Math.min(20, Math.max(Number(a.level) || 1, Number(b.level) || 1) + 1);
-          hint = `Fusion de ${a.name} et ${b.name} · niveau ${nextLevel} · 90 % de réussite.`;
-        }
-      }
-    }
-
-    setText(els.forgeCost, cost == null ? '—' : `${formatInt(cost)} or`);
-    if (els.btnFuse) els.btnFuse.disabled = !valid;
-    setText(els.forgeHint, hint);
-
-    // Une forge a pu consommer un objet : la sélection est nettoyée par
-    // l'appelant, mais on protège aussi le rendu direct.
-    if (forgeSelection.a != null && !findItem(state, forgeSelection.a)) forgeSelection.a = null;
-    if (forgeSelection.b != null && !findItem(state, forgeSelection.b)) forgeSelection.b = null;
-    return items;
-  }
-
-  function handleForgeChange() {
-    forgeSelection.a = els.forgeA?.value ? Number(els.forgeA.value) : null;
-    forgeSelection.b = els.forgeB?.value ? Number(els.forgeB.value) : null;
-    renderForge(state(), itemsOf(state()));
+    window.clearTimeout(fusionTimer);
+    fusionTimer = window.setTimeout(() => {
+      banner.classList.remove('is-visible');
+      banner.hidden = true;
+    }, reducedMotion?.matches ? 2200 : 2600);
   }
 
   /* ------------------------- coffre & repos ---------------------------- */
@@ -848,27 +1048,15 @@ export function createInventory({
 
   function handleFuseClick() {
     const current = state();
-    const a = findItem(current, forgeSelection.a);
-    const b = findItem(current, forgeSelection.b);
-    if (!a || !b || a.slot !== b.slot || Number(a.uid) === Number(b.uid)) return;
+    const item = findItem(current, selectedUid);
+    if (!item) return;
+    if (isEquipped(current, item)) return;
+    if (!canFuseUid(current, item.uid)) return;
 
-    const fn = engineFn('fuseItems');
-    if (!fn) {
-      log('Forge indisponible : le moteur n’expose pas encore fuseItems.');
-      return;
-    }
-
-    try {
-      const fused = fn(current, Number(a.uid), Number(b.uid), emit);
-      if (fused) {
-        forgeSelection.a = null;
-        forgeSelection.b = null;
-        invalidate();
-        render(performance.now(), true);
-      }
-    } catch (error) {
-      console.error('[lma] fuseItems a échoué', error);
-      log('Fusion impossible : erreur du moteur.');
+    const fused = runFusion(item.uid);
+    if (fused) {
+      selectedUid = null;
+      focusableAfterFusion()?.focus?.();
     }
   }
 
@@ -878,7 +1066,7 @@ export function createInventory({
     const banner = els.lootBanner;
     if (!banner || !item) return;
 
-    setText(els.lootBannerName, item.name ?? 'Objet');
+    setText(els.lootBannerName, itemDisplayName(item));
     setText(els.lootBannerRarity, rarityLabel(item.rarity));
     banner.dataset.rarity = rarityKeyOf(item.rarity);
     banner.hidden = false;
@@ -899,12 +1087,11 @@ export function createInventory({
   function invalidate() {
     gridSignature = '';
     detailKey = '';
-    forgeSignature = '';
   }
 
   /**
-   * Rendu throttlé à 10 Hz. La grille et les selects de forge ne sont
-   * reconstruits que si la signature (objets + équipement) a changé.
+   * Rendu throttlé à 10 Hz. La grille n'est reconstruite que si la signature
+   * (objets + équipement + filtre) a changé.
    */
   function render(nowMs = performance.now(), force = false) {
     if (destroyed) return;
@@ -927,7 +1114,6 @@ export function createInventory({
       gridSignature = signature;
       rebuildGrid(current, items, equipment);
       renderEquipped(current, equipment);
-      rebuildForgeOptions(current, items, equipment);
       detailKey = '';
 
       if (selectedUid != null && !findItem(current, selectedUid)) {
@@ -937,32 +1123,42 @@ export function createInventory({
 
     updateGridSelection();
     renderDetail(current, items, equipment);
-    renderForge(current, items);
   }
 
   function reset() {
     selectedUid = null;
     gridSignature = '';
     detailKey = '';
-    forgeSignature = '';
-    forgeSelection.a = null;
-    forgeSelection.b = null;
     lastRenderAt = -Infinity;
     lastChestStatus = '';
     cellByUid = new Map();
 
+    fusionOnly = false;
+    armedUid = null;
+    window.clearTimeout(armedTimer);
+    if (els.filterFusion) {
+      els.filterFusion.setAttribute('aria-pressed', 'false');
+      els.filterFusion.classList.remove('is-active');
+    }
+
     if (els.inventoryGrid) els.inventoryGrid.replaceChildren();
-    if (els.inventoryEmpty) els.inventoryEmpty.hidden = true;
+    if (els.inventoryEmpty) {
+      els.inventoryEmpty.hidden = true;
+      setText(els.inventoryEmpty, EMPTY_INVENTORY);
+    }
     if (els.itemDetailBody) els.itemDetailBody.hidden = true;
     if (els.itemDetailEmpty) els.itemDetailEmpty.hidden = false;
     if (els.itemCompare) els.itemCompare.hidden = true;
-    if (els.forgeA) els.forgeA.replaceChildren();
-    if (els.forgeB) els.forgeB.replaceChildren();
     if (els.lootBanner) {
       els.lootBanner.hidden = true;
       els.lootBanner.classList.remove('is-visible');
     }
+    if (els.fusionBanner) {
+      els.fusionBanner.hidden = true;
+      els.fusionBanner.classList.remove('is-visible');
+    }
     window.clearTimeout(lootTimer);
+    window.clearTimeout(fusionTimer);
   }
 
   function wire() {
@@ -973,10 +1169,10 @@ export function createInventory({
     els.btnEquip?.addEventListener('click', handleEquipClick);
     els.btnSell?.addEventListener('click', handleSellClick);
     els.btnLock?.addEventListener('click', handleLockClick);
-
-    els.forgeA?.addEventListener('change', handleForgeChange);
-    els.forgeB?.addEventListener('change', handleForgeChange);
     els.btnFuse?.addEventListener('click', handleFuseClick);
+
+    els.filterFusion?.addEventListener('click', handleFilterClick);
+    els.fusionConfirm?.addEventListener('change', handleConfirmChange);
 
     els.btnChest?.addEventListener('click', handleChestClick);
     els.btnRest?.addEventListener('click', handleRestClick);
@@ -989,10 +1185,13 @@ export function createInventory({
     invalidate,
     reset,
     showLootBanner,
+    showFusionBanner,
     selectItem,
     destroy() {
       destroyed = true;
       window.clearTimeout(lootTimer);
+      window.clearTimeout(fusionTimer);
+      window.clearTimeout(armedTimer);
     },
   };
 }

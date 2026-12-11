@@ -1,7 +1,7 @@
 import { TUNING } from '../data/balance.js';
 
 /** Version du schéma d'état sérialisé (P2 : butin, équipement, inventaire). */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 /** Modes du moteur. */
 export const MODES = Object.freeze(['walk', 'fight', 'boss', 'gate', 'recover', 'end']);

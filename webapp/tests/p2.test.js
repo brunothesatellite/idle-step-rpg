@@ -126,7 +126,7 @@ test('migration v1 → v2 : sauvegarde P1 rechargée sans perte', () => {
   assert.ok(reloaded);
 
   // Aucune perte sur les champs P1.
-  assert.equal(reloaded.version, 2);
+  assert.equal(reloaded.version, 3);
   assert.equal(reloaded.seed, original.seed);
   assert.equal(reloaded.gold, 777);
   assert.equal(reloaded.palier, 4);
@@ -342,59 +342,113 @@ test('verrou : bascule, journal, et déverrouillage permettant la vente', () => 
 });
 
 /* ------------------------------------------------------------------ */
-/* Forge                                                               */
+/* Fusion façon Android                                               */
 /* ------------------------------------------------------------------ */
 
-test('forge : coût, succès/échec, plafond 20, mêmes emplacements', () => {
-  const successSeed = seedFor((value) => value < 0.9);
-  const failureSeed = seedFor((value) => value >= 0.9);
+test('migration v2 → v3 : les objets sans fusionLevel prennent 0', () => {
+  const state = newGame(41);
+  const item = makeItem(1, 'weapon');
+  delete item.fusionLevel;
+  putItems(state, [item]);
 
-  // Coût = 60 + 40 × niveau max.
-  const state = newGame(successSeed);
-  state.gold = 1000;
-  const a = makeItem(1, 'weapon', 3);
-  const b = makeItem(2, 'weapon', 2);
-  putItems(state, [a, b]);
+  const raw = serialize(state);
+  raw.version = 2;
+  raw.state.version = 2;
+
+  const reloaded = deserialize(raw);
+  assert.ok(reloaded);
+  assert.equal(reloaded.version, 3);
+  assert.equal(reloaded.inventory.items[0].fusionLevel, 0);
+});
+
+test('fusion Android : 3 objets de même slot/rareté → 1 de rareté supérieure, gratuit', () => {
+  const state = newGame(31);
+  state.gold = 500;
+  putItems(state, [
+    makeItem(1, 'weapon', 3, { atk: 10, effect: '' }),
+    makeItem(2, 'weapon', 5, { atk: 20, effect: 'precision' }),
+    makeItem(3, 'weapon', 2, { atk: 30, effect: 'vampirisme' }),
+  ]);
 
   const { events, emit } = recorder();
-  assert.equal(engine.fuseItems(state, 1, 2, emit), true);
-  assert.equal(state.gold, 1000 - (60 + 40 * 3));
-  assert.equal(a.level, 4);
-  assert.equal(state.inventory.items.length, 1);
-  assert.equal(state.inventory.items[0].uid, 1);
+  const fused = engine.fuseItem(state, 1, emit);
 
-  const fused = events.find((entry) => entry.type === 'fuse');
   assert.ok(fused);
-  assert.deepEqual(fused.payload, { success: true, itemUid: 1, cost: 180 });
+  assert.equal(fused.rarity, 'epic');
+  assert.equal(fused.atk, Math.round((10 + 20 + 30) * 0.9)); // 54
+  assert.equal(fused.level, 5);
+  assert.equal(fused.fusionLevel, 1);
+  assert.equal(fused.name, 'Objet 1');
+  assert.equal(fused.value, 300 + 120 + 10); // somme + base + palier
+  assert.equal(state.gold, 500); // gratuite
+  assert.equal(state.inventory.items.length, 1);
+  assert.equal(state.inventory.items[0].uid, fused.uid);
 
-  // Échec : B consommé, A inchangé.
-  const failing = newGame(failureSeed);
-  failing.gold = 500;
-  const c = makeItem(1, 'weapon', 2);
-  const d = makeItem(2, 'weapon', 2);
-  putItems(failing, [c, d]);
-  const failEvents = recorder();
-  assert.equal(engine.fuseItems(failing, 1, 2, failEvents.emit), true);
-  assert.equal(failing.gold, 500 - 140);
-  assert.equal(c.level, 2);
-  assert.equal(failing.inventory.items.length, 1);
-  const failFuse = failEvents.events.find((entry) => entry.type === 'fuse');
-  assert.equal(failFuse.payload.success, false);
+  const event = events.find((entry) => entry.type === 'fuse');
+  assert.ok(event);
+  assert.deepEqual(event.payload.consumed.sort(), [1, 2, 3]);
+  assert.equal(event.payload.item.uid, fused.uid);
+});
 
-  // Emplacements différents → refus, rien n'est débité.
-  const mixed = newGame(1);
-  mixed.gold = 500;
-  putItems(mixed, [makeItem(1, 'weapon'), makeItem(2, 'body')]);
-  assert.equal(engine.fuseItems(mixed, 1, 2, null), false);
-  assert.equal(mixed.gold, 500);
-  assert.equal(mixed.inventory.items.length, 2);
+test('fusion : refus si moins de 3 objets, rareté différente, verrouillé ou équipé', () => {
+  const two = newGame(32);
+  putItems(two, [makeItem(1, 'weapon'), makeItem(2, 'weapon')]);
+  assert.equal(engine.fuseItem(two, 1, null), null);
+  assert.equal(two.inventory.items.length, 2);
 
-  // Plafond 20 → refus.
-  const capped = newGame(1);
-  capped.gold = 500;
-  putItems(capped, [makeItem(1, 'weapon', 20), makeItem(2, 'weapon', 1)]);
-  assert.equal(engine.fuseItems(capped, 1, 2, null), false);
-  assert.equal(capped.gold, 500);
+  const mixedRarity = newGame(33);
+  putItems(mixedRarity, [
+    makeItem(1, 'weapon', 1, { rarity: 'rare' }),
+    makeItem(2, 'weapon', 1, { rarity: 'rare' }),
+    makeItem(3, 'weapon', 1, { rarity: 'epic' }),
+  ]);
+  assert.equal(engine.fuseItem(mixedRarity, 1, null), null);
+
+  const otherSlot = newGame(34);
+  putItems(otherSlot, [
+    makeItem(1, 'weapon'), makeItem(2, 'weapon'), makeItem(3, 'body'),
+  ]);
+  assert.equal(engine.fuseItem(otherSlot, 1, null), null);
+
+  const locked = newGame(35);
+  putItems(locked, [
+    makeItem(1, 'weapon', 1, { locked: true }),
+    makeItem(2, 'weapon'), makeItem(3, 'weapon'),
+  ]);
+  assert.equal(engine.fuseItem(locked, 1, null), null);
+  assert.equal(locked.inventory.items.length, 3);
+});
+
+test('fusion : groupe exclut l’objet équipé, légendaire conservé avec fusionLevel', () => {
+  const equipped = newGame(36);
+  putItems(equipped, [
+    makeItem(1, 'weapon'), makeItem(2, 'weapon'), makeItem(3, 'weapon'),
+  ]);
+  engine.equipItem(equipped, 1, null);
+  assert.equal(engine.fuseItem(equipped, 1, null), null);
+
+  // Un objet équipé ne compte pas dans le groupe : il en reste 2.
+  assert.equal(engine.fuseItem(equipped, 2, null), null);
+
+  const legendary = newGame(37);
+  putItems(legendary, [
+    makeItem(1, 'weapon', 1, { rarity: 'epic' }),
+    makeItem(2, 'weapon', 1, { rarity: 'epic' }),
+    makeItem(3, 'weapon', 1, { rarity: 'epic' }),
+  ]);
+  const fused = engine.fuseItem(legendary, 1, null);
+  assert.equal(fused.rarity, 'legendary');
+  assert.ok(fused.effect.length > 0);
+
+  const again = newGame(38);
+  putItems(again, [
+    makeItem(1, 'weapon', 1, { rarity: 'legendary', fusionLevel: 2 }),
+    makeItem(2, 'weapon', 1, { rarity: 'legendary', fusionLevel: 1 }),
+    makeItem(3, 'weapon', 1, { rarity: 'legendary', fusionLevel: 1 }),
+  ]);
+  const upgraded = engine.fuseItem(again, 1, null);
+  assert.equal(upgraded.rarity, 'legendary');
+  assert.equal(upgraded.fusionLevel, 3);
 });
 
 /* ------------------------------------------------------------------ */
@@ -570,7 +624,7 @@ test('aucune ressource négative, aucune référence d’uid invalide', () => {
   assert.equal(engine.equipItem(state, 123, null), false);
   assert.equal(engine.unequipItem(state, 'weapon', null), false);
   assert.equal(engine.sellItem(state, 123, null), false);
-  assert.equal(engine.fuseItems(state, 1, 2, null), false);
+  assert.equal(engine.fuseItem(state, 1, null), null);
 
   putItems(state, [makeItem(1, 'weapon')]);
   state.hero.hp = 1;
@@ -687,9 +741,9 @@ test('compteurs de pas : sauvegarde/rechargement sans double comptage', () => {
   assert.equal(reloaded.totalSteps, 200);
 });
 
-test('createState expose le schéma v2 minimal', () => {
+test('createState expose le schéma v3 minimal', () => {
   const state = createState();
-  assert.equal(state.version, 2);
+  assert.equal(state.version, 3);
   assert.ok(Array.isArray(state.inventory.items));
   assert.equal(state.inventory.nextUid, 1);
   assert.ok(SLOTS.every((slot) => state.equipment[slot] === null));

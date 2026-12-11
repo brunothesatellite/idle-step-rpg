@@ -207,6 +207,13 @@
           <span class="loot-banner-rarity" id="loot-banner-rarity"></span>
         </div>
 
+        <!-- Bannière discrète de fusion -->
+        <div class="loot-banner fusion-banner" id="fusion-banner" hidden aria-hidden="true">
+          <span class="loot-banner-label">Fusion</span>
+          <span class="loot-banner-name" id="fusion-banner-name"></span>
+          <span class="loot-banner-rarity" id="fusion-banner-rarity"></span>
+        </div>
+
         <!-- Bannière discrète de repli -->
         <div class="repli-banner" id="repli-banner" hidden aria-hidden="true">
           Repli de 20 m
@@ -340,6 +347,17 @@
               <h2 id="inv-title">Inventaire</h2>
               <span class="inv-count" id="inventory-count">0 / 24</span>
             </div>
+            <div class="inv-filters" data-ui>
+              <button type="button" class="filter-chip" id="filter-fusion" data-ui
+                      aria-pressed="false" title="Afficher les équipements fusionnables">
+                <span class="filter-chip-glyph" aria-hidden="true">✦</span>
+                Fusion
+              </button>
+              <label class="fusion-confirm" for="fusion-confirm">
+                <input type="checkbox" id="fusion-confirm" data-no-step>
+                <span>Confirmer chaque fusion</span>
+              </label>
+            </div>
             <div class="inv-grid" id="inventory-grid" role="group"
                  aria-label="Objets possédés. Tab pour parcourir, Entrée pour examiner."></div>
             <p class="inv-empty muted small" id="inventory-empty">
@@ -384,33 +402,14 @@
 
               <div class="detail-actions">
                 <button type="button" class="btn btn-primary" id="btn-equip" data-ui>Équiper</button>
+                <button type="button" class="btn" id="btn-fuse" data-ui disabled
+                        title="Trois objets identiques (emplacement et rareté) sont requis.">Fusionner (0/3)</button>
                 <button type="button" class="btn" id="btn-sell" data-ui>Vendre</button>
                 <button type="button" class="btn btn-ghost" id="btn-lock" data-ui>Verrouiller</button>
               </div>
             </div>
           </section>
 
-          <section class="panel forge-panel" id="forge-panel" data-ui aria-labelledby="forge-title">
-            <h2 id="forge-title">Forge</h2>
-            <p class="muted small">Deux objets du même emplacement. 90 % de réussite.</p>
-
-            <div class="forge-selects">
-              <label class="forge-field" for="forge-slot-a">
-                <span>Objet A</span>
-                <select id="forge-slot-a" data-no-step></select>
-              </label>
-              <label class="forge-field" for="forge-slot-b">
-                <span>Objet B</span>
-                <select id="forge-slot-b" data-no-step></select>
-              </label>
-            </div>
-
-            <div class="forge-foot">
-              <span class="forge-cost">Coût : <strong id="forge-cost">—</strong></span>
-              <button type="button" class="btn btn-primary" id="btn-fuse" data-ui disabled>Fusionner</button>
-            </div>
-            <p class="forge-hint muted small" id="forge-hint" aria-live="polite"></p>
-          </section>
         </div>
 
         <div class="tab-panel" id="panel-aide" role="tabpanel" aria-labelledby="tab-aide" hidden>

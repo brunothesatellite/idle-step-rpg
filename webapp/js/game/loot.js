@@ -124,6 +124,7 @@ export function createInstance(state, template, level = state.palier) {
     effect: template.effect || '',
     value: round((template.value || 0) * valueFactor),
     locked: false,
+    fusionLevel: 0,
   };
 }
 
@@ -272,6 +273,67 @@ export function equippedSlotOf(state, uid) {
   return null;
 }
 
+/* ------------------------------------------------------------------ */
+/* Fusion façon Android                                               */
+/* ------------------------------------------------------------------ */
+
+const NEXT_RARITY = Object.freeze({
+  common: 'uncommon',
+  uncommon: 'rare',
+  rare: 'epic',
+  epic: 'legendary',
+  legendary: 'legendary',
+});
+
+export const RARITY_LABELS_FR = Object.freeze({
+  common: 'Commun',
+  uncommon: 'Peu commun',
+  rare: 'Rare',
+  epic: 'Épique',
+  legendary: 'Légendaire',
+});
+
+export function nextRarity(rarity) {
+  return NEXT_RARITY[rarity] || 'legendary';
+}
+
+/** Score de puissance d'un objet, pour choisir les deux meilleurs d'un groupe. */
+export function itemScore(item) {
+  if (!item) return 0;
+  return (
+    (item.atk || 0) * 2
+    + (item.hp || 0) * 0.4
+    + (item.vitPct || 0) * 2
+    + (item.critPct || 0) * 1.5
+    + (item.regen || 0) * 4
+    + rarityRank(item.rarity) * 5
+    + (item.level || 1)
+  );
+}
+
+/**
+ * Objets fusionnables avec `uid` : même emplacement ET même rareté, ni
+ * verrouillés ni équipés (règle du moteur Android, `fusionGroup`).
+ * L'objet lui-même est inclus.
+ */
+export function fusionGroup(state, uid) {
+  const item = getItemByUid(state, uid);
+  const items = state?.inventory?.items;
+  if (!item || !Array.isArray(items)) return [];
+
+  return items.filter((candidate) => (
+    candidate.slot === item.slot
+    && candidate.rarity === item.rarity
+    && !candidate.locked
+    && !equippedSlotOf(state, candidate.uid)
+  ));
+}
+
+/** Vrai si l'objet peut être fusionné (groupe d'au moins 3). */
+export function canFuse(state, uid) {
+  return fusionGroup(state, uid).length >= 3;
+}
+
 /** Somme des bonus de tous les objets équipés (valeurs par défaut à 0). */
 export function equipmentTotals(state) {
   const totals = { atk: 0, hp: 0, vitPct: 0, critPct: 0, regen: 0 };
@@ -308,4 +370,9 @@ export default {
   getItemByUid,
   equippedSlotOf,
   equipmentTotals,
+  nextRarity,
+  RARITY_LABELS_FR,
+  itemScore,
+  fusionGroup,
+  canFuse,
 };

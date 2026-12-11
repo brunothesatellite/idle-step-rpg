@@ -996,6 +996,10 @@ tests/engine.test.js       16 tests (npm test)
 
 **Hors P2 (P3/V1) :** sets et bonus d'ensemble, XP/niveaux du héros, capacités/pression, buffs de consommables (les 16 objets sont exportés mais non utilisables), serments, exploits, codex.
 
+### 10.7 Fusion révisée — alignée sur l'APK (11 décembre 2026)
+
+La fusion webapp reprend la mécanique Android : **3 objets de même emplacement et même rareté → 1 objet de rareté supérieure**, gratuit, sans échec. L'objet cliqué est complété par les 2 meilleurs du groupe ; stats = somme × 0,90 ; `fusionLevel + 1` ; effet aléatoire si le résultat devient légendaire. Le panneau Forge à listes déroulantes est remplacé par un **filtre « Fusion »** dans l'inventaire : la grille n'affiche que les objets fusionnables, avec un badge du nombre d'objets, et un clic fusionne directement (option de confirmation désactivée par défaut). Schéma de sauvegarde **v3** (`fusionLevel`), migration automatique. Détail complet : `webapp/js/P2-CONTRACTS.md` § 8.
+
 ---
 
 ## Annexe A — Formules à porter (référence)

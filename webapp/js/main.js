@@ -133,15 +133,15 @@ const els = {
   btnEquip: $('btn-equip'),
   btnSell: $('btn-sell'),
   btnLock: $('btn-lock'),
-  forgePanel: $('forge-panel'),
-  forgeA: $('forge-slot-a'),
-  forgeB: $('forge-slot-b'),
-  forgeCost: $('forge-cost'),
-  forgeHint: $('forge-hint'),
   btnFuse: $('btn-fuse'),
+  filterFusion: $('filter-fusion'),
+  fusionConfirm: $('fusion-confirm'),
   lootBanner: $('loot-banner'),
   lootBannerName: $('loot-banner-name'),
   lootBannerRarity: $('loot-banner-rarity'),
+  fusionBanner: $('fusion-banner'),
+  fusionBannerName: $('fusion-banner-name'),
+  fusionBannerRarity: $('fusion-banner-rarity'),
   repliBanner: $('repli-banner'),
 
   gatePanel: $('gate-panel'),
@@ -744,15 +744,12 @@ function emit(type, payload = {}) {
       break;
 
     case 'fuse': {
-      const success = Boolean(safePayload.success);
-      logLater(
-        /fusion/i,
-        success
-          ? `Fusion réussie${safePayload.cost != null ? ` (${formatInt(safePayload.cost)} or)` : ''}.`
-          : `Fusion échouée${safePayload.cost != null ? ` (${formatInt(safePayload.cost)} or)` : ''}.`,
-        success ? 'good' : 'danger',
-      );
-      audio?.play(success ? 'purchase' : 'defeat');
+      const item = safePayload.item;
+      if (!item) break;
+      // Le moteur journalise déjà la fusion : on ne duplique pas le message.
+      inventory?.showFusionBanner(item);
+      hud?.announce(`Fusion — ${item.name ?? 'objet'} (${rarityLabel(item.rarity)})`);
+      audio?.play('purchase');
       inventory?.invalidate();
       inventory?.render(performance.now(), true);
       break;

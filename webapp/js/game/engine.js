@@ -13,12 +13,16 @@ import { buyUpgrade, restAtCamp } from './camp.js';
 import {
   SLOTS,
   awardLoot,
+  canFuse,
   equippedSlotOf,
+  fusionGroup,
   getItemByUid,
   isValidSlot,
+  itemScore,
+  nextRarity,
+  RARITY_LABELS_FR,
   removeItemFromInventory,
   saleValue,
-  scaleItemToLevel,
 } from './loot.js';
 import { openChest as performOpenChest } from './chest.js';
 
@@ -475,49 +479,87 @@ export function toggleItemLock(state, uid, emit) {
   return true;
 }
 
-export function fuseItems(state, uidA, uidB, emit) {
-  if (!state || uidA === uidB) return false;
+/**
+ * Fusion façon Android : consomme l'objet cliqué + les 2 meilleurs objets du
+ * même emplacement et de même rareté, et produit un objet de rareté supérieure.
+ * Gratuite, sans échec. `canFuse` exige un groupe d'au moins 3.
+ * @returns {object|null} l'objet fusionné, ou null si impossible
+ */
+export function fuseItem(state, uid, emit) {
+  if (!state?.inventory) return null;
 
-  const a = getItemByUid(state, uidA);
-  const b = getItemByUid(state, uidB);
-  if (!a || !b) return false;
+  const item = getItemByUid(state, uid);
+  if (!item) return null;
 
-  if (a.slot !== b.slot) {
-    emit?.('log', { text: 'La forge exige deux objets du même emplacement.', tone: 'neutral' });
-    return false;
+  if (item.locked) {
+    emit?.('log', { text: `${item.name} est verrouillé.`, tone: 'neutral' });
+    return null;
   }
 
-  if (equippedSlotOf(state, uidA) || equippedSlotOf(state, uidB)) {
-    emit?.('log', { text: 'Déséquipez les objets avant de les forger.', tone: 'neutral' });
-    return false;
+  if (equippedSlotOf(state, uid)) {
+    emit?.('log', { text: 'Déséquipez l’objet avant de le fusionner.', tone: 'neutral' });
+    return null;
   }
 
-  if (a.level >= TUNING.ITEM_MAX_LEVEL) {
-    emit?.('log', { text: `${a.name} est au niveau maximum.`, tone: 'neutral' });
-    return false;
+  const group = fusionGroup(state, uid);
+  if (group.length < 3 || !canFuse(state, uid)) {
+    emit?.('log', {
+      text: `Fusion impossible — ${group.length}/3 objets compatibles.`,
+      tone: 'neutral',
+    });
+    return null;
   }
 
-  const cost = TUNING.FUSION_BASE_COST
-    + TUNING.FUSION_COST_PER_LEVEL * Math.max(a.level, b.level);
-  if (state.gold < cost) {
-    emit?.('log', { text: `Fusion impossible — ${cost} or requis.`, tone: 'danger' });
-    return false;
-  }
+  // L'objet cliqué fait toujours partie du trio, complété par les 2 meilleurs.
+  const others = group
+    .filter((candidate) => candidate.uid !== uid)
+    .sort((a, b) => itemScore(b) - itemScore(a))
+    .slice(0, 2);
+  const chosen = [item, ...others];
 
-  state.gold -= cost;
+  const next = nextRarity(item.rarity);
+  const effect = next === 'legendary'
+    ? pickEffect(state)
+    : (chosen.map((entry) => entry.effect).find(Boolean) || '');
 
-  const success = withRng(state, (rng) => rng.next() < TUNING.FUSION_SUCCESS_CHANCE);
-  if (success) scaleItemToLevel(a, a.level + 1);
-  removeItemFromInventory(state, uidB);
+  const sum = (key) => chosen.reduce((total, entry) => total + (entry[key] || 0), 0);
+  const fused = {
+    uid: state.inventory.nextUid,
+    templateId: item.templateId,
+    name: item.name,
+    slot: item.slot,
+    rarity: next,
+    level: Math.max(...chosen.map((entry) => entry.level || 1)),
+    icon: item.icon,
+    atk: Math.round(sum('atk') * TUNING.FUSION_RATIO),
+    hp: Math.round(sum('hp') * TUNING.FUSION_RATIO),
+    vitPct: Math.round(sum('vitPct') * TUNING.FUSION_RATIO),
+    critPct: Math.round(sum('critPct') * TUNING.FUSION_RATIO),
+    regen: Math.round(sum('regen') * TUNING.FUSION_RATIO * 10) / 10,
+    effect: effect || '',
+    value: Math.round(sum('value') + TUNING.FUSION_VALUE_BASE
+      + TUNING.FUSION_VALUE_PER_PALIER * state.palier),
+    locked: false,
+    fusionLevel: Math.max(...chosen.map((entry) => entry.fusionLevel || 0)) + 1,
+  };
+  state.inventory.nextUid = fused.uid + 1;
 
-  emit?.('fuse', { success, itemUid: uidA, cost });
+  const consumed = chosen.map((entry) => entry.uid);
+  for (const consumedUid of consumed) removeItemFromInventory(state, consumedUid);
+  state.inventory.items.push(fused);
+
+  emit?.('fuse', { item: fused, consumed });
   emit?.('log', {
-    text: success
-      ? `Fusion réussie — ${a.name} atteint le niveau ${a.level} (−${cost} or).`
-      : `Fusion ratée — ${b.name} est consumé (−${cost} or).`,
-    tone: success ? 'good' : 'danger',
+    text: `Fusion — ${fused.name} (${RARITY_LABELS_FR[fused.rarity] || fused.rarity})`,
+    tone: 'good',
   });
-  return true;
+  return fused;
+}
+
+/** Effet aléatoire d'un objet légendaire (un tirage PRNG). */
+function pickEffect(state) {
+  const effects = ['vampirisme', 'rempart', 'frenesie', 'chasse', 'vitalite', 'precision'];
+  return withRng(state, (rng) => effects[Math.min(effects.length - 1, Math.floor(rng.next() * effects.length))]);
 }
 
 /** Ouvre le coffre (or + objet garanti, cooldown 2 h). @returns {boolean} */
@@ -530,6 +572,8 @@ export {
   metersPerClick,
   passiveMetersPerSecond,
   restAtCamp,
+  canFuse,
+  fusionGroup,
 };
 
 export default {
@@ -546,7 +590,9 @@ export default {
   equipItem,
   unequipItem,
   sellItem,
-  fuseItems,
+  fuseItem,
+  canFuse,
+  fusionGroup,
   openChest,
   restAtCamp,
   toggleItemLock,

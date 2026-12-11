@@ -168,3 +168,47 @@ Ajouter à `webapp/tests/` :
 - Tout reste sous `webapp/`. `android/`, `tools/`, `legacy/`, `prototype/` en lecture seule.
 - Les JSON de `js/data/` ne sont pas modifiés.
 - Le moteur ne lit jamais le DOM ; l'UI ne modifie jamais l'état.
+
+## 8. Révision du 11 décembre 2026 — fusion alignée sur l'APK Android
+
+La fusion de P2 (2 objets, coût en or, 90 % de réussite, +1 niveau) est **remplacée** par
+la mécanique de l'APK. Le reste du contrat P2 est inchangé.
+
+### Règle
+
+- Un objet est fusionnable si `fusionGroup(state, uid).length >= 3`, où le groupe contient
+  les objets de **même emplacement ET même rareté**, non verrouillés et non équipés
+  (l'objet cliqué inclus).
+- `fuseItem(state, uid, emit)` consomme l'objet cliqué + **les 2 meilleurs** du groupe
+  (tri par `itemScore`) et produit **un objet de rareté supérieure**.
+- `nextRarity` : common → uncommon → rare → epic → legendary ; legendary reste legendary.
+- Stats du résultat : `Σ × 0,90` (arrondis ; régén arrondie à 0,1).
+- `level = max` des trois, `fusionLevel = max + 1`, nom = nom de l'objet cliqué.
+- `value = Σ value + 120 + 10 × palier`.
+- Effet : hérité du premier effet non vide ; **aléatoire (1 tirage PRNG)** si le résultat
+  devient légendaire.
+- **Aucun coût, aucune chance d'échec.**
+- Événement : `fuse { item, consumed: [uids] }` + `log`.
+
+### État — schéma v3
+
+- Ajout de `fusionLevel: 0` sur chaque `ItemInstance`.
+- Migration v2 → v3 : champ absent → 0 ; aucune perte.
+- `SCHEMA_VERSION = 3`.
+
+### UI
+
+- Suppression du panneau Forge à deux listes déroulantes.
+- Filtre **Fusion** dans l'inventaire : n'affiche que les objets fusionnables, badge `xN`,
+  rareté cible, **clic direct = fusion** (option « Confirmer chaque fusion » désactivée
+  par défaut).
+- Bouton `Fusionner (N/3)` dans la fiche d'objet.
+- Suffixe d'affichage `— Fusion N` quand `fusionLevel > 0` (le nom stocké est inchangé).
+
+### Tests
+
+- migration v2 → v3 (`fusionLevel` absent → 0) ;
+- groupe : même slot + même rareté, exclusion verrouillé/équipé ;
+- 3 → 1, rareté +1, stats Σ×0,9, niveau max, `fusionLevel` +1, valeur ;
+- légendaire : rareté conservée, `fusionLevel` continue d'augmenter, effet aléatoire ;
+- gratuité (or inchangé) et refus si groupe < 3.

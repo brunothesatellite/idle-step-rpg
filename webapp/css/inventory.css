@@ -1,6 +1,7 @@
 /* =========================================================================
    inventory.css — P2 : onglet Inventaire, équipement, fiche, comparaison,
-   forge, coffre/repos, bannière de butin et journal coloré par rareté.
+   fusion façon Android, coffre/repos, bannière de butin et journal coloré
+   par rareté.
    ========================================================================= */
 
 /* -------------------------------------------------------------------------
@@ -366,71 +367,112 @@
 }
 
 /* -------------------------------------------------------------------------
-   Forge
+   Filtres d'inventaire (chip Fusion + confirmation)
    ------------------------------------------------------------------------- */
 
-.forge-selects {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin: 9px 0;
-}
-
-.forge-field {
+.inv-filters {
   display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-bottom: 9px;
 }
 
-.forge-field select {
-  width: 100%;
-  min-height: 34px;
-  padding: 5px 7px;
-  color: var(--text);
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 11px;
+  color: var(--muted);
   font-family: var(--font-body);
   font-size: 12px;
+  font-weight: 600;
   background: var(--panel-2);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease, background 120ms ease;
+}
+
+.filter-chip:hover {
+  color: var(--text);
+  border-color: var(--gold-dim);
+  background: var(--panel-3);
+}
+
+.filter-chip[aria-pressed="true"],
+.filter-chip.is-active {
+  color: #1a1208;
+  background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+  border-color: var(--gold-bright);
+}
+
+.filter-chip-glyph {
+  font-size: 12px;
+  line-height: 1;
+}
+
+.fusion-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted);
   cursor: pointer;
 }
 
-.forge-field select:hover {
-  border-color: var(--gold-dim);
+.fusion-confirm input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--gold);
+  cursor: pointer;
 }
 
-.forge-field option,
-.forge-field optgroup {
-  background: var(--panel-2);
+.fusion-confirm:hover {
   color: var(--text);
 }
 
-.forge-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+/* -------------------------------------------------------------------------
+   Cellules en mode Fusion : badge xN, rareté cible, confirmation armée
+   ------------------------------------------------------------------------- */
+
+.inv-cell.is-fusion {
+  border-color: var(--rarity, var(--line));
+  background: linear-gradient(180deg, rgba(242, 210, 122, 0.08), var(--panel-2));
 }
 
-.forge-cost {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.forge-cost strong {
-  color: var(--gold-bright);
+.inv-fuse-count {
+  position: absolute;
+  top: 1px;
+  right: 3px;
   font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--gold-bright);
+  pointer-events: none;
 }
 
-.forge-hint {
-  margin-top: 7px;
-  min-height: 16px;
+.inv-cell.is-armed {
+  border-color: var(--ember);
+  box-shadow: 0 0 0 1px var(--ember), 0 0 12px rgba(255, 122, 47, 0.45);
+}
+
+.inv-armed-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 1px 2px;
+  font-size: 8px;
+  line-height: 1.15;
+  text-align: center;
+  color: #fff3e2;
+  background: rgba(168, 60, 23, 0.92);
+  pointer-events: none;
 }
 
 /* -------------------------------------------------------------------------
@@ -583,7 +625,8 @@
   }
 
   .inv-cell,
-  .equip-slot {
+  .equip-slot,
+  .filter-chip {
     transition: none;
   }
 }

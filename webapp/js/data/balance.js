@@ -95,9 +95,11 @@ export const TUNING = Object.freeze({
   INVENTORY_MAX: 24,
   SELL_RATE: 0.5,                   // vente = 50 % de la valeur
   ITEM_MAX_LEVEL: 20,
-  FUSION_BASE_COST: 60,             // coût = 60 + 40 × niveau max
-  FUSION_COST_PER_LEVEL: 40,
-  FUSION_SUCCESS_CHANCE: 0.9,
+  // Fusion façon Android : 3 objets (même slot, même rareté) -> 1 de rareté
+  // supérieure. Gratuite, sans échec, stats = somme × ratio.
+  FUSION_RATIO: 0.9,
+  FUSION_VALUE_BASE: 120,                // valeur ajoutée = base + par palier
+  FUSION_VALUE_PER_PALIER: 10,
 
   // --- Équipement (P2) ---
   VIT_CAP: 4.0,                     // plafond de VIT équipée

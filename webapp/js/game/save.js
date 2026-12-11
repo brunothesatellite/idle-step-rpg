@@ -70,6 +70,7 @@ function normalizeItem(raw) {
     effect: typeof raw.effect === 'string' ? raw.effect : '',
     value: Math.max(0, finiteOr(raw.value, 0)),
     locked: Boolean(raw.locked),
+    fusionLevel: clampInt(raw.fusionLevel, 0, 999, 0),
   };
 }
 
