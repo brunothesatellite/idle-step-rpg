@@ -497,10 +497,16 @@ def parse_consumable(node) -> dict:
         "effect": literal(pos[5]),
         "magnitude": float(literal(pos[6])),
     }
-    for key, default in (
-        ("durationMs", 0), ("context", "both"), ("value", 0), ("secondary", 0.0),
-    ):
-        result[key] = literal(fields[key]) if key in fields else default
+    extras = ("durationMs", "context", "value", "secondary")
+    defaults = {"durationMs": 0, "context": "both", "value": 0, "secondary": 0.0}
+    for offset, key in enumerate(extras):
+        if key in fields:
+            result[key] = literal(fields[key])
+        elif 7 + offset < len(pos):
+            # Arguments positionnels après `magnitude` (voir ConsumableTemplate).
+            result[key] = literal(pos[7 + offset])
+        else:
+            result[key] = defaults[key]
     if isinstance(result["durationMs"], float):
         result["durationMs"] = int(result["durationMs"])
     return result
