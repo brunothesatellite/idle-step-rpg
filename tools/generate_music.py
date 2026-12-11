@@ -27,7 +27,7 @@ N = int(SR * DURATION)
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUTS = [
     ROOT / "assets" / "music",
-    ROOT / "android" / "app" / "src" / "main" / "assets" / "music",
+    ROOT / "android" / "soundtrack_pack" / "src" / "main" / "assets" / "music",
 ]
 
 MINOR = [0, 2, 3, 5, 7, 8, 10]

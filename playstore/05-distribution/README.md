@@ -8,7 +8,7 @@ Le projet produit maintenant **deux variantes** avec le même nom de paquet `com
 |---|---|---|---|
 | **github** | `gradlew :app:assembleGithubRelease` | `app/build/outputs/apk/github/release/app-github-release.apk` | Intégrée : téléchargement de l'APK depuis les releases GitHub |
 | **play** | `gradlew :app:bundlePlayRelease` | `app/build/outputs/bundle/playRelease/app-play-release.aab` | Gérée par Google Play uniquement |
-| play (APK de contrôle) | `gradlew :app:assemblePlayRelease` | `app/build/outputs/apk/play/release/app-play-release.apk` | — |
+| play (APK de contrôle) | `gradlew :app:assemblePlayRelease` | `app/build/outputs/apk/play/release/app-play-release.apk` | — (sans le pack audio, ne pas tester la musique avec cet APK) |
 
 ## Différences techniques
 
@@ -20,6 +20,7 @@ Le projet produit maintenant **deux variantes** avec le même nom de paquet `com
 | Carte « Mises à jour » dans les réglages | oui | **non** |
 | Dialogues de mise à jour | oui | **non** |
 | Signature release | clé release | clé release |
+| Bande son | embarquée dans l'APK | pack `install-time` `soundtrack_pack` |
 
 La variante Play compile le même code : les fonctions de mise à jour existent mais sont neutralisées par `BuildConfig.PLAY_DISTRIBUTION`. Le manifeste Play ne déclare ni la permission d'installation ni le provider.
 
@@ -39,6 +40,21 @@ jarsigner -verify -verbose -certs app-play-release.aab
 ```
 
 Les deux APK et l'AAB doivent afficher cette même empreinte.
+
+C'est également la clé d'application Play (Play App Signing configuré avec cette
+clé) : les APK distribués par Play portent exactement cette empreinte.
+
+## Bande son : Play Asset Delivery
+
+- 102 pistes `.ogg` dans `android/soundtrack_pack/src/main/assets/music/` ;
+- module `:soundtrack_pack`, `packName = "soundtrack_pack"`,
+  livraison `install-time` ;
+- l'AAB Play ne contient la musique que dans le pack ; les APK GitHub la
+  réinjectent via le source set `github` ;
+- un APK `play` local (`assemblePlay*`) ne contient pas le pack : tester la
+  musique avec l'AAB (bundletool ou piste de test Play) ;
+- première mise à jour Play : le pack est téléchargé une fois (~97 Mio) puis
+  delta patché ; prévoir ~200 Mo libres pendant l'installation.
 
 ## Mise à jour croisée Play ↔ GitHub
 
@@ -69,6 +85,9 @@ Conditions :
 - Play : permission absente, `FileProvider` absent, signature release.
 - AAB : signé avec la clé release (`CN=La Marche des Ames`).
 - Les deux APK release ont la même empreinte SHA-256.
+- AAB Play : `soundtrack_pack/assets/music/` = 102 entrées,
+  `base/assets/music/` = 0 ; manifeste du pack en `install-time`.
+- APK GitHub : `assets/music/` = 102 entrées.
 
 ## Rappels Play
 

@@ -528,6 +528,7 @@ Analyse et validation de l’équilibrage : [`docs/equilibrage.md`](docs/equilib
 - **Pixel art** : Dungeon Crawl Stone Soup contributors, CC0 1.0.
 - **Sons 8 bits** : générés pour ce projet, CC0 1.0 (`assets/audio/LICENSE.txt`).
 - **Musiques d'ambiance** : 16 pistes originales CC0 (`assets/music/`), deux variantes de 3 minutes par biome, boucle et démarrage aléatoire.
+- **Livraison Android** : la bande son est livrée par un module Play Asset Delivery `install-time` (`android/soundtrack_pack`) pour le Play Store ; les APK GitHub l'embarquent directement.
 - **Polices** : Pixelify Sans et Press Start 2P, SIL Open Font License 1.1.
 
 Détails : [`LICENSES.md`](LICENSES.md), [`assets/CREDITS.md`](assets/CREDITS.md).
@@ -1064,6 +1065,7 @@ Balance analysis and validation: [`docs/equilibrage.md`](docs/equilibrage.md) ·
 - **Pixel art**: Dungeon Crawl Stone Soup contributors, CC0 1.0.
 - **8-bit sounds**: generated for this project, CC0 1.0 (`assets/audio/LICENSE.txt`).
 - **Ambient music**: 16 original CC0 tracks (`assets/music/`), two 3-minute variants per biome, looping with random start.
+- **Android delivery**: the soundtrack ships as an `install-time` Play Asset Delivery module (`android/soundtrack_pack`) on the Play Store; GitHub APKs embed it directly.
 - **Fonts**: Pixelify Sans and Press Start 2P, SIL Open Font License 1.1.
 
 Details: [`LICENSES.md`](LICENSES.md), [`assets/CREDITS.md`](assets/CREDITS.md).

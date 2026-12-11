@@ -26,7 +26,7 @@ android {
         applicationId = "com.brunothesatellite.idlesteprpg"
         minSdk = 34
         targetSdk = 36
-        versionCode = 94
+        versionCode = 95
         versionName = "0.35.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
@@ -47,6 +47,16 @@ android {
         create("play") {
             dimension = "distribution"
             buildConfigField("boolean", "PLAY_DISTRIBUTION", "true")
+        }
+    }
+
+    assetPacks.add(":soundtrack_pack")
+
+    sourceSets {
+        // Les APK GitHub ne contiennent pas les asset packs : on réinjecte la
+        // bande son du module pour qu'ils restent autonomes.
+        getByName("github") {
+            assets.srcDir(rootProject.file("soundtrack_pack/src/main/assets"))
         }
     }
 

@@ -2,9 +2,9 @@ name: Android CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, dev-android ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, dev-android ]
   workflow_dispatch:
 
 jobs:
@@ -35,9 +35,29 @@ jobs:
       - name: Check paper doll assets
         run: python tools/check_hero_items.py
 
-      - name: Unit tests, lint and debug APK
+      - name: Unit tests, lint, debug APK and Play bundle
         working-directory: android
-        run: ./gradlew :app:testGithubDebugUnitTest :app:lintGithubDebug :app:assembleGithubDebug --console=plain --no-daemon
+        run: ./gradlew :app:testGithubDebugUnitTest :app:lintGithubDebug :app:assembleGithubDebug :app:bundlePlayDebug --console=plain --no-daemon
+
+      - name: Check soundtrack delivery
+        working-directory: android
+        run: |
+          python - <<'PY'
+          import zipfile
+
+          aab = "app/build/outputs/bundle/playDebug/app-play-debug.aab"
+          apk = "app/build/outputs/apk/github/debug/app-github-debug.apk"
+          with zipfile.ZipFile(aab) as z:
+              names = z.namelist()
+          pack = sum(n.startswith("soundtrack_pack/assets/music/") for n in names)
+          base = sum(n.startswith("base/assets/music/") for n in names)
+          with zipfile.ZipFile(apk) as z:
+              apk_music = sum(n.startswith("assets/music/") for n in z.namelist())
+          print(f"pack={pack} base={base} apk={apk_music}")
+          assert base == 0, "music still in base module"
+          assert pack > 0, "soundtrack pack missing"
+          assert apk_music == pack, "GitHub APK music count differs from pack"
+          PY
 
       - name: Check docs freshness
         run: |
