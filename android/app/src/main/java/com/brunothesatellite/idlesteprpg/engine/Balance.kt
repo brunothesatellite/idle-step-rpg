@@ -3,14 +3,15 @@ package com.brunothesatellite.idlesteprpg.engine
 /**
  * Source de vérité des constantes d'équilibrage.
  *
- * - [Current] décrit le comportement livré en 0.20.0.
- * - [Target] contient les décisions validées le 24/11/2026, pas encore branchées.
+ * - [Current] est le socle 0.20.0 encore actif (monstres, élites, profondeur, XP).
+ * - [Target] contient les valeurs de référence branchées au fil des lots ; elles font foi
+ *   là où elles sont migrées.
  *
  * Toute modification doit être répercutée dans `tools/equilibrage/balance_constants.py`
  * et vérifiée par `tools/equilibrage/check_constants.py`.
  */
 object Balance {
-    const val VERSION = "0.28.2"
+    const val VERSION = "0.35.0"
 
     // --- Comportement courant (0.20.0) ---
     const val XP_BASE = 120.0
