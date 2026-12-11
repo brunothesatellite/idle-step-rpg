@@ -827,6 +827,7 @@ Le contenu existant est un atout, mais il ne faut pas commencer par les 500 pali
 | **P1 — Cœur** | Boucle, état, scène, clic, distance, combat simple, sauvegarde — **terminé** | 10 paliers jouables, 1 biome | 10–15 j |
 | **P2 — Gestion** | Camp, équipement, butin, coffres, forge, inventaire — **terminé** | Boucle de puissance complète | 10–15 j |
 | **P3 — Systèmes** | Gardiens 2.0, capacités, pression, spéciaux, serments, exploits, codex | Chapitre I complet (100 paliers) | 10–15 j |
+| **P3.5 — Habillage** | Assets réels : paper-doll, monstres, décors, typo, icônes, SFX, musique sélectionnée | Rendu quasi final de la tranche Cryptes | 5–6 j |
 | **P4 — Polish** | Audio, FX, onboarding, accessibilité, perf, tests, équilibrage | Build public | 15–20 j |
 | **P5 — Extension** | 500 paliers, 48 biomes, annexes, fin, EN | Portage complet | 15–25 j |
 
@@ -999,6 +1000,18 @@ tests/engine.test.js       16 tests (npm test)
 ### 10.7 Fusion révisée — alignée sur l'APK (11 décembre 2026)
 
 La fusion webapp reprend la mécanique Android : **3 objets de même emplacement et même rareté → 1 objet de rareté supérieure**, gratuit, sans échec. L'objet cliqué est complété par les 2 meilleurs du groupe ; stats = somme × 0,90 ; `fusionLevel + 1` ; effet aléatoire si le résultat devient légendaire. Le panneau Forge à listes déroulantes est remplacé par un **filtre « Fusion »** dans l'inventaire : la grille n'affiche que les objets fusionnables, avec un badge du nombre d'objets, et un clic fusionne directement (option de confirmation désactivée par défaut). Schéma de sauvegarde **v3** (`fusionLevel`), migration automatique. Détail complet : `webapp/js/P2-CONTRACTS.md` § 8.
+
+### 10.8 Séquence retenue : P3.1 → P3.5 → P3.2 → P3.3 → P4
+
+P3 est découpé en vagues pour maîtriser le risque :
+
+1. **P3.1 — Puissance** : effets d'objet, 26 sets (2/4/6), consommables. Contrat : `webapp/js/P3-CONTRACTS.md`.
+2. **P3.5 — Habillage** : intégration des assets réels (paper-doll porté de `HeroLook.kt`, monstres, décors, typo, icônes, SFX, 8–12 pistes musicales), pour un **rendu quasi final** de la tranche. Contrat : `webapp/js/P3.5-CONTRACTS.md`.
+3. **P3.2 — Menace** : XP/niveaux, capacités de gardien, pression, enrage, rencontres spéciales/élites.
+4. **P3.3 — Chapitre I** : paliers 11–100, 8 biomes, serments, exploits, codex.
+5. **P4 — Polish** : onboarding, accessibilité, performance, équilibrage, tests E2E.
+
+L'habillage est placé **avant** P3.2/P3.3 : quand il arrive, l'équipement est complet (slots + sets) et le paper-doll peut être composé fidèlement ; le rendu valide le rythme et la lisibilité avant d'ajouter du contenu, et les risques lourds (musique, sprites, perf) sont traités tôt.
 
 ---
 
