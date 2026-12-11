@@ -2062,12 +2062,16 @@ fun CampOverlay(
                 onClick = { pendingAction = resupplyLabel; onShard() }
             )
             Spacer(Modifier.height(4.dp))
+            val vigilUsesToday =
+                if (state.freeRestDay == state.day) state.freeRestUses else 0
+            val vigilsLeft = Balance.Target.FREE_REST_PER_DAY - vigilUsesToday
             CampAction(
                 vigilLabel,
                 stringResource(R.string.overlay_camp_vigil_desc),
                 "fx/heart.png",
-                if (state.freeRestDay == state.day) stringResource(R.string.overlay_used) else stringResource(R.string.overlay_free),
-                enabled = state.freeRestDay != state.day && state.hp < stats.maxHp,
+                if (vigilsLeft > 0) stringResource(R.string.overlay_free)
+                else stringResource(R.string.overlay_used),
+                enabled = vigilsLeft > 0 && state.hp < stats.maxHp,
                 onClick = { pendingAction = vigilLabel; onFreeRest() }
             )
             Spacer(Modifier.height(7.dp))

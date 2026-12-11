@@ -976,7 +976,7 @@
     <string name="overlay_camp_resupply">Resupply</string>
     <string name="overlay_camp_resupply_desc">Full HP · 1 shard</string>
     <string name="overlay_camp_vigil">Free vigil</string>
-    <string name="overlay_camp_vigil_desc" formatted="false">+15% HP · once a day</string>
+    <string name="overlay_camp_vigil_desc" formatted="false">+20% HP · twice a day</string>
     <string name="overlay_used">USED</string>
     <string name="overlay_free">FREE</string>
     <string name="overlay_camp_stash">Camp stash</string>
