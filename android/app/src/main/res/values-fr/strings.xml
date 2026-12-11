@@ -975,7 +975,7 @@
     <string name="overlay_camp_resupply">Se ressourcer</string>
     <string name="overlay_camp_resupply_desc">PV complets · 1 éclat</string>
     <string name="overlay_camp_vigil">Veillée gratuite</string>
-    <string name="overlay_camp_vigil_desc" formatted="false">+15 % PV · une fois par jour</string>
+    <string name="overlay_camp_vigil_desc" formatted="false">+20 % PV · 2 fois par jour</string>
     <string name="overlay_used">UTILISÉE</string>
     <string name="overlay_free">GRATUIT</string>
     <string name="overlay_camp_stash">Coffre de camp</string>
