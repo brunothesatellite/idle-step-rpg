@@ -6,11 +6,21 @@ Notes courtes « Nouveautés » à coller dans la Play Console. Une entrée par 
 
 ### FR
 
-Depuis la 0.34.3 : palier réellement long de 1 000 pas, portail du gardien à 100 m et neuvième combat normal. Bandeau de scène à trois slots sans chevauchement. Annexe des 26 ensembles dans le guide, planche d'équipement sans double scrollbar, 153 noms FR et 59 noms EN de créatures harmonisés. Correctif : une rencontre ouverte au passage de minuit ne fige plus la marche. Sauvegarde compatible.
+Depuis la 0.34.3 : palier réellement long de 1 000 pas, portail du gardien à 100 m et neuvième combat normal. Bandeau de scène à trois slots sans chevauchement. Annexe des 26 ensembles dans le guide, planche d'équipement sans double scrollbar, 153 noms FR et 59 noms EN de créatures harmonisés. Correctif : une rencontre ouverte au passage de minuit ne fige plus la marche. Veillée gratuite de nouveau utilisable 2 fois par jour (+20 % PV). Sauvegarde compatible.
 
 ### EN
 
-Since 0.34.3: floors now really take 1,000 steps, with the guardian gate at 100 m and a ninth normal fight. Three-slot scene header with no overlap. A 26-set annex in the guide, an equipment board without nested scrollbars, and 153 French + 59 English creature names harmonised. Fixed: a special encounter left open at midnight no longer freezes walking. Save compatible.
+Since 0.34.3: floors now really take 1,000 steps, with the guardian gate at 100 m and a ninth normal fight. Three-slot scene header with no overlap. A 26-set annex in the guide, an equipment board without nested scrollbars, and 153 French + 59 English creature names harmonised. Fixed: a special encounter left open at midnight no longer freezes walking. Free camp vigil usable twice a day again (+20% HP). Save compatible.
+
+## v0.35.1
+
+### FR
+
+Veillée gratuite au camp de nouveau utilisable deux fois par jour, avec un soin de 20 % PV et des libellés corrigés. Documentation alignée : la fusion est gratuite (aucun éclat ni or). Sauvegarde compatible.
+
+### EN
+
+The free camp vigil can be used twice a day again, with 20% HP healing and corrected labels. Documentation aligned: item fusion is free (no shard or gold). Save compatible.
 
 ## v0.35.0
 

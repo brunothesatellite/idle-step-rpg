@@ -205,9 +205,11 @@ tests et le résultat du lint.
 
 Si l'interface, les règles ou les écrans changent, mets à jour le manuel
 (`manuel/index.template.html`, `manuel/index.en.template.html`) et, si demandé,
-le guide complet. Pour un lot Play, mets à jour
-`playstore/notes-version.md` (FR/EN, résumé depuis la 0.29.0 et entrée de la
-version) et les captures/textes concernés.
+le guide complet. À **chaque release**, mets à jour
+`playstore/notes-version.md` : résumé glissant et entrée de la version (FR/EN,
+limite 500 caractères par langue). Cette mise à jour n'est **pas conditionnée à
+un envoi Play** : le fichier reste la source des notes de la prochaine mise en
+ligne. Pour un lot Play, mets aussi à jour les captures et textes concernés.
 
 Si une règle, une formule, un calcul, un seuil ou un système de jeu change,
 mets à jour **les deux fichiers** `docs/règles.md` et `docs/règles.html`. Ils
