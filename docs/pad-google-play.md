@@ -142,7 +142,19 @@ Le 2026-12-11, branche `pad-google-play`, JDK 21 :
   `firstInstallTime` inchangé, palier conservé, musique jouée et **confirmée à
   l'écoute par l'utilisateur** sur les deux variantes.
 
-## 9. Retour arrière
+## 9. Test Play interne (versionCode 95)
+
+Le `versionCode` 95 est réservé au premier AAB testé via la piste de test
+interne Play :
+
+- l'AAB est construit depuis la branche, signé avec la clé release, puis
+  uploadé dans **Test interne** ;
+- une fois uploadé, le code 95 ne peut plus être réutilisé pour un autre AAB ;
+- si le test est concluant et qu'aucun changement de code n'intervient,
+  promouvoir **le même** AAB 95 en production ;
+- si des corrections sont nécessaires, incrémenter à 96 et refaire un AAB.
+
+## 10. Retour arrière
 
 - Rebasculer sur `dev-android` ;
 - `git mv` du dossier `music/` vers `android/app/src/main/assets/` ;

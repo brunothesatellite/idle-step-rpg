@@ -42,7 +42,9 @@ et t'arrêter juste avant le push, le tag ou la publication.
 - Ne jamais changer l'`applicationId` (`com.brunothesatellite.idlesteprpg`).
 - Ne jamais signer un APK de release avec une autre clé que la clé release.
 - Ne jamais réutiliser un `versionCode`. Il doit être strictement supérieur à
-  celui déjà publié sur GitHub **et** sur Play.
+  celui déjà publié sur GitHub **et** sur Play. Un code uploadé sur une piste
+  Play (même en test interne) est déjà consommé : promouvoir l'AAB testé ou
+  incrémenter le code.
 - Ne jamais publier un `versionCode` inférieur à celui déjà présent sur Play.
 - Ne jamais créer une release GitHub en brouillon ou en prérelease pour
   l'application : l'updater intégré interroge `/releases/latest`.
