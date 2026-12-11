@@ -425,6 +425,7 @@ Le Châtiment conserve la progression, l'or et l'XP, mais ne donne ni objet, ni 
 ### 7.3 Fusion
 
 - Il faut **3 objets** identiques en emplacement et rareté, identifiés et non verrouillés.
+- La fusion est **gratuite** : aucun éclat ni or, seuls les 3 objets sont consommés.
 - Gants et boucliers ne se mélangent jamais.
 - L'objet ouvert fait toujours partie du trio.
 - La rareté augmente d'un cran ; au-delà de légendaire, elle reste légendaire.

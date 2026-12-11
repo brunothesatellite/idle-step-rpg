@@ -671,7 +671,7 @@ Trois pistes, achetables avec de l'or, **coût croissant par niveau**.
   - comparer avant/après avec des flèches vertes/rouges ;
   - vendre un objet ;
   - verrouiller un objet pour éviter une vente accidentelle ;
-  - fusionner 3 objets identiques de même rareté pour tenter une rareté supérieure (coût : 1 éclat).
+  - fusionner 3 objets identiques de même rareté pour tenter une rareté supérieure (**gratuite** : aucun éclat ni or, seuls les 3 objets sont consommés).
 - Tout changement d'équipement recalcule immédiatement les statistiques et la puissance.
 
 ### 12.6 Journal et réglages
