@@ -1,6 +1,8 @@
 @echo off
 rem Serveur de developpement de la webapp.
-rem Double-cliquer ce fichier, puis ouvrir http://127.0.0.1:8000/
-cd /d "%~dp0"
+rem Sert la racine du depot : l'URL de la webapp est http://127.0.0.1:8000/webapp/
+cd /d "%~dp0.."
+echo Serveur : http://127.0.0.1:8000/webapp/
+start "" powershell -NoProfile -WindowStyle Hidden -Command "Start-Sleep -Seconds 2; Start-Process 'http://127.0.0.1:8000/webapp/'"
 python -m http.server 8000 --bind 127.0.0.1
 pause
