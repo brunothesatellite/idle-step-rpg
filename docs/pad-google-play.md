@@ -144,15 +144,16 @@ Le 2026-12-11, branche `pad-google-play`, JDK 21 :
 
 ## 9. Test Play interne (versionCode 95)
 
-Le `versionCode` 95 est réservé au premier AAB testé via la piste de test
-interne Play :
+Le `versionCode` 95 est un **build de validation** uploadé en test interne avec
+`versionName` 0.35.1 (version déjà publiée et taguée en v0.35.1).
 
-- l'AAB est construit depuis la branche, signé avec la clé release, puis
-  uploadé dans **Test interne** ;
-- une fois uploadé, le code 95 ne peut plus être réutilisé pour un autre AAB ;
-- si le test est concluant et qu'aucun changement de code n'intervient,
-  promouvoir **le même** AAB 95 en production ;
-- si des corrections sont nécessaires, incrémenter à 96 et refaire un AAB.
+- une fois uploadé, le code 95 est consommé et ne peut plus être réutilisé ;
+- il ne peut pas servir de release de production : le `versionName` 0.35.1 est
+  déjà celui de la production et de la release v0.35.1 ;
+- la release propre repart donc d'un `versionCode` **96** et d'un nouveau
+  `versionName` (0.35.2), construit depuis le commit de release sur `main` ;
+- l'AAB 96 est testé en interne puis promu en production (ne pas le
+  reconstruire après upload).
 
 ## 10. Retour arrière
 

@@ -44,7 +44,8 @@ et t'arrêter juste avant le push, le tag ou la publication.
 - Ne jamais réutiliser un `versionCode`. Il doit être strictement supérieur à
   celui déjà publié sur GitHub **et** sur Play. Un code uploadé sur une piste
   Play (même en test interne) est déjà consommé : promouvoir l'AAB testé ou
-  incrémenter le code.
+  incrémenter le code. Si le `versionName` de l'AAB testé ne correspond pas à
+  la version publiée, reconstruire avec un code supérieur.
 - Ne jamais publier un `versionCode` inférieur à celui déjà présent sur Play.
 - Ne jamais créer une release GitHub en brouillon ou en prérelease pour
   l'application : l'updater intégré interroge `/releases/latest`.
