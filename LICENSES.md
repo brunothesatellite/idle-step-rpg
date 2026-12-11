@@ -41,7 +41,7 @@ L'icône de synchronisation `android/app/src/main/res/drawable/ic_sync.xml` est 
 
 ## Musiques d'ambiance - CC0 1.0
 
-Les **16 pistes d'ambiance** de `assets/music/` et `android/app/src/main/assets/music/` sont **générées pour ce projet** par `tools/generate_music.py` (deux variantes de 3 minutes pour chacun des 8 biomes). Aucun sample externe n'est utilisé. Elles sont publiées sous **CC0 1.0 Universal** et peuvent être réutilisées librement.
+Les **16 pistes d'ambiance** de `assets/music/` et `android/soundtrack_pack/src/main/assets/music/` sont **générées pour ce projet** par `tools/generate_music.py` (deux variantes de 3 minutes pour chacun des 8 biomes). Aucun sample externe n'est utilisé. Elles sont publiées sous **CC0 1.0 Universal** et peuvent être réutilisées librement.
 
 ## Récapitulatif
 

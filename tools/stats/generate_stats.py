@@ -27,6 +27,7 @@ BUILD_GRADLE = ROOT / "android" / "app" / "build.gradle.kts"
 TEST_RESULTS = ROOT / "android" / "app" / "build" / "test-results" / "testGithubDebugUnitTest"
 MAIN_PKG = ROOT / "android" / "app" / "src" / "main" / "java" / "com" / "brunothesatellite" / "idlesteprpg"
 ASSETS = ROOT / "android" / "app" / "src" / "main" / "assets"
+PACK_ASSETS = ROOT / "android" / "soundtrack_pack" / "src" / "main" / "assets"
 
 MOIS = [
     "janvier", "février", "mars", "avril", "mai", "juin",
@@ -107,7 +108,7 @@ def aab_composition(path: Path) -> tuple[dict[str, int], int]:
             name = info.filename
             if name.startswith("base/assets/audio/"):
                 key = "Audio (effets)"
-            elif name.startswith("base/assets/music/"):
+            elif name.startswith("base/assets/music/") or name.startswith("soundtrack_pack/assets/music/"):
                 key = "Musique"
             elif name.startswith("base/assets/mon/"):
                 key = "Sprites monstres"
@@ -221,10 +222,11 @@ def collect() -> dict:
     tests["detail"].sort(key=lambda x: (-x["tests"], x["name"]))
 
     asset_groups = {}
-    for path in sorted(ASSETS.iterdir()):
-        if path.is_dir():
-            files = [p for p in path.rglob("*") if p.is_file()]
-            asset_groups[path.name] = {"files": len(files), "bytes": sum(p.stat().st_size for p in files)}
+    for base in (ASSETS, PACK_ASSETS):
+        for path in sorted(base.iterdir()):
+            if path.is_dir():
+                files = [p for p in path.rglob("*") if p.is_file()]
+                asset_groups[path.name] = {"files": len(files), "bytes": sum(p.stat().st_size for p in files)}
     asset_total = {
         "files": sum(v["files"] for v in asset_groups.values()),
         "bytes": sum(v["bytes"] for v in asset_groups.values()),
@@ -249,7 +251,7 @@ def collect() -> dict:
         "creatures": creatures,
         "guardians": guardians,
         "sets": sets,
-        "music": count_files(ASSETS / "music", ".ogg"),
+        "music": count_files(PACK_ASSETS / "music", ".ogg"),
         "sounds": count_files(ASSETS / "audio", ".wav"),
         "monsters": count_files(ASSETS / "mon", ".png"),
         "paper_doll": len([p for p in (ASSETS / "hero").rglob("*") if p.is_file()]),

@@ -125,7 +125,23 @@ Contrôles :
 - **Version** : tout envoi Play exige un `versionCode` supérieur à celui déjà
   publié.
 
-## 8. Retour arrière
+## 8. Validation effectuée
+
+Le 2026-12-11, branche `pad-google-play`, JDK 21 :
+
+- `:app:testGithubDebugUnitTest` : **326 tests**, 0 échec ;
+- `:app:lintGithubDebug` : OK ;
+- APK debug et release : `assets/music/` = **102** entrées, signatures
+  `B8:3E:…` (debug) et `0F:1A:…` (release) ;
+- AAB `playDebug` : `soundtrack_pack/assets/music/` = **102**,
+  `base/assets/music/` = **0**, manifeste `install-time` ;
+- AVD `MarcheTest` : installation via `bundletool --local-testing`, split
+  `split_soundtrack_pack.apk` présent, musique `ready` dans logcat, données
+  conservées ;
+- téléphone Pixel 7a : APK release et debug installés avec `adb install -r`,
+  `firstInstallTime` inchangé, palier conservé, musique jouée.
+
+## 9. Retour arrière
 
 - Rebasculer sur `dev-android` ;
 - `git mv` du dossier `music/` vers `android/app/src/main/assets/` ;

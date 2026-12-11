@@ -53,6 +53,8 @@ et t'arrêter juste avant le push, le tag ou la publication.
   échouent.
 - Ne jamais pousser, taguer, publier ou supprimer sans confirmation.
 - Ne jamais publier sur Play sans demande explicite : c'est un canal séparé.
+- Ne jamais publier un AAB Play sans le pack `soundtrack_pack`, ni un APK
+  GitHub sans la musique.
 
 ## Contexte du dépôt
 
@@ -66,6 +68,10 @@ et t'arrêter juste avant le push, le tag ou la publication.
   `REQUEST_INSTALL_PACKAGES` et l'updater. Seul `bundlePlayRelease` est valide.
 - La variante Play a `BuildConfig.PLAY_DISTRIBUTION = true` : pas d'updater,
   pas d'installation d'APK.
+- **Bande son** : 102 `.ogg` dans `android/soundtrack_pack/src/main/assets/music/`,
+  livrés par le module Play Asset Delivery `:soundtrack_pack`
+  (`install-time`). L'APK GitHub la réinjecte via le source set `github` ;
+  l'AAB Play la livre uniquement dans le pack.
 - L'updater intégré lit
   `https://api.github.com/repos/brunothesatellite/idle-step-rpg/releases/latest`,
   prend le **premier asset `.apk`**, et lit le SHA-256 dans le corps avec
@@ -254,6 +260,16 @@ Depuis `android/` :
 .\gradlew.bat :app:assembleGithubRelease
 .\gradlew.bat :app:bundlePlayRelease
 ```
+
+Contrôle PAD obligatoire :
+
+```powershell
+python -c "import zipfile; z=zipfile.ZipFile('app/build/outputs/bundle/playRelease/app-play-release.aab'); n=z.namelist(); print('pack', sum(x.startswith('soundtrack_pack/assets/music/') for x in n)); print('base', sum(x.startswith('base/assets/music/') for x in n))"
+python -c "import zipfile; z=zipfile.ZipFile('app/build/outputs/apk/github/release/app-github-release.apk'); print('apk', sum(x.startswith('assets/music/') for x in z.namelist()))"
+```
+
+Attendu : `pack 102`, `base 0`, `apk 102`. Si l'un des comptes diffère,
+**stop** : ne rien publier.
 
 Vérifie la signature de l'APK avec le certificat release. Trouve `apksigner`
 dans le SDK :

@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "IdleStepRpg"
 include(":app")
+include(":soundtrack_pack")

@@ -173,7 +173,7 @@ Les originaux viennent de `item/armour/shields/` et `player/hand2/` du dépôt
 
 ## Musiques d'ambiance (16 pistes, CC0 1.0)
 
-Les pistes de `assets/music/` et `android/app/src/main/assets/music/` sont **générées pour ce projet** par `tools/generate_music.py` :
+Les pistes de `assets/music/` et `android/soundtrack_pack/src/main/assets/music/` sont **générées pour ce projet** par `tools/generate_music.py` :
 
 - 8 biomes × 2 variantes = 16 pistes ;
 - 3 minutes par piste, OGG Vorbis mono 22 050 Hz ;

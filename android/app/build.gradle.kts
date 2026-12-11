@@ -50,6 +50,16 @@ android {
         }
     }
 
+    assetPacks.add(":soundtrack_pack")
+
+    sourceSets {
+        // Les APK GitHub ne contiennent pas les asset packs : on réinjecte la
+        // bande son du module pour qu'ils restent autonomes.
+        getByName("github") {
+            assets.srcDir(rootProject.file("soundtrack_pack/src/main/assets"))
+        }
+    }
+
     signingConfigs {
         create("release") {
             if (keystorePropertiesFile.exists()) {
