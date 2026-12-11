@@ -453,12 +453,12 @@
     <li><strong>Plafond journalier :</strong> 60 000 pas.</li>
     <li><strong>Rythme suspect :</strong> au-delà de 250 pas/minute en moyenne depuis la dernière synchronisation, les pas excédentaires sont ignorés et signalés dans le journal.</li>
     <li><strong>Réserve à zéro :</strong> le héros s'arrête. Il repart dès qu'une synchronisation apporte de nouveaux pas.</li>
-    <li><strong>Rencontres :</strong> tous les 10 m. <strong>Portail du gardien :</strong> à 90 m ; le combat se déclenche à 100 m si vous engagez.</li>
+    <li><strong>Rencontres :</strong> tous les 10 m. <strong>Portail du gardien :</strong> à 100 m ; il clôt le palier et le combat ne démarre qu'après ENGAGER.</li>
   </ul>
   <h3>Reset à 00:00</h3>
   <p>À minuit local : le compteur du jour, la ferveur, les quotas de rations/éclats et les serments repartent à zéro. La distance déjà parcourue, l'or, l'équipement et les paliers sont conservés.</p>
   <div class="ok"><strong>Astuce :</strong> synchronisez après une marche plutôt que toutes les cinq minutes. La réserve s'écoule ensuite automatiquement en arrière-plan.</div>
-  <div class="note"><strong>Absence :</strong> si vous fermez l'application avec de la réserve, elle continue de s'écouler à votre place, dans la limite de <strong>30 % des pas du jour</strong> (réglable dans <a href="#reglages">Réglages avancés</a>) et de 4 minutes simulées. La simulation s'arrête sur une rencontre spéciale, un nouveau coffre, un passage au camp ou au <strong>portail du gardien à 90 m</strong>. Le gardien n'est jamais engagé automatiquement : le choix Engager / Farmer / Camper vous attend à la reprise, et la réserve restante est conservée. Voir <a href="#absence">Résumé d'absence</a>.</div>
+  <div class="note"><strong>Absence :</strong> si vous fermez l'application avec de la réserve, elle continue de s'écouler à votre place, dans la limite de <strong>30 % des pas du jour</strong> (réglable dans <a href="#reglages">Réglages avancés</a>) et de 4 minutes simulées. La simulation s'arrête sur une rencontre spéciale, un nouveau coffre, un passage au camp ou au <strong>portail du gardien à 100 m</strong>. Le gardien n'est jamais engagé automatiquement : le choix Engager / Farmer / Camper vous attend à la reprise, et la réserve restante est conservée. Voir <a href="#absence">Résumé d'absence</a>.</div>
 </section>
 
 <section id="interface">
@@ -476,7 +476,7 @@
     <li><strong>Palier</strong> — étage courant. Un palier fait 100 m ; 48 biomes, dont 40 nouveaux de 10 paliers.</li>
     <li><strong>Biome</strong> — nom du biome traversé, avec sa règle active plus bas.</li>
     <li><strong>Or</strong> — monnaie du jeu (forge, camp, marchand).</li>
-    <li><strong>Distance</strong> — progression dans le palier (0 à 100 m). Le portail du gardien apparaît à 90 m ; le combat se déclenche à 100 m si vous engagez.</li>
+    <li><strong>Distance</strong> — progression dans le palier (0 à 100 m). Le portail du gardien apparaît à 100 m ; il clôt le palier et le combat ne démarre qu'après ENGAGER.</li>
     <li><strong>SAC</strong> — consommables en réserve ; appuyez pour les ouvrir.</li>
     <li><strong>Scène</strong> — le couloir du biome : arches, torches, props au sol, héros à gauche, ennemi ou silhouette d'attente à droite.</li>
     <li><strong>Ferveur</strong> — 0 à 100, gagnée avec les pas, décroissante après 2 h sans pas ; elle accélère la VIT et la régénération.</li>
@@ -495,7 +495,7 @@
   <ul>
     <li><strong>Palier</strong> et nom du biome.</li>
     <li><strong>Or</strong> et bouton <strong>feu de camp</strong>.</li>
-    <li><strong>Jauge de palier</strong> : 0 à 100 m, avec le portail du gardien dans les 10 derniers mètres.</li>
+    <li><strong>Jauge de palier</strong> : 0 à 100 m, avec le portail du gardien au terme des 100 m.</li>
     <li><strong>SAC</strong> : consommables, soins et buffs.</li>
     <li><strong>COFFRE</strong> : nombre de coffres en attente et temps restant. Un coffre ne bloque jamais la marche.</li>
     <li><strong>Bouton de synchronisation</strong> : petit carré en haut à gauche, aligné avec le SAC. Icône ↻ et point d'état (vert = récent, ambre = ancien, rouge = erreur). Appuyez pour synchroniser ; si la source n'est pas prête (clé Garmin absente, autorisation Santé Connect refusée), il ouvre <strong>Réglages → Source de pas</strong>.</li>
@@ -539,9 +539,9 @@
   </table>
   <h3>Gardiens</h3>
   <ul>
-    <li><strong>Portail à 90 m</strong> : la marche s'arrête, le gardien est révélé avec ses PV, son ATQ, sa capacité et son modificateur.</li>
+    <li><strong>Portail à 100 m</strong> : la marche s'arrête, le gardien est révélé avec ses PV, son ATQ, sa capacité et son modificateur.</li>
     <li>La fiche compare aussi les <strong>PV actuels / PV max</strong> et l'<strong>ATQ du héros</strong> pour préparer l'engagement.</li>
-    <li>Choix : <strong>ENGAGER</strong>, <strong>FARMER CE PALIER</strong> ou <strong>CAMPER</strong>. Le combat ne démarre qu'après ENGAGER, à 100 m.</li>
+    <li>Choix : <strong>ENGAGER</strong>, <strong>FARMER CE PALIER</strong> ou <strong>CAMPER</strong>. Le combat ne démarre qu'après ENGAGER, au portail.</li>
     <li><strong>Phases</strong> : les capacités restent télégraphiées. Le gardien du <strong>100</strong> gagne <strong>+15 % ATQ</strong> à 66 % et 33 % ; le boss final 500 a ses propres phases. La phase 2 générique sous 50 % reste une alerte, sans accélération permanente.</li>
     <li><strong>Pitié</strong> : chaque défaite affaiblit le gardien de <strong>−3 % PV/ATQ</strong>, cumulable jusqu’à <strong>−15 %</strong>, remis à zéro à la victoire.</li>
     <li><strong>Relance</strong> : au portail, une fois par gardien, vous pouvez relancer son modificateur pour de l’or (coût indexé sur le palier).</li>
@@ -611,8 +611,8 @@
   <h2>7. Ressources</h2>
   <div class="kpi">
     <div><b>Or</b><span>monstres, gardiens, coffres, ventes</span></div>
-    <div><b>Rations</b><span>1 par 200 pas, max 24/jour</span></div>
-    <div><b>Éclats</b><span>1 par 500 pas, max 12/jour</span></div>
+    <div><b>Rations</b><span>1 par 200 pas, max 30/jour</span></div>
+    <div><b>Éclats</b><span>1 par 500 pas, max 12/jour (stock 24)</span></div>
     <div><b>Consommables</b><span>butin des monstres et coffres</span></div>
   </div>
   <p>La carte <strong>RESSOURCES</strong> de l'onglet Stats affiche en permanence : rations, éclats, or et nombre de consommables. Les rations sont aussi visibles dans l'en-tête et dans le camp.</p>
@@ -731,7 +731,7 @@
   <ul>
     <li><strong>Se reposer :</strong> +40 % PV pour 1 ration.</li>
     <li><strong>Se ressourcer :</strong> PV complets pour 1 éclat.</li>
-    <li><strong>Veillée gratuite :</strong> +15 % PV, une fois par jour.</li>
+    <li><strong>Veillée gratuite :</strong> +20 % PV, deux fois par jour.</li>
     <li><strong>POTIONS :</strong> ouvre le sac de consommables.</li>
     <li><strong>INVENTAIRE / JOURNAL :</strong> gestion et historique.</li>
     <li><strong>Reprendre l'expédition :</strong> ferme le camp et applique les pas en attente.</li>
@@ -890,9 +890,9 @@
     </figure>
   </div>
   <ul>
-    <li><strong>Lame affûtée :</strong> +3 ATQ par niveau.</li>
-    <li><strong>Souffle ancien :</strong> +30 PV max par niveau.</li>
-    <li><strong>Pas vifs :</strong> +2,5 % VIT par niveau.</li>
+    <li><strong>Lame affûtée :</strong> +1,5 % de l'ATQ de base par niveau.</li>
+    <li><strong>Souffle ancien :</strong> +1,5 % des PV de base par niveau.</li>
+    <li><strong>Pas vifs :</strong> +1 % de la VIT de base par niveau.</li>
   </ul>
   <h3>Jalons</h3>
   <ul>
@@ -1334,7 +1334,7 @@
     <div><b>100 %</b><span>du rythme actif</span></div>
     <div><b>7 jours</b><span>absence maximale comptée</span></div>
   </div>
-  <p>La première limite atteinte arrête la simulation. Le budget est <strong>journalier</strong> : deux absences dans la même journée partagent la même enveloppe. Elle s'arrête aussi sur un <strong>événement</strong> : rencontre spéciale, nouveau coffre, passage au camp ou <strong>portail du gardien à 90 m</strong>. Le gardien n'est jamais engagé automatiquement : le choix Engager / Farmer / Camper vous attend à la reprise. <strong>La réserve restante n'est pas détruite</strong> : elle vous attend et sera consommée normalement à votre retour.</p>
+  <p>La première limite atteinte arrête la simulation. Le budget est <strong>journalier</strong> : deux absences dans la même journée partagent la même enveloppe. Elle s'arrête aussi sur un <strong>événement</strong> : rencontre spéciale, nouveau coffre, passage au camp ou <strong>portail du gardien à 100 m</strong>. Le gardien n'est jamais engagé automatiquement : le choix Engager / Farmer / Camper vous attend à la reprise. <strong>La réserve restante n'est pas détruite</strong> : elle vous attend et sera consommée normalement à votre retour.</p>
   <div class="note"><strong>Paliers et gardiens :</strong> quand la simulation s'arrête au portail, le résumé affiche <strong>PORTAIL</strong> au lieu de « Paliers / Gardiens ». Ces deux compteurs ne peuvent être non nuls que si un combat de gardien était <strong>déjà engagé</strong> au moment de la fermeture ; dans ce cas, la simulation termine ce combat, puis s'arrête au portail suivant.</div>
   <h3>Contenu du résumé</h3>
   <ul>
@@ -1361,7 +1361,7 @@
   <h2>20. Questions fréquentes</h2>
   <details>
     <summary>Pourquoi le jeu a-t-il avancé pendant que j'étais absent ?</summary>
-    <p>C'est le résumé d'absence : la réserve de pas s'écoule pendant la fermeture de l'application, dans la limite du budget d'absence (30 % des pas du jour par défaut, réglable dans Réglages avancés) et de 4 minutes simulées. La réserve restante est conservée. La simulation s'arrête au <strong>portail du gardien à 90 m</strong> ; le gardien n'est jamais engagé automatiquement. Voir <a href="#absence">Résumé d'absence</a>.</p>
+    <p>C'est le résumé d'absence : la réserve de pas s'écoule pendant la fermeture de l'application, dans la limite du budget d'absence (30 % des pas du jour par défaut, réglable dans Réglages avancés) et de 4 minutes simulées. La réserve restante est conservée. La simulation s'arrête au <strong>portail du gardien à 100 m</strong> ; le gardien n'est jamais engagé automatiquement. Voir <a href="#absence">Résumé d'absence</a>.</p>
   </details>
   <details>
     <summary>Le héros est bloqué et n'avance plus.</summary>
@@ -1369,7 +1369,7 @@
   </details>
   <details>
     <summary>Je suis devant la porte du gardien mais il n'y a pas de monstre.</summary>
-    <p>Le portail apparaît dès 90 m. Le gardien n'apparaît qu'après <strong>ENGAGER</strong> ; le combat se déroule alors à 100 m. S'il manque quelques mètres, il faut 10 pas par mètre. Le libellé « EN ATTENTE DE PAS » s'affiche quand la réserve est vide.</p>
+    <p>Le portail apparaît à 100 m et clôt le palier. Le gardien n'apparaît qu'après <strong>ENGAGER</strong> ; le combat se déroule alors au portail. S'il manque quelques mètres, il faut 10 pas par mètre. Le libellé « EN ATTENTE DE PAS » s'affiche quand la réserve est vide.</p>
   </details>
   <details>
     <summary>Le coffre me bloque.</summary>
