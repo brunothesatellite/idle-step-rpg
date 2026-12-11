@@ -68,10 +68,53 @@ function normalizeItem(raw) {
     critPct: Math.max(0, finiteOr(raw.critPct, 0)),
     regen: Math.max(0, finiteOr(raw.regen, 0)),
     effect: typeof raw.effect === 'string' ? raw.effect : '',
+    setName: typeof raw.setName === 'string' ? raw.setName : '',
     value: Math.max(0, finiteOr(raw.value, 0)),
     locked: Boolean(raw.locked),
     fusionLevel: clampInt(raw.fusionLevel, 0, 999, 0),
   };
+}
+
+/** Effets de buff connus : tout autre buff est écarté (aucun orphelin). */
+const BUFF_EFFECTS = new Set([
+  'berserk',
+  'buff_def',
+  'buff_vit',
+  'buff_crit',
+  'buff_lifesteal',
+  'buff_regen',
+]);
+
+/** Normalise le stock de consommables `{ [id]: count }`. */
+function normalizeConsumables(raw) {
+  const result = {};
+  if (!isObject(raw)) return result;
+  for (const [id, value] of Object.entries(raw)) {
+    if (typeof id !== 'string' || id.length === 0) continue;
+    const count = clampInt(value, 0, Number.MAX_SAFE_INTEGER, 0);
+    if (count > 0) result[id] = count;
+  }
+  return result;
+}
+
+/** Normalise les buffs actifs ; les buffs expirés/inconnus sont purgés. */
+function normalizeBuffs(raw) {
+  if (!Array.isArray(raw)) return [];
+  const buffs = [];
+  for (const entry of raw) {
+    if (!isObject(entry)) continue;
+    if (typeof entry.id !== 'string' || !BUFF_EFFECTS.has(entry.effect)) continue;
+    const remainingMs = Math.max(0, finiteOr(entry.remainingMs, 0));
+    if (remainingMs <= 0) continue;
+    buffs.push({
+      id: entry.id,
+      effect: entry.effect,
+      value: finiteOr(entry.value, 0),
+      secondary: finiteOr(entry.secondary, 0),
+      remainingMs,
+    });
+  }
+  return buffs;
 }
 
 /**
@@ -216,6 +259,10 @@ function normalizeState(raw) {
     lootCount: clampInt(raw.lootCount, 0, Number.MAX_SAFE_INTEGER, 0),
     stepsTowardRation: clampNumber(raw.stepsTowardRation, 0, TUNING.STEPS_PER_RATION, 0),
     stepsTowardShard: clampNumber(raw.stepsTowardShard, 0, TUNING.STEPS_PER_SHARD, 0),
+
+    // --- P3 : consommables et buffs (migration v3 → v4) ---
+    consumables: normalizeConsumables(raw.consumables),
+    buffs: normalizeBuffs(raw.buffs),
   };
 }
 

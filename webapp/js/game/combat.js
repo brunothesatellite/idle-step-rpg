@@ -2,6 +2,7 @@ import { TUNING } from '../data/balance.js';
 import {
   critChance,
   heroAttackInterval,
+  heroModifiers,
   makeEnemy,
   refreshHero,
 } from './stats.js';
@@ -40,32 +41,71 @@ export function startEncounter(state, data, kind, rng, emit) {
   });
 }
 
-/** Attaque du héros ; retourne true si l'ennemi est vaincu. */
+/**
+ * Attaque du héros (P3) :
+ * `ATQ × U(0,9;1,1) × (1 + bossDamage si gardien) × (crit ? 1,6 + critDamage : 1)`.
+ * Le vol de vie soigne immédiatement. Retourne true si l'ennemi est vaincu.
+ */
 function heroAttack(state, rng, emit) {
   const enemy = state.enemy;
   if (!enemy) return false;
 
+  const markers = heroModifiers(state);
+  const isBoss = state.pendingKind === 'boss' || state.mode === 'boss';
   const crit = rng.next() < critChance(state);
   let damage = state.hero.atq * (0.9 + rng.next() * 0.2);
-  if (crit) damage *= TUNING.CRIT_MULT;
+  if (isBoss) damage *= 1 + markers.bossDamage;
+  if (crit) damage *= TUNING.CRIT_MULT + markers.critDamage;
   damage = Math.max(1, Math.round(damage));
 
   enemy.hp = Math.max(0, enemy.hp - damage);
+
+  if (markers.lifesteal > 0 && state.hero.hp > 0) {
+    const healed = damage * markers.lifesteal;
+    if (healed > 0) {
+      state.hero.hp = Math.min(state.hero.maxHp, state.hero.hp + healed);
+    }
+  }
+
   if (crit) {
     emit?.('log', { text: `Critique ! ${damage} dégâts.`, tone: 'gold' });
   }
   return enemy.hp <= 0;
 }
 
-/** Attaque de l'ennemi ; retourne true si le héros tombe. */
+/**
+ * Attaque de l'ennemi : dégâts réduits par `damageReduction` (≤ 75 %) et
+ * augmentés par les buffs « vulnérable » (berserk).
+ */
 function enemyAttack(state, rng) {
   const enemy = state.enemy;
   if (!enemy) return false;
 
+  const markers = heroModifiers(state);
   let damage = enemy.atq * (0.9 + rng.next() * 0.2);
+  damage *= 1 - Math.min(TUNING.DAMAGE_REDUCTION_CAP, markers.damageReduction);
+  damage *= 1 + markers.damageTaken;
   damage = Math.max(1, Math.round(damage));
+
   state.hero.hp = Math.max(0, state.hero.hp - damage);
   return state.hero.hp <= 0;
+}
+
+/**
+ * Régénération passive : `hero.hp += regen × dt`, plafonnée à `maxHp`.
+ * Appliquée à chaque tick, hors combat comprise. Ne ressuscite pas un héros à 0.
+ */
+export function tickRegen(state, dt) {
+  if (!state || !(dt > 0) || state.mode === 'end') return 0;
+  const hero = state.hero;
+  if (!hero || !(hero.hp > 0) || hero.hp >= hero.maxHp) return 0;
+
+  const regen = heroModifiers(state).regen;
+  if (!(regen > 0)) return 0;
+
+  const before = hero.hp;
+  hero.hp = Math.min(hero.maxHp, hero.hp + regen * (dt / 1000));
+  return hero.hp - before;
 }
 
 function rewardVictory(state, emit) {
@@ -122,6 +162,12 @@ function loseFight(state, emit) {
  */
 export function tickCombat(state, dt, rng, emit) {
   if (!state.enemy) return null;
+
+  // Un consommable de dégâts a pu tuer l'ennemi hors du rythme d'attaque.
+  if (state.enemy.hp <= 0) {
+    rewardVictory(state, emit);
+    return 'victory';
+  }
 
   state.heroAtkTimer -= dt;
   state.enemyAtkTimer -= dt;

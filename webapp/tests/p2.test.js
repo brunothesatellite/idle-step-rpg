@@ -126,7 +126,7 @@ test('migration v1 → v2 : sauvegarde P1 rechargée sans perte', () => {
   assert.ok(reloaded);
 
   // Aucune perte sur les champs P1.
-  assert.equal(reloaded.version, 3);
+  assert.equal(reloaded.version, 4);
   assert.equal(reloaded.seed, original.seed);
   assert.equal(reloaded.gold, 777);
   assert.equal(reloaded.palier, 4);
@@ -357,7 +357,7 @@ test('migration v2 → v3 : les objets sans fusionLevel prennent 0', () => {
 
   const reloaded = deserialize(raw);
   assert.ok(reloaded);
-  assert.equal(reloaded.version, 3);
+  assert.equal(reloaded.version, 4);
   assert.equal(reloaded.inventory.items[0].fusionLevel, 0);
 });
 
@@ -741,9 +741,9 @@ test('compteurs de pas : sauvegarde/rechargement sans double comptage', () => {
   assert.equal(reloaded.totalSteps, 200);
 });
 
-test('createState expose le schéma v3 minimal', () => {
+test('createState expose le schéma v4 minimal', () => {
   const state = createState();
-  assert.equal(state.version, 3);
+  assert.equal(state.version, 4);
   assert.ok(Array.isArray(state.inventory.items));
   assert.equal(state.inventory.nextUid, 1);
   assert.ok(SLOTS.every((slot) => state.equipment[slot] === null));

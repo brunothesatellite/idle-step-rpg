@@ -1,5 +1,6 @@
 import { TUNING } from '../data/balance.js';
-import { equipmentTotals } from './loot.js';
+import { setBonusFor } from '../data/sets.js';
+import { equipmentTotals, getItemByUid, SLOTS } from './loot.js';
 
 /**
  * Calculs dérivés : distance par clic, passif, stats du héros et des ennemis.
@@ -56,25 +57,188 @@ export function heroVit(palier) {
   return TUNING.HERO_BASE_VIT + TUNING.HERO_VIT_PER_PALIER * (palier - 1);
 }
 
+/* ------------------------------------------------------------------ */
+/* P3.1 — sets, effets d'objet et buffs                                */
+/* ------------------------------------------------------------------ */
+
+/** Bonus fixes apportés par les effets d'objet équipés. */
+const EFFECT_BONUSES = Object.freeze({
+  vampirisme: { lifesteal: 0.08 },
+  rempart: { damageReduction: 0.10 },
+  frenesie: { critDamage: 0.40 },
+  chasse: { bossDamage: 0.25 },
+  vitalite: { regen: 1.2 },
+  precision: { crit: 5 },
+});
+
+function zeroBonus() {
+  return {
+    atkPct: 0,
+    hpPct: 0,
+    vitPct: 0,
+    crit: 0,
+    regen: 0,
+    lifesteal: 0,
+    damageReduction: 0,
+    bossDamage: 0,
+    critDamage: 0,
+  };
+}
+
 /**
- * VIT effective du héros : VIT du palier × (1 + Σ vitPct / 100), bornée au
- * plafond de 4,0 (plan P2). L'équipement est la seule source de bonus en P2.
+ * Sets actifs sur les objets **équipés** et somme de leurs bonus.
+ *
+ * @returns {{ activeSets: Array<{setName:string,count:number,tier:number,bonuses:object}>,
+ *             totals: object }}
  */
+export function setBonuses(state) {
+  const totals = zeroBonus();
+  const counts = new Map();
+  const equipment = state?.equipment;
+  if (!equipment) return { activeSets: [], totals };
+
+  for (const slot of SLOTS) {
+    const uid = equipment[slot];
+    if (!Number.isInteger(uid)) continue;
+    const item = getItemByUid(state, uid);
+    if (!item || !item.setName) continue;
+    counts.set(item.setName, (counts.get(item.setName) || 0) + 1);
+  }
+
+  const activeSets = [];
+  for (const [setName, count] of counts) {
+    if (count < 2) continue;
+    const tier = count >= 6 ? 3 : count >= 4 ? 2 : 1;
+    const bonuses = setBonusFor(setName, tier);
+    activeSets.push({ setName, count, tier, bonuses });
+    totals.atkPct += bonuses.atkPct;
+    totals.hpPct += bonuses.hpPct;
+    totals.vitPct += bonuses.vitPct;
+    totals.crit += bonuses.crit;
+    totals.regen += bonuses.regen;
+    totals.lifesteal += bonuses.lifesteal;
+    totals.damageReduction += bonuses.damageReduction;
+    totals.bossDamage += bonuses.bossDamage;
+    totals.critDamage += bonuses.critDamage;
+  }
+
+  return { activeSets, totals };
+}
+
+/**
+ * Modificateurs combinés (équipement + effets + sets + buffs actifs).
+ * Une seule allocation, utilisée par `refreshHero` et le combat.
+ */
+export function heroModifiers(state) {
+  const equipment = equipmentTotals(state);
+  const modifiers = {
+    flatAtk: equipment.atk,
+    flatHp: equipment.hp,
+    atkPct: 0,
+    hpPct: 0,
+    vitPct: equipment.vitPct,
+    critPct: equipment.critPct,
+    regen: equipment.regen,
+    lifesteal: 0,
+    damageReduction: 0,
+    bossDamage: 0,
+    critDamage: 0,
+    damageTaken: 0,
+  };
+
+  // Effets d'objet équipés.
+  const slots = state?.equipment;
+  if (slots) {
+    for (const slot of SLOTS) {
+      const uid = slots[slot];
+      if (!Number.isInteger(uid)) continue;
+      const item = getItemByUid(state, uid);
+      const effect = item?.effect && EFFECT_BONUSES[item.effect];
+      if (!effect) continue;
+      if (effect.lifesteal) modifiers.lifesteal += effect.lifesteal;
+      if (effect.damageReduction) modifiers.damageReduction += effect.damageReduction;
+      if (effect.critDamage) modifiers.critDamage += effect.critDamage;
+      if (effect.bossDamage) modifiers.bossDamage += effect.bossDamage;
+      if (effect.regen) modifiers.regen += effect.regen;
+      if (effect.crit) modifiers.critPct += effect.crit;
+    }
+  }
+
+  // Sets.
+  const sets = setBonuses(state).totals;
+  modifiers.atkPct += sets.atkPct;
+  modifiers.hpPct += sets.hpPct;
+  modifiers.vitPct += sets.vitPct;
+  modifiers.critPct += sets.crit;
+  modifiers.regen += sets.regen;
+  modifiers.lifesteal += sets.lifesteal;
+  modifiers.damageReduction += sets.damageReduction;
+  modifiers.bossDamage += sets.bossDamage;
+  modifiers.critDamage += sets.critDamage;
+
+  // Buffs de consommables encore actifs.
+  if (Array.isArray(state?.buffs)) {
+    for (const buff of state.buffs) {
+      if (!buff || !(buff.remainingMs > 0)) continue;
+      const value = Number(buff.value) || 0;
+      const secondary = Number(buff.secondary) || 0;
+      switch (buff.effect) {
+        case 'berserk':
+          modifiers.atkPct += value;
+          modifiers.damageTaken += secondary;
+          break;
+        case 'buff_def':
+          modifiers.damageReduction += value;
+          break;
+        case 'buff_vit':
+          modifiers.vitPct += value * 100;
+          break;
+        case 'buff_crit':
+          modifiers.critPct += value * 100;
+          break;
+        case 'buff_lifesteal':
+          modifiers.lifesteal += value;
+          break;
+        case 'buff_regen':
+          modifiers.regen += value;
+          break;
+        default:
+          break;
+      }
+    }
+  }
+
+  // Plafonds (contrat § 3 et § 5).
+  modifiers.lifesteal = clamp(modifiers.lifesteal, 0, TUNING.LIFESTEAL_CAP);
+  modifiers.damageReduction = clamp(
+    modifiers.damageReduction,
+    0,
+    TUNING.DAMAGE_REDUCTION_CAP,
+  );
+
+  return modifiers;
+}
+
+/** VIT effective du héros : VIT du palier × (1 + Σ vitPct / 100), ≤ 4,0. */
 export function effectiveVit(state) {
-  const encoded = equipmentTotals(state).vitPct;
+  const encoded = heroModifiers(state).vitPct;
   const vit = heroVit(state.palier) * (1 + encoded / 100);
   return Math.min(TUNING.VIT_CAP, vit);
 }
 
-/**
- * Chance de critique totale (base + ferveur + équipement), bornée à 75 %.
- */
+/** Chance de critique totale (base + ferveur + équipement + sets + buffs) ≤ 75 %. */
 export function critChance(state) {
-  const encoded = equipmentTotals(state).critPct;
+  const markers = heroModifiers(state);
+  const bonus = markers.critPct;
   return Math.min(
     TUNING.CRIT_CAP,
-    TUNING.CRIT_BASE + TUNING.CRIT_PER_FERVEUR * (state.ferveur || 0) + encoded / 100,
+    TUNING.CRIT_BASE + TUNING.CRIT_PER_FERVEUR * (state.ferveur || 0) + bonus / 100,
   );
+}
+
+/** Régénération totale en PV/s (équipement + effets + sets + buffs). */
+export function regenPerSecond(state) {
+  return heroModifiers(state).regen;
 }
 
 /**
@@ -95,16 +259,12 @@ export function heroAttackInterval(state) {
  */
 export function refreshHero(state) {
   const palier = state.palier;
-  const totals = equipmentTotals(state);
-  // Sommes d'équipement : ATQ et PV plats, VIT/critique en pourcentage.
-  const maxHp = Math.max(
-    1,
-    TUNING.HERO_BASE_HP + TUNING.HERO_HP_PER_PALIER * (palier - 1) + totals.hp,
-  );
-  const atq = Math.max(
-    1,
-    TUNING.HERO_BASE_ATQ + TUNING.HERO_ATQ_PER_PALIER * (palier - 1) + totals.atk,
-  );
+  const markers = heroModifiers(state);
+  // Base + équipement plat, puis multiplicateurs de sets/buffs.
+  const baseHp = TUNING.HERO_BASE_HP + TUNING.HERO_HP_PER_PALIER * (palier - 1);
+  const baseAtq = TUNING.HERO_BASE_ATQ + TUNING.HERO_ATQ_PER_PALIER * (palier - 1);
+  const maxHp = Math.max(1, Math.round((baseHp + markers.flatHp) * (1 + markers.hpPct)));
+  const atq = Math.max(1, Math.round((baseAtq + markers.flatAtk) * (1 + markers.atkPct)));
 
   if (!state.hero) state.hero = { hp: maxHp, maxHp, atq, intervalMs: 0 };
   state.hero.maxHp = maxHp;

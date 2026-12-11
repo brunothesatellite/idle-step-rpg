@@ -1,6 +1,7 @@
 import { TUNING } from '../data/balance.js';
 import { createRng } from '../core/rng.js';
 import { addItemToInventory, rollItem } from './loot.js';
+import { awardConsumables } from './consumables.js';
 
 /**
  * Coffre (P2) : un butin garanti + de l'or, toutes les 2 h (horloge murale).
@@ -39,6 +40,8 @@ export function openChest(state, data, nowMs, emit) {
   let item = null;
   try {
     item = rollItem(state, data, rng);
+    // P3.1 : consommables du coffre (70 %, 1–2), même PRNG.
+    awardConsumables(state, data, 'chest', rng, emit);
   } finally {
     state.rngDraws = rng.draws;
   }

@@ -119,6 +119,19 @@ export const TUNING = Object.freeze({
   MAX_RATIONS: 30,
   STEPS_PER_SHARD: 500,    // 1 éclat tous les 500 pas (clics uniquement)
   MAX_SHARDS: 24,
+
+  // --- Sets (P3.1) ---
+  SET_ASSIGN_CHANCE: 0.30,  // objets rare+ : 30 % d'appartenir à un set
+  LIFESTEAL_CAP: 0.50,      // vol de vie plafonné à 50 %
+  DAMAGE_REDUCTION_CAP: 0.75,
+  // CRIT_CAP (0.75) et VIT_CAP (4,0) sont réutilisés.
+
+  // --- Consommables (P3.1) ---
+  CONSUMABLE_DROP_MOB: 0.18,    // combat normal : 18 %, 1 objet
+  CONSUMABLE_DROP_BOSS: 1.00,   // gardien : 100 %, 1–2 objets
+  CONSUMABLE_DROP_CHEST: 0.70,  // coffre : 70 %, 1–2 objets
+  CONSUMABLE_RICH_PALIER: 10,   // palier ≥ 10 : toutes les raretés
+  BUFF_DEFAULT_DURATION_MS: 20000, // durée par défaut d'un effet de combat (0)
 });
 
 export default TUNING;

@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/panels.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/inventory.css">
+  <link rel="stylesheet" href="css/p3.css">
   <link rel="stylesheet" href="css/a11y.css">
 </head>
 <body>
@@ -81,6 +82,7 @@
         <strong id="hud-ferveur">0 / 100</strong>
         <span id="hud-frenzy" class="frenzy-state" aria-hidden="true"></span>
       </div>
+      <div class="ferveur-buffs" id="buffs-strip" aria-label="Buffs actifs" hidden></div>
     </div>
 
     <!-- ================= 3 COLONNES ================= -->
@@ -207,6 +209,13 @@
           <span class="loot-banner-rarity" id="loot-banner-rarity"></span>
         </div>
 
+        <!-- Bannière discrète de consommable trouvé -->
+        <div class="loot-banner consumable-banner" id="consumable-banner" hidden aria-hidden="true">
+          <span class="loot-banner-label">Consommable</span>
+          <span class="loot-banner-name" id="consumable-banner-name"></span>
+          <span class="loot-banner-rarity" id="consumable-banner-count"></span>
+        </div>
+
         <!-- Bannière discrète de fusion -->
         <div class="loot-banner fusion-banner" id="fusion-banner" hidden aria-hidden="true">
           <span class="loot-banner-label">Fusion</span>
@@ -277,6 +286,18 @@
             </div>
           </section>
 
+          <section class="panel consumables-panel" data-ui aria-labelledby="consumables-title">
+            <div class="panel-head">
+              <h2 id="consumables-title">Consommables</h2>
+              <span class="cons-count" id="consumables-count">0</span>
+            </div>
+            <p class="muted small">Utilisables au camp ; certains ne s’emploient qu’en combat.</p>
+            <div class="cons-list" id="consumables-list"></div>
+            <p class="inv-empty muted small" id="consumables-empty">
+              Aucun consommable. Le butin en offre parfois.
+            </p>
+          </section>
+
           <section class="panel" data-ui aria-labelledby="save-title">
             <h2 id="save-title">Sauvegarde</h2>
             <p class="muted small">Locale, exportable, jamais envoyée.</p>
@@ -342,6 +363,17 @@
             </div>
           </section>
 
+          <section class="panel sets-panel" data-ui aria-labelledby="sets-title">
+            <div class="panel-head">
+              <h2 id="sets-title">Sets</h2>
+              <span class="inv-count" id="sets-count">0</span>
+            </div>
+            <p class="inv-empty muted small" id="sets-empty">
+              Aucun set actif. Équipez des pièces d’un même set pour activer ses bonus.
+            </p>
+            <ul class="sets-list" id="sets-list"></ul>
+          </section>
+
           <section class="panel inv-panel" data-ui aria-labelledby="inv-title">
             <div class="panel-head">
               <h2 id="inv-title">Inventaire</h2>
@@ -388,6 +420,14 @@
 
               <dl class="stat-list detail-stats" id="item-detail-stats"></dl>
               <p class="detail-effect" id="item-detail-effect" hidden></p>
+
+              <div class="detail-set" id="item-detail-set" hidden>
+                <p class="detail-set-head">
+                  <span class="set-chip" id="item-detail-set-label">—</span>
+                  <span class="muted small" id="item-detail-set-count"></span>
+                </p>
+                <ul class="detail-set-bonuses" id="item-detail-set-bonuses"></ul>
+              </div>
 
               <div class="compare" id="item-compare" hidden>
                 <p class="compare-title">

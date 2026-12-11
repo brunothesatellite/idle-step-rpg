@@ -6,10 +6,16 @@ import {
   metersPerClick,
   passiveMetersPerSecond,
   refreshHero,
+  setBonuses,
 } from './stats.js';
 import * as walk from './walk.js';
 import * as combat from './combat.js';
 import { buyUpgrade, restAtCamp } from './camp.js';
+import {
+  awardConsumables,
+  tickBuffs,
+  useConsumable as performUseConsumable,
+} from './consumables.js';
 import {
   SLOTS,
   awardLoot,
@@ -34,6 +40,12 @@ import { openChest as performOpenChest } from './chest.js';
 
 const EPS = 1e-9;
 
+// Données de contenu du dernier `createGame`/`loadSave` : permet à
+// `useConsumable(state, id, emit)` (signature du contrat, 3 arguments) de
+// retrouver les modèles sans dépendre du DOM. Les tests peuvent aussi passer
+// `data` explicitement en 4ᵉ argument.
+let runtimeData = null;
+
 function emitSafe(emit, type, payload) {
   if (typeof emit === 'function') emit(type, payload);
 }
@@ -43,6 +55,7 @@ function emitSafe(emit, type, payload) {
  * @param {{ data?: object, seed?: number, now?: number }} [options]
  */
 export function createGame({ data, seed = 0x5eed1e, now = 0 } = {}) {
+  if (data) runtimeData = data;
   const state = createState({ seed, now });
   refreshHero(state);
   state.hero.hp = state.hero.maxHp;
@@ -54,6 +67,7 @@ export function createGame({ data, seed = 0x5eed1e, now = 0 } = {}) {
  * @returns {object|null} état prêt à jouer, ou null si invalide
  */
 export function loadSave({ data, save } = {}) {
+  if (data) runtimeData = data;
   // On ne recalcule pas les stats dérivées ici : l'état sauvegardé doit être
   // restitué à l'identique. Les valeurs sont rafraîchies aux transitions
   // (nouvelle rencontre, palier suivant) comme pendant une partie normale.
@@ -198,6 +212,7 @@ function applyVictory(state, data, rng, emit) {
   // Butin : uniquement à la victoire (jamais par tick), une fois par combat.
   const kind = state.pendingKind === 'boss' ? 'boss' : 'normal';
   awardLoot(state, data, kind, rng, emit);
+  awardConsumables(state, data, kind, rng, emit);
 
   if (state.mode === 'boss') {
     walk.finishPalier(state, emit);
@@ -250,6 +265,10 @@ export function tick(state, dtMs, data, emit) {
     }
 
     tickFrenzy(state, dt, emit);
+
+    // P3.1 : buffs de consommables (expiration) et régénération passive.
+    tickBuffs(state, dt, emit);
+    combat.tickRegen(state, dt);
 
     if (state.mode === 'fight' || state.mode === 'boss') {
       const outcome = combat.tickCombat(state, dt, rng, emit);
@@ -379,6 +398,31 @@ export function farmFromGate(state, emit) {
 /* P2 — inventaire, équipement, forge, coffre, repos                   */
 /* ------------------------------------------------------------------ */
 
+/** Photographie des sets actifs avant un changement d'équipement. */
+function captureSets(state) {
+  const { activeSets } = setBonuses(state);
+  const signature = new Map();
+  for (const active of activeSets) {
+    signature.set(active.setName, String(active.tier));
+  }
+  return { activeSets, signature };
+}
+
+/** Émet `setActive` pour chaque set dont le nombre de pièces/palier change. */
+function emitSetChanges(before, state, emit) {
+  const { activeSets } = setBonuses(state);
+  for (const active of activeSets) {
+    const key = String(active.tier);
+    if (before.signature.get(active.setName) !== key) {
+      emit?.('setActive', {
+        setName: active.setName,
+        count: active.count,
+        tier: active.tier,
+      });
+    }
+  }
+}
+
 /**
  * Équipe un objet possédé. L'ancien objet du même emplacement est déséquipé
  * (il reste dans l'inventaire). Recalcule les stats du héros.
@@ -390,6 +434,7 @@ export function equipItem(state, uid, emit) {
   const item = getItemByUid(state, uid);
   if (!item || !isValidSlot(item.slot)) return false;
 
+  const before = captureSets(state);
   const slot = item.slot;
   const previousUid = state.equipment[slot];
   if (previousUid !== uid) state.equipment[slot] = uid;
@@ -400,6 +445,7 @@ export function equipItem(state, uid, emit) {
     text: `${item.name} équipé (${slot}).`,
     tone: 'good',
   });
+  emitSetChanges(before, state, emit);
   return true;
 }
 
@@ -417,10 +463,12 @@ export function unequipItem(state, slot, emit) {
     return false;
   }
 
+  const before = captureSets(state);
   state.equipment[slot] = null;
   refreshHero(state);
   emit?.('unequip', { slot });
   emit?.('log', { text: `${slot} déséquipé.`, tone: 'neutral' });
+  emitSetChanges(before, state, emit);
   return true;
 }
 
@@ -537,6 +585,7 @@ export function fuseItem(state, uid, emit) {
     critPct: Math.round(sum('critPct') * TUNING.FUSION_RATIO),
     regen: Math.round(sum('regen') * TUNING.FUSION_RATIO * 10) / 10,
     effect: effect || '',
+    setName: item.setName || '',
     value: Math.round(sum('value') + TUNING.FUSION_VALUE_BASE
       + TUNING.FUSION_VALUE_PER_PALIER * state.palier),
     locked: false,
@@ -567,6 +616,15 @@ export function openChest(state, data, nowMs, emit) {
   return performOpenChest(state, data, nowMs, emit);
 }
 
+/**
+ * Utilise un consommable du stock (P3.1). Signature du contrat à 3 arguments ;
+ * le 4ᵉ `data` optionnel sert aux tests/instanciations directes.
+ * @returns {boolean}
+ */
+export function useConsumable(state, id, emit, data) {
+  return performUseConsumable(state, id, emit, data || runtimeData);
+}
+
 export {
   buyUpgrade,
   metersPerClick,
@@ -574,6 +632,7 @@ export {
   restAtCamp,
   canFuse,
   fusionGroup,
+  setBonuses,
 };
 
 export default {
@@ -596,4 +655,5 @@ export default {
   openChest,
   restAtCamp,
   toggleItemLock,
+  useConsumable,
 };

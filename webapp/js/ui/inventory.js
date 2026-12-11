@@ -105,6 +105,92 @@ export function effectInfo(effectId, data) {
   return { label: String(effectId), description: '' };
 }
 
+/* -------------------------------------------------------------------------
+   Sets : définitions et cumuls (P3.1)
+   ------------------------------------------------------------------------- */
+
+/** Table des sets de items.json, quelle que soit l'enveloppe des données. */
+function setDefinitions(data) {
+  const sets = data?.items?.sets;
+  const map = new Map();
+  if (Array.isArray(sets)) {
+    for (const def of sets) {
+      if (def && def.id != null) map.set(String(def.id), def);
+    }
+  }
+  return map;
+}
+
+export function setDefinition(setName, data) {
+  if (!setName) return null;
+  return setDefinitions(data).get(String(setName)) || null;
+}
+
+/** Libellé lisible d'un set (repli : identifiant brut). */
+export function setLabel(setName, data) {
+  if (!setName) return '';
+  const def = setDefinition(setName, data);
+  return String(def?.label || setName);
+}
+
+/** Palier atteint à partir du nombre de pièces équipées. */
+export function setTierForCount(count) {
+  const n = Math.max(0, Math.floor(Number(count) || 0));
+  if (n >= 6) return 3;
+  if (n >= 4) return 2;
+  if (n >= 2) return 1;
+  return 0;
+}
+
+const SET_BONUS_LABELS = Object.freeze([
+  Object.freeze({ key: 'atkPct', label: 'ATQ', suffix: ' %' }),
+  Object.freeze({ key: 'hpPct', label: 'PV', suffix: ' %' }),
+  Object.freeze({ key: 'vitPct', label: 'VIT', suffix: ' %' }),
+  Object.freeze({ key: 'crit', label: 'Critique', suffix: ' %' }),
+  Object.freeze({ key: 'regen', label: 'Régén', suffix: ' /s' }),
+  Object.freeze({ key: 'lifesteal', label: 'Vol de vie', suffix: ' %' }),
+  Object.freeze({ key: 'damageReduction', label: 'Réduction', suffix: ' %' }),
+  Object.freeze({ key: 'bossDamage', label: 'Gardiens', suffix: ' %' }),
+  Object.freeze({ key: 'critDamage', label: 'Dégâts crit.', suffix: ' %' }),
+]);
+
+function percentValue(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return 0;
+  // Les valeurs du contrat sont des fractions (0,08) ou déjà des points (8).
+  return Math.abs(n) <= 1 ? n * 100 : n;
+}
+
+function formatSetBonuses(bonuses) {
+  if (!bonuses || typeof bonuses !== 'object') return '';
+  const parts = [];
+  for (const entry of SET_BONUS_LABELS) {
+    const raw = Number(bonuses[entry.key]);
+    if (!Number.isFinite(raw) || raw === 0) continue;
+    const value = entry.key === 'regen'
+      ? raw
+      : percentValue(raw);
+    const sign = value < 0 ? '−' : '+';
+    const digits = entry.key === 'regen' ? 1 : 0;
+    parts.push(`${entry.label} ${sign}${formatDecimal(Math.abs(value), digits)}${entry.suffix}`);
+  }
+  return parts.join(', ');
+}
+
+/** Compte les pièces équipées par set (jamais l'inventaire). */
+function equippedSetCounts(state) {
+  const counts = new Map();
+  const equipment = equipmentOf(state);
+  for (const slot of SLOTS) {
+    const item = findItem(state, equipment[slot.key]);
+    const setName = item?.setName ? String(item.setName) : '';
+    if (!setName) continue;
+    counts.set(setName, (counts.get(setName) || 0) + 1);
+  }
+  return counts;
+}
+
+
 /** Description courte d'un objet pour le journal : « Lame runique (Rare) ». */
 export function lootLabel(item) {
   const name = String(item?.name ?? 'Objet');
@@ -277,6 +363,7 @@ export function createInventory({
   let selectedUid = null;
   let gridSignature = '';
   let detailKey = '';
+  let setsSignature = '';
   let cellByUid = new Map();
   let lastRenderAt = -Infinity;
   let lastChestStatus = '';
@@ -295,7 +382,7 @@ export function createInventory({
 
   function buildGridSignature(items, equipment) {
     const parts = sortItems(items).map(
-      (item) => `${item.uid}:${item.level}:${item.fusionLevel || 0}:${rarityKeyOf(item.rarity)}:${item.locked ? 1 : 0}`,
+      (item) => `${item.uid}:${item.level}:${item.fusionLevel || 0}:${rarityKeyOf(item.rarity)}:${item.locked ? 1 : 0}:${item.setName || ''}`,
     );
     const slots = SLOTS.map((slot) => `${slot.key}=${equipment[slot.key] ?? ''}`).join(',');
     return `${parts.join('|')}#${slots}#fusion=${fusionOnly ? 1 : 0}`;
@@ -308,6 +395,7 @@ export function createInventory({
       `niveau ${Number(item.level) || 1}`,
       slotInfo(item.slot).label,
     ];
+    if (item.setName) parts.push(`set ${setLabel(item.setName, getData())}`);
     if (equipped) parts.push('équipé');
     if (item.locked) parts.push('verrouillé');
     if (fusionOnly) {
@@ -329,6 +417,10 @@ export function createInventory({
     button.setAttribute('aria-pressed', 'false');
     if (equipped) button.classList.add('is-equipped');
     if (item.locked) button.classList.add('is-locked');
+    if (item.setName) {
+      button.classList.add('is-set');
+      button.dataset.set = String(item.setName);
+    }
 
     if (fusionOnly) {
       button.classList.add('is-fusion');
@@ -352,6 +444,12 @@ export function createInventory({
     }
 
     button.appendChild(makeNode('span', 'inv-glyph', slotInfo(item.slot).glyph));
+    if (item.setName) {
+      const label = setLabel(item.setName, getData());
+      const tag = makeNode('span', 'inv-set-tag', label);
+      tag.title = label;
+      button.appendChild(tag);
+    }
     button.appendChild(makeNode('span', 'inv-level', String(Number(item.level) || 1)));
     button.appendChild(makeNode('span', 'inv-rarity-tag', rarityInfo(item.rarity).short));
     if (fusionOnly) {
@@ -646,6 +744,74 @@ export function createInventory({
     }
   }
 
+  function engineSetResult(current) {
+    const fn = engineFn('setBonuses');
+    if (!fn) return null;
+    try {
+      const result = fn(current);
+      return result && typeof result === 'object' ? result : null;
+    } catch (error) {
+      console.warn('[lma] setBonuses a échoué', error);
+      return null;
+    }
+  }
+
+  function renderSetInfo(current, item) {
+    const box = els.itemDetailSet;
+    if (!box) return;
+
+    if (!item?.setName) {
+      box.hidden = true;
+      if (els.itemDetailSetBonuses) els.itemDetailSetBonuses.replaceChildren();
+      return;
+    }
+
+    const setName = String(item.setName);
+    const def = setDefinition(setName, getData());
+    const counts = equippedSetCounts(current);
+    const result = engineSetResult(current);
+    const active = Array.isArray(result?.activeSets)
+      ? result.activeSets.find((entry) => entry && String(entry.setName) === setName)
+      : null;
+
+    const count = Math.max(
+      0,
+      Math.floor(Number(active?.count ?? counts.get(setName) ?? 0) || 0),
+    );
+    const tier = Number.isFinite(Number(active?.tier))
+      ? Math.max(0, Math.floor(Number(active.tier)))
+      : setTierForCount(count);
+
+    box.hidden = false;
+    setText(els.itemDetailSetLabel, def?.label || setName);
+    setText(
+      els.itemDetailSetCount,
+      `${count} / 6 équipées · ${tier > 0 ? `palier ${tier * 2} pièces` : 'aucun palier'}`,
+    );
+
+    const list = els.itemDetailSetBonuses;
+    if (!list) return;
+    list.replaceChildren();
+
+    const bonuses = def?.bonuses && typeof def.bonuses === 'object' ? def.bonuses : null;
+    if (bonuses) {
+      for (const key of ['2', '4', '6']) {
+        const text = String(bonuses[key] || '');
+        if (!text) continue;
+        const reached = count >= Number(key);
+        const line = makeNode('li', reached ? 'is-reached' : '', `Palier ${key} — ${text}`);
+        list.appendChild(line);
+      }
+    }
+
+    const cumulative = formatSetBonuses(active?.bonuses);
+    if (cumulative) {
+      list.appendChild(makeNode('li', 'is-reached', `Cumul actif — ${cumulative}`));
+    } else if (!bonuses) {
+      list.appendChild(makeNode('li', '', 'Bonus de set indisponibles pour le moment.'));
+    }
+  }
+
   function renderDetail(state, items, equipment) {
     if (!els.itemDetailBody || !els.itemDetailEmpty) return;
 
@@ -695,6 +861,8 @@ export function createInventory({
       }
     }
 
+    renderSetInfo(state, item);
+
     renderCompare(state, item, equipment);
 
     setText(els.itemDetailValue, `${formatInt(saleValue(item))} or`);
@@ -741,6 +909,96 @@ export function createInventory({
         ? `Déverrouiller ${item.name}`
         : `Verrouiller ${item.name}`);
     }
+  }
+
+  /* ------------------------------ sets --------------------------------- */
+
+  function buildSetRow(setName, count, activeEntry, data) {
+    const def = setDefinition(setName, data);
+    const label = String(def?.label || setName);
+    const tier = Number.isFinite(Number(activeEntry?.tier))
+      ? Math.max(0, Math.floor(Number(activeEntry.tier)))
+      : setTierForCount(count);
+
+    const row = makeNode('li', 'set-row');
+    row.dataset.set = setName;
+
+    const head = makeNode('div', 'set-row-head');
+    head.appendChild(makeNode('span', 'set-row-name', label));
+    head.appendChild(makeNode('span', 'set-row-count', `${count} / 6`));
+    row.appendChild(head);
+
+    const tierRow = makeNode('div', 'set-tier-row');
+    for (const key of [2, 4, 6]) {
+      const reached = count >= key;
+      const tag = makeNode('span', `set-tier-tag${reached ? ' is-reached' : ''}`, `${key} pièces`);
+      tag.title = reached ? 'Palier atteint' : `Encore ${key - count} pièce(s)`;
+      tierRow.appendChild(tag);
+    }
+    row.appendChild(tierRow);
+
+    const bonuses = makeNode('ul', 'set-bonus-list');
+    const defBonuses = def?.bonuses && typeof def.bonuses === 'object' ? def.bonuses : null;
+    if (defBonuses) {
+      for (const key of ['2', '4', '6']) {
+        const text = String(defBonuses[key] || '');
+        if (!text) continue;
+        const reached = count >= Number(key);
+        bonuses.appendChild(makeNode('li', reached ? 'is-reached' : '', `Palier ${key} : ${text}`));
+      }
+    }
+
+    const cumulative = formatSetBonuses(activeEntry?.bonuses);
+    if (cumulative) {
+      bonuses.appendChild(makeNode('li', 'is-reached', `Cumul du set : ${cumulative}`));
+    }
+    if (!bonuses.children.length) {
+      bonuses.appendChild(makeNode('li', '', 'Bonus de set indisponibles pour le moment.'));
+    }
+    row.appendChild(bonuses);
+
+    if (tier > 0) row.dataset.tier = String(tier);
+    return row;
+  }
+
+  function renderSets(current) {
+    const list = els.setsList;
+    if (!list) return;
+
+    const counts = equippedSetCounts(current);
+    const result = engineSetResult(current);
+    const activeList = Array.isArray(result?.activeSets) ? result.activeSets : [];
+    const activeByName = new Map();
+    for (const entry of activeList) {
+      if (entry && entry.setName != null) activeByName.set(String(entry.setName), entry);
+    }
+
+    const rows = [...counts.entries()]
+      .filter(([, count]) => count >= 2)
+      .sort((a, b) => {
+        if (b[1] !== a[1]) return b[1] - a[1];
+        return setLabel(a[0], getData()).localeCompare(setLabel(b[0], getData()), 'fr-FR');
+      });
+
+    setText(els.setsCount, `${formatInt(rows.length)} actif${rows.length > 1 ? 's' : ''}`);
+
+    const signature = rows
+      .map(([name, count]) => {
+        const active = activeByName.get(name);
+        const tier = Number.isFinite(Number(active?.tier)) ? Number(active.tier) : setTierForCount(count);
+        return `${name}:${count}:${tier}`;
+      })
+      .join('|');
+
+    if (signature !== setsSignature) {
+      setsSignature = signature;
+      list.replaceChildren();
+      for (const [setName, count] of rows) {
+        list.appendChild(buildSetRow(setName, count, activeByName.get(setName), getData()));
+      }
+    }
+
+    if (els.setsEmpty) els.setsEmpty.hidden = rows.length > 0;
   }
 
   /* ----------------------------- fusion -------------------------------- */
@@ -1103,6 +1361,7 @@ export function createInventory({
   function invalidate() {
     gridSignature = '';
     detailKey = '';
+    setsSignature = '';
   }
 
   /**
@@ -1139,12 +1398,14 @@ export function createInventory({
 
     updateGridSelection();
     renderDetail(current, items, equipment);
+    renderSets(current);
   }
 
   function reset() {
     selectedUid = null;
     gridSignature = '';
     detailKey = '';
+    setsSignature = '';
     lastRenderAt = -Infinity;
     lastChestStatus = '';
     cellByUid = new Map();
@@ -1158,6 +1419,11 @@ export function createInventory({
     }
 
     if (els.inventoryGrid) els.inventoryGrid.replaceChildren();
+    if (els.setsList) els.setsList.replaceChildren();
+    if (els.setsEmpty) els.setsEmpty.hidden = false;
+    setText(els.setsCount, '0 actif');
+    if (els.itemDetailSet) els.itemDetailSet.hidden = true;
+    if (els.itemDetailSetBonuses) els.itemDetailSetBonuses.replaceChildren();
     if (els.inventoryEmpty) {
       els.inventoryEmpty.hidden = true;
       setText(els.inventoryEmpty, EMPTY_INVENTORY);

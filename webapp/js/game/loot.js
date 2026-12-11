@@ -122,6 +122,7 @@ export function createInstance(state, template, level = state.palier) {
     critPct: round((template.critPct || 0) * statFactor),
     regen: round1((template.regen || 0) * statFactor),
     effect: template.effect || '',
+    setName: '',           // P3 : affecté au tirage pour les raretés rare+
     value: round((template.value || 0) * valueFactor),
     locked: false,
     fusionLevel: 0,
@@ -129,8 +130,31 @@ export function createInstance(state, template, level = state.palier) {
 }
 
 /**
- * Tire un objet dans le pool du biome. Consomme exactement un tirage PRNG si
- * le pool n'est pas vide.
+ * Sets disponibles dans un biome (`biomes.json#setFamilies`). Retourne un
+ * tableau vide si le biome est inconnu ou sans set.
+ *
+ * @param {object} data données chargées (`data.biomes`)
+ * @param {string} biomeKey clé de biome (`crypts`)
+ * @returns {string[]}
+ */
+export function setPoolFor(data, biomeKey) {
+  const root = data?.biomes;
+  const list = Array.isArray(root) ? root : root?.biomes;
+  if (!Array.isArray(list) || typeof biomeKey !== 'string') return [];
+  const biome = list.find((entry) => entry && (entry.key === biomeKey || entry.poolKey === biomeKey));
+  return Array.isArray(biome?.setFamilies) ? [...biome.setFamilies] : [];
+}
+
+/** Raretés éligibles à un set (rare et au-delà). */
+function canHaveSet(rarity) {
+  return rarityRank(rarity) >= rarityRank('rare');
+}
+
+/**
+ * Tire un objet dans le pool du biome. Consomme un tirage PRNG pour le modèle,
+ * puis (P3) un tirage de chance « set » pour les raretés rare+ et, le cas
+ * échéant, un tirage du set dans `biomes.json#setFamilies`.
+ *
  * @param {{ minRarity?: string }} [options] contrainte de rareté (pity)
  */
 export function rollItem(state, data, rng, { minRarity = null } = {}) {
@@ -146,7 +170,19 @@ export function rollItem(state, data, rng, { minRarity = null } = {}) {
   }
 
   const index = Math.min(pool.length - 1, Math.floor(rng.next() * pool.length));
-  return createInstance(state, pool[index]);
+  const item = createInstance(state, pool[index]);
+
+  // Affectation de set : uniquement rare+, une chance sur ~30 %, puis tirage
+  // uniforme dans les familles du biome. Deux tirages PRNG déterministes.
+  if (canHaveSet(item.rarity) && rng.next() < TUNING.SET_ASSIGN_CHANCE) {
+    const sets = setPoolFor(data, TUNING.LOOT_BIOME);
+    if (sets.length > 0) {
+      const setIndex = Math.min(sets.length - 1, Math.floor(rng.next() * sets.length));
+      item.setName = sets[setIndex] || '';
+    }
+  }
+
+  return item;
 }
 
 /** Valeur de vente d'un objet (50 %, arrondie). */

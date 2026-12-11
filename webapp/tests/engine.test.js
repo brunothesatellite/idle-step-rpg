@@ -140,7 +140,7 @@ test('ferveur : bonus de régularité 120–350 ms, malus spam et clic isolé', 
 
 test('création d’état : valeurs par défaut du contrat', () => {
   const state = newGame();
-  assert.equal(state.version, 3); // schéma v3 (fusion Android)
+  assert.equal(state.version, 4); // schéma v4 (sets, consommables, buffs)
   assert.equal(state.palier, 1);
   assert.equal(state.distance, 0);
   assert.equal(state.nextEncounterM, 20);

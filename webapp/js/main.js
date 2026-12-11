@@ -16,6 +16,8 @@ import { createHud, formatDecimal, formatInt } from './ui/hud.js';
 import { createInput } from './ui/input.js';
 import { createFx } from './ui/fx.js';
 import { createAudio } from './ui/audio.js';
+import { createBuffs } from './ui/buffs.js';
+import { createConsumables } from './ui/consumables.js';
 import {
   createInventory,
   rarityLabel,
@@ -92,6 +94,7 @@ const els = {
   ferveurMeter: $('ferveur-meter'),
   frenzy: $('hud-frenzy'),
   hudRations: $('hud-rations'),
+  buffsStrip: $('buffs-strip'),
 
   staffBuy: $('buy-staff'),
   staffCost: $('staff-cost'),
@@ -126,6 +129,10 @@ const els = {
   itemDetailLevel: $('item-detail-level'),
   itemDetailStats: $('item-detail-stats'),
   itemDetailEffect: $('item-detail-effect'),
+  itemDetailSet: $('item-detail-set'),
+  itemDetailSetLabel: $('item-detail-set-label'),
+  itemDetailSetCount: $('item-detail-set-count'),
+  itemDetailSetBonuses: $('item-detail-set-bonuses'),
   itemCompare: $('item-compare'),
   itemCompareName: $('item-compare-name'),
   itemCompareList: $('item-compare-list'),
@@ -139,6 +146,9 @@ const els = {
   lootBanner: $('loot-banner'),
   lootBannerName: $('loot-banner-name'),
   lootBannerRarity: $('loot-banner-rarity'),
+  consumableBanner: $('consumable-banner'),
+  consumableBannerName: $('consumable-banner-name'),
+  consumableBannerCount: $('consumable-banner-count'),
   fusionBanner: $('fusion-banner'),
   fusionBannerName: $('fusion-banner-name'),
   fusionBannerRarity: $('fusion-banner-rarity'),
@@ -162,6 +172,13 @@ const els = {
   panelAide: $('panel-aide'),
   btnGoCamp: $('btn-go-camp'),
 
+  setsCount: $('sets-count'),
+  setsList: $('sets-list'),
+  setsEmpty: $('sets-empty'),
+  consumablesCount: $('consumables-count'),
+  consumablesList: $('consumables-list'),
+  consumablesEmpty: $('consumables-empty'),
+
   endScreen: $('end-screen'),
   endStats: $('end-stats'),
   endRestart: $('end-restart'),
@@ -183,6 +200,8 @@ let fx = null;
 let scene = null;
 let hud = null;
 let inventory = null;
+let consumables = null;
+let buffs = null;
 
 let running = false;
 let endShown = false;
@@ -790,6 +809,42 @@ function emit(type, payload = {}) {
     case 'save':
       break;
 
+    case 'consumable': {
+      const item = safePayload.item;
+      consumables?.invalidate();
+      consumables?.render(performance.now(), true);
+      buffs?.render(performance.now(), true);
+      if (item?.name) hud?.announce(`Consommable : ${item.name}`);
+      break;
+    }
+
+    case 'setActive': {
+      inventory?.invalidate();
+      inventory?.render(performance.now(), true);
+      if (Number(safePayload.tier) > 0) {
+        hud?.announce(`Set actif : ${safePayload.setName ?? 'set'} (${safePayload.count ?? 0}/6)`);
+      }
+      break;
+    }
+
+    case 'buff':
+      buffs?.render(performance.now(), true);
+      break;
+
+    case 'lootConsumable': {
+      const name = String(safePayload.name ?? safePayload.id ?? 'Consommable');
+      const count = Math.max(1, Math.floor(Number(safePayload.count) || 1));
+      logLater(
+        /consommable|butin/i,
+        `Consommable trouvé : ${name} ×${formatInt(count)}.`,
+        'good',
+      );
+      consumables?.showLootBanner({ ...safePayload, name, count });
+      consumables?.invalidate();
+      consumables?.render(performance.now(), true);
+      break;
+    }
+
     case 'end':
       showEndScreen();
       break;
@@ -1061,6 +1116,8 @@ async function importSaveFile(file) {
     hud?.reset();
     fx?.clear();
     inventory?.reset();
+    consumables?.reset();
+    buffs?.reset();
     document.body.classList.remove('is-frenzy');
 
     hud?.log('Sauvegarde importée.', 'good');
@@ -1069,6 +1126,8 @@ async function importSaveFile(file) {
     hud?.updateBars(state, performance.now());
     scene?.render(state);
     inventory?.render(performance.now(), true);
+    consumables?.render(performance.now(), true);
+    buffs?.render(performance.now(), true);
     syncUiState();
     saveNow('import');
   } catch (error) {
@@ -1102,6 +1161,8 @@ function restartGame() {
   hud?.reset();
   fx?.clear();
   inventory?.reset();
+  consumables?.reset();
+  buffs?.reset();
   document.body.classList.remove('is-frenzy');
 
   hud?.log('La marche reprend au premier palier.', 'neutral');
@@ -1110,6 +1171,8 @@ function restartGame() {
   hud?.updateBars(state, performance.now());
   scene?.render(state);
   inventory?.render(performance.now(), true);
+  consumables?.render(performance.now(), true);
+  buffs?.render(performance.now(), true);
   syncUiState();
 
   els.scene?.focus();
@@ -1289,6 +1352,8 @@ function frame(nowMs) {
     hud?.update(state, nowMs, hudExtras());
     updateShop(nowMs);
     inventory?.render(nowMs);
+    consumables?.render(nowMs);
+    buffs?.render(nowMs);
     syncUiState();
 
     if (nowMs - lastAutosave >= 10000) {
@@ -1345,6 +1410,22 @@ async function boot() {
     onAnnounce: (text) => hud?.announce(text),
   });
 
+  consumables = createConsumables({
+    els,
+    getState: () => state,
+    getData: () => data,
+    engine: Engine,
+    emit,
+    reducedMotion,
+    onAnnounce: (text) => hud?.announce(text),
+  });
+
+  buffs = createBuffs({
+    els,
+    getState: () => state,
+    getData: () => data,
+  });
+
   wireUi();
   selectTab('camp');
 
@@ -1383,6 +1464,8 @@ async function boot() {
   hud.updateBars(state, performance.now());
   scene.render(state);
   inventory?.render(performance.now(), true);
+  consumables?.render(performance.now(), true);
+  buffs?.render(performance.now(), true);
   syncUiState();
 
   running = true;

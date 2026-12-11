@@ -1,7 +1,7 @@
 import { TUNING } from '../data/balance.js';
 
-/** Version du schéma d'état sérialisé (P2 : butin, équipement, inventaire). */
-export const SCHEMA_VERSION = 3;
+/** Version du schéma d'état sérialisé (P3 : sets, consommables, buffs). */
+export const SCHEMA_VERSION = 4;
 
 /** Modes du moteur. */
 export const MODES = Object.freeze(['walk', 'fight', 'boss', 'gate', 'recover', 'end']);
@@ -97,6 +97,10 @@ export function createState({ seed = 0x5eed1e, now = 0 } = {}) {
     lootCount: 0,           // compteur de session (butin obtenu)
     stepsTowardRation: 0,   // pas accumulés vers la prochaine ration
     stepsTowardShard: 0,    // pas accumulés vers le prochain éclat
+
+    // --- P3 : consommables et buffs temporaires ---
+    consumables: {},        // { [id]: count } — ids de consumables.json
+    buffs: [],              // [{ id, effect, value, secondary, remainingMs }]
   };
 }
 
