@@ -418,9 +418,13 @@ class ModelTest {
 
     @Test
     fun everyGameplayAssetExists() {
-        val root = sequenceOf(File("src/main/assets"), File("app/src/main/assets"))
-            .firstOrNull { it.isDirectory }
-        assertTrue("assets directory not found", root != null)
+        val roots = sequenceOf(
+            File("src/main/assets"),
+            File("app/src/main/assets"),
+            File("../soundtrack_pack/src/main/assets"),
+            File("soundtrack_pack/src/main/assets")
+        ).filter { it.isDirectory }.toList()
+        assertTrue("assets directory not found", roots.isNotEmpty())
         val paths = mutableSetOf<String>()
         BIOME_POOLS.values.forEach { pool ->
             pool.easy.forEach { paths += it.icon }
@@ -476,7 +480,7 @@ class ModelTest {
             paths += "music/${key}_1.ogg"
             paths += "music/${key}_2.ogg"
         }
-        val missing = paths.filter { !File(root, it).isFile }
+        val missing = paths.filter { path -> roots.none { File(it, path).isFile } }
         assertTrue("missing assets: $missing", missing.isEmpty())
     }
     @Test
