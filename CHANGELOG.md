@@ -1,5 +1,12 @@
 # Journal des versions
 
+## v0.35.2 - 11 décembre 2026
+- **Bande son en Play Asset Delivery** : les 102 pistes `.ogg` sont livrées par le module `:soundtrack_pack` (`install-time`), hors du module de base. Les APK GitHub restent autonomes via le source set `github`, sans changement de chemin d'asset ni de code Kotlin.
+- **Première mise à jour Play** : le pack est nouveau, les ~97 Mio de musique sont téléchargés **une seule fois** ; les mises à jour suivantes ne prennent que les différences. Prévoir environ 2× la taille du pack d'espace libre pendant l'installation.
+- **Aucun changement de gameplay**, de règle, d'équilibrage, d'interface ni de sauvegarde.
+- **Interne** : `versionCode` 96 / `versionName` 0.35.2 (le code 95, testé en interne, est consommé) ; documentation PAD, garde-fou CI et statistiques alignés.
+- **Tests** : **326 / 326**, lint Android OK, encodage propre.
+
 ## v0.35.1 - 11 décembre 2026
 - **Veillée gratuite au camp** : de nouveau utilisable **deux fois par jour** (`FREE_REST_PER_DAY`), avec des libellés FR/EN corrigés en **+20 % PV · 2 fois par jour**.
 - **Documentation de la fusion** : la fusion est explicitement **gratuite** (aucun éclat ni or, seuls les 3 objets sont consommés). Aucun changement de comportement.

@@ -6,11 +6,21 @@ Notes courtes « Nouveautés » à coller dans la Play Console. Une entrée par 
 
 ### FR
 
-Depuis la 0.34.3 : palier réellement long de 1 000 pas, portail du gardien à 100 m et neuvième combat normal. Bandeau de scène à trois slots sans chevauchement. Annexe des 26 ensembles dans le guide, planche d'équipement sans double scrollbar, 153 noms FR et 59 noms EN de créatures harmonisés. Correctif : une rencontre ouverte au passage de minuit ne fige plus la marche. Veillée gratuite de nouveau utilisable 2 fois par jour (+20 % PV). Sauvegarde compatible.
+Depuis la 0.34.3 : palier de 1 000 pas, portail du gardien à 100 m et neuvième combat. Bandeau de scène à trois slots sans chevauchement. Annexe des 26 ensembles, planche d'équipement sans double scrollbar, 153 noms FR et 59 EN de créatures harmonisés. Correctif : rencontre de minuit qui ne fige plus la marche. Veillée gratuite 2 fois par jour (+20 % PV). Bande son en module Play Asset Delivery : première mise à jour plus lourde, une seule fois. Sauvegarde compatible.
 
 ### EN
 
-Since 0.34.3: floors now really take 1,000 steps, with the guardian gate at 100 m and a ninth normal fight. Three-slot scene header with no overlap. A 26-set annex in the guide, an equipment board without nested scrollbars, and 153 French + 59 English creature names harmonised. Fixed: a special encounter left open at midnight no longer freezes walking. Free camp vigil usable twice a day again (+20% HP). Save compatible.
+Since 0.34.3: 1,000-step floors, guardian gate at 100 m and a ninth fight. Three-slot scene header with no overlap. 26-set annex, equipment board without nested scrollbars, 153 French + 59 English creature names harmonised. Fixed: midnight encounter no longer freezes walking. Free camp vigil twice a day (+20% HP). Soundtrack in a Play Asset Delivery module: one larger first update. Save compatible.
+
+## v0.35.2
+
+### FR
+
+Migration technique de la bande son vers Play Asset Delivery, sans changement de gameplay. Les 102 pistes passent dans un module install-time ; les APK GitHub restent autonomes. La première mise à jour Play télécharge la musique une seule fois (~97 Mio), les suivantes sont légères. Aucun changement de règles, d'interface ni de sauvegarde. Sauvegarde compatible.
+
+### EN
+
+Technical migration of the soundtrack to Play Asset Delivery, with no gameplay change. The 102 tracks move to an install-time module; GitHub APKs stay self-contained. The first Play update downloads the music once (~97 MiB), later updates are small. No rule, UI or save change. Save compatible.
 
 ## v0.35.1
 
