@@ -1,5 +1,12 @@
 # Journal des versions
 
+## v0.35.1 - 11 décembre 2026
+- **Veillée gratuite au camp** : de nouveau utilisable **deux fois par jour** (`FREE_REST_PER_DAY`), avec des libellés FR/EN corrigés en **+20 % PV · 2 fois par jour**.
+- **Documentation de la fusion** : la fusion est explicitement **gratuite** (aucun éclat ni or, seuls les 3 objets sont consommés). Aucun changement de comportement.
+- **Documentation** : règles, guide complet et spécifications alignés sur le code 0.35.0 ; notes Play recentrées depuis la 0.34.3 avec les entrées 0.35.0 et 0.34.5.
+- **Interne** : `Balance.VERSION` aligné sur 0.35.0.
+- **Tests** : **326 / 326**, lint Android OK, encodage propre.
+
 ## v0.35.0 - 10 décembre 2026
 - **Palier réel de 1 000 pas** : le portail du gardien passe de 90 à **100 m**. Le palier contient désormais **9 combats normaux** (10 à 90 m, dont deux `hard`) puis le gardien ; le portail reste gratuit et ne consomme aucun pas.
 - **Affichage cohérent** : la jauge de palier atteint 100 % au portail, le compteur affiche `100 / 100 m` et le faux « 10 m restants » disparaît.
