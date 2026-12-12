@@ -198,6 +198,7 @@ Restant :
 | Grands écrans | Pas de layout tablette/paysage. | L |
 | Play Store | Kit EN prêt ; AAB 0.21.2 et captures FR à faire. | M |
 | Mise à jour in-app | Livrée ; vérification périodique en arrière-plan à ajouter. | S |
+| APK GitHub slim + pack musique | Proposition de conception : [`github-music-pack.md`](github-music-pack.md). Non implémenté ; backlog. | XL |
 
 ---
 
