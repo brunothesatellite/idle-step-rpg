@@ -242,11 +242,27 @@ object Balance {
         /** Cooldown global des soins manuels, et cooldown long de l'élixir. */
         const val HEAL_COOLDOWN_MS = 3_000.0
         const val ELIXIR_COOLDOWN_MS = 15_000.0
-        /** Bornes du scaling PV/ATQ du gardien sur la puissance effective du héros. */
-        const val BOSS_POWER_HP_MAX = 1.60
+        /**
+         * Scaling PV du gardien : quasi-verrouillage du TTK à 15-20 s.
+         * `hpPower = min(10, ratioDps^0.95)` puis interpolation par la rampe.
+         * L'ATQ reste plafonnée à 1,80 : à 15-20 s, le gardien porte déjà
+         * 12-16 coups, donc monter l'ATQ rendrait le combat létal.
+         */
+        const val BOSS_POWER_HP_EXPONENT = 0.95
+        const val BOSS_POWER_HP_LIMIT = 10.0
         const val BOSS_POWER_ATK_MAX = 1.80
         /** Les caps de puissance montent de 1,0 à leur maximum jusqu'à ce palier. */
         const val BOSS_POWER_RAMP_END = 51
+        /** Attrition des monstres normaux : scaling borné sur la puissance réelle. */
+        const val ADAPTIVE_MOB_START_FLOOR = 50
+        const val ADAPTIVE_MOB_FULL_FLOOR = 70
+        const val MOB_POWER_HP_EXPONENT = 0.55
+        const val MOB_POWER_HP_MAX = 2.50
+        const val MOB_POWER_ATK_EXPONENT = 0.45
+        const val MOB_POWER_ATK_MAX = 1.50
+        /** Plancher des courbes de monstres : évite les combats à 0,0 s après 300. */
+        const val MOB_HP_TARGET_FLOOR = 6.0
+        const val MOB_ATK_TARGET_FLOOR = 2.5
         // Variante de confort documentée pour plus tard : 81/81.
         const val ENDGAME_RAMP_START = 81
         const val ENDGAME_FINAL_FLOOR = 500

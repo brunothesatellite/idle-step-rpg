@@ -1876,15 +1876,15 @@ fun endgameEnemyMult(floor: Int): Double {
 
 fun biomeRuleFor(floor: Int): BiomeRule {
     if (floor >= Balance.Target.EXTENSION_START_FLOOR) {
-        val mult = endgameEnemyMult(floor)
-        val pct = ((mult - 1.0) * 100).roundToInt()
+        val arc = arcHpMultiplier(floor)
+        val pct = ((arc - 1.0) * 100).roundToInt()
         val key = biomeKeyFor(floor)
         return BiomeRule(
             "ext_$key",
             BIOMES.firstOrNull { it.key == key }?.name ?: "Marche lointaine",
-            "+$pct % PV et ATQ ennemis",
-            enemyHpMult = mult,
-            enemyAtkMult = mult,
+            "+$pct % PV et ATQ ennemis · arc",
+            enemyHpMult = arc,
+            enemyAtkMult = arcAtkMultiplier(floor),
             bossHpMult = Balance.Target.ENDGAME_BOSS_HP_MULT,
             bossAtkMult = Balance.Target.ENDGAME_BOSS_ATK_MULT
         )

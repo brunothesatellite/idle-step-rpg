@@ -290,6 +290,35 @@ class BalanceTest {
     }
 
     @Test
+    fun guardianHpFollowsPlayerPowerBeyondTheLegacyCap() {
+        val base = GameState().copy(level = 116, floor = 154, ferveur = 100)
+        val strong = base.copy(
+            equipment = listOf(
+                Item(
+                    id = "power-test",
+                    name = "Test",
+                    slot = "weapon",
+                    rarity = "legendary",
+                    icon = "item/long_sword3.png",
+                    level = 160,
+                    atk = 40_000
+                )
+            )
+        )
+        GameEngine.prepareGate(base)
+        GameEngine.prepareGate(strong)
+        val baseBoss = base.pendingBoss!!
+        val strongBoss = strong.pendingBoss!!
+        // L'ancien plafond 1,60 aurait limité l'écart de PV à 1,6×.
+        assertTrue(
+            "base=${baseBoss.enemyMaxHp} strong=${strongBoss.enemyMaxHp}",
+            strongBoss.enemyMaxHp > baseBoss.enemyMaxHp * 2.0
+        )
+        // L'ATQ reste bornée à 1,80 : on ne rend pas le gardien létal.
+        assertTrue(strongBoss.enemyAtk <= baseBoss.enemyAtk * 1.81)
+    }
+
+    @Test
     fun attackPotionsCarryARealRisk() {
         val force = CONSUMABLES.first { it.id == "potion_force" }
         assertEquals("berserk", force.effect)

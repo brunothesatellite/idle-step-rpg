@@ -1,0 +1,507 @@
+# Plan d'équilibrage — mode sans fin 101 → 500
+
+> **Révision du 13/12/2026.** Analyse basée sur les rapports réels
+> `marche-ames-rapport-equilibrage-release.json` (0.35.2, palier 165) et
+> `marche-ames-rapport-equilibrage-debug.json` (0.35.1-debug, palier 25),
+> complétés par le simulateur 1 → 500
+> (`tools/equilibrage/progression_sim_500.py` + `combat_faithful.py`).
+>
+> **Objectif gardien : 15-20 s.** Cette cible remplace la proposition
+> initiale à 10-14 s et s'aligne sur `docs/validation-equilibrage.md` §5.1
+> (15-22 s). Le passage de 10-14 s à 15-20 s change la façon d'atteindre la
+> cible : on allonge les PV du gardien, **sans augmenter son ATQ** (le nombre
+> de coups encaissés triple déjà).
+
+---
+
+## 1. Contexte
+
+Le jeu fini (1 → 100) a un vrai pic de difficulté au 99-100 : 4 défaites de
+gardien, 29 potions, 2 tentatives au 100. Le mode sans fin (101 → 500), lui,
+n'a plus de courbe : le rapport release montre **3 défaites sur 564 combats**
+entre les paliers 101 et 165, **100/100** sur les 100 derniers combats,
+**100 % de gardiens en 5,15 s** et **0 potion** sur 100 combats.
+
+Le simulateur 1 → 500 reproduit la même forme : un mur précoce (26-75), une
+récupération au 100, puis un effondrement après 200-300 (combats normaux à
+0,0-0,1 s, gardiens à 4-5 s et 100 % de victoires, zéro repli).
+
+Le problème n'est donc pas l'absence de difficulté : c'est sa **répartition**.
+Il faut remettre de la tension dans le mode sans fin **sans toucher au début
+de partie**, qui est déjà au mur (41-43 : ~58 % de PV perdus par combat,
+45 farm kills par palier).
+
+---
+
+## 2. Diagnostic mesuré
+
+### 2.1 Rapports réels
+
+| Indicateur | Release (165) | Debug (25) |
+|---|---:|---:|
+| Niveau / palier | 116 / 165 | 51 / 25 |
+| Win monstres normaux | 94,2 % | 99,5 % |
+| Win gardiens | 88,8 % | 77,4 % |
+| Win gardiens (20 derniers) | **100 %** | 76,9 % |
+| TTK gardien moyen | **5,15 s** | 8,48 s |
+| TTK monstre (100 derniers) | 1,9 s | 2,3 s |
+| Coups portés / encaissés (normal) | 6,5 / 1,2 | 6,8 / 1,5 |
+| Coups portés / encaissés (gardien) | 23,3 / 3,7 | 25,8 / 6,2 |
+| PV perdus / combat normal | 8,5 % | 15,3 % |
+| PV fin gardien (min / moyenne) | **40 % / 53 %** | **5 % / 43 %** |
+| Potions (100 derniers combats) | **0** | 2 |
+| Défaites (100 derniers combats) | **0** | 3 (gardiens 23-24) |
+| Défaites 101-165 | **3 / 564 combats** | — |
+| Rations/jour | 36 en moyenne, 1-26 récemment | 4,5 |
+
+Deux bascules :
+
+- **Mur 41-43** : 45 farm kills par palier, 15 défaites par palier, ~58 % de
+  PV par combat réel.
+- **Falaise 101-103** : ATQ 3 219 → 7 328 (+128 %), PV 11,7 k → 22 k (+88 %)
+  en 3 niveaux ; durée de combat divisée par deux.
+
+### 2.2 Simulateur 1 → 500
+
+4 graines, 15 000 pas/jour :
+
+| Profil | Jours | Niveau | Replis | Tentatives gardien |
+|---|---:|---:|---:|---:|
+| Normal | 61,6 | 187,5 | 796,5 | 955 |
+| Optimisé | 59,9 | 189 | 284 | 730,5 |
+| Hyper | 67,7 | 192 | 228 | 813 |
+
+TTK du profil hyper :
+
+| Palier | Monstre | Gardien | Win gardien |
+|---:|---:|---:|---:|
+| 100 | 2,1 s | 10,8 s | 89 % |
+| 150 | 1,2 s | 7,9 s | 99 % |
+| 200 | 0,5 s | 4,6 s | 100 % |
+| 250 | 0,3 s | 4,3 s | 100 % |
+| 300 | 0,1 s | 4,9 s | 100 % |
+| 350-450 | 0,0 s | 4,6-5,1 s | 100 % |
+| 500 | 0,0 s | 16,9 s (final) | 100 % |
+
+Le win gardien par profil montre la courbe non monotone :
+
+| Palier | Normal | Optimisé | Hyper |
+|---:|---:|---:|---:|
+| 100 | 0 % | 5 % | 89 % |
+| 150 | 6 % | 7 % | 99 % |
+| 200 | 31 % | 72 % | 100 % |
+| 250 | 88 % | 82 % | 100 % |
+| 300+ | 100 % | 95-100 % | 100 % |
+
+### 2.3 Causes
+
+1. **Référence linéaire vs puissance réelle en S.** `ATQ réf = 650 + 20 ×
+   palier`, alors que l'ATQ réelle passe de 0,05× la référence au palier 1 à
+   2,3-2,7× aux paliers 103-165. Le jeu est dur quand la courbe réelle est
+   sous la droite, facile quand elle est au-dessus.
+2. **Plafonds de gardien saturés.** `BOSS_POWER_HP_MAX = 1,60` et
+   `BOSS_POWER_ATK_MAX = 1,80` contre des ratios réels de ~4,5-7× (DPS) et
+   ~2,7× (EHP). Il reste 2,5-4× de puissance gratuite.
+3. **Courbe des monstres normaux décélérante.** `mobHpScale` tend vers 1,0 au
+   palier 322, `mobAtkScale` vers 1,0 au palier 296, alors que le héros
+   accélère.
+4. **Falaise du 101.** Arc +35 % d'un coup, butin jusqu'à `palier + 30`,
+   ennemis seulement +15 → +35 % entre 81 et 500.
+5. **Plafonds de stats atteints trop tôt.** Crit 75 dès le niveau ~20 (le
+   stuff fournit 1 533 points), VIT 4,0 dès le palier 45 (+492 % de stuff).
+6. **Niveau marginal et gap asymétrique.** Niveau 116 = 4,3 % de l'ATQ ;
+   le sur-niveau est puni (+25 %), le sous-niveau est gratuit.
+7. **Build non plafonné.** 5 sets = 0 bonus, ~70 niveaux d'amélioration
+   disponibles, 24 éclats et 453 k d'or en réserve.
+8. **Attrition morte.** Vol de vie 3 %/s = 845 PV/s, régén, combats de 1,9 s ;
+   aucune potion nécessaire.
+
+---
+
+## 3. Objectifs chiffrés
+
+| Type | TTK | Coups portés | Coups encaissés | PV perdus | Win attendu |
+|---|---:|---:|---:|---:|---:|
+| Monstre normal | 2,5-4 s | 12-18 | 2-3 | 15-20 % | 95-98 % |
+| Élite | 5-7 s | 25-35 | 3-4 | 30-40 % | 85-95 % |
+| **Gardien (stuff optimisé)** | **15-20 s** | 70-100 | **12-16** | **20-40 % ou défaite** | **70-85 %** |
+| Gardien (stuff référence) | 16-20 s | 80-110 | 10-14 | 0-25 % | 40-60 % |
+| Gardien (stuff très avancé) | 15-18 s | 70-100 | 10-14 | 30-50 % | 85-95 % |
+| Potion | +10-20 pts de win | — | — | — | 80-95 % |
+
+Garde-fous :
+
+- aucun gardien gagné en **moins de 12 s** ni en **moins de 30 coups**,
+  même avec le meilleur stuff ;
+- **1-3 défaites par 10 paliers** (au lieu de 0,3) ;
+- **1-2 retries de gardien par 10 paliers** ;
+- **1 potion tous les 2-3 gardiens** ;
+- rations : voir §4.8 (le stock doit osciller, pas rester au cap).
+
+> **Pourquoi 15-20 s et pas 10-14 s ?** La cible du document de validation
+> est 15-22 s. Elle a un avantage mécanique : à 15-20 s, le gardien porte
+> **12-16 coups** au lieu de 3-4. C'est le nombre de coups — pas seulement les
+> PV — qui crée la tension, l'usure des rations et l'utilité des potions.
+
+---
+
+## 4. Leviers
+
+### L1 — Gardiens : verrouiller le TTK à 15-20 s
+
+**Principe.** Remplacer le plafond dur `coerceIn(1.0, 1.60)` par un scaling
+qui suit le DPS réel, avec un exposant légèrement inférieur à 1 pour garder un
+petit reward de sur-stuff :
+
+```text
+ratioDps = playerDps / referenceDps(palier)
+ratioEhp = playerEhp / referenceEhp(palier)
+
+hpPower  = min(10.0, max(1.0, ratioDps ^ 0.95))
+atkPower = min(1.80, max(1.0, ratioEhp))          // inchangé, plafond 1.80
+```
+
+Avec `BOSS_TARGET_TTK = 18 s`, le TTK obtenu est :
+
+```text
+TTK = 18 × hpPower / ratioDps ≈ 18 / ratioDps ^ 0.05
+```
+
+| ratioDps | hpPower | TTK théorique |
+|---:|---:|---:|
+| 1 | 1,00 | 18,0 s |
+| 2 | 1,93 | 17,4 s |
+| 4,5 | 4,18 | 16,7 s |
+| 7 | 6,36 | 16,4 s |
+| 10 | 8,91 | 16,0 s |
+
+Le TTK reste dans **16-18 s** pour les ratios réels, avec un léger avantage
+aux builds sur-stuffés. Si le simulateur montre un TTK trop court, passer
+l'exposant à 1,0 (verrouillage complet à 18 s) ; s'il est trop long, descendre
+à 0,90.
+
+**Ne pas augmenter l'ATQ du gardien.** C'est le point qui change par rapport
+au plan à 10-14 s. À 15-18 s, le gardien porte 12-16 attaques au lieu de 3-4 :
+la pression (ATQ ×1,5 puis ×1,25) s'applique à beaucoup plus de coups. Avec
+`atkPower = 1,80`, le gardien du palier 154 inflige déjà :
+
+- 12-16 attaques × 1 505 ATQ × multiplicateur de pression moyen ~1,5 × 0,7
+  (réduction) ≈ **19-25 k dégâts** ;
+- plus les deux ondes de choc (15 % + 20 % PV max, DR à moitié) ≈ **8,3 k** ;
+- soit **27-33 k** sur 28 k PV, avant soins.
+
+Les soins (auto-ration 6,5 k, vol de vie ~3 k sous heal cut, une potion 8,4 k)
+ramènent le joueur à **10-35 % de PV**. C'est exactement la cible. Monter
+`atkPower` à 2,3 rendrait le combat létal dans la plupart des cas.
+
+> **Bug d'unité corrigé (13/12/2026).** `playerDps` divisait par
+> `heroIntervalMs` (millisecondes) alors que `referenceDps` divise par un
+> intervalle en secondes : le ratio était **1 000× trop petit**, donc
+> `hpPower` restait à 1,0 et le plafond 1,60 n'était **jamais atteint**.
+> C'est la cause racine de la facilité des gardiens. Après correction, au
+> palier 154, `hpPower ≈ 3,8-5,2` et le TTK passe de 5,1 s à **~18-20 s**.
+
+**Phase finale optionnelle.** Si le win rate dépasse 90 % après mesure,
+ajouter un troisième palier de pression à **12 s** : ATQ ×1,15, onde de 20 %
+PV max, heal cut 80 %, une seule fois. Il ne s'applique qu'aux combats de
+15 s et plus et crée un vrai « dernier round ». À valider au simulateur avant
+de l'activer.
+
+**Effet attendu au palier 154 :**
+
+| Métrique | Avant | Après |
+|---|---:|---:|
+| TTK gardien | 5,1 s | **16-20 s** |
+| Coups portés | 23 | **75-95** |
+| Coups encaissés | 3,7 | **12-16** |
+| Dégâts subis | 10-24 k | **20-30 k** |
+| PV fin | 40-69 % | **10-35 %** |
+| Win gardien | 100 % | **70-85 %** |
+| Potions | 0 | **1 tous les 2-3 gardiens** |
+
+### L2 — Monstres normaux : rendre l'attrition
+
+Appliquer un scaling borné sur le ratio réel, **à partir du palier 60** :
+
+```text
+mobHp  *= clamp(ratioDps ^ 0.55, 1.0 ; 2.5)
+mobAtk *= clamp(ratioEhp ^ 0.45, 1.0 ; 1.5)
+```
+
+Au palier 154 (ratioDps ~4,5-7, ratioEhp ~2,7) : PV ×2,1-2,5, ATQ ×1,5.
+Résultat visé : **TTK 3-4 s**, **2-3 coups encaissés**, **15-20 % de PV par
+combat**. Le debug (ratio 0,54) reste à ×1,0 : aucun impact sur le début de
+partie.
+
+Alternative sans ratio : monter `MOB_HP_TARGET_BASE` de 26 à ~50 et
+`MOB_ATK_TARGET_BASE` de 9 à ~11, mais cela durcit aussi le début de partie.
+Le scaling relatif est préférable.
+
+### L3 — Arc 101+ : aligner héros et ennemis
+
+Deux options :
+
+1. **Structurelle (recommandée)** : appliquer le même multiplicateur d'arc aux
+   ennemis (`+35 % PV/ATQ par arc`), ou remplacer `endgameEnemyMult` par
+   l'arc. Au 165, l'ennemi prend +35 % au lieu de +19 % → **−12 % de marge
+   nette** immédiate, et plus de falaise aux paliers 201/301/401.
+2. **Douce** : remplacer le step `+35 % au 101` par une rampe
+   `+0,35 %/palier de 101 à 200`, puis idem 201-300. Même total aux bornes,
+   mais +22,75 % au 165 au lieu de +35 %, et pas de double saut au 201.
+
+Dans les deux cas, plafonner le niveau de butin à `palier + 10` (au lieu de
+`palier + 10` puis `+20/+27` d'amélioration) ou l'amélioration à
+`palier + 10`, pour éviter le spike d'un seul objet au 101.
+
+### L4 — Recalibrer la référence et le simulateur
+
+1. **Corriger `fuse_items`** dans `progression_sim_500.py` : autoriser la
+   fusion des légendaires (`legendaire → legendaire`, `fusionLevel + 1`).
+   C'est la cause principale de l'écart entre le sim et le réel : au palier
+   150, le sim hyper a 3 767 ATQ, le rapport réel 8 706 au même niveau. Le
+   stuff réel (arme légendaire `fusionLevel 5`, 4 388 ATQ) vaut plus que
+   l'ATQ totale de référence au 154 (3 730).
+2. **Recaler `referenceDps`/`referenceEhp`** sur le stuff réel attendu au
+   palier (épique/légendaire, fusions, camp, sets). La référence actuelle est
+   une droite de 650 + 20 × palier, très en dessous du stuff réel dès le 100.
+3. Rejouer le 1 → 500 après correction : les profils `normal`/`optimise`
+   doivent sortir des murs 100-150, et le `hyper` doit être plus trivial
+   qu'aujourd'hui, ce qui confirmera le diagnostic.
+
+### L5 — Plancher de la courbe des monstres normaux
+
+`mobHpScale` et `mobAtkScale` ne doivent pas tendre vers 1,0. Plancher la
+cible à **6-8 PV** et **2,5-3 ATQ**, ou dériver les PV normaux de
+`referenceDps × 3-4 s` et l'ATQ de `referenceEhp / 12`, comme les gardiens.
+Objectif : TTK normal stable de 1 à 500, au lieu de 5,7 s → 0,0 s.
+
+### L6 — Niveau et gap
+
+- Donner au niveau une contribution réelle : **+0,5 à +1 % ATQ/PV par
+  niveau** (composé), ou une stat « puissance » qui scale les deux. Aujourd'hui,
+  49 niveaux d'écart valent 4 % d'ATQ.
+- **Supprimer la pénalité de sur-niveau** (`levelGapMultiplier`) : elle punit
+  le farm, qui est le cœur de l'idle. La remplacer par le ratio de puissance
+  (L1/L2), qui traite les deux directions.
+- Si le gap est conservé, le rendre symétrique : sous-niveau > 4 → +1 %/niveau
+  aux ennemis, cap +15 %.
+
+### L7 — Itemisation
+
+- **Crit** : convertir l'excédent en dégâts critiques (1 point au-delà de 75
+  → +0,25 % crit damage, cap +50 %), ou diviser les rolls crit par ~10 et
+  redistribuer en ATQ/PV.
+- **VIT** : retirer la VIT du butin post-100, ou la convertir en réduction
+  d'intervalle avec rendements décroissants. Le cap 4,0 est atteint au 45.
+- **Sets** : 5 sets différents = 0 bonus. Réduire les familles par biome
+  (3-4 au lieu de 11) ou ajouter des paliers « 2 pièces de n'importe quel
+  set ». Le pity « set tous les 10 gardiens » ne suffit pas.
+- **Top slot** : 43 % des PV viennent du corps ; étaler les PV ou ajouter du
+  % PV sur d'autres slots.
+- **Lisibilité** : corriger les suffixes d'objet qui ne correspondent pas à
+  l'effet (`CHASSE` → `frenesie`, `VAMPIRISME` → `chasse`, `PRÉCISION` →
+  `rempart`).
+
+### L8 — Économie et consommables
+
+- Avec des gardiens de 15-20 s et 15-20 % de PV par monstre, le budget par
+  palier devient : 9 monstres × ~17 % + 1 gardien × ~80 % ≈ **230 % de PV**,
+  soit **~5 rations/palier**. À 5 paliers/jour, c'est 25 rations/jour : le
+  stock doit osciller, pas rester au cap. Vérifier que les drops (20 % par
+  monstre, +3 par gardien, +3 par coffre) suivent ; sinon ajuster les drops
+  ou le taux de PV perdu.
+- **Potions** : 1 tous les 2-3 gardiens. Le heal cut des potions reste
+  plafonné à −50 %.
+- **Or/éclats** : ajouter des sinks (reroll de modificateur, fabrication de
+  potions, camp au-delà de 60). 453 k d'or et 24 éclats au cap = aucune
+  décision.
+- **Auto-ration** : garder 40 %/45 %, 30 % sous pression. Une seule fois par
+  combat.
+
+### L9 — Télémétrie
+
+Ajouter au rapport :
+
+- `normalTtkAvg`, `normalHpLossPct`, `potionsPer100`, `rationsPerDay`,
+  `bossRetriesLast20`, `avgHpEndBossPct` ;
+- alertes : `guardianTtkAvg < 12`, `guardianWinRate20 > 0,90`,
+  `normalTtkAvg < 2,5`, `normalHpLossPct < 0,12`, `potionsPer100 == 0`.
+
+Le prochain rapport doit dire tout seul s'il est trop facile.
+
+---
+
+## 5. Courbe cible par bande
+
+| Bande | Monstre normal | Gardien | Consommables | Signal de réussite |
+|---|---|---|---|---|
+| 101-150 | 2,5-4 s, 15-20 % PV | 15-20 s, 70-85 % | 1 potion / 2-3 gardiens | 2-4 défaites / 10 paliers |
+| 151-250 | 2,5-4 s, 15-20 % PV | 15-20 s, 70-85 % | 1 potion / 2-3 gardiens | 1-3 défaites / 10 paliers |
+| 251-400 | 2,5-4 s, 15-20 % PV | 15-20 s, 70-85 % | 1 potion / 3 gardiens | 1-3 défaites / 10 paliers |
+| 401-500 | 2,5-4 s, 15-20 % PV | 15-20 s, 60-80 % | 1 potion / 2 gardiens | 2-4 défaites / 10 paliers |
+| Boss 500 | — | 20-30 s, 2-3 phases | élixir + potions | 50-75 %, pas 100 % |
+
+Le boss 500 reste un cas particulier : il est exclu de la pression et du
+scaling de puissance dans le code actuel. Si l'on veut qu'il soit un vrai
+final, lui donner son propre multiplicateur (ou le réintégrer partiellement)
+et viser 50-75 %, pas 100 %.
+
+---
+
+## 6. Validation
+
+### 6.1 Simulateur
+
+1. Corriger la fusion légendaire et recaler la référence (L4).
+2. Lancer 8 graines × 15 000 pas pour `normal`, `optimise`, `hyper`.
+3. Cibles :
+   - `hyper` 8/8, **60-75 jours**, **400-600 replis répartis sur 1-500** ;
+   - **TTK gardien 15-20 s à tous les paliers** ;
+   - **TTK normal 2,5-4 s** ;
+   - **win gardien 70-85 %** pour `hyper`, 40-60 % pour `optimise` aux
+     paliers 100-200 ;
+   - **0 repli par 25 paliers uniquement après 450**, pas dès 300.
+4. Vérifier que `--boss-ttk`/les caps ne sont plus le seul levier : le TTK
+   doit rester 15-20 s même quand le ratio monte.
+
+### 6.2 Playtest réel
+
+- 20 paliers (165 → 185) avec le même style d'optimisation.
+- Cibles : **2-5 défaites**, **2-4 retries de gardien**, **5-10 potions**,
+  **8-20 rations/jour**, **PV fin gardien 10-35 %**, **TTK 15-20 s**.
+
+### 6.3 Régression bas niveau
+
+- Rejouer le debug 1-30 : pertes, TTK et rations doivent rester identiques.
+- Le scaling one-sided (plancher 1,0) doit garantir zéro impact sur le début
+  de partie.
+
+### 6.4 Migration
+
+- Les objets existants gardent leurs stats ; le stuff fusionné 129+ du
+  rapport reste tel quel.
+- Les nouveaux plafonds ne s'appliquent qu'aux nouveaux drops/fusions.
+
+---
+
+## 7. Risques
+
+- **Murs précoces** : le début de partie est déjà au mur (41-43, 58 % de
+  PV/combat). Ne pas buffer les ennemis en flat ; utiliser le scaling relatif.
+- **Sacs à PV** : allonger les gardiens à 15-20 s sans pression suffisante
+  créerait des combats longs et mous. La pression à 2 paliers + les ondes
+  existent ; vérifier qu'elles tombent bien dans la fenêtre (à 15 s, la
+  pression arrive vers 5 s et 7,5 s).
+- **ATQ trop haute** : à 15-20 s, le nombre de coups encaissés triple. Ne pas
+  monter `atkPower` à 2,3 comme dans le plan 10-14 s.
+- **Économie** : 5 rations/palier peut vider le stock. Surveiller les drops.
+- **Sur-correction** : le `--gear-scaling` existant (0/4 runs normal/optimisé,
+  1 084 replis hyper) montre qu'un ratio mal borné crée un mur 100-250. La
+  pente 0,95 et le plafond 10 sont à valider.
+- **Migration** : ne pas recalculer les objets existants.
+- **Boss 500** : ne pas le rendre infaisable ; il doit rester un final
+  mémorable, pas un mur.
+
+---
+
+## 8. Décisions à prendre
+
+1. **L1** : valider `hpPower = min(10, ratioDps^0.95)` et le maintien de
+   `atkPower` à 1,80. Si le win rate est > 90 %, ajouter la phase 3 à 12 s
+   plutôt que monter l'ATQ.
+2. **L3** : choisir entre l'arc symétrique (recommandé) et la rampe douce.
+3. **L4** : corriger la fusion légendaire du simulateur avant tout tuning
+   fin 101-500.
+4. **L7** : décider du traitement du crit excédentaire (conversion ou
+   réduction des rolls).
+5. **L8** : vérifier le budget rations avec 5 rations/palier.
+
+---
+
+## 8 bis. État d'implémentation (13/12/2026)
+
+| Levier | État | Détail |
+|---|---|---|
+| **L1** gardiens 15-20 s | **implémenté** | `hpPower = min(10 ; ratioDps^0,95)` avec rampe 1→51 ; `atkPower` laissé à 1,80 ; arc appliqué explicitement aux PV/ATQ du gardien ; ratios calculés hors arc pour éviter le double comptage. **Bug d'unité `playerDps` corrigé (ms → s)** : le scaling était inopérant, `hpPower` restait à 1,0. |
+| **L2** attrition des monstres | **implémenté** | Rampe 50→70, `hp ×= clamp(ratio^0,55 ; 1 ; 2,5)`, `atk ×= clamp(ratio^0,45 ; 1 ; 1,5)`, ratio hors arc. |
+| **L3** arc 101+ | **implémenté** | `biomeRuleFor` utilise l'arc à partir du 101 (remplace `endgameEnemyMult`) ; l'arc est aussi appliqué aux gardiens. |
+| **L5** plancher des monstres | **implémenté** | Cibles plancher 6,0 PV / 2,5 ATQ. |
+| **L4** simulateur | **partiel** | Fusion légendaire autorisée + cap `fusionLevel 5` ; `boss_power_multipliers` aligné sur L1 ; L2/L3/L5 mirrorés. Recalibrage fin de `referenceDps`/`referenceEhp` encore à faire. |
+| L6 niveau/gap | non implémenté | Décision de design à prendre (le gap actuel est conservé). |
+| L7 itemisation | non implémenté | Crit/VIT/sets : décision à prendre. |
+| L8 économie | non implémenté | À valider après playtest (5 rations/palier). |
+| L9 télémétrie | non implémenté | Champs `normalTtkAvg`, `normalHpLossPct`, etc. à ajouter. |
+
+### Vérifications
+
+- `:app:testGithubDebugUnitTest` : **OK** (tous les tests unitaires passent).
+- `python tools/equilibrage/check_constants.py` : **OK** (110 constantes
+  courantes, 118 cibles alignées).
+- Simulateur 1 → 500, 2 graines, 15 000 pas/jour :
+  - normal : **62,4 jours**, **831 replis**, TTK gardien **16,5-19,3 s**
+    (sans potion) au 100-450, win **44-100 %** ;
+  - optimisé : **65,1 jours**, **565 replis**, TTK gardien **12,0-12,6 s**
+    (avec potion d'ATQ), win **62-80 %** ;
+  - hyper : **71,6 jours**, **408 replis**, TTK gardien **12,3-13,1 s**
+    (avec potion), win **70-100 %**.
+- Le build réel attendu au 154 (sans potion) tombe autour de **18-20 s**,
+  dans la cible 15-20 s. Le TTK normal du profil hyper reste à 0,3-1,3 s
+  (build sur-optimisé) ; le build réel attendu est autour de **3-4 s**,
+  dans la cible 2,5-4 s.
+
+### Reste à faire
+
+- Recalibrer `referenceDps`/`referenceEhp` sur le stuff réel (le sim hyper
+  reste ~1,5× plus fort que la sauvegarde réelle au même palier).
+- Décider du boss 500 (aujourd'hui 100 %, 10,2-36,2 s au sim ; cible
+  20-30 s, 50-75 %).
+- L6/L7/L8/L9.
+- Valider le profil `normal` du sim (831 replis) : il finit, mais c'est le
+  profil le plus faible ; à confronter au playtest.
+
+---
+
+## Annexe A — Données mesurées (rapports)
+
+### Release 0.35.2, palier 165
+
+| Palier | Combats | Win % | Gardiens | Farm | Durée moy. | Dégâts / combat réel |
+|---|---:|---:|---:|---:|---:|---:|
+| 1-25 | 272 | 95,2 % | 25/35 (71 %) | 39 | 3,5 s | 508 |
+| 26-50 | 561 | 87,7 % | 26/29 (90 %) | 207 | 3,9 s | 2 719 |
+| 51-75 | 269 | 95,2 % | 25/26 (96 %) | 39 | 5,3 s | 3 698 |
+| 76-100 | 246 | 98,0 % | 26/30 (87 %) | 15 | 5,7 s | 4 764 |
+| 101-125 | 207 | 99,5 % | 25/26 (96 %) | 3 | 2,6 s | 3 395 |
+| 126-150 | 226 | 99,1 % | 25/27 (93 %) | 6 | 2,7 s | 3 869 |
+| 151-165 | 131 | 100 % | 14/14 (100 %) | 0 | 2,4 s | 3 130 |
+
+Faits marquants :
+
+- 99-100 : 4 défaites de gardien, 29 potions.
+- 101-165 : 3 défaites / 564 combats.
+- 100 derniers combats : 100/100, 0 potion, 9 rations (toutes sur gardien).
+- Gardiens : PV fin 40-69 %, moyenne 53 %.
+- Build : 5 sets différents (0 bonus), ~70 niveaux d'amélioration disponibles,
+  24 éclats, 453 k d'or.
+
+### Debug 0.35.1, palier 25
+
+- 97,2 % global, 77,4 % gardiens, 3 défaites sur 13 gardiens récents.
+- PV fin des victoires de gardien : 5 %, 6 %, 35 %...
+- 15,3 % de PV par combat normal (max 67,8 %).
+- 4,5 rations/jour, 13 potions.
+- Niveau 51 pour le palier 25 : +25 % de stats ennemies (cap du gap).
+
+---
+
+## Annexe B — Contrôles simulateur
+
+| Run | Replis (méd.) | Jours | Lecture |
+|---|---:|---:|---|
+| Base 18 s, hyper | 228 | 67,7 | référence |
+| `--boss-ttk 24` | 422,5 | 72,8 | +85 % de replis, mais 100 % et 5 s au 250+ |
+| `--gear-scaling` | 1 084,5 (hyper) | 87,7 | 0/4 normal et optimisé, 100 % au 300+, 62 % au 500 |
+
+Conclusion : le TTK cible seul ne suffit pas (le cap 1,6 sature), et le
+`gear_scale` existant sur-corrige. Le bon levier est un scaling de PV presque
+linéaire au ratio (exposant 0,95), avec l'ATQ laissée à 1,80.

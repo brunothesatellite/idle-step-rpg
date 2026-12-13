@@ -2027,7 +2027,7 @@ object GameEngine {
 
     private fun mobHpScale(floor: Int): Double {
         val target = max(
-            1.0,
+            Balance.Target.MOB_HP_TARGET_FLOOR,
             Balance.MOB_HP_TARGET_BASE - Balance.MOB_HP_TARGET_STEP * (floor - Balance.DEPTH_START_FLOOR)
         )
         return lerp(depthMultiplier(floor), target, targetWeight(floor))
@@ -2035,7 +2035,7 @@ object GameEngine {
 
     private fun mobAtkScale(floor: Int): Double {
         val target = max(
-            1.0,
+            Balance.Target.MOB_ATK_TARGET_FLOOR,
             Balance.MOB_ATK_TARGET_BASE - Balance.MOB_ATK_TARGET_STEP * (floor - Balance.DEPTH_START_FLOOR)
         )
         return lerp(depthMultiplier(floor), target, targetWeight(floor))
@@ -2092,6 +2092,7 @@ object GameEngine {
         val gapMult = levelGapMultiplier(state)
         val earlyHp = earlyThreatMultiplier(state.floor, Balance.Target.EARLY_HP_MAX)
         val earlyAtk = earlyThreatMultiplier(state.floor, Balance.Target.EARLY_ATK_MAX)
+        val (mobHpPower, mobAtkPower) = adaptiveMobMultipliers(state)
         val biomePool = mobPoolFor(state.floor)
         val tier = when {
             pos >= 80 -> "hard"
@@ -2127,9 +2128,9 @@ object GameEngine {
             enemyIcon = t.icon,
             enemyId = t.id,
             enemyLevel = level,
-            enemyHp = hp * hpScale * rule.enemyHpMult * gapMult * earlyHp,
-            enemyMaxHp = hp * hpScale * rule.enemyHpMult * gapMult * earlyHp,
-            enemyAtk = atk * atkScale * rule.enemyAtkMult * gapMult * earlyAtk,
+            enemyHp = hp * hpScale * rule.enemyHpMult * gapMult * earlyHp * mobHpPower,
+            enemyMaxHp = hp * hpScale * rule.enemyHpMult * gapMult * earlyHp * mobHpPower,
+            enemyAtk = atk * atkScale * rule.enemyAtkMult * gapMult * earlyAtk * mobAtkPower,
             enemyIntervalMs = ((if (elite) Balance.ELITE_INTERVAL_MS else Balance.MOB_INTERVAL_MS) *
                 rule.enemyIntervalMult * t.intervalMult).roundToLong(),
             gold = gold,
@@ -2226,7 +2227,7 @@ object GameEngine {
         )
         val critChance = min(Balance.Target.CRIT_CAP / 100.0, (s.crit + 2.0) / 100.0)
         val dps = s.atk * (1.0 + critChance * (0.6 + s.critDamage)) / interval *
-            (1.0 + s.bossDamage)
+            (1.0 + s.bossDamage) / arcAtkMultiplier(Balance.Target.ENDGAME_FINAL_FLOOR)
         val ratio = (dps / referenceDps(Balance.Target.ENDGAME_FINAL_FLOOR, rule))
             .coerceIn(0.35, 4.0)
         return ratio.pow(0.85).coerceIn(0.75, 3.5)
@@ -2239,18 +2240,53 @@ object GameEngine {
     }
 
     /** DPS effectif du héros face à un gardien, pour le scaling des PV du boss. */
-    private fun playerDps(state: GameState): Double {
+    private fun playerDps(state: GameState, boss: Boolean = true): Double {
         val s = statsOf(state)
         val crit = ((s.crit + state.ferveur * 0.02) / 100.0)
             .coerceAtMost(Balance.Target.CRIT_CAP / 100.0)
-        return s.atk * (1.0 + crit * (0.6 + s.critDamage)) *
-            (1.0 + s.bossDamage) / heroIntervalMs(state)
+        val bossMult = if (boss) 1.0 + s.bossDamage else 1.0
+        // `heroIntervalMs` est en millisecondes, `referenceDps` en secondes.
+        val intervalSeconds = heroIntervalMs(state) / 1000.0
+        return s.atk * (1.0 + crit * (0.6 + s.critDamage)) * bossMult / intervalSeconds
     }
+
+    /** DPS hors bonus d'arc : l'arc est déjà porté par les ennemis (L3). */
+    private fun preArcPlayerDps(state: GameState, boss: Boolean = true): Double =
+        playerDps(state, boss = boss) / arcAtkMultiplier(state.floor)
 
     /** EHP effectif du héros, pour le scaling de l'ATQ du boss. */
     private fun playerEhp(state: GameState): Double {
         val s = statsOf(state)
         return s.maxHp / ((1.0 - s.damageReduction) * (1.0 + s.damageTaken))
+    }
+
+    /** EHP hors bonus d'arc : l'arc est déjà porté par les ennemis (L3). */
+    private fun preArcPlayerEhp(state: GameState): Double =
+        playerEhp(state) / arcHpMultiplier(state.floor)
+
+    /**
+     * Attrition des monstres normaux : scaling borné sur la puissance réelle.
+     * Le ratio est calculé avant l'arc, car la règle de biome applique déjà
+     * l'arc aux ennemis ; cela évite de compter deux fois la puissance d'arc.
+     */
+    private fun adaptiveMobMultipliers(state: GameState): Pair<Double, Double> {
+        val span = (Balance.Target.ADAPTIVE_MOB_FULL_FLOOR -
+            Balance.Target.ADAPTIVE_MOB_START_FLOOR).coerceAtLeast(1)
+        val weight = ((state.floor - Balance.Target.ADAPTIVE_MOB_START_FLOOR).toDouble() / span)
+            .coerceIn(0.0, 1.0)
+        if (weight <= 0.0) return 1.0 to 1.0
+        val rule = biomeRuleFor(state.floor)
+        val dpsRatio = preArcPlayerDps(state, boss = false) / referenceDps(state.floor, rule)
+        val ehpRatio = preArcPlayerEhp(state) / referenceEhp(state.floor, rule)
+        val hpMult = min(
+            Balance.Target.MOB_POWER_HP_MAX,
+            max(1.0, dpsRatio.pow(Balance.Target.MOB_POWER_HP_EXPONENT))
+        )
+        val atkMult = min(
+            Balance.Target.MOB_POWER_ATK_MAX,
+            max(1.0, ehpRatio.pow(Balance.Target.MOB_POWER_ATK_EXPONENT))
+        )
+        return (1.0 + (hpMult - 1.0) * weight) to (1.0 + (atkMult - 1.0) * weight)
     }
 
     private fun shieldFactor(abilityId: String): Double =
@@ -2306,11 +2342,16 @@ object GameEngine {
         // référence reste à ×1,0, un build optimisé affronte plus résistant.
         // Les caps montent progressivement jusqu'au palier de rampe.
         val powerRamp = powerRampFor(state.floor)
-        val hpCap = 1.0 + (Balance.Target.BOSS_POWER_HP_MAX - 1.0) * powerRamp
         val atkCap = 1.0 + (Balance.Target.BOSS_POWER_ATK_MAX - 1.0) * powerRamp
-        val hpPower = (playerDps(state) / referenceDps(state.floor, rule))
-            .coerceIn(1.0, hpCap)
-        val atkPower = (playerEhp(state) / referenceEhp(state.floor, rule))
+        // Le TTK est quasi verrouillé : hpPower ≈ ratioDps^0,95, ce qui donne
+        // 15-20 s même avec un build très au-dessus de la référence.
+        val dpsRatio = preArcPlayerDps(state) / referenceDps(state.floor, rule)
+        val hpPowerFull = min(
+            Balance.Target.BOSS_POWER_HP_LIMIT,
+            max(1.0, dpsRatio.pow(Balance.Target.BOSS_POWER_HP_EXPONENT))
+        )
+        val hpPower = 1.0 + (hpPowerFull - 1.0) * powerRamp
+        val atkPower = (preArcPlayerEhp(state) / referenceEhp(state.floor, rule))
             .coerceIn(1.0, atkCap)
         // Le boss final 500 a déjà son scaling de stuff : on ne double pas.
         if (state.floor < Balance.Target.ENDGAME_FINAL_FLOOR) {
@@ -2341,9 +2382,12 @@ object GameEngine {
             enemyIcon = t.icon,
             enemyId = t.id,
             enemyLevel = level,
-            enemyHp = hp * hpMult * gapMult * earlyHp * finalHpMult * finalGearHp * (1.0 - pity),
-            enemyMaxHp = hp * hpMult * gapMult * earlyHp * finalHpMult * finalGearHp * (1.0 - pity),
-            enemyAtk = atk * atkMult * gapMult * earlyAtk * finalAtkMult * (1.0 - pity),
+            enemyHp = hp * hpMult * gapMult * earlyHp * finalHpMult * finalGearHp *
+                (1.0 - pity) * arcHpMultiplier(state.floor),
+            enemyMaxHp = hp * hpMult * gapMult * earlyHp * finalHpMult * finalGearHp *
+                (1.0 - pity) * arcHpMultiplier(state.floor),
+            enemyAtk = atk * atkMult * gapMult * earlyAtk * finalAtkMult *
+                (1.0 - pity) * arcAtkMultiplier(state.floor),
             enemyIntervalMs = (interval * rule.enemyIntervalMult).roundToLong(),
             gold = (12 * (6 + 3 * level) * reward).roundToInt(),
             xp = bossXpReward(level, state.floor, state.level),

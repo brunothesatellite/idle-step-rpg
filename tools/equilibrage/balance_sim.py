@@ -201,12 +201,18 @@ def _depth(floor: int, boss: bool = False) -> float:
 
 
 def _code_mob_hp_scale(floor: int) -> float:
-    target = max(1.0, CURRENT["MOB_HP_TARGET_BASE"] - CURRENT["MOB_HP_TARGET_STEP"] * (floor - 10))
+    target = max(
+        TARGET["MOB_HP_TARGET_FLOOR"],
+        CURRENT["MOB_HP_TARGET_BASE"] - CURRENT["MOB_HP_TARGET_STEP"] * (floor - 10),
+    )
     return _lerp(_depth(floor), target, _target_weight(floor))
 
 
 def _code_mob_atk_scale(floor: int) -> float:
-    target = max(1.0, CURRENT["MOB_ATK_TARGET_BASE"] - CURRENT["MOB_ATK_TARGET_STEP"] * (floor - 10))
+    target = max(
+        TARGET["MOB_ATK_TARGET_FLOOR"],
+        CURRENT["MOB_ATK_TARGET_BASE"] - CURRENT["MOB_ATK_TARGET_STEP"] * (floor - 10),
+    )
     return _lerp(_depth(floor), target, _target_weight(floor))
 
 
