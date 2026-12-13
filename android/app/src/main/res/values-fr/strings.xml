@@ -1236,8 +1236,10 @@
     <string name="gate_engage">ENGAGER</string>
     <string name="gate_farm">FARMER CE PALIER</string>
     <string name="gate_farm_active">FARM ACTIF</string>
+    <string name="gate_engage_farm">ENGAGER (FARM)</string>
+    <string name="gate_engage_advance">ENGAGER ET AVANCER</string>
     <string name="gate_continue_farm">CONTINUER LE FARM</string>
-    <string name="gate_farm_hint">Farm actif : engagez le gardien ou continuez à farmer ce palier.</string>
+    <string name="gate_farm_hint">ENGAGER ET AVANCER coupe le farm et fait avancer le palier. ENGAGER (FARM) garde le palier verrouillé et donne les récompenses de gardien.</string>
     <string name="gate_camp">CAMPER</string>
     <string name="gate_reroll">RELANCER LE MODIFICATEUR · %1$d OR</string>
     <string name="gate_hero_stats">Héros · PV %1$s / %2$s · ATQ %3$s</string>

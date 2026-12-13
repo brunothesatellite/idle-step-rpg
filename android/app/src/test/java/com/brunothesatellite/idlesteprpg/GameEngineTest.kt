@@ -1619,6 +1619,42 @@ class GameEngineTest {
     }
 
     @Test
+    fun engagingFromFarmKeepsFloorLocked() {
+        val state = GameState().apply {
+            floor = 5
+            level = 10
+            distance = 99.0
+            nextFight = GATE_METERS.toInt()
+            stepBank = 500.0
+            mode = "walk"
+            holdFloor = true
+        }
+        GameEngine.tick(state, 1_000.0)
+        assertEquals("gate", state.mode)
+        assertTrue(GameEngine.engageBoss(state))
+        assertEquals("boss", state.mode)
+        assertTrue(state.holdFloor)
+    }
+
+    @Test
+    fun engagingAndAdvancingDisablesFarm() {
+        val state = GameState().apply {
+            floor = 5
+            level = 10
+            distance = 99.0
+            nextFight = GATE_METERS.toInt()
+            stepBank = 500.0
+            mode = "walk"
+            holdFloor = true
+        }
+        GameEngine.tick(state, 1_000.0)
+        assertEquals("gate", state.mode)
+        assertTrue(GameEngine.engageBoss(state, advance = true))
+        assertEquals("boss", state.mode)
+        assertFalse(state.holdFloor)
+    }
+
+    @Test
     fun guardianGateDoesNotRegenerateHp() {
         val state = GameState().apply {
             floor = 5

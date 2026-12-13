@@ -690,6 +690,26 @@ Correction :
 
 ---
 
+## 10. Engager et avancer en farm (0.37.6)
+
+Retour playtest : en farm, le bouton **ENGAGER** ne disait pas s'il faisait
+progresser le palier ou s'il servait à farmer le gardien.
+
+Correction :
+
+- le portail compact propose désormais **ENGAGER ET AVANCER**, **ENGAGER
+  (FARM)** et **CONTINUER LE FARM** ;
+- **ENGAGER ET AVANCER** coupe `holdFloor` avant le combat : la victoire fait
+  avancer le palier ;
+- **ENGAGER (FARM)** garde `holdFloor` : la victoire conserve le palier et
+  donne les récompenses de gardien (butin, +1 éclat, +1 ration, 5/jour) ;
+- **CONTINUER LE FARM** reste le retour immédiat à 0 m ;
+- un test verrouille les deux chemins (`engageBoss` vs `engageBoss(advance =
+  true)`) ;
+- version **0.37.6 (versionCode 104)**.
+
+---
+
 ## Annexe A - Données mesurées (rapports)
 
 ### Release 0.35.2, palier 165

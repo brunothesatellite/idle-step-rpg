@@ -1416,6 +1416,7 @@ private fun ReforgePool(currentEffect: String) {
 fun GuardianGateDialog(
     state: GameState,
     onEngage: () -> Unit,
+    onEngageAndAdvance: () -> Unit,
     onFarm: () -> Unit,
     onCamp: () -> Unit,
     onReroll: () -> Unit
@@ -1529,13 +1530,23 @@ fun GuardianGateDialog(
                     color = Ember
                 )
                 Spacer(Modifier.height(9.dp))
-                GoldButton(stringResource(R.string.gate_engage), onClick = onEngage)
-                Spacer(Modifier.height(6.dp))
-                OverlayAction(
-                    stringResource(R.string.gate_continue_farm),
-                    Modifier.fillMaxWidth(),
-                    onFarm
+                GoldButton(
+                    stringResource(R.string.gate_engage_advance),
+                    onClick = onEngageAndAdvance
                 )
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OverlayAction(
+                        stringResource(R.string.gate_engage_farm),
+                        Modifier.weight(1f),
+                        onEngage
+                    )
+                    OverlayAction(
+                        stringResource(R.string.gate_continue_farm),
+                        Modifier.weight(1f),
+                        onFarm
+                    )
+                }
                 Spacer(Modifier.height(5.dp))
                 Text(
                     stringResource(R.string.gate_farm_hint),

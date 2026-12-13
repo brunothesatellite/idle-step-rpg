@@ -2015,8 +2015,9 @@ object GameEngine {
         state.journal = addJournal(state, "Portail du gardien — ${state.pendingBoss?.enemyName}", "neutral")
     }
 
-    fun engageBoss(state: GameState): Boolean {
+    fun engageBoss(state: GameState, advance: Boolean = false): Boolean {
         if (state.mode != "gate") return false
+        if (advance) state.holdFloor = false
         startBoss(state)
         return true
     }

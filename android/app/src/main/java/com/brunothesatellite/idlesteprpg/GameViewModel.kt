@@ -753,6 +753,12 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
+    fun engageBossAndAdvance() {
+        viewModelScope.launch {
+            container.gameRepository.mutate { GameEngine.engageBoss(it, advance = true) }
+        }
+    }
+
     fun farmFromGate() {
         viewModelScope.launch {
             container.gameRepository.mutate { GameEngine.farmFromGate(it) }

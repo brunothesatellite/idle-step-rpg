@@ -412,6 +412,7 @@ private fun GameRoot(vm: GameViewModel) {
                             GuardianGateDialog(
                                 state = state,
                                 onEngage = vm::engageBoss,
+                                onEngageAndAdvance = vm::engageBossAndAdvance,
                                 onFarm = vm::farmFromGate,
                                 onCamp = vm::openCamp,
                                 onReroll = vm::rerollBossModifier
