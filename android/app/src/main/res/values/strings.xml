@@ -1338,6 +1338,8 @@
     <string name="toast_progress_cleared">Progress erased. Garmin key kept.</string>
     <string name="toast_export_ok">Save exported.</string>
     <string name="toast_export_fail">Export failed.</string>
+    <string name="toast_report_export_ok">Balance report exported.</string>
+    <string name="toast_report_export_fail">Could not export the balance report.</string>
     <string name="toast_import_invalid">Invalid or incompatible save file.</string>
     <string name="toast_import_ok">Save imported.</string>
     <string name="toast_import_fail">Import failed.</string>

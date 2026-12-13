@@ -1337,6 +1337,8 @@
     <string name="toast_progress_cleared">Progression effacée. La clé Garmin est conservée.</string>
     <string name="toast_export_ok">Sauvegarde exportée.</string>
     <string name="toast_export_fail">Export impossible.</string>
+    <string name="toast_report_export_ok">Rapport d\'équilibrage exporté.</string>
+    <string name="toast_report_export_fail">Export du rapport impossible.</string>
     <string name="toast_import_invalid">Fichier de sauvegarde invalide ou incompatible.</string>
     <string name="toast_import_ok">Sauvegarde importée.</string>
     <string name="toast_import_fail">Import impossible.</string>

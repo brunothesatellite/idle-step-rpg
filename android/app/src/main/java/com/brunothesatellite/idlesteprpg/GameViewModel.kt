@@ -1138,7 +1138,13 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                     } ?: error("Flux indisponible")
                 }
             }.isSuccess
-            _toasts.emit(if (ok) tr(R.string.toast_export_ok) else tr(R.string.toast_export_fail))
+            _toasts.emit(
+                if (ok) {
+                    tr(R.string.toast_report_export_ok)
+                } else {
+                    tr(R.string.toast_report_export_fail)
+                }
+            )
         }
     }
 

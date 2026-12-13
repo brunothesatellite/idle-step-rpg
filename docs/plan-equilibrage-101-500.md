@@ -528,6 +528,32 @@ les 10 consommables « morts » sur 100 combats redeviennent utiles.
 
 ---
 
+## 8 quinquies. Retour 0.37.0 (13/12, palier 171)
+
+Rapport `(13)` 0.37.0 : le joueur a refait F169/F170 avec les nouveaux
+consommables.
+
+- **F169** : 1/2, victoire **13,9 s / 29 % PV** (bombe + écorce de fer +
+  parchemin) ; la défaite à 7,7 s utilisait 2 bombes + élixir vampire sur un
+  gardien `RÉGÉNÉRANT`.
+- **F170** : 1/2, victoire **11,8 s / 16 % PV** (régénération + force +
+  assaut + bombe) ; la défaite à 10 s (force + assaut + parchemin + bombe).
+- Les victoires sont **plus rapides** qu'avant (14,2 → 13,9 s et
+  15,4 → 11,8 s) ; les potions utilisées : 9 bombes, 6 parchemins,
+  4 potions d'assaut, 2 force, 2 régénération, 1 rage.
+- `guardianWinRate20` 31 % : l'alerte inclut encore les défaites 0.35.2 ;
+  les nouveaux combats sont à 2/4 = 50 %, avec des victoires à 16-29 % PV.
+- `potionsPer100` 39, `avgHpEndBossPct` 27 %, `normalTtk` 2,64 s,
+  `normalHpLoss` 14,2 %.
+- **Ressenti joueur : bon** ; les consommables sont enfin utiles.
+
+Correction d'interface : le toast d'export du rapport disait « Sauvegarde
+exportée. ». Ajout de `toast_report_export_ok` / `toast_report_export_fail`
+(« Rapport d'équilibrage exporté. » / « Export du rapport impossible. ») et
+utilisation dans `exportBalanceReportTo`. Version **0.37.1 (versionCode 99)**.
+
+---
+
 ## Annexe A — Données mesurées (rapports)
 
 ### Release 0.35.2, palier 165
