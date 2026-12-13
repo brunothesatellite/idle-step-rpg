@@ -3168,7 +3168,21 @@ fun SpecialDialog(
         "marchand", "statue", "risque" -> state.gold >= special.goldCost
         else -> false
     }
-    AppDialog(onDismissRequest = onDecline, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    // Anti-fatigue : le popup apparaît parfois sous un doigt déjà en mouvement.
+    // On ignore le clic extérieur et on laisse 350 ms avant d'armer les choix.
+    var inputReady by remember(special) { mutableStateOf(false) }
+    LaunchedEffect(special) {
+        delay(350)
+        inputReady = true
+    }
+    AppDialog(
+        onDismissRequest = {},
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            dismissOnClickOutside = false,
+            dismissOnBackPress = false
+        )
+    ) {
         Box(Modifier.fillMaxWidth().padding(22.dp), contentAlignment = Alignment.Center) {
             DialogFrame(
                 borderColor = Ember.copy(alpha = 0.75f),
@@ -3232,10 +3246,15 @@ fun SpecialDialog(
                     Modifier.fillMaxWidth(),
                     onAccept,
                     primary = affordable,
-                    enabled = affordable
+                    enabled = affordable && inputReady
                 )
                 Spacer(Modifier.height(5.dp))
-                OverlayAction(special.refuseLabel, Modifier.fillMaxWidth(), onDecline)
+                OverlayAction(
+                    special.refuseLabel,
+                    Modifier.fillMaxWidth(),
+                    onDecline,
+                    enabled = inputReady
+                )
             }
         }
     }

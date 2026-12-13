@@ -554,6 +554,34 @@ utilisation dans `exportBalanceReportTo`. Version **0.37.1 (versionCode 99)**.
 
 ---
 
+## 8 sexies. Popups d'événement et clic extérieur (0.37.2)
+
+Cas analysés :
+
+- **`SpecialDialog`** (`autel`, `source`/prier, `marchand`, `statue`,
+  `risque`) : le clic hors du cadre et le bouton Retour appelaient
+  `onDecline`, donc **refusaient l'événement** et perdaient l'offre. C'est
+  le seul popup où un clic extérieur a un coût.
+- **`GuardianGateDialog`** : plein écran, pas de `Dialog` ; les clics
+  extérieurs ne refusent pas le portail.
+- `ChestDialog`, `SpecialResultDialog`, `HuntResultDialog`, `OfflineOverlay`,
+  `ResumeOverlay` : le clic extérieur ferme un résultat déjà appliqué, sans
+  perte.
+- `ItemDialog`, `StashItemDialog`, `ImportPreviewDialog`, confirmations
+  vendre/démonter/reforger/effacer : le clic extérieur annule une action non
+  encore effectuée ; pas de perte de ressource.
+
+Correction :
+
+- `SpecialDialog` : `onDismissRequest = {}`, `dismissOnClickOutside = false`,
+  `dismissOnBackPress = false` ; seuls les boutons explicites acceptent ou
+  refusent.
+- Garde d'entrée de **350 ms** avant d'armer Accepter/Refuser, pour éviter
+  qu'un tap déjà en cours ne tombe sur « PASSER ».
+- Version **0.37.2 (versionCode 100)**.
+
+---
+
 ## Annexe A — Données mesurées (rapports)
 
 ### Release 0.35.2, palier 165
