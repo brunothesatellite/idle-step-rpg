@@ -99,7 +99,7 @@ def simulate(
     loss_times: list[float] = []
 
     pressure_enabled = (
-        pressure_model and enemy.is_boss and 0 < boss_floor < FINAL_FLOOR
+        pressure_model and enemy.is_boss and boss_floor > 0
     )
     chapter_boss = pressure_model and boss_floor == 100
     final_boss = boss_floor >= FINAL_FLOOR
@@ -269,7 +269,8 @@ def simulate(
             ):
                 pressure_stage2 = True
                 heal_cut = p_cut_2
-                pressure_atk = p_atk_1 * p_atk_2
+                if not final_boss:
+                    pressure_atk = p_atk_1 * p_atk_2
                 burst_pending = True
                 burst_delay = BURST_DELAY
                 burst_pct = p_burst_2

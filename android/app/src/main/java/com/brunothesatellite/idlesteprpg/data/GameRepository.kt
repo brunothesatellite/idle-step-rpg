@@ -35,6 +35,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.time.LocalDate
+import kotlin.math.roundToInt
 
 data class SaveSummary(
     val level: Int,
@@ -346,6 +347,60 @@ class GameRepository(
         } else {
             lastBosses.map { it.durationMs }.average() / 1000.0
         }
+        val last100 = state.telemetry.recentFights.takeLast(100)
+        val normalFights = last100.filter { it.kind == "normal" }
+        val normalTtk = if (normalFights.isEmpty()) {
+            0.0
+        } else {
+            normalFights.map { it.durationMs }.average() / 1000.0
+        }
+        val normalHpLoss = if (normalFights.isEmpty()) {
+            0.0
+        } else {
+            normalFights.map { fight ->
+                if (fight.maxHp > 0) fight.damageTaken.toDouble() / fight.maxHp else 0.0
+            }.average()
+        }
+        val potionsPer100 = last100.sumOf { fight ->
+            if (fight.potions.isNotEmpty()) {
+                fight.potions.size
+            } else if (fight.healPotion > 0) {
+                1
+            } else {
+                0
+            }
+        }
+        val recentDays = state.telemetry.days.entries
+            .sortedBy { it.key }
+            .takeLast(7)
+            .map { it.value }
+        val rationsPerDay = if (recentDays.isEmpty()) {
+            0.0
+        } else {
+            recentDays.map { it.rations }.average()
+        }
+        val bossRetriesLast20 = lastBosses.count { !it.win }
+        val bossHpEnd = lastBosses.filter { it.win }.map { fight ->
+            if (fight.maxHp > 0) fight.hpEnd.toDouble() / fight.maxHp else 0.0
+        }
+        val avgHpEndBossPct = if (bossHpEnd.isEmpty()) 0.0 else bossHpEnd.average()
+        val challengeAlerts = buildList {
+            if (lastBosses.size >= 5 && bossTtk > 0.0 && bossTtk < 12.0) {
+                add("gardiens trop courts : ${"%.1f".format(bossTtk)} s")
+            }
+            if (lastBosses.size >= 5 && bossWinRate > 0.90) {
+                add("gardiens trop faciles : ${(bossWinRate * 100).roundToInt()} %")
+            }
+            if (normalFights.size >= 20 && normalTtk > 0.0 && normalTtk < 2.5) {
+                add("monstres trop courts : ${"%.1f".format(normalTtk)} s")
+            }
+            if (normalFights.size >= 20 && normalHpLoss < 0.12) {
+                add("attrition faible : ${(normalHpLoss * 100).roundToInt()} % PV/combat")
+            }
+            if (last100.size >= 50 && potionsPer100 == 0) {
+                add("consommables inutilisés : 0 potion sur ${last100.size} combats")
+            }
+        }
         val report = BalanceReport(
             generatedAt = System.currentTimeMillis(),
             appVersion = appVersion,
@@ -372,6 +427,13 @@ class GameRepository(
             lifestealCapPerSecond = s.maxHp * Balance.Target.LIFESTEAL_PER_SECOND_CAP,
             guardianWinRate20 = bossWinRate,
             guardianTtkAvg = bossTtk,
+            normalTtkAvg = normalTtk,
+            normalHpLossPct = normalHpLoss,
+            potionsPer100 = potionsPer100,
+            rationsPerDay = rationsPerDay,
+            bossRetriesLast20 = bossRetriesLast20,
+            avgHpEndBossPct = avgHpEndBossPct,
+            challengeAlerts = challengeAlerts,
             stats = ReportStats(
                 atk = s.atk,
                 maxHp = s.maxHp,

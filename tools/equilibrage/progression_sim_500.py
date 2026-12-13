@@ -882,8 +882,10 @@ def final_boss_gear_hp(hero: Hero, floor: int = 100) -> float:
     crit = min(0.75, (s.crit + 2.0) / 100.0)
     dps = s.atk * (1.0 + crit * (0.6 + s.crit_damage)) / interval * (1.0 + s.boss_damage)
     ref = _ref_dps(floor, rule_for(floor, "auto"))
-    ratio = min(4.0, max(0.35, dps / arc_mult(floor) / max(ref, 1.0)))
-    return min(3.5, max(0.75, ratio ** 0.85))
+    ratio = min(8.0, max(0.35, dps / arc_mult(floor) / max(ref, 1.0)))
+    # Verrou de TTK du boss final : ~22 s de base, 17-28 s selon le build,
+    # avec un plancher pour ne pas finir en 10 s.
+    return min(9.0, max(0.40, ratio * 0.90))
 
 
 def boss_power_multipliers(
@@ -894,11 +896,9 @@ def boss_power_multipliers(
     """Scaling PV/ATQ du gardien sur la puissance réelle du héros.
 
     Miroir de `GameEngine.makeBoss` : DPS/EHP du héros comparés à la
-    référence, bornés à ×1,60 PV et ×1,80 ATQ. Le boss final 500 est
-    exclu (il a son propre scaling de stuff).
+    référence, bornés à ×1,60 PV et ×1,80 ATQ. Le boss final 500 garde son
+    propre scaling de PV (`final_boss_gear_hp`) mais reçoit le scaling d'ATQ.
     """
-    if floor >= int(TARGET["ENDGAME_FINAL_FLOOR"]):
-        return 1.0, 1.0
     s = hero.stats(floor)
     crit = min(0.75, (s.crit + 2.0) / 100.0)
     interval = max(
@@ -920,15 +920,17 @@ def boss_power_multipliers(
         else 1.0
     )
     atk_cap = 1.0 + (TARGET["BOSS_POWER_ATK_MAX"] - 1.0) * ramp
+    atk_power = min(
+        atk_cap,
+        max(1.0, ehp / max(1.0, _ref_ehp(floor, rule))),
+    )
+    if floor >= int(TARGET["ENDGAME_FINAL_FLOOR"]):
+        return 1.0, min(TARGET["FINAL_BOSS_POWER_ATK_MAX"], atk_power)
     hp_full = min(
         TARGET["BOSS_POWER_HP_LIMIT"],
         max(1.0, (dps / max(1.0, _ref_dps(floor, rule))) ** TARGET["BOSS_POWER_HP_EXPONENT"]),
     )
     hp_power = 1.0 + (hp_full - 1.0) * ramp
-    atk_power = min(
-        atk_cap,
-        max(1.0, ehp / max(1.0, _ref_ehp(floor, rule))),
-    )
     return hp_power, atk_power
 
 
@@ -1955,7 +1957,7 @@ def ttk_table(result: RunResult, potion: str = "") -> list[dict]:
         if floor >= int(TARGET["ENDGAME_FINAL_FLOOR"]):
             final_scale = final_boss_gear_hp(hero, floor)
             variants = [
-                (w, replace(e, hp=e.hp * final_scale, atk=e.atk * 1.08, ability_period=6.0))
+                (w, replace(e, hp=e.hp * final_scale, ability_period=6.0))
                 for w, e in variants
             ]
         res = simulate_mixed(

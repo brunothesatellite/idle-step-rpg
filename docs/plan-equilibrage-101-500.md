@@ -341,10 +341,12 @@ Le prochain rapport doit dire tout seul s'il est trop facile.
 | 401-500 | 2,5-4 s, 15-20 % PV | 15-20 s, 60-80 % | 1 potion / 2 gardiens | 2-4 défaites / 10 paliers |
 | Boss 500 | — | 20-30 s, 2-3 phases | élixir + potions | 50-75 %, pas 100 % |
 
-Le boss 500 reste un cas particulier : il est exclu de la pression et du
-scaling de puissance dans le code actuel. Si l'on veut qu'il soit un vrai
-final, lui donner son propre multiplicateur (ou le réintégrer partiellement)
-et viser 50-75 %, pas 100 %.
+Le boss 500 est maintenant un vrai final : pression paliers 1 et 2 (le
+palier 2 ne donne que le heal cut au final, pas l'ATQ), ATQ 0,70 × scaling
+d'EHP cap 2,50, PV `ratio × 0,90` (plancher 0,40, plafond 9,0). Au
+simulateur : **60-63 %** de victoires, **17-28 s**. Les builds sur-stuffés
+passent légèrement sous la cible 20-30 s, mais le win rate est dans la cible
+50-75 %.
 
 ---
 
@@ -404,17 +406,20 @@ et viser 50-75 %, pas 100 %.
 
 ---
 
-## 8. Décisions à prendre
+## 8. Décisions actées (13/12/2026)
 
-1. **L1** : valider `hpPower = min(10, ratioDps^0.95)` et le maintien de
-   `atkPower` à 1,80. Si le win rate est > 90 %, ajouter la phase 3 à 12 s
-   plutôt que monter l'ATQ.
-2. **L3** : choisir entre l'arc symétrique (recommandé) et la rampe douce.
-3. **L4** : corriger la fusion légendaire du simulateur avant tout tuning
-   fin 101-500.
-4. **L7** : décider du traitement du crit excédentaire (conversion ou
-   réduction des rolls).
-5. **L8** : vérifier le budget rations avec 5 rations/palier.
+1. **L1/L3** : arc symétrique (l'arc est appliqué aux ennemis) ; `hpPower =
+   min(10, ratioDps^0.95)` ; `atkPower` laissé à 1,80.
+2. **L4** : fusion légendaire du simulateur corrigée + cap `fusionLevel 5` ;
+   recalibrage fin de la référence encore à faire.
+3. **L6** : on **conserve** `levelGapMultiplier` tel quel ; le debug doit son
+   challenge au +25 %.
+4. **L7** : on **laisse le crit** au-delà du cap ; seuls les suffixes
+   d'objet sont corrigés. Le rework crit/VIT/sets est différé.
+5. **L8** : télémétrie économie ajoutée ; les prix et sinks existants
+   (marchand, reroll, camp) sont conservés, à valider au playtest.
+6. **Boss 500** : vrai défi visé (50-75 %), implémenté avec pression
+   palier 1+2 et scaling d'ATQ dédié.
 
 ---
 
@@ -426,17 +431,19 @@ et viser 50-75 %, pas 100 %.
 | **L2** attrition des monstres | **implémenté** | Rampe 50→70, `hp ×= clamp(ratio^0,55 ; 1 ; 2,5)`, `atk ×= clamp(ratio^0,45 ; 1 ; 1,5)`, ratio hors arc. |
 | **L3** arc 101+ | **implémenté** | `biomeRuleFor` utilise l'arc à partir du 101 (remplace `endgameEnemyMult`) ; l'arc est aussi appliqué aux gardiens. |
 | **L5** plancher des monstres | **implémenté** | Cibles plancher 6,0 PV / 2,5 ATQ. |
-| **L4** simulateur | **partiel** | Fusion légendaire autorisée + cap `fusionLevel 5` ; `boss_power_multipliers` aligné sur L1 ; L2/L3/L5 mirrorés. Recalibrage fin de `referenceDps`/`referenceEhp` encore à faire. |
-| L6 niveau/gap | non implémenté | Décision de design à prendre (le gap actuel est conservé). |
-| L7 itemisation | non implémenté | Crit/VIT/sets : décision à prendre. |
-| L8 économie | non implémenté | À valider après playtest (5 rations/palier). |
-| L9 télémétrie | non implémenté | Champs `normalTtkAvg`, `normalHpLossPct`, etc. à ajouter. |
+| **Boss 500** | **implémenté** | Pression paliers 1 et 2 (le palier 2 ne donne que le heal cut au final, pas l'ATQ), ATQ 0,70 × scaling EHP cap 2,50, PV `ratio × 0,90` (plancher 0,40, plafond 9,0). Sim : **60-63 %** de victoires, **17-28 s**. |
+| **L4** simulateur | **partiel** | Fusion légendaire autorisée + cap `fusionLevel 5` ; `boss_power_multipliers` aligné sur L1 ; L2/L3/L5 et boss 500 mirrorés. Recalibrage fin de `referenceDps`/`referenceEhp` encore à faire. |
+| L6 niveau/gap | **conservé** | Décision : on garde `levelGapMultiplier` tel quel ; le debug doit son challenge au +25 %. À revoir après playtest. |
+| L7 itemisation | **partiel** | Suffixes corrigés (`itemNameWithEffect`, migration, fusion, reroll). Crit/VIT/sets laissés inchangés (décision). |
+| L8 économie | **télémétrie** | `rationsPerDay`, `potionsPer100` ajoutés. Les sinks existent déjà (marchand de camp, reroll de portail, camp indexé). Aucun prix changé ; à valider après playtest. |
+| L9 télémétrie | **implémenté** | Schéma 6 ; `normalTtkAvg`, `normalHpLossPct`, `potionsPer100`, `rationsPerDay`, `bossRetriesLast20`, `avgHpEndBossPct`, `challengeAlerts`. |
 
 ### Vérifications
 
 - `:app:testGithubDebugUnitTest` : **OK** (tous les tests unitaires passent).
+- `:app:lintGithubDebug` : **OK**.
 - `python tools/equilibrage/check_constants.py` : **OK** (110 constantes
-  courantes, 118 cibles alignées).
+  courantes, 119 cibles alignées).
 - Simulateur 1 → 500, 2 graines, 15 000 pas/jour :
   - normal : **62,4 jours**, **831 replis**, TTK gardien **16,5-19,3 s**
     (sans potion) au 100-450, win **44-100 %** ;
@@ -444,6 +451,9 @@ et viser 50-75 %, pas 100 %.
     (avec potion d'ATQ), win **62-80 %** ;
   - hyper : **71,6 jours**, **408 replis**, TTK gardien **12,3-13,1 s**
     (avec potion), win **70-100 %**.
+- Boss 500 (1 graine, après le lot) : normal **27,3 s / 60 %**, optimisé
+  **17,4 s / 60 %**, hyper **17,8 s / 63 %**. Les builds sur-stuffés passent
+  sous la cible 20-30 s, mais le win rate 60-63 % est dans la cible 50-75 %.
 - Le build réel attendu au 154 (sans potion) tombe autour de **18-20 s**,
   dans la cible 15-20 s. Le TTK normal du profil hyper reste à 0,3-1,3 s
   (build sur-optimisé) ; le build réel attendu est autour de **3-4 s**,
@@ -453,9 +463,9 @@ et viser 50-75 %, pas 100 %.
 
 - Recalibrer `referenceDps`/`referenceEhp` sur le stuff réel (le sim hyper
   reste ~1,5× plus fort que la sauvegarde réelle au même palier).
-- Décider du boss 500 (aujourd'hui 100 %, 10,2-36,2 s au sim ; cible
-  20-30 s, 50-75 %).
-- L6/L7/L8/L9.
+- Playtest réel 165 → 185 : cibles 15-20 s, 2-5 défaites, 5-10 potions,
+  8-20 rations/jour.
+- Crit/VIT/sets : décision de design différée.
 - Valider le profil `normal` du sim (831 replis) : il finit, mais c'est le
   profil le plus faible ; à confronter au playtest.
 

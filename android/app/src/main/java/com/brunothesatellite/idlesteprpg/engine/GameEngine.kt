@@ -213,16 +213,17 @@ object GameEngine {
      */
     private fun normalizeFusedItems(state: GameState) {
         fun normalize(item: Item): Item {
-            val (base, legacy) = splitFusedName(item.name)
+            val (legacyName, legacy) = splitFusedName(item.name)
             val level = maxOf(item.fusionLevel, legacy)
-            if (base == item.name && level == item.fusionLevel) return item
-            return item.copy(name = base, fusionLevel = level)
+            val name = itemNameWithEffect(legacyName, item.effect)
+            if (name == item.name && level == item.fusionLevel) return item
+            return item.copy(name = name, fusionLevel = level)
         }
         state.inventory = state.inventory.map(::normalize)
         state.stash = state.stash.map(::normalize)
         state.equipment = state.equipment.map(::normalize)
         state.discoveredItems = state.discoveredItems
-            .map { splitFusedName(it).first }
+            .map { itemBaseName(it) }
             .distinct()
     }
 
@@ -2229,8 +2230,10 @@ object GameEngine {
         val dps = s.atk * (1.0 + critChance * (0.6 + s.critDamage)) / interval *
             (1.0 + s.bossDamage) / arcAtkMultiplier(Balance.Target.ENDGAME_FINAL_FLOOR)
         val ratio = (dps / referenceDps(Balance.Target.ENDGAME_FINAL_FLOOR, rule))
-            .coerceIn(0.35, 4.0)
-        return ratio.pow(0.85).coerceIn(0.75, 3.5)
+            .coerceIn(0.35, 8.0)
+        // Verrou de TTK du boss final : ~22 s de base, 17-28 s selon le build,
+        // avec un plancher pour ne pas finir en 10 s.
+        return (ratio * 0.90).coerceIn(0.40, 9.00)
     }
 
     private fun referenceEhp(floor: Int, rule: BiomeRule): Double {
@@ -2342,7 +2345,11 @@ object GameEngine {
         // référence reste à ×1,0, un build optimisé affronte plus résistant.
         // Les caps montent progressivement jusqu'au palier de rampe.
         val powerRamp = powerRampFor(state.floor)
-        val atkCap = 1.0 + (Balance.Target.BOSS_POWER_ATK_MAX - 1.0) * powerRamp
+        val atkCap = if (state.floor >= Balance.Target.ENDGAME_FINAL_FLOOR) {
+            Balance.Target.FINAL_BOSS_POWER_ATK_MAX
+        } else {
+            1.0 + (Balance.Target.BOSS_POWER_ATK_MAX - 1.0) * powerRamp
+        }
         // Le TTK est quasi verrouillé : hpPower ≈ ratioDps^0,95, ce qui donne
         // 15-20 s même avec un build très au-dessus de la référence.
         val dpsRatio = preArcPlayerDps(state) / referenceDps(state.floor, rule)
@@ -2353,11 +2360,12 @@ object GameEngine {
         val hpPower = 1.0 + (hpPowerFull - 1.0) * powerRamp
         val atkPower = (preArcPlayerEhp(state) / referenceEhp(state.floor, rule))
             .coerceIn(1.0, atkCap)
-        // Le boss final 500 a déjà son scaling de stuff : on ne double pas.
+        // Le boss final 500 a son propre scaling de PV (`finalBossGearHp`) ;
+        // on lui applique quand même le scaling d'ATQ sur l'EHP du héros.
         if (state.floor < Balance.Target.ENDGAME_FINAL_FLOOR) {
             hp *= hpPower
-            atk *= atkPower
         }
+        atk *= atkPower
         var interval = Balance.MOB_INTERVAL_MS.toLong()
         val modifier = bossModifierPool(ability.id).random(rnd)
         when (modifier) {
@@ -2514,7 +2522,6 @@ object GameEngine {
         }
         if (f.isBoss && !f.farm && !f.pressureTriggered &&
             pressureRamp > 0.0 &&
-            state.floor < Balance.Target.ENDGAME_FINAL_FLOOR &&
             f.enemyHp < f.enemyMaxHp * Balance.Target.BOSS_PRESSURE_THRESHOLD
         ) {
             f.pressureTriggered = true
@@ -2537,14 +2544,17 @@ object GameEngine {
                 "bad"
             )
         } else if (f.isBoss && !f.farm && f.pressureTriggered && !f.pressureStage2 &&
-            state.floor < Balance.Target.ENDGAME_FINAL_FLOOR &&
             f.enemyHp < f.enemyMaxHp * Balance.Target.BOSS_PRESSURE_STAGE2_THRESHOLD
         ) {
             f.pressureStage2 = true
             f.pressureStage2AtMs = f.elapsedMs
             f.healCut = Balance.Target.BOSS_PRESSURE_STAGE2_HEAL_CUT * pressureRamp
-            f.enemyAtk *= 1.0 +
-                (Balance.Target.BOSS_PRESSURE_STAGE2_ATK_MULT - 1.0) * pressureRamp
+            // Le boss final gagne le heal cut du palier 2, mais pas l'ATQ
+            // supplémentaire : on cherche la tension, pas l'exécution.
+            if (state.floor < Balance.Target.ENDGAME_FINAL_FLOOR) {
+                f.enemyAtk *= 1.0 +
+                    (Balance.Target.BOSS_PRESSURE_STAGE2_ATK_MULT - 1.0) * pressureRamp
+            }
             f.lifestealBudget = min(
                 f.lifestealBudget,
                 statsOf(state).maxHp * Balance.Target.LIFESTEAL_PER_SECOND_CAP *
@@ -2632,7 +2642,11 @@ object GameEngine {
     }
 
     internal fun pressureRampFor(floor: Int): Double =
-        bossRamp(floor, Balance.Target.BOSS_PRESSURE_RAMP_END)
+        if (floor >= Balance.Target.ENDGAME_FINAL_FLOOR) {
+            1.0
+        } else {
+            bossRamp(floor, Balance.Target.BOSS_PRESSURE_RAMP_END)
+        }
 
     internal fun powerRampFor(floor: Int): Double =
         bossRamp(floor, Balance.Target.BOSS_POWER_RAMP_END)
@@ -3580,10 +3594,10 @@ object GameEngine {
         val missingShards = (1 - state.shards).coerceAtLeast(0)
         if (missingShards > 0) return ForgeOutcome.Missing(0, missingShards)
         val effect = if (rnd.nextDouble() < 0.25) "" else ITEM_EFFECTS.random(rnd)
-        val baseName = item.name.substringBefore(" · ")
+        val baseName = itemBaseName(item.name)
         updateItem(state, itemId) {
             it.copy(
-                name = if (effect.isEmpty()) baseName else "$baseName · ${effectLabel(effect)}",
+                name = itemNameWithEffect(baseName, effect),
                 effect = effect
             )
         } ?: return ForgeOutcome.NotFound
@@ -3753,11 +3767,11 @@ object GameEngine {
         val vit = (chosen.sumOf { it.vitPct } * Balance.Target.FUSION_RATIO).roundToInt()
         val crit = (chosen.sumOf { it.critPct } * Balance.Target.FUSION_RATIO).roundToInt()
         val level = chosen.maxOf { it.level }
-        val baseName = splitFusedName(item.name).first
+        val baseName = itemBaseName(item.name)
         val nextFusionLevel = chosen.maxOf { fusionLevelOf(it) } + 1
         val fused = item.copy(
             id = "fused_${System.nanoTime()}",
-            name = baseName,
+            name = itemNameWithEffect(baseName, effect),
             fusionLevel = nextFusionLevel,
             rarity = next,
             level = level,

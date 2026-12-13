@@ -25,6 +25,8 @@ import com.brunothesatellite.idlesteprpg.engine.TenacityState
 import com.brunothesatellite.idlesteprpg.engine.Upgrades
 import com.brunothesatellite.idlesteprpg.engine.fireTier
 import com.brunothesatellite.idlesteprpg.engine.fusionRankLabel
+import com.brunothesatellite.idlesteprpg.engine.itemBaseName
+import com.brunothesatellite.idlesteprpg.engine.itemNameWithEffect
 import com.brunothesatellite.idlesteprpg.engine.bossFor
 import com.brunothesatellite.idlesteprpg.engine.lootFloorFor
 import com.brunothesatellite.idlesteprpg.engine.oathsFor
@@ -1120,7 +1122,8 @@ class GameEngineTest {
         )
         val twice = GameEngine.fuseItem(state, once.id)
         assertNotNull(twice)
-        assertEquals("Lame runique", twice!!.name)
+        assertEquals("Lame runique", itemBaseName(twice!!.name))
+        assertEquals(itemNameWithEffect("Lame runique", twice.effect), twice.name)
         assertEquals(2, twice.fusionLevel)
         assertEquals("II", fusionRankLabel(twice.fusionLevel))
     }
@@ -1951,7 +1954,9 @@ class GameEngineTest {
             )
         )
         assertTrue(reportJson.contains("telemetry"))
-        assertTrue(reportJson.contains("\"schema\":5"))
+        assertTrue(reportJson.contains("\"schema\":6"))
+        assertTrue(reportJson.contains("normalTtkAvg"))
+        assertTrue(reportJson.contains("challengeAlerts"))
     }
 
     @Test

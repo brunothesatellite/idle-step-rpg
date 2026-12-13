@@ -109,6 +109,12 @@ class GuardianPressureTest {
     }
 
     @Test
+    fun finalBossHasFullPressureAndNoPowerRamp() {
+        assertEquals(1.0, GameEngine.pressureRampFor(500), 1e-9)
+        assertEquals(0.0, GameEngine.powerRampFor(500), 1e-9)
+    }
+
+    @Test
     fun secondPressureStageAddsThreat() {
         val state = bossState(100.0, pressure = true, healCut = 0.5)
         val fight = state.fight!!

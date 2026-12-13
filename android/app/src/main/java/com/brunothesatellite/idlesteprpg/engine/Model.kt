@@ -166,6 +166,17 @@ fun splitFusedName(value: String): Pair<String, Int> {
     return base to fused
 }
 
+/** Nom de base sans suffixe de fusion ni suffixe d'effet. */
+fun itemBaseName(value: String): String =
+    splitFusedName(value).first.substringBefore(" · ").trim()
+
+/** Nom canonique : base + libellé de l'effet réel de l'objet. */
+fun itemNameWithEffect(value: String, effect: String): String {
+    val base = itemBaseName(value)
+    val label = effectLabel(effect)
+    return if (label.isBlank()) base else "$base · $label"
+}
+
 /** Niveau de fusion effectif, y compris les anciens noms à suffixes empilés. */
 fun fusionLevelOf(item: Item): Int =
     maxOf(item.fusionLevel, splitFusedName(item.name).second)
@@ -186,7 +197,7 @@ data class JournalEntry(
     val type: String = "neutral"
 )
 
-const val TELEMETRY_SCHEMA = 5
+const val TELEMETRY_SCHEMA = 6
 const val TELEMETRY_FIGHTS = 100
 const val TELEMETRY_DAYS = 60
 const val TELEMETRY_LEVELS = 200
@@ -357,6 +368,13 @@ data class BalanceReport(
     var lifestealCapPerSecond: Double = 0.0,
     var guardianWinRate20: Double = 0.0,
     var guardianTtkAvg: Double = 0.0,
+    var normalTtkAvg: Double = 0.0,
+    var normalHpLossPct: Double = 0.0,
+    var potionsPer100: Int = 0,
+    var rationsPerDay: Double = 0.0,
+    var bossRetriesLast20: Int = 0,
+    var avgHpEndBossPct: Double = 0.0,
+    var challengeAlerts: List<String> = emptyList(),
     var stats: ReportStats = ReportStats(),
     var equipment: List<Item> = emptyList(),
     var upgrades: Upgrades = Upgrades(),
