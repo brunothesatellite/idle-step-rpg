@@ -12,6 +12,11 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.LoopingMediaSource
 import com.brunothesatellite.idlesteprpg.data.SettingsStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 /**
@@ -24,8 +29,10 @@ import kotlin.random.Random
 @OptIn(UnstableApi::class)
 class AmbientMusic(
     private val context: Context,
-    private val settings: SettingsStore
+    private val settings: SettingsStore,
+    private val musicSource: MusicSource,
 ) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var player: ExoPlayer? = null
     private val handler = Handler(Looper.getMainLooper())
     private var fadeRunnable: Runnable? = null
@@ -41,17 +48,39 @@ class AmbientMusic(
 
     private val trackMillis = 180_000L
 
+    init {
+        scope.launch {
+            musicSource.status.collect { onMusicStatus(it) }
+        }
+    }
+
+    private fun onMusicStatus(status: MusicSourceStatus) {
+        if (!status.ready) {
+            player?.pause()
+            started = false
+            return
+        }
+        if (visible && settings.musicEnabled && settings.onboardingDone && !started) {
+            playRandom()
+        }
+    }
+
     fun setBiome(key: String) {
         val mapped = if (key in baseBiomes) key else baseBiomes[(key.hashCode() and Int.MAX_VALUE) % baseBiomes.size]
         if (key.isBlank() || mapped == currentBiome) return
         currentBiome = mapped
-        if (visible && started) switchTrack()
+        if (visible && started && musicSource.status.value.ready) switchTrack()
     }
 
     fun onResume() {
         visible = true
         if (!settings.musicEnabled || !settings.onboardingDone) {
             pause()
+            return
+        }
+        if (!musicSource.status.value.ready) {
+            pause()
+            started = false
             return
         }
         val p = ensurePlayer()
@@ -79,6 +108,11 @@ class AmbientMusic(
         }
         if (!settings.onboardingDone) {
             player?.pause()
+            return
+        }
+        if (!musicSource.status.value.ready) {
+            player?.pause()
+            started = false
             return
         }
         if (visible) {
@@ -130,10 +164,13 @@ class AmbientMusic(
     }
 
     private fun startTrack(biome: String, variant: Int, randomStart: Boolean, fadeIn: Boolean) {
+        val uri = musicSource.trackUri("music/${biome}_${variant}.ogg") ?: run {
+            started = false
+            return
+        }
         val p = ensurePlayer()
         currentTrackBiome = biome
         currentVariant = variant
-        val uri = "asset:///music/${biome}_${variant}.ogg"
         val mediaSource = DefaultMediaSourceFactory(context)
             .createMediaSource(MediaItem.fromUri(uri))
         val source = LoopingMediaSource(mediaSource)
@@ -163,6 +200,13 @@ class AmbientMusic(
 
     private fun pause() {
         player?.pause()
+    }
+
+    fun close() {
+        scope.cancel()
+        player?.release()
+        player = null
+        started = false
     }
 
     private fun fadeTo(target: Float, durationMs: Long, onEnd: (() -> Unit)? = null) {

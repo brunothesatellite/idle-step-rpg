@@ -45,18 +45,37 @@ jobs:
           python - <<'PY'
           import zipfile
 
+          EXPECTED_TRACKS = 102
           aab = "app/build/outputs/bundle/playDebug/app-play-debug.aab"
           apk = "app/build/outputs/apk/github/debug/app-github-debug.apk"
+
           with zipfile.ZipFile(aab) as z:
               names = z.namelist()
-          pack = sum(n.startswith("soundtrack_pack/assets/music/") for n in names)
-          base = sum(n.startswith("base/assets/music/") for n in names)
+              pack = sum(n.startswith("soundtrack_pack/assets/music/") for n in names)
+              base = sum(n.startswith("base/assets/music/") for n in names)
+              manifest = z.read("soundtrack_pack/manifest/AndroidManifest.xml")
+
           with zipfile.ZipFile(apk) as z:
-              apk_music = sum(n.startswith("assets/music/") for n in z.namelist())
-          print(f"pack={pack} base={base} apk={apk_music}")
+              names = z.namelist()
+              apk_music = sum(n.startswith("assets/music/") for n in names)
+              dex = b"".join(
+                  z.read(n) for n in names if n.startswith("classes") and n.endswith(".dex")
+              )
+
+          fast_follow = (
+              b"fast-follow" in manifest
+              or "fast-follow".encode("utf-16-le") in manifest
+          )
+          play_core = b"com/google/android/play/core/assetpacks" in dex
+          print(
+              f"pack={pack} base={base} apk={apk_music} "
+              f"fast-follow={fast_follow} play-core-in-github-apk={play_core}"
+          )
+          assert pack == EXPECTED_TRACKS, f"expected {EXPECTED_TRACKS} pack tracks, got {pack}"
           assert base == 0, "music still in base module"
-          assert pack > 0, "soundtrack pack missing"
-          assert apk_music == pack, "GitHub APK music count differs from pack"
+          assert apk_music == EXPECTED_TRACKS, f"expected {EXPECTED_TRACKS} GitHub APK tracks, got {apk_music}"
+          assert fast_follow, "soundtrack pack is not fast-follow"
+          assert not play_core, "Play Core classes leaked into the GitHub APK"
           PY
 
       - name: Check docs freshness

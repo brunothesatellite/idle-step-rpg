@@ -77,6 +77,12 @@
     <string name="settings_music_desc">Two tracks per biome, resuming at a random position.</string>
     <string name="settings_music_volume">Music volume</string>
     <string name="settings_music_note">Volume independent of sound effects. Music pauses when the app goes to the background.</string>
+    <string name="settings_music_pack_pending">Download pending…</string>
+    <string name="settings_music_pack_downloading">Downloading %1$d %%</string>
+    <string name="settings_music_pack_waiting_wifi">Waiting for Wi-Fi…</string>
+    <string name="settings_music_pack_unavailable">Music unavailable for now.</string>
+    <string name="settings_music_pack_retry">RETRY</string>
+    <string name="settings_music_pack_note">Play downloads the soundtrack in the background. The game remains playable without music.</string>
     <string name="settings_updates">Updates</string>
     <string name="settings_auto_update">Automatic check</string>
     <string name="settings_auto_update_desc">Once a day on launch. Installation is always confirmed by you.</string>

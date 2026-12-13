@@ -5,7 +5,8 @@ plugins {
 assetPack {
     packName.set("soundtrack_pack")
     dynamicDelivery {
-        // La bande son est disponible dès le lancement, comme les assets de base.
-        deliveryType.set("install-time")
+        // Play télécharge la bande son après l'installation, sans compter dans
+        // la taille de la fiche Store. Le jeu reste jouable sans musique.
+        deliveryType.set("fast-follow")
     }
 }
