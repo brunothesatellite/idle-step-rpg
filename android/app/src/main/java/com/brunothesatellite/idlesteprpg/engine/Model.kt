@@ -551,8 +551,8 @@ val CONSUMABLES = listOf(
     ),
     ConsumableTemplate(
         "poudre_eclair", "Poudre d'assaut", "item/cons_lightning.png", "uncommon",
-        "ATQ +12 % pendant 15 s.", "buff_atk", 0.12, 15_000,
-        context = "combat", value = 60
+        "VIT +60 % (ou ATQ +12 % si VIT au maximum) pendant 15 s.", "buff_vit_or_atk", 0.60, 15_000,
+        context = "combat", value = 60, secondary = 0.12
     ),
     ConsumableTemplate(
         "bombe_feu", "Bombe de feu", "item/cons_bomb.png", "rare",
@@ -576,8 +576,8 @@ val CONSUMABLES = listOf(
     ),
     ConsumableTemplate(
         "potion_hate", "Potion d'assaut", "item/i-haste.png", "rare",
-        "ATQ +15 % pendant 20 s.", "buff_atk", 0.15, 20_000,
-        context = "combat", value = 75
+        "VIT +60 % (ou ATQ +15 % si VIT au maximum) pendant 20 s.", "buff_vit_or_atk", 0.60, 20_000,
+        context = "combat", value = 75, secondary = 0.15
     ),
     ConsumableTemplate(
         "potion_force", "Potion de force", "item/i-might.png", "uncommon",
@@ -2844,16 +2844,19 @@ fun effectDescription(effect: String): String = when (effect) {
 
 fun itemScore(item: Item): Int {
     val effectBonus = when (item.effect) {
-        "vampirisme" -> 30
-        "rempart" -> 38
+        "vampirisme" -> 42
+        "rempart" -> 48
         "frenesie" -> 30
         "chasse" -> 26
-        "vitalite" -> 34
+        "vitalite" -> 38
         "precision" -> 30
         else -> 0
     }
+    // Au-delà de 30 points, le critique est déjà au cap (75 %) sur un build
+    // normal : ne pas surévaluer les objets critiques dans l'auto-optimisation.
+    val critValue = min(item.critPct, 30)
     return (item.atk * 2 + item.hp * 0.6 + item.vitPct * 3 +
-        item.critPct * 4 + item.regen * 20 + effectBonus).roundToInt()
+        critValue * 4 + item.regen * 20 + effectBonus).roundToInt()
 }
 
 fun rarityRank(rarity: String): Int = when (rarity) {

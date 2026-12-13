@@ -738,7 +738,7 @@
     <string name="content_consumable_ecorce_fer">Écorce de fer</string>
     <string name="content_consumable_ecorce_fer_desc" formatted="false">Dégâts subis −40 % pendant 20 s.</string>
     <string name="content_consumable_poudre_eclair">Poudre d\'assaut</string>
-    <string name="content_consumable_poudre_eclair_desc" formatted="false">ATQ +12 % pendant 15 s.</string>
+    <string name="content_consumable_poudre_eclair_desc" formatted="false">VIT +60 % (ou ATQ +12 % si VIT au maximum) pendant 15 s.</string>
     <string name="content_consumable_bombe_feu">Bombe de feu</string>
     <string name="content_consumable_bombe_feu_desc">Inflige 12 % des PV max de l\'ennemi (minimum 2× votre ATQ).</string>
     <string name="content_consumable_elixir_vampire">Élixir de vampire</string>
@@ -748,7 +748,7 @@
     <string name="content_consumable_champignon_berserk">Champignon berserk</string>
     <string name="content_consumable_champignon_berserk_desc" formatted="false">ATQ +80 %, mais dégâts subis +30 % pendant 15 s.</string>
     <string name="content_consumable_potion_hate">Potion d\'assaut</string>
-    <string name="content_consumable_potion_hate_desc" formatted="false">ATQ +15 % pendant 20 s.</string>
+    <string name="content_consumable_potion_hate_desc" formatted="false">VIT +60 % (ou ATQ +15 % si VIT au maximum) pendant 20 s.</string>
     <string name="content_consumable_potion_force">Potion de force</string>
     <string name="content_consumable_potion_force_desc" formatted="false">ATQ +40 %, mais dégâts subis +20 % pendant 20 s.</string>
     <string name="content_consumable_potion_regen">Potion de régénération</string>

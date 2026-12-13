@@ -21,6 +21,7 @@ import com.brunothesatellite.idlesteprpg.engine.lootFloorScale
 import com.brunothesatellite.idlesteprpg.engine.maxUpgradeLevel
 import com.brunothesatellite.idlesteprpg.engine.mobXpReward
 import com.brunothesatellite.idlesteprpg.engine.rarityMultiplier
+import com.brunothesatellite.idlesteprpg.engine.itemScore
 import com.brunothesatellite.idlesteprpg.engine.statsOf
 import com.brunothesatellite.idlesteprpg.engine.upgradeCost
 import com.brunothesatellite.idlesteprpg.engine.arcAtkMultiplier
@@ -344,14 +345,29 @@ class BalanceTest {
         assertEquals("buff_crit_damage", scroll.effect)
         assertEquals(0.30, scroll.magnitude, 0.0001)
         val hate = CONSUMABLES.first { it.id == "potion_hate" }
-        assertEquals("buff_atk", hate.effect)
-        assertEquals(0.15, hate.magnitude, 0.0001)
+        assertEquals("buff_vit_or_atk", hate.effect)
+        assertEquals(0.60, hate.magnitude, 0.0001)
+        assertEquals(0.15, hate.secondary, 0.0001)
         val lightning = CONSUMABLES.first { it.id == "poudre_eclair" }
-        assertEquals("buff_atk", lightning.effect)
-        assertEquals(0.12, lightning.magnitude, 0.0001)
+        assertEquals("buff_vit_or_atk", lightning.effect)
+        assertEquals(0.60, lightning.magnitude, 0.0001)
+        assertEquals(0.12, lightning.secondary, 0.0001)
         val regen = CONSUMABLES.first { it.id == "potion_regen" }
         assertEquals("buff_regen_pct", regen.effect)
         assertEquals(0.015, regen.magnitude, 0.0001)
+    }
+
+    @Test
+    fun itemScoreCapsCritAndRewardsSurvival() {
+        val crit = Item(
+            id = "crit", name = "Crit", slot = "head", rarity = "rare",
+            icon = "item/helmet3.png", level = 1, atk = 10, critPct = 500
+        )
+        val survival = Item(
+            id = "surv", name = "Surv", slot = "body", rarity = "rare",
+            icon = "item/plate1.png", level = 1, atk = 10, hp = 500, effect = "rempart"
+        )
+        assertTrue(itemScore(survival) > itemScore(crit))
     }
 
     @Test

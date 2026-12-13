@@ -1685,6 +1685,28 @@ class GameEngineTest {
     }
 
     @Test
+    fun assaultPotionPicksVitOrAtkAtCap() {
+        val low = GameState()
+        GameEngine.startBoss(low)
+        low.consumables = mapOf("potion_hate" to 1)
+        GameEngine.useConsumable(low, "potion_hate")
+        assertTrue(low.buffs.any { it.type == "vit" })
+
+        val gear = List(6) { index ->
+            Item(
+                "vit-$index", "Vit", "weapon", "rare",
+                "item/long_sword3.png", 1, vitPct = 100
+            )
+        }
+        val high = GameState().copy(equipment = gear)
+        assertEquals(4.0, statsOf(high).vit, 0.0001)
+        GameEngine.startBoss(high)
+        high.consumables = mapOf("potion_hate" to 1)
+        GameEngine.useConsumable(high, "potion_hate")
+        assertTrue(high.buffs.any { it.type == "atk" })
+    }
+
+    @Test
     fun fireBombDamagesTheEnemy() {
         val state = GameState()
         GameEngine.startBoss(state)

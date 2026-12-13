@@ -1320,6 +1320,15 @@ object GameEngine {
                 addBuff(state, "vit", template.magnitude, template.durationMs, "VIF")
                 message = "VIT +${(template.magnitude * 100).roundToInt()} % · ${template.durationMs / 1000} s"
             }
+            "buff_vit_or_atk" -> {
+                if (stats.vit < Balance.Target.VIT_CAP - 0.001) {
+                    addBuff(state, "vit", template.magnitude, template.durationMs, "VIF")
+                    message = "VIT +${(template.magnitude * 100).roundToInt()} % · ${template.durationMs / 1000} s"
+                } else {
+                    addBuff(state, "atk", template.secondary, template.durationMs, "RAGE")
+                    message = "ATQ +${(template.secondary * 100).roundToInt()} % · ${template.durationMs / 1000} s"
+                }
+            }
             "buff_crit" -> {
                 addBuff(state, "crit", template.magnitude, template.durationMs, "CRIT")
                 message = "Critique +${(template.magnitude * 100).roundToInt()} % · ${template.durationMs / 1000} s"

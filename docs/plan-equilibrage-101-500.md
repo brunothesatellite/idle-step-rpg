@@ -582,6 +582,51 @@ Correction :
 
 ---
 
+## 8 septies. Retour debug 0.37.2 (palier 29)
+
+Rapport `(14)` 0.37.2-debug, auto-optimisation, niveau 57 :
+
+- **Normaux : 4,86 s et 68,2 % PV/combat** (cible 15-20 %), **0 ration** à
+  l'export, 12,8 rations/jour, 62 sur la journée ;
+- **Gardiens : 11,3 s, 50 %** de victoires, 144,7 % de PV perdus en moyenne,
+  24,3 % de PV fin sur les victoires, 6 retries ;
+- Build auto : 1 118 ATQ, 3 639 PV, **0 rempart de base**, **0 vol de vie** ;
+  les 40 % de DR affichés sont l'`écorce de fer` active, et le
+  `damageTaken: 0,2` un berserk actif à l'export ;
+- Comparaison debug précédent (palier 25) : normaux 2,3 s / 15,3 %, gardiens
+  8,5 s / 77 %, 4,5 rations/jour.
+
+Diagnostic :
+
+1. **Les potions VIT → ATK sont le suspect principal.** À ce niveau, la VIT
+   n'est pas capée (2,98) ; l'ancien +60 % VIT était un gros gain de vitesse,
+   le nouveau +15 % ATK est bien plus faible. Le TTK normal double, les PV
+   perdus quadruplent.
+2. **La bombe n'est pas la cause** du TTK gardien court : le debug précédent
+   était déjà à 8,5 s avec l'ancienne bombe. Le 11,3 s actuel est plus long.
+   La bombe reste un rare borné à 12 %, à usage unique ; **on n'y touche pas**.
+3. Le build auto est glass (pas de rempart/vol de vie de base) et le gap de
+   niveau +25 % (57 vs 29) amplifie l'attrition. Les 62 rations/jour et le
+   stock à 0 sont la conséquence directe des 68 % par combat.
+
+Décisions 0.37.3 :
+
+- **Potions VIT/ATK conditionnelles** : +60 % VIT si VIT < 4,0, sinon
+  +15 % / +12 % ATK ;
+- **Alertes** : attrition > 30 %, monstres > 4 s, rations épuisées ;
+  « gardiens trop courts » seulement à partir du palier 100 ;
+- **Score d'objet survie** : critique plafonné à 30 points dans le score,
+  bonus rempart 48 / vampirisme 42 / vitalité 38, pour que l'auto-optimisation
+  ne préfère plus un objet crit déjà au cap à un objet de survie ;
+- **Bombe inchangée** ;
+- version **0.37.3 (versionCode 101)**.
+
+À valider au prochain rapport debug. Si l'attrition normale reste > 30 %
+après le retour VIT, on adjustera l'ATQ des monstres bas niveau ou les
+rations — pas la bombe.
+
+---
+
 ## Annexe A — Données mesurées (rapports)
 
 ### Release 0.35.2, palier 165

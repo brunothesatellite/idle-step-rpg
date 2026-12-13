@@ -385,7 +385,9 @@ class GameRepository(
         }
         val avgHpEndBossPct = if (bossHpEnd.isEmpty()) 0.0 else bossHpEnd.average()
         val challengeAlerts = buildList {
-            if (lastBosses.size >= 5 && bossTtk > 0.0 && bossTtk < 12.0) {
+            if (lastBosses.size >= 5 && bossTtk > 0.0 && bossTtk < 12.0 &&
+                state.floor >= 100
+            ) {
                 add("gardiens trop courts : ${"%.1f".format(bossTtk)} s")
             }
             if (lastBosses.size >= 5 && bossWinRate > 0.90) {
@@ -403,8 +405,17 @@ class GameRepository(
             if (normalFights.size >= 20 && normalTtk > 0.0 && normalTtk < 2.5) {
                 add("monstres trop courts : ${"%.1f".format(normalTtk)} s")
             }
+            if (normalFights.size >= 20 && normalTtk > 4.0) {
+                add("monstres trop longs : ${"%.1f".format(normalTtk)} s")
+            }
             if (normalFights.size >= 20 && normalHpLoss < 0.12) {
                 add("attrition faible : ${(normalHpLoss * 100).roundToInt()} % PV/combat")
+            }
+            if (normalFights.size >= 20 && normalHpLoss > 0.30) {
+                add("attrition trop forte : ${(normalHpLoss * 100).roundToInt()} % PV/combat")
+            }
+            if (state.rations <= 0) {
+                add("rations épuisées")
             }
             if (last100.size >= 50 && potionsPer100 == 0) {
                 add("consommables inutilisés : 0 potion sur ${last100.size} combats")

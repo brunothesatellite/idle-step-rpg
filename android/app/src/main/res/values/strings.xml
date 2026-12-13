@@ -739,7 +739,7 @@
     <string name="content_consumable_ecorce_fer">Ironbark</string>
     <string name="content_consumable_ecorce_fer_desc" formatted="false">Damage taken -40% for 20 s.</string>
     <string name="content_consumable_poudre_eclair">Assault Powder</string>
-    <string name="content_consumable_poudre_eclair_desc" formatted="false">ATK +12% for 15 s.</string>
+    <string name="content_consumable_poudre_eclair_desc" formatted="false">SPD +60% (or ATK +12% if SPD is maxed) for 15 s.</string>
     <string name="content_consumable_bombe_feu">Fire Bomb</string>
     <string name="content_consumable_bombe_feu_desc">Deals 12% of the enemy\'s max HP (minimum 2× your ATK).</string>
     <string name="content_consumable_elixir_vampire">Vampire Elixir</string>
@@ -749,7 +749,7 @@
     <string name="content_consumable_champignon_berserk">Berserk Mushroom</string>
     <string name="content_consumable_champignon_berserk_desc" formatted="false">ATK +80%, but damage taken +30% for 15 s.</string>
     <string name="content_consumable_potion_hate">Assault Potion</string>
-    <string name="content_consumable_potion_hate_desc" formatted="false">ATK +15% for 20 s.</string>
+    <string name="content_consumable_potion_hate_desc" formatted="false">SPD +60% (or ATK +15% if SPD is maxed) for 20 s.</string>
     <string name="content_consumable_potion_force">Strength Potion</string>
     <string name="content_consumable_potion_force_desc" formatted="false">ATK +40%, but damage taken +20% for 20 s.</string>
     <string name="content_consumable_potion_regen">Regeneration Potion</string>
