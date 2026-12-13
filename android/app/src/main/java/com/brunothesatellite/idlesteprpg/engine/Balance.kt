@@ -11,7 +11,7 @@ package com.brunothesatellite.idlesteprpg.engine
  * et vérifiée par `tools/equilibrage/check_constants.py`.
  */
 object Balance {
-    const val VERSION = "0.37.3"
+    const val VERSION = "0.37.4"
 
     // --- Comportement courant (0.20.0) ---
     const val XP_BASE = 120.0
@@ -183,11 +183,11 @@ object Balance {
         const val BOSS_RATIONS = 2
         const val BOSS_VICTORY_HP_CAP = 0.65
         const val CHEST_RATIONS = 3
-        const val MOB_RATION_CHANCE = 0.20
+        const val MOB_RATION_CHANCE = 0.25
         const val ELITE_RATION_GUARANTEED = 1
         const val FARM_HEAL_RATIO = 0.10
-        const val FREE_REST_HEAL = 0.20
-        const val FREE_REST_PER_DAY = 2
+        const val FREE_REST_HEAL = 0.25
+        const val FREE_REST_PER_DAY = 3
         const val HOLD_FLOOR_SHARDS = 1
         const val HOLD_FLOOR_RATIONS = 1
         const val FARM_BOSS_REWARD_CAP = 5
@@ -263,6 +263,17 @@ object Balance {
         /** Plancher des courbes de monstres : évite les combats à 0,0 s après 300. */
         const val MOB_HP_TARGET_FLOOR = 6.0
         const val MOB_ATK_TARGET_FLOOR = 2.5
+        /**
+         * Soulagement d'attrition des monstres normaux sous le palier 50 :
+         * plein de 25 à 50, puis fondu jusqu'à 70. Au-dessus, les courbes
+         * normales et le scaling adaptatif reprennent la main.
+         */
+        const val ATTRITION_RELIEF_START_FLOOR = 20
+        const val ATTRITION_RELIEF_FULL_FLOOR = 25
+        const val ATTRITION_RELIEF_HOLD_FLOOR = 50
+        const val ATTRITION_RELIEF_END_FLOOR = 70
+        const val ATTRITION_RELIEF_ATK_MULT = 0.55
+        const val ATTRITION_RELIEF_HP_MULT = 0.60
         // Variante de confort documentée pour plus tard : 81/81.
         const val ENDGAME_RAMP_START = 81
         const val ENDGAME_FINAL_FLOOR = 500
@@ -277,6 +288,9 @@ object Balance {
         const val LEVEL_GAP_FREE = 4
         const val LEVEL_GAP_PCT = 0.02
         const val LEVEL_GAP_CAP = 1.25
+        /** Plafond de gap plus doux sur les premiers paliers, avant le 100. */
+        const val LEVEL_GAP_CAP_EARLY = 1.15
+        const val LEVEL_GAP_CAP_RAMP_END = 100
         const val EARLY_CURVE_PEAK_START = 6
         const val EARLY_CURVE_PEAK_END = 8
         const val EARLY_CURVE_END = 20

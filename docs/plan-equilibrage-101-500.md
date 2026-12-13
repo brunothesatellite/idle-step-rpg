@@ -623,11 +623,56 @@ Décisions 0.37.3 :
 
 À valider au prochain rapport debug. Si l'attrition normale reste > 30 %
 après le retour VIT, on adjustera l'ATQ des monstres bas niveau ou les
-rations — pas la bombe.
+rations - pas la bombe.
 
 ---
 
-## Annexe A — Données mesurées (rapports)
+## 8 octies. Retour debug 0.37.3 (palier 30) et lot 0.37.4
+
+Rapport `(15)` 0.37.3-debug, auto-optimisation, niveau 59, palier 30 :
+
+- **21 replis** ; sur les 100 derniers combats, 58 normaux dont 12 défaites ;
+- **Normaux : 4,79 s et 73,6 % PV/combat** (médiane 81 %), 0 ration à
+  l'export, 13,2 rations/jour, 64 sur la journée ;
+- Les combats normaux **gagnés en partant à 100 % de PV perdent encore
+  78 %** : ce n'est donc pas seulement l'entrée à bas PV, c'est le coût
+  intrinsèque du combat ;
+- Un monstre normal frappe pour **20,5 % des PV max** et touche **3,4 fois**
+  par combat, contre **10,2 %** et **1,8 fois** au palier 166 ;
+- **F30 : 6 défaites**, dont 5 en entrant à 6-30 % de PV, sans ration ;
+- Gardiens : 13,4 s, 50 %, 4 retries.
+
+Diagnostic : à bas palier, le héros est **sous la courbe de référence**
+(3 025 PV contre 5 200 EHP de référence au palier 29) alors qu'il est
+**au-dessus** au palier 166 (28 853 PV contre 17 300). Le gap de niveau
++25 % (59 vs 30) amplifie encore les dégâts. Les 73,6 % par combat vident
+les rations puis provoquent des morts en chaîne à bas PV.
+
+Décisions 0.37.4 (sans toucher à la bombe) :
+
+- **Soulagement d'attrition des monstres normaux** : ATQ ×0,55 et PV ×0,60
+  du palier 25 au palier 50, avec montée douce depuis le palier 20 et fondu
+  jusqu'au palier 70. Attendu : ~25 % de PV par combat, 2-3 coups subis et
+  un TTK normal autour de 3,5 s ;
+- **Gap de niveau adouci** : plafond **1,15** au palier 20, montée linéaire
+  jusqu'à **1,25** au palier 100, pour ne plus punir un début de partie où
+  le héros monte plus vite que le sentier ;
+- **Récupération** : **3 veillées gratuites** par jour à **25 %** (au lieu
+  de 2 × 20 %), **25 %** de chance de ration sur un monstre normal (au lieu
+  de 20 %) ;
+- **Auto-soin** : l'auto-optimisation utilise désormais les trois veillées
+  gratuites avant de puiser dans les rations ;
+- **Bombe de feu inchangée** ;
+- version **0.37.4 (versionCode 102)**.
+
+À valider au prochain rapport debug : l'alerte « attrition trop forte » doit
+disparaître si les normaux repassent sous 30 %. Si le TTK normal reste > 4 s
+ou si les gardiens deviennent trop faciles, on ajustera le relief ou la
+courbe des gardiens, jamais la bombe.
+
+---
+
+## Annexe A - Données mesurées (rapports)
 
 ### Release 0.35.2, palier 165
 

@@ -190,11 +190,34 @@ class BalanceTest {
     }
 
     @Test
-    fun freeRestAllowsTwoUsesPerDay() {
+    fun freeRestAllowsThreeUsesPerDay() {
         val state = GameState().copy(level = 1, floor = 1, day = "2026-11-24", hp = 1.0)
         assertTrue(GameEngine.freeRest(state))
         assertTrue(GameEngine.freeRest(state))
+        assertTrue(GameEngine.freeRest(state))
         assertFalse(GameEngine.freeRest(state))
+    }
+
+    @Test
+    fun attritionReliefSoftensEarlyFloors() {
+        assertEquals(1.0, GameEngine.attritionRelief(10).first, 0.0001)
+        assertEquals(1.0, GameEngine.attritionRelief(10).second, 0.0001)
+        assertEquals(0.60, GameEngine.attritionRelief(25).first, 0.0001)
+        assertEquals(0.55, GameEngine.attritionRelief(25).second, 0.0001)
+        assertEquals(0.60, GameEngine.attritionRelief(30).first, 0.0001)
+        assertEquals(0.55, GameEngine.attritionRelief(30).second, 0.0001)
+        assertEquals(0.60, GameEngine.attritionRelief(50).first, 0.0001)
+        assertEquals(0.55, GameEngine.attritionRelief(50).second, 0.0001)
+        assertEquals(1.0, GameEngine.attritionRelief(70).first, 0.0001)
+        assertEquals(1.0, GameEngine.attritionRelief(70).second, 0.0001)
+    }
+
+    @Test
+    fun levelGapCapRampsFromEarlyToLateGame() {
+        val early = GameState().copy(level = 59, floor = 30)
+        assertTrue(GameEngine.levelGapMultiplier(early) <= 1.17)
+        val late = GameState().copy(level = 129, floor = 100)
+        assertEquals(1.25, GameEngine.levelGapMultiplier(late), 0.0001)
     }
 
     @Test
@@ -267,6 +290,11 @@ class BalanceTest {
         assertEquals(20, Balance.Target.ITEM_MAX_LEVELS)
         assertEquals(30, Balance.Target.RATIONS_CAP)
         assertEquals(0.40, Balance.Target.AUTO_RATION_THRESHOLD, 0.0001)
+        assertEquals(0.25, Balance.Target.MOB_RATION_CHANCE, 0.0001)
+        assertEquals(0.25, Balance.Target.FREE_REST_HEAL, 0.0001)
+        assertEquals(3, Balance.Target.FREE_REST_PER_DAY)
+        assertEquals(0.55, Balance.Target.ATTRITION_RELIEF_ATK_MULT, 0.0001)
+        assertEquals(0.60, Balance.Target.ATTRITION_RELIEF_HP_MULT, 0.0001)
         assertEquals(0.05, Balance.Target.PITY_HP_STEP, 0.0001)
         assertEquals(0.25, Balance.Target.PITY_CAP, 0.0001)
         assertEquals(6, Balance.Target.EARLY_CURVE_PEAK_START)

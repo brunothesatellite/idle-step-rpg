@@ -2153,7 +2153,7 @@ class GameEngineTest {
             inventory = emptyList()
             day = LocalDate.now().toString()
             freeRestDay = day
-            freeRestUses = 2
+            freeRestUses = 3
         }
         val result = GameEngine.autoOptimize(
             state,
@@ -2367,9 +2367,12 @@ class GameEngineTest {
         assertEquals(1.0, GameEngine.levelGapMultiplier(state), 0.0001)
         state.floor = 9
         state.level = 24
-        assertEquals(1.22, GameEngine.levelGapMultiplier(state), 0.0001)
+        assertEquals(1.15, GameEngine.levelGapMultiplier(state), 0.0001)
         state.floor = 1
         state.level = 100
+        assertEquals(1.15, GameEngine.levelGapMultiplier(state), 0.0001)
+        state.floor = 100
+        state.level = 200
         assertEquals(1.25, GameEngine.levelGapMultiplier(state), 0.0001)
     }
 

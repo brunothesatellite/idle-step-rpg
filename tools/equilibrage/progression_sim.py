@@ -579,7 +579,18 @@ def boss_gold(level: int, floor: int) -> int:
 
 def gap_mult(level: int, floor: int) -> float:
     gap = max(0, level - floor - int(TARGET["LEVEL_GAP_FREE"]))
-    return min(TARGET["LEVEL_GAP_CAP"], 1.0 + gap * TARGET["LEVEL_GAP_PCT"])
+    ramp = max(
+        0.0,
+        min(
+            1.0,
+            (floor - TARGET["ATTRITION_RELIEF_START_FLOOR"])
+            / (TARGET["LEVEL_GAP_CAP_RAMP_END"] - TARGET["ATTRITION_RELIEF_START_FLOOR"]),
+        ),
+    )
+    cap = TARGET["LEVEL_GAP_CAP_EARLY"] + (
+        TARGET["LEVEL_GAP_CAP"] - TARGET["LEVEL_GAP_CAP_EARLY"]
+    ) * ramp
+    return min(cap, 1.0 + gap * TARGET["LEVEL_GAP_PCT"])
 
 
 def make_tier_enemy(floor: int, tier: str, elite: bool, gap: float) -> Enemy:

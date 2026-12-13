@@ -2086,13 +2086,45 @@ object GameEngine {
 
     /**
      * Difficulté adaptative : un héros qui dépasse le palier de plus de
-     * LEVEL_GAP_FREE niveaux affronte des ennemis plus solides. Aucun effet
-     * au niveau du palier, pour préserver le début de partie.
+     * LEVEL_GAP_FREE niveaux affronte des ennemis plus solides. Le plafond
+     * monte doucement de 1,15 (palier 20) à 1,25 (palier 100) pour ne pas
+     * punir un début de partie où le héros monte plus vite que le sentier.
      */
     internal fun levelGapMultiplier(state: GameState): Double {
         val gap = (state.level - state.floor - Balance.Target.LEVEL_GAP_FREE).coerceAtLeast(0)
-        return (1.0 + gap * Balance.Target.LEVEL_GAP_PCT)
-            .coerceAtMost(Balance.Target.LEVEL_GAP_CAP)
+        val ramp = ((state.floor - Balance.Target.ATTRITION_RELIEF_START_FLOOR).toDouble() /
+            (Balance.Target.LEVEL_GAP_CAP_RAMP_END -
+                Balance.Target.ATTRITION_RELIEF_START_FLOOR)).coerceIn(0.0, 1.0)
+        val cap = lerp(
+            Balance.Target.LEVEL_GAP_CAP_EARLY,
+            Balance.Target.LEVEL_GAP_CAP,
+            ramp
+        )
+        return (1.0 + gap * Balance.Target.LEVEL_GAP_PCT).coerceAtMost(cap)
+    }
+
+    /**
+     * Soulagement d'attrition des combats normaux : sous le palier 50, les
+     * monstres infligent moins de dégâts et meurent plus vite. Le poids est
+     * plein du palier 25 au palier 50, puis fondu jusqu'au palier 70.
+     */
+    internal fun attritionRelief(floor: Int): Pair<Double, Double> {
+        val weight = when {
+            floor <= Balance.Target.ATTRITION_RELIEF_START_FLOOR -> 0.0
+            floor < Balance.Target.ATTRITION_RELIEF_FULL_FLOOR ->
+                (floor - Balance.Target.ATTRITION_RELIEF_START_FLOOR).toDouble() /
+                    (Balance.Target.ATTRITION_RELIEF_FULL_FLOOR -
+                        Balance.Target.ATTRITION_RELIEF_START_FLOOR)
+            floor <= Balance.Target.ATTRITION_RELIEF_HOLD_FLOOR -> 1.0
+            floor < Balance.Target.ATTRITION_RELIEF_END_FLOOR ->
+                (Balance.Target.ATTRITION_RELIEF_END_FLOOR - floor).toDouble() /
+                    (Balance.Target.ATTRITION_RELIEF_END_FLOOR -
+                        Balance.Target.ATTRITION_RELIEF_HOLD_FLOOR)
+            else -> 0.0
+        }.coerceIn(0.0, 1.0)
+        val hp = 1.0 - (1.0 - Balance.Target.ATTRITION_RELIEF_HP_MULT) * weight
+        val atk = 1.0 - (1.0 - Balance.Target.ATTRITION_RELIEF_ATK_MULT) * weight
+        return hp to atk
     }
 
     /**
@@ -2119,6 +2151,7 @@ object GameEngine {
         val gapMult = levelGapMultiplier(state)
         val earlyHp = earlyThreatMultiplier(state.floor, Balance.Target.EARLY_HP_MAX)
         val earlyAtk = earlyThreatMultiplier(state.floor, Balance.Target.EARLY_ATK_MAX)
+        val (reliefHp, reliefAtk) = attritionRelief(state.floor)
         val (mobHpPower, mobAtkPower) = adaptiveMobMultipliers(state)
         val biomePool = mobPoolFor(state.floor)
         val tier = when {
@@ -2155,9 +2188,9 @@ object GameEngine {
             enemyIcon = t.icon,
             enemyId = t.id,
             enemyLevel = level,
-            enemyHp = hp * hpScale * rule.enemyHpMult * gapMult * earlyHp * mobHpPower,
-            enemyMaxHp = hp * hpScale * rule.enemyHpMult * gapMult * earlyHp * mobHpPower,
-            enemyAtk = atk * atkScale * rule.enemyAtkMult * gapMult * earlyAtk * mobAtkPower,
+            enemyHp = hp * hpScale * rule.enemyHpMult * gapMult * earlyHp * mobHpPower * reliefHp,
+            enemyMaxHp = hp * hpScale * rule.enemyHpMult * gapMult * earlyHp * mobHpPower * reliefHp,
+            enemyAtk = atk * atkScale * rule.enemyAtkMult * gapMult * earlyAtk * mobAtkPower * reliefAtk,
             enemyIntervalMs = ((if (elite) Balance.ELITE_INTERVAL_MS else Balance.MOB_INTERVAL_MS) *
                 rule.enemyIntervalMult * t.intervalMult).roundToLong(),
             gold = gold,
@@ -3496,7 +3529,7 @@ object GameEngine {
         if (policy.autoHeal) {
             var maxHp = statsOf(state).maxHp
             if (state.hp < 0.80 * maxHp) {
-                repeat(2) { if (freeRest(state)) heals++ }
+                repeat(Balance.Target.FREE_REST_PER_DAY) { if (freeRest(state)) heals++ }
             }
             var healGuard = 0
             maxHp = statsOf(state).maxHp

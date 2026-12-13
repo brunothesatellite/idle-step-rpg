@@ -200,12 +200,34 @@ def _depth(floor: int, boss: bool = False) -> float:
     return min(base ** (floor - start), CURRENT["DEPTH_CAP"])
 
 
+def _attrition_relief(floor: int) -> tuple[float, float]:
+    """Miroir de GameEngine.attritionRelief() : (PV, ATQ) des monstres normaux."""
+    start = int(TARGET["ATTRITION_RELIEF_START_FLOOR"])
+    full = int(TARGET["ATTRITION_RELIEF_FULL_FLOOR"])
+    hold = int(TARGET["ATTRITION_RELIEF_HOLD_FLOOR"])
+    end = int(TARGET["ATTRITION_RELIEF_END_FLOOR"])
+    if floor <= start:
+        weight = 0.0
+    elif floor < full:
+        weight = (floor - start) / (full - start)
+    elif floor <= hold:
+        weight = 1.0
+    elif floor < end:
+        weight = (end - floor) / (end - hold)
+    else:
+        weight = 0.0
+    weight = max(0.0, min(1.0, weight))
+    hp = 1.0 - (1.0 - TARGET["ATTRITION_RELIEF_HP_MULT"]) * weight
+    atk = 1.0 - (1.0 - TARGET["ATTRITION_RELIEF_ATK_MULT"]) * weight
+    return hp, atk
+
+
 def _code_mob_hp_scale(floor: int) -> float:
     target = max(
         TARGET["MOB_HP_TARGET_FLOOR"],
         CURRENT["MOB_HP_TARGET_BASE"] - CURRENT["MOB_HP_TARGET_STEP"] * (floor - 10),
     )
-    return _lerp(_depth(floor), target, _target_weight(floor))
+    return _lerp(_depth(floor), target, _target_weight(floor)) * _attrition_relief(floor)[0]
 
 
 def _code_mob_atk_scale(floor: int) -> float:
@@ -213,7 +235,7 @@ def _code_mob_atk_scale(floor: int) -> float:
         TARGET["MOB_ATK_TARGET_FLOOR"],
         CURRENT["MOB_ATK_TARGET_BASE"] - CURRENT["MOB_ATK_TARGET_STEP"] * (floor - 10),
     )
-    return _lerp(_depth(floor), target, _target_weight(floor))
+    return _lerp(_depth(floor), target, _target_weight(floor)) * _attrition_relief(floor)[1]
 
 
 def _code_boss_hp_scale(floor: int) -> float:
