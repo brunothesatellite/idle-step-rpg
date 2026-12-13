@@ -1235,6 +1235,9 @@
     <string name="gate_tenacity">TÉNACITÉ +%1$d %% · +%1$d %% ATQ/PV</string>
     <string name="gate_engage">ENGAGER</string>
     <string name="gate_farm">FARMER CE PALIER</string>
+    <string name="gate_farm_active">FARM ACTIF</string>
+    <string name="gate_continue_farm">CONTINUER LE FARM</string>
+    <string name="gate_farm_hint">Farm actif : engagez le gardien ou continuez à farmer ce palier.</string>
     <string name="gate_camp">CAMPER</string>
     <string name="gate_reroll">RELANCER LE MODIFICATEUR · %1$d OR</string>
     <string name="gate_hero_stats">Héros · PV %1$s / %2$s · ATQ %3$s</string>

@@ -672,6 +672,24 @@ courbe des gardiens, jamais la bombe.
 
 ---
 
+## 9. Portail compact en farm (0.37.5)
+
+Retour playtest : en farm actif, le portail complet redemandait le choix à
+chaque tour de 100 m, alors que le palier était déjà verrouillé.
+
+Correction :
+
+- si `holdFloor` est actif, le portail affiche seulement **ENGAGER** et
+  **CONTINUER LE FARM**, avec un badge **FARM ACTIF** ;
+- les boutons **Camper** et **Relancer le modificateur** restent disponibles
+  dans le portail complet quand le farm est inactif ;
+- le bouton **ACTIVER** de l'onglet Stats continue de verrouiller le palier
+  sans répondre au portail ; c'est le portail compact qui sert de choix ;
+- aucun changement de sauvegarde ni de combat ;
+- version **0.37.5 (versionCode 103)**.
+
+---
+
 ## Annexe A - Données mesurées (rapports)
 
 ### Release 0.35.2, palier 165

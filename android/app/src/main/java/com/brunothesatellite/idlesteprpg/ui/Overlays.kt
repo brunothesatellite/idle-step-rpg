@@ -1520,36 +1520,61 @@ fun GuardianGateDialog(
                     color = Green
                 )
             }
-            val rerollCost = GameEngine.bossRerollCost(state)
-            Spacer(Modifier.height(5.dp))
-            OverlayAction(
-                stringResource(R.string.gate_reroll, rerollCost),
-                Modifier.fillMaxWidth(),
-                onClick = onReroll,
-                enabled = !state.bossRerolled && state.gold >= rerollCost
-            )
-            Spacer(Modifier.height(9.dp))
-            GoldButton(stringResource(R.string.gate_engage), onClick = onEngage)
-            Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (state.holdFloor) {
+                Spacer(Modifier.height(5.dp))
+                Text(
+                    stringResource(R.string.gate_farm_active),
+                    fontSize = 6.4.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Ember
+                )
+                Spacer(Modifier.height(9.dp))
+                GoldButton(stringResource(R.string.gate_engage), onClick = onEngage)
+                Spacer(Modifier.height(6.dp))
                 OverlayAction(
-                    stringResource(R.string.gate_farm),
-                    Modifier.weight(1f),
+                    stringResource(R.string.gate_continue_farm),
+                    Modifier.fillMaxWidth(),
                     onFarm
                 )
+                Spacer(Modifier.height(5.dp))
+                Text(
+                    stringResource(R.string.gate_farm_hint),
+                    fontSize = 6.sp,
+                    color = Muted2,
+                    lineHeight = 9.sp
+                )
+            } else {
+                val rerollCost = GameEngine.bossRerollCost(state)
+                Spacer(Modifier.height(5.dp))
                 OverlayAction(
-                    stringResource(R.string.gate_camp),
-                    Modifier.weight(1f),
-                    onCamp
+                    stringResource(R.string.gate_reroll, rerollCost),
+                    Modifier.fillMaxWidth(),
+                    onClick = onReroll,
+                    enabled = !state.bossRerolled && state.gold >= rerollCost
+                )
+                Spacer(Modifier.height(9.dp))
+                GoldButton(stringResource(R.string.gate_engage), onClick = onEngage)
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OverlayAction(
+                        stringResource(R.string.gate_farm),
+                        Modifier.weight(1f),
+                        onFarm
+                    )
+                    OverlayAction(
+                        stringResource(R.string.gate_camp),
+                        Modifier.weight(1f),
+                        onCamp
+                    )
+                }
+                Spacer(Modifier.height(5.dp))
+                Text(
+                    stringResource(R.string.gate_hint),
+                    fontSize = 6.sp,
+                    color = Muted2,
+                    lineHeight = 9.sp
                 )
             }
-            Spacer(Modifier.height(5.dp))
-            Text(
-                stringResource(R.string.gate_hint),
-                fontSize = 6.sp,
-                color = Muted2,
-                lineHeight = 9.sp
-            )
             Spacer(Modifier.height(3.dp))
             Text(
                 stringResource(R.string.gate_no_regen),

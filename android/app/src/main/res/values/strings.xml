@@ -1236,6 +1236,9 @@
     <string name="gate_tenacity">TENACITY +%1$d%% · +%1$d%% ATK/HP</string>
     <string name="gate_engage">ENGAGE</string>
     <string name="gate_farm">FARM THIS FLOOR</string>
+    <string name="gate_farm_active">FARM ACTIVE</string>
+    <string name="gate_continue_farm">CONTINUE FARMING</string>
+    <string name="gate_farm_hint">Farm active: engage the guardian or keep farming this floor.</string>
     <string name="gate_camp">CAMP</string>
     <string name="gate_reroll">REROLL MODIFIER · %1$d GOLD</string>
     <string name="gate_hero_stats">Hero · HP %1$s / %2$s · ATK %3$s</string>
