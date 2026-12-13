@@ -515,16 +515,16 @@ Une rencontre spéciale peut remplacer le combat normal à chaque point de comba
 | Élixir du veilleur | PV complets | camp et combat |
 | Pain de route | 20 % PV max + 1 ration | camp et combat |
 | Viande séchée | 25 % PV max + 1 ration | camp et combat |
-| Fiole de rage | ATQ +50 %, dégâts subis +50 %, 20 s | combat |
+| Fiole de rage | ATQ +50 %, dégâts subis +30 %, 20 s | combat |
 | Écorce de fer | dégâts subis −40 %, 20 s | combat |
-| Poudre d'éclair | VIT +60 %, 15 s | combat |
-| Bombe de feu | 2× ATQ immédiats | combat |
+| Poudre d'assaut | VIT +60 % (ou ATQ +12 % si VIT au maximum), 15 s | combat |
+| Bombe de feu | 12 % des PV max de l'ennemi, minimum 2× votre ATQ | combat |
 | Élixir de vampire | 20 % vol de vie, 30 s | combat |
-| Parchemin critique | critique +50 %, 15 s | combat |
-| Champignon berserk | ATQ +80 %, dégâts subis +20 %, 15 s | combat |
-| Potion de hâte | VIT +60 %, 20 s | combat |
-| Potion de force | ATQ +40 %, dégâts subis +40 %, 20 s | combat |
-| Potion de régénération | +2 PV/s, 30 s | combat |
+| Parchemin critique | dégâts critiques +30 %, 15 s | combat |
+| Champignon berserk | ATQ +80 %, dégâts subis +30 %, 15 s | combat |
+| Potion d'assaut | VIT +60 % (ou ATQ +15 % si VIT au maximum), 20 s | combat |
+| Potion de force | ATQ +40 %, dégâts subis +20 %, 20 s | combat |
+| Potion de régénération | régénération 1,5 % PV max/s, 20 s | combat |
 
 - **Aucune limite de nombre** par combat.
 - **Cooldown global de soin : 3 s** ; **élixir du veilleur : 15 s** ; les **buffs n'ont pas de cooldown**.
