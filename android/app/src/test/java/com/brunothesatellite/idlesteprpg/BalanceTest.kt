@@ -266,8 +266,8 @@ class BalanceTest {
         assertEquals(20, Balance.Target.ITEM_MAX_LEVELS)
         assertEquals(30, Balance.Target.RATIONS_CAP)
         assertEquals(0.40, Balance.Target.AUTO_RATION_THRESHOLD, 0.0001)
-        assertEquals(0.03, Balance.Target.PITY_HP_STEP, 0.0001)
-        assertEquals(0.15, Balance.Target.PITY_CAP, 0.0001)
+        assertEquals(0.05, Balance.Target.PITY_HP_STEP, 0.0001)
+        assertEquals(0.25, Balance.Target.PITY_CAP, 0.0001)
         assertEquals(6, Balance.Target.EARLY_CURVE_PEAK_START)
         assertEquals(8, Balance.Target.EARLY_CURVE_PEAK_END)
         assertEquals(20, Balance.Target.EARLY_CURVE_END)
@@ -288,6 +288,8 @@ class BalanceTest {
         assertEquals(19.0, Balance.Target.BOSS_DIV_BREATH, 0.0001)
         assertEquals(16.0, Balance.Target.BOSS_DIV_PRESSURE, 0.0001)
         assertEquals(20.5, Balance.Target.BOSS_DIV_RUPTURE, 0.0001)
+        assertEquals(0.90, Balance.Target.BOSS_POWER_HP_EXPONENT, 0.0001)
+        assertEquals(1.65, Balance.Target.BOSS_POWER_ATK_MAX, 0.0001)
     }
 
     @Test

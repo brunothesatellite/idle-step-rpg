@@ -11,7 +11,7 @@ package com.brunothesatellite.idlesteprpg.engine
  * et vérifiée par `tools/equilibrage/check_constants.py`.
  */
 object Balance {
-    const val VERSION = "0.35.0"
+    const val VERSION = "0.36.0"
 
     // --- Comportement courant (0.20.0) ---
     const val XP_BASE = 120.0
@@ -248,9 +248,9 @@ object Balance {
          * L'ATQ reste plafonnée à 1,80 : à 15-20 s, le gardien porte déjà
          * 12-16 coups, donc monter l'ATQ rendrait le combat létal.
          */
-        const val BOSS_POWER_HP_EXPONENT = 0.95
+        const val BOSS_POWER_HP_EXPONENT = 0.90
         const val BOSS_POWER_HP_LIMIT = 10.0
-        const val BOSS_POWER_ATK_MAX = 1.80
+        const val BOSS_POWER_ATK_MAX = 1.65
         /** Les caps de puissance montent de 1,0 à leur maximum jusqu'à ce palier. */
         const val BOSS_POWER_RAMP_END = 51
         /** Attrition des monstres normaux : scaling borné sur la puissance réelle. */
@@ -284,8 +284,8 @@ object Balance {
         const val EARLY_ATK_MAX = 2.5
         const val DEFEAT_XP_RATIO = 0.25
         const val LIFESTEAL_PER_SECOND_CAP = 0.03
-        const val PITY_HP_STEP = 0.03
-        const val PITY_CAP = 0.15
+        const val PITY_HP_STEP = 0.05
+        const val PITY_CAP = 0.25
         const val FUSION_RATIO = 0.90
         const val LOOT_PITY_RARE_KILLS = 5
         const val LOOT_PITY_SET_BOSSES = 10

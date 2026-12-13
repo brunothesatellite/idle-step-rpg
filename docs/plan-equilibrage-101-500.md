@@ -427,7 +427,7 @@ passent légèrement sous la cible 20-30 s, mais le win rate est dans la cible
 
 | Levier | État | Détail |
 |---|---|---|
-| **L1** gardiens 15-20 s | **implémenté** | `hpPower = min(10 ; ratioDps^0,95)` avec rampe 1→51 ; `atkPower` laissé à 1,80 ; arc appliqué explicitement aux PV/ATQ du gardien ; ratios calculés hors arc pour éviter le double comptage. **Bug d'unité `playerDps` corrigé (ms → s)** : le scaling était inopérant, `hpPower` restait à 1,0. |
+| **L1** gardiens 15-20 s | **ajusté après playtest** | `hpPower = min(10 ; ratioDps^0,90)` avec rampe 1→51 ; `atkPower` plafonné à **1,65** ; `bossDamage` exclu **à moitié** du ratio pour que `chasse` garde +25 % d'avantage effectif ; arc explicite sur les PV/ATQ. **Bug d'unité `playerDps` corrigé (ms → s)**. Pitié **−5 %/défaite, cap −25 %**. |
 | **L2** attrition des monstres | **implémenté** | Rampe 50→70, `hp ×= clamp(ratio^0,55 ; 1 ; 2,5)`, `atk ×= clamp(ratio^0,45 ; 1 ; 1,5)`, ratio hors arc. |
 | **L3** arc 101+ | **implémenté** | `biomeRuleFor` utilise l'arc à partir du 101 (remplace `endgameEnemyMult`) ; l'arc est aussi appliqué aux gardiens. |
 | **L5** plancher des monstres | **implémenté** | Cibles plancher 6,0 PV / 2,5 ATQ. |
@@ -444,20 +444,18 @@ passent légèrement sous la cible 20-30 s, mais le win rate est dans la cible
 - `:app:lintGithubDebug` : **OK**.
 - `python tools/equilibrage/check_constants.py` : **OK** (110 constantes
   courantes, 119 cibles alignées).
-- Simulateur 1 → 500, 2 graines, 15 000 pas/jour :
-  - normal : **62,4 jours**, **831 replis**, TTK gardien **16,5-19,3 s**
-    (sans potion) au 100-450, win **44-100 %** ;
-  - optimisé : **65,1 jours**, **565 replis**, TTK gardien **12,0-12,6 s**
-    (avec potion d'ATQ), win **62-80 %** ;
-  - hyper : **71,6 jours**, **408 replis**, TTK gardien **12,3-13,1 s**
-    (avec potion), win **70-100 %**.
-- Boss 500 (1 graine, après le lot) : normal **27,3 s / 60 %**, optimisé
-  **17,4 s / 60 %**, hyper **17,8 s / 63 %**. Les builds sur-stuffés passent
-  sous la cible 20-30 s, mais le win rate 60-63 % est dans la cible 50-75 %.
-- Le build réel attendu au 154 (sans potion) tombe autour de **18-20 s**,
-  dans la cible 15-20 s. Le TTK normal du profil hyper reste à 0,3-1,3 s
-  (build sur-optimisé) ; le build réel attendu est autour de **3-4 s**,
-  dans la cible 2,5-4 s.
+- Simulateur 1 → 500, 1 graine, 15 000 pas/jour (après le retour playtest) :
+  - normal : **55,0 jours**, **320 replis**, TTK gardien **15-17,5 s**,
+    win **74-100 %** au 100-450 ;
+  - optimisé : **56,7 jours**, **152 replis**, TTK gardien **10,5-10,8 s**,
+    win **90-100 %** ;
+  - hyper : **66,8 jours**, **166 replis**, TTK gardien **9,7-10,7 s**,
+    win **100 %**.
+- Boss 500 (1 graine) : normal **27,5 s / 60 %**, optimisé **17,4 s / 59 %**,
+  hyper **17,7 s / 63 %**. Les builds sur-stuffés passent sous la cible
+  20-30 s, mais le win rate 59-63 % est dans la cible 50-75 %.
+- Le build réel glass cannon au 168 (chasse +50 %, ferveur 0) devrait tomber
+  autour de **11-12 s** et **65-80 %** ; à confirmer au prochain rapport.
 
 ### Reste à faire
 
@@ -466,8 +464,38 @@ passent légèrement sous la cible 20-30 s, mais le win rate est dans la cible
 - Playtest réel 165 → 185 : cibles 15-20 s, 2-5 défaites, 5-10 potions,
   8-20 rations/jour.
 - Crit/VIT/sets : décision de design différée.
-- Valider le profil `normal` du sim (831 replis) : il finit, mais c'est le
+- Valider le profil `normal` du sim (320 replis) : il finit, mais c'est le
   profil le plus faible ; à confronter au playtest.
+
+---
+
+## 8 ter. Retour playtest du 13/12 (palier 168)
+
+Rapport `marche-ames-rapport-equilibrage (11).json`, schéma 6, 99 combats :
+
+- **40 %** de victoires gardiens (20 derniers), **9 retries**, TTK 13,5 s ;
+- **9 défaites** sur 99 combats, toutes sur des gardiens ;
+- murs **F166 reine fourmi** (4 défaites puis victoire à 16,3 s / 25 % PV)
+  et **F168 ouvrière fourmi** (0/5, dernière défaite à −807 PV) ;
+- 22 potions / 100 combats, 15,9 rations/jour ; pitié à 0,15 (cap) ;
+- build glass cannon : ATQ 16 967 (doublée), **0 vol de vie**, 20 % DR,
+  **ferveur 0** (353 pas en 99 combats) ;
+- l'ATQ doublée a fait doubler les PV des gardiens (1,56 M → 2,5-2,9 M) :
+  le verrou 0,95 annulait les gains offensifs, y compris `chasse` et ferveur.
+
+Décisions appliquées :
+
+- exposant **0,95 → 0,90** ;
+- **`bossDamage` exclu à moitié du ratio `hpPower`** : `chasse` redevient un
+  avantage réel (+25 % effectif) ;
+- ATQ gardien **1,80 → 1,65** ;
+- pitié **−5 %/défaite, cap −25 %** ;
+- alertes « gardiens trop durs », « retries élevés » et « pitié saturée » ;
+- version **0.36.0 (versionCode 97)**.
+
+Effet attendu sur le mur 168 : TTK ~11-12 s, dégâts subis −20 à −30 %,
+win gardien ~65-80 %, potions réduites de 30-40 %. À valider au prochain
+rapport.
 
 ---
 

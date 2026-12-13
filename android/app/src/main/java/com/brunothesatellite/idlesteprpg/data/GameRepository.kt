@@ -391,6 +391,15 @@ class GameRepository(
             if (lastBosses.size >= 5 && bossWinRate > 0.90) {
                 add("gardiens trop faciles : ${(bossWinRate * 100).roundToInt()} %")
             }
+            if (lastBosses.size >= 5 && bossWinRate < 0.50) {
+                add("gardiens trop durs : ${(bossWinRate * 100).roundToInt()} %")
+            }
+            if (bossRetriesLast20 >= 3) {
+                add("retries gardiens élevés : $bossRetriesLast20 / 20")
+            }
+            if (state.bossPity >= Balance.Target.PITY_CAP - 1e-6) {
+                add("pitié gardien saturée")
+            }
             if (normalFights.size >= 20 && normalTtk > 0.0 && normalTtk < 2.5) {
                 add("monstres trop courts : ${"%.1f".format(normalTtk)} s")
             }

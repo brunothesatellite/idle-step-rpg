@@ -906,7 +906,7 @@ def boss_power_multipliers(
         1.0 / (s.vit * (1.0 + 0.004 * 100.0)),
     )
     dps = s.atk * (1.0 + crit * (0.6 + s.crit_damage)) * (
-        1.0 + s.boss_damage
+        1.0 + s.boss_damage * 0.5
     ) / interval
     ehp = s.max_hp / (1.0 - s.damage_reduction)
     rule = rule_for(floor, "auto")
@@ -925,7 +925,10 @@ def boss_power_multipliers(
         max(1.0, ehp / max(1.0, _ref_ehp(floor, rule))),
     )
     if floor >= int(TARGET["ENDGAME_FINAL_FLOOR"]):
-        return 1.0, min(TARGET["FINAL_BOSS_POWER_ATK_MAX"], atk_power)
+        return 1.0, min(
+            TARGET["FINAL_BOSS_POWER_ATK_MAX"],
+            max(1.0, ehp / max(1.0, _ref_ehp(floor, rule))),
+        )
     hp_full = min(
         TARGET["BOSS_POWER_HP_LIMIT"],
         max(1.0, (dps / max(1.0, _ref_dps(floor, rule))) ** TARGET["BOSS_POWER_HP_EXPONENT"]),

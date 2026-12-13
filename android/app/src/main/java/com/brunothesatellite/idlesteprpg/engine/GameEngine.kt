@@ -2350,9 +2350,12 @@ object GameEngine {
         } else {
             1.0 + (Balance.Target.BOSS_POWER_ATK_MAX - 1.0) * powerRamp
         }
-        // Le TTK est quasi verrouillé : hpPower ≈ ratioDps^0,95, ce qui donne
-        // 15-20 s même avec un build très au-dessus de la référence.
-        val dpsRatio = preArcPlayerDps(state) / referenceDps(state.floor, rule)
+        // Le TTK est verrouillé avec une récompense : le `chasse` n'entre
+        // qu'à moitié dans le ratio, donc +50 % de dégâts gardiens donne
+        // +25 % d'avantage réel au lieu d'être annulé par le scaling.
+        val s = statsOf(state)
+        val dpsRatio = preArcPlayerDps(state, boss = false) *
+            (1.0 + s.bossDamage * 0.5) / referenceDps(state.floor, rule)
         val hpPowerFull = min(
             Balance.Target.BOSS_POWER_HP_LIMIT,
             max(1.0, dpsRatio.pow(Balance.Target.BOSS_POWER_HP_EXPONENT))
