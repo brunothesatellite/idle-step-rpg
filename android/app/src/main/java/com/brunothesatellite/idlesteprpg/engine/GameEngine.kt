@@ -2696,7 +2696,9 @@ object GameEngine {
 
     /**
      * Rampe linéaire 0 → 1 entre le palier 1 et `end`, puis 1.
-     * Le boss final 500 reste hors pression : rampe nulle.
+     * Le boss final 500 n'utilise pas la rampe de puissance générique
+     * (il a son propre scaling), mais `pressureRampFor` lui applique
+     * la pression pleine.
      */
     private fun bossRamp(floor: Int, end: Int): Double {
         if (floor >= Balance.Target.ENDGAME_FINAL_FLOOR) return 0.0

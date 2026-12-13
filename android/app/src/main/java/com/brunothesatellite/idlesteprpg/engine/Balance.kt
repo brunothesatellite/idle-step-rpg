@@ -244,8 +244,8 @@ object Balance {
         const val ELIXIR_COOLDOWN_MS = 15_000.0
         /**
          * Scaling PV du gardien : quasi-verrouillage du TTK à 15-20 s.
-         * `hpPower = min(10, ratioDps^0.95)` puis interpolation par la rampe.
-         * L'ATQ reste plafonnée à 1,80 : à 15-20 s, le gardien porte déjà
+         * `hpPower = min(10, ratioDps^0.90)` puis interpolation par la rampe.
+         * L'ATQ reste plafonnée à 1,65 : à 15-20 s, le gardien porte déjà
          * 12-16 coups, donc monter l'ATQ rendrait le combat létal.
          */
         const val BOSS_POWER_HP_EXPONENT = 0.90

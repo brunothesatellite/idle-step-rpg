@@ -244,7 +244,7 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 - XP de consolation : **25 %** de l'XP du combat.
 - PV restaurés à **60 %** des PV max.
 - +1 ténacité (maximum 5).
-- +3 % de pitié de gardien si le combat perdu était un gardien, plafond **15 %**.
+- Pitié : **5 % par défaite** contre un gardien, cumulable jusqu'à **-25 %** de PV/ATQ ; remise à zéro à la victoire.
 - Passage en `farmWait`, puis **3 combats de farm** avant de reprendre la marche.
 - Farm : niveau `max(1, palier − 2)`, PV × **0,65**, ATQ × **0,60**, XP × **0,50** ; chaque victoire soigne **10 %** des PV max.
 - En farm, une défaite ne fait pas reculer : les PV sont ramenés à 1.
@@ -257,7 +257,7 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 
 ### 4.7 Victoire
 
-- Monstre normal : or, XP, butin éventuel, 18 % de chance de coffre, 20 % de chance de ration, pity rare après 5 victoires.
+- Monstre normal : or, XP, butin éventuel, 18 % de chance de coffre, 25 % de chance de ration, pity rare après 5 victoires.
 - Gardien : 3 éclats, 2 rations, butin, plafond de PV à **65 %** après le combat.
 - Jalon tous les 10 paliers : **8 éclats** + or plat.
 - Farm de gardien : 1 éclat et 1 ration, dans la limite de **5 gardiens récompensés par jour**.
@@ -293,8 +293,9 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 - Cible d'ATQ gardien : `max(1, 3,6 − 0,012 × (palier−10))`.
 - Le poids de la cible monte linéairement de **0 au palier 20** à **1 au palier 35** ; l'échelle réelle est une interpolation entre la profondeur et la cible.
 - Early game : multiplicateur de PV jusqu'à **×3** et d'ATQ jusqu'à **×2,5**, avec un pic entre les paliers 6 et 8, retour à ×1 au palier 20.
-- Écart de niveau : si `niveau héros > palier + 4`, PV et ATQ ennemis × `(1 + 0,02 × écart)`, plafonné à **1,25**.
-- Fin de jeu : de 1,15 au palier 81 à 1,35 au palier 500 pour les PV et l'ATQ ennemis ; gardiens ×1,10 PV et ×1,05 ATQ ; boss final ×1,35 PV et ×0,80 ATQ, avec adaptation aux PV du héros.
+- Écart de niveau : si `niveau héros > palier + 4`, PV et ATQ ennemis à `(1 + 0,02 × écart)`, plafond **1,15 au palier 20**, montée linéaire jusqu'à **1,25 au palier 100**.
+- Soulagement d'attrition : du palier 25 au 50, PV ×0,60 et ATQ ×0,55 ; montée douce depuis le palier 20, fondu jusqu'au palier 70.
+- Fin de jeu : de 1,15 au palier 81 à 1,35 au palier 500 pour les PV et l'ATQ ennemis ; gardiens ×1,10 PV et ×1,05 ATQ ; boss final ×1,35 PV et ×0,70 ATQ, avec adaptation aux PV du héros.
 
 ### 5.3 Modificateurs de biome
 
@@ -334,7 +335,7 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 - ATQ réf : `650 + 20 × palier` ; PV réf : `1800 + 55 × palier`.
 - Intervalle réf : `max(0,18 ; 1 / (VIT réf × 1,4))` avec `VIT réf = (1,8 + 0,02 × palier)`.
 - Diviseurs d'ATQ : bouclier 14,5 ; souffle 19 ; pression 16 ; rupture 20,5 ; frappe 17,5 ; drain 18 ; racines 18 ; acide 17,5 ; régénération 17 ; défaut 18.
-- Le boss final adapte ses PV au DPS réel du héros, dans une fourchette de **0,75 à 3,5**.
+- Le boss final adapte ses PV au DPS réel du héros : ratio ×0,90 borné entre **0,40 et 9,00**.
 
 ### 5.5 Capacités des gardiens
 
@@ -371,16 +372,17 @@ Le tirage contient deux entrées vides et les cinq modificateurs. Rapide et Bers
 ### 5.7 Phases, enrage, pitié et relance
 
 - Enrage après **25 s** : +15 % ATQ toutes les 5 s, plafond **+60 %**.
-- Pression (gardiens **y compris le 100**, hors boss final 500) : palier 1 à **2/3 PV** (+50 % ATQ, soins -50 %, auto-ration -1/3, onde 15 %, soins passifs verrouillés 3 s) ; palier 2 à **50 % PV** (+25 % ATQ, soins -75 %, auto-ration -1/3, onde 20 %). Tags `PRESSION` / `ONDE DE CHOC`. Les potions manuelles sont plafonnées à -50 % de heal cut. Pression et caps de puissance montent de 0 à 100 % entre le palier 1 et le **51** ; ils sont pleins ensuite.
-- Puissance (hors boss final 500) : les PV et l'ATQ du gardien sont multipliés par la puissance effective du héros (DPS/EHP) par rapport au build de référence. Les caps montent de **×1,0** à **×1,60 PV / ×1,80 ATQ** entre le palier 1 et le **51**, puis restent pleins. Ils absorbent l'arc +35 % du palier 101.
-- Boss 100 : phases à 66 % et 33 % avec **+15 % ATQ** à chaque palier, en plus de la pression. Boss final 500 : à 66 % PV, ATQ ×1,08 ; à 33 %, ATQ ×1,12 supplémentaires ; capacités plus fréquentes.
-- Pitié : +3 % par défaite contre un gardien, cumulable jusqu'à **15 %** ; réduit PV et ATQ du gardien.
+- Pression (gardiens **y compris le 100 et le boss final 500**) : palier 1 à **2/3 PV** (+50 % ATQ, soins -50 %, auto-ration -1/3, onde 15 %, soins passifs verrouillés 3 s) ; palier 2 à **50 % PV** (soins -75 %, auto-ration -1/3, onde 20 %). L'ATQ +25 % du palier 2 s'applique aux gardiens sauf au boss final 500, qui ne reçoit que le heal cut. Tags `PRESSION` / `ONDE DE CHOC`. Les potions manuelles sont plafonnées à -50 % de heal cut. Pression et caps de puissance montent de 0 à 100 % entre le palier 1 et le **51** ; ils sont pleins ensuite.
+- Puissance : les PV et l'ATQ du gardien sont multipliés par la puissance effective du héros par rapport au build de référence. PV : `(DPS avec chasse comptée à moitié / DPS réf)^0,90`, plafonné à **×10**. ATQ : `EHP / EHP réf`, plafonné à **×1,65**. Les caps montent de 1,0 à leur maximum entre le palier 1 et le **51**, puis restent pleins. L'arc +35 % du palier 101 est absorbé.
+- Boss 100 : phases à 66 % et 33 % avec **+15 % ATQ** à chaque palier, en plus de la pression. Boss final 500 : PV `ratio DPS ×0,90` borné 0,40-9,00 ; ATQ **×0,70 × ratio EHP** plafonné à **×2,50** ; phases à 66 % et 33 % (+8 % puis +12 % ATQ), pression paliers 1 et 2, le palier 2 sans ATQ supplémentaire.
+- Pitié : **5 % par défaite** contre un gardien, cumulable jusqu'à **-25 %** ; réduit PV et ATQ du gardien et se remet à zéro à la victoire.
 - Relance du modificateur : **200 + 30 × palier or**, une fois par portail.
 
 ### 5.8 Portail du gardien
 
 - Le portail s'ouvre à **100 m** ; il ne consomme plus de pas et ne régénère plus les PV.
-- Trois choix : **ENGAGER** (combat de gardien), **FARMER** (verrouille le palier et repart au début) ou **CAMPER** (ouvre le camp).
+- Hors farm, trois choix : **ENGAGER** (combat de gardien), **FARMER** (verrouille le palier et repart au début) ou **CAMPER** (ouvre le camp).
+- Farm actif : le portail compact propose **ENGAGER ET AVANCER** (coupe le farm et fait progresser), **ENGAGER (FARM)** (garde le palier et donne les récompenses de gardien) ou **CONTINUER LE FARM**.
 - Farmer depuis le portail met `holdFloor` à vrai : le palier ne progresse plus, mais les gardiens de farm peuvent encore donner leurs récompenses limitées à 5 par jour.
 - Le modificateur du gardien peut être relancé une fois par portail, avant l'engagement.
 
@@ -500,7 +502,7 @@ Une rencontre spéciale peut remplacer le combat normal à chaque point de comba
 
 ### 9.1 Repos
 
-- Repos gratuit : **2 fois par jour**, **20 %** des PV max par utilisation.
+- Repos gratuit : **3 fois par jour**, **25 %** des PV max par utilisation.
 - Repos au feu : consomme **1 ration**, soigne **40 %** des PV max × `(1 + 0,002 × ferveur)`.
 - Éclat d'âme : consomme **1 éclat**, soin complet.
 - Le portail ne régénère pas les PV ; le camp reste le point de soin.

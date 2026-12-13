@@ -541,9 +541,9 @@
   <ul>
     <li><strong>Portail à 100 m</strong> : la marche s'arrête, le gardien est révélé avec ses PV, son ATQ, sa capacité et son modificateur.</li>
     <li>La fiche compare aussi les <strong>PV actuels / PV max</strong> et l'<strong>ATQ du héros</strong> pour préparer l'engagement.</li>
-    <li>Choix : <strong>ENGAGER</strong>, <strong>FARMER CE PALIER</strong> ou <strong>CAMPER</strong>. Le combat ne démarre qu'après ENGAGER, au portail.</li>
+    <li>Hors farm : <strong>ENGAGER</strong>, <strong>FARMER CE PALIER</strong> ou <strong>CAMPER</strong>.</li><li>Farm actif : le portail compact propose <strong>ENGAGER ET AVANCER</strong>, <strong>ENGAGER (FARM)</strong> ou <strong>CONTINUER LE FARM</strong>.</li>
     <li><strong>Phases</strong> : les capacités restent télégraphiées. Le gardien du <strong>100</strong> gagne <strong>+15 % ATQ</strong> à 66 % et 33 % ; le boss final 500 a ses propres phases. La phase 2 générique sous 50 % reste une alerte, sans accélération permanente.</li>
-    <li><strong>Pitié</strong> : chaque défaite affaiblit le gardien de <strong>−3 % PV/ATQ</strong>, cumulable jusqu’à <strong>−15 %</strong>, remis à zéro à la victoire.</li>
+    <li><strong>Pitié</strong> : chaque défaite affaiblit le gardien de <strong>-5 % PV/ATQ</strong>, cumulable jusqu'à <strong>-25 %</strong>, remis à zéro à la victoire.</li>
     <li><strong>Relance</strong> : au portail, une fois par gardien, vous pouvez relancer son modificateur pour de l’or (coût indexé sur le palier).</li>
     <li><strong>Ténacité</strong> : chaque défaite sur un palier donne <strong>+5 % ATQ/PV</strong> (max <strong>+25 %</strong>), remis à zéro à la victoire du gardien ou au changement de palier. Le portail et le HUD affichent le bonus.</li>
     <li><strong>Après la victoire</strong>, les PV sont plafonnés à <strong>65 % des PV max</strong> (farm compris) : le héros repart entamé et doit gérer ses rations.</li>
@@ -551,9 +551,9 @@
   </ul>
   <h3>Pression des gardiens</h3>
   <ul>
-    <li><strong>Déclenchement :</strong> sous <strong>2/3 PV</strong> du gardien, puis second palier sous <strong>50 % PV</strong>. Le boss final 500 est exclu.</li>
+    <li><strong>Déclenchement :</strong> sous <strong>2/3 PV</strong> du gardien, puis second palier sous <strong>50 % PV</strong>. Le boss final 500 reçoit la pression, mais son palier 2 n'ajoute pas d'ATQ.</li>
     <li><strong>Palier 1 :</strong> ATQ ×1,50, heal cut 50 %, onde de choc de 15 % des PV max après 1,2 s (réduction de dégâts appliquée à moitié).</li>
-    <li><strong>Palier 2 :</strong> ATQ ×1,25 supplémentaire (soit ×1,875 au total), heal cut 75 %, seconde onde de 20 %.</li>
+    <li><strong>Palier 2 :</strong> ATQ ×1,25 supplémentaire (soit ×1,875 au total), heal cut 75 %, seconde onde de 20 %. Le boss final 500 ne reçoit que le heal cut.</li>
     <li><strong>Rampe :</strong> ces effets montent progressivement du <strong>palier 1 au palier 51</strong> (environ 48 % au palier 25), puis restent pleins. Les caps de puissance du gardien suivent la même rampe.</li>
     <li><strong>Soins :</strong> le heal cut réduit le vol de vie et la régénération ; les soins passifs sont verrouillés <strong>3 s</strong> après une capacité ou une onde. L'auto-ration reste le filet de sécurité et soigne <strong>30 %</strong> sous pression.</li>
     <li><strong>Potions manuelles :</strong> toujours utilisables, mais leur heal cut est <strong>plafonné à -50 %</strong> (15 % PV au palier 2, 50 % pour l'élixir).</li>
@@ -731,7 +731,7 @@
   <ul>
     <li><strong>Se reposer :</strong> +40 % PV pour 1 ration.</li>
     <li><strong>Se ressourcer :</strong> PV complets pour 1 éclat.</li>
-    <li><strong>Veillée gratuite :</strong> +20 % PV, deux fois par jour.</li>
+    <li><strong>Veillée gratuite :</strong> +25 % PV, trois fois par jour.</li>
     <li><strong>POTIONS :</strong> ouvre le sac de consommables.</li>
     <li><strong>INVENTAIRE / JOURNAL :</strong> gestion et historique.</li>
     <li><strong>Reprendre l'expédition :</strong> ferme le camp et applique les pas en attente.</li>
@@ -1079,7 +1079,7 @@
   <h3>Fin du sentier au palier 500</h3>
   <p>Les paliers 481-500 appliquent la règle <strong>Marche lointaine</strong> : PV et ATQ ennemis croissants, avec les gardiens renforcés. Les paliers 81-90 appliquent <strong>Trône brisé — Échos</strong> ; les paliers 91-100 appliquent <strong>Le Seuil</strong>.</p>
   <ul>
-    <li><strong>Palier 500 :</strong> <strong>L'Âme Première</strong> devient un boss final dont les PV s'adaptent au DPS du héros pour viser <strong>20–30 s</strong> de combat (base ×1,35, multiplicateur 0,75–3,5 selon la puissance), avec une ATQ de base ×0,80. Trois phases : 100–66 %, 66–33 %, 33–0 % ; la capacité s'accélère et l'ATQ augmente de <strong>+8 %</strong> puis <strong>+12 %</strong>. Elle lance <strong>RUPTURE DU TRÔNE</strong> : 230 % de son ATQ, −20 ferveur et 3 % de PV rendus.</li>
+    <li><strong>Palier 500 :</strong> <strong>L'Âme Première</strong> devient un boss final dont les PV s'adaptent au DPS du héros pour viser <strong>20–30 s</strong> de combat (base ×1,35, multiplicateur 0,40–9,00 selon la puissance), avec une ATQ de base ×0,70. Trois phases : 100–66 %, 66–33 %, 33–0 % ; la capacité s'accélère et l'ATQ augmente de <strong>+8 %</strong> puis <strong>+12 %</strong>. Elle lance <strong>RUPTURE DU TRÔNE</strong> : 230 % de son ATQ, −20 ferveur et 3 % de PV rendus.</li>
     <li><strong>Victoire :</strong> un écran de fin s'affiche <strong>une seule fois</strong> : statistiques du héros, progression, télémétrie, gardiens 481-500, économie, équipement porté, collections et jalons. Un bouton exporte ce rapport en HTML. Une entrée de légende est ajoutée au journal.</li>
     <li><strong>CONTINUER SANS FIN :</strong> le jeu reprend au palier 501. La difficulté reste plafonnée, les gardiens et les jalons continuent (125, 150, 200…).</li>
     <li><strong>Au camp :</strong> l'aura dorée et la statue du héros restent visibles après le palier 500.</li>

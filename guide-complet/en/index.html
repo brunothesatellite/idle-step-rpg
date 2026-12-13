@@ -541,9 +541,9 @@
   <ul>
     <li><strong>Gate at 100 m</strong>: the walk stops and the guardian is revealed with its HP, ATK, ability and modifier.</li>
     <li>The panel also shows the hero's <strong>current / max HP</strong> and <strong>ATK</strong> to help you prepare.</li>
-    <li>Choice: <strong>ENGAGE</strong>, <strong>FARM THIS FLOOR</strong> or <strong>CAMP</strong>. The fight only starts after ENGAGE, at the gate.</li>
+    <li>Outside farm: <strong>ENGAGE</strong>, <strong>FARM THIS FLOOR</strong> or <strong>CAMP</strong>.</li><li>Farm active: the compact gate offers <strong>ENGAGE AND ADVANCE</strong>, <strong>ENGAGE (FARM)</strong> or <strong>CONTINUE FARMING</strong>.</li>
     <li><strong>Phases</strong>: abilities remain telegraphed. The <strong>floor 100</strong> guardian gains <strong>+15% ATK</strong> at 66% and 33%; the final 500 boss has its own phases. The generic phase 2 below 50% remains a warning, with no permanent speed-up.</li>
-    <li><strong>Pity</strong>: each defeat weakens the guardian by <strong>-3% HP/ATK</strong>, up to <strong>-15%</strong>, reset on victory.</li>
+    <li><strong>Pity</strong>: each defeat weakens the guardian by <strong>-5% HP/ATK</strong>, up to <strong>-25%</strong>, reset on victory.</li>
     <li><strong>Reroll</strong>: at the gate, once per guardian, you can reroll its modifier for gold (cost scales with the floor).</li>
     <li><strong>Tenacity</strong>: each defeat on a floor grants <strong>+5% ATK/HP</strong> (max <strong>+25%</strong>), reset on guardian victory or floor change. The gate and HUD show the bonus.</li>
     <li><strong>After victory</strong>, HP is capped at <strong>65% of max HP</strong> (farming included): the hero leaves wounded and must manage rations.</li>
@@ -551,9 +551,9 @@
   </ul>
   <h3>Guardian pressure</h3>
   <ul>
-    <li><strong>Trigger:</strong> below <strong>2/3 HP</strong> of the guardian, then a second stage below <strong>50% HP</strong>. The final boss at 500 is excluded.</li>
+    <li><strong>Trigger:</strong> below <strong>2/3 HP</strong> of the guardian, then a second stage below <strong>50% HP</strong>. The final 500 boss receives pressure, but its stage 2 adds no ATK.</li>
     <li><strong>Stage 1:</strong> ATK ×1.50, 50% heal cut, 15% max-HP shockwave after 1.2 s (damage reduction applied at half).</li>
-    <li><strong>Stage 2:</strong> additional ATK ×1.25 (×1.875 total), 75% heal cut, second 20% shockwave.</li>
+    <li><strong>Stage 2:</strong> additional ATK ×1.25 (×1.875 total), 75% heal cut, second 20% shockwave. The final 500 boss only receives the heal cut.</li>
     <li><strong>Ramp:</strong> these effects rise progressively from <strong>floor 1 to floor 51</strong> (about 48% at floor 25), then stay at full strength. Guardian power caps follow the same ramp.</li>
     <li><strong>Healing:</strong> the heal cut reduces lifesteal and regeneration; passive heals are locked for <strong>3 s</strong> after an ability or shockwave. Auto-ration remains the safety net and heals <strong>30%</strong> under pressure.</li>
     <li><strong>Manual potions:</strong> still usable, but their heal cut is <strong>capped at -50%</strong> (15% HP at stage 2, 50% for the elixir).</li>
@@ -731,7 +731,7 @@
   <ul>
     <li><strong>Rest:</strong> +40% HP for 1 ration.</li>
     <li><strong>Resupply:</strong> full HP for 1 shard.</li>
-    <li><strong>Free vigil:</strong> +20% HP, twice a day.</li>
+    <li><strong>Free vigil:</strong> +25% HP, three times a day.</li>
     <li><strong>POTIONS:</strong> opens the consumable bag.</li>
     <li><strong>INVENTORY / JOURNAL:</strong> management and history.</li>
     <li><strong>Resume expedition:</strong> closes camp and applies waiting steps.</li>
@@ -1079,7 +1079,7 @@
   <h3>End of the path · floor 500</h3>
   <p>Floors 481-500 use the <strong>Far March</strong> rule: rising enemy HP and ATK with empowered guardians. Floors 81-90 use <strong>Broken Throne — Echoes</strong>; floors 91-100 use <strong>The Threshold</strong>.</p>
   <ul>
-    <li><strong>Floor 500:</strong> <strong>The First Soul</strong> becomes a final boss whose HP adapts to the hero's DPS to target a <strong>20–30 s</strong> fight (base ×1.35, multiplier 0.75–3.5 depending on power), with base ATK ×0.80. Three phases: 100–66%, 66–33%, 33–0%; the ability speeds up and ATK rises by <strong>+8%</strong> then <strong>+12%</strong>. It casts <strong>THRONE RUPTURE</strong>: 230% of its ATK, −20 fervour and 3% HP restored.</li>
+    <li><strong>Floor 500:</strong> <strong>The First Soul</strong> becomes a final boss whose HP adapts to the hero's DPS to target a <strong>20–30 s</strong> fight (base ×1.35, multiplier 0.40–9.00 depending on power), with base ATK ×0.70. Three phases: 100–66%, 66–33%, 33–0%; the ability speeds up and ATK rises by <strong>+8%</strong> then <strong>+12%</strong>. It casts <strong>THRONE RUPTURE</strong>: 230% of its ATK, −20 fervour and 3% HP restored.</li>
     <li><strong>Victory:</strong> an ending screen appears <strong>once</strong>: hero stats, progression, telemetry, guardians 481-500, economy, worn equipment, collections and milestones. A button exports this report as HTML. A legend entry is added to the journal.</li>
     <li><strong>CONTINUE ENDLESS:</strong> play resumes on floor 501. Difficulty stays capped; guardians and milestones continue (125, 150, 200…).</li>
     <li><strong>At camp:</strong> the golden aura and the hero statue remain visible after floor 500.</li>
