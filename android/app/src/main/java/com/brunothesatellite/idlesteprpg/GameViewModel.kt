@@ -9,6 +9,8 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.brunothesatellite.idlesteprpg.audio.MusicPackState
+import com.brunothesatellite.idlesteprpg.audio.MusicSourceStatus
 import com.brunothesatellite.idlesteprpg.audio.SoundFx
 import com.brunothesatellite.idlesteprpg.data.SaveSummary
 import com.brunothesatellite.idlesteprpg.data.TEXT_SCALE_MAX
@@ -142,6 +144,7 @@ data class UiState(
     val soundVolume: Float = 0.6f,
     val musicEnabled: Boolean = true,
     val musicVolume: Float = 0.30f,
+    val musicStatus: MusicSourceStatus = MusicSourceStatus(MusicPackState.READY),
     val syncLog: List<String> = emptyList(),
     val dayBanner: String? = null,
     val autoUpdateCheck: Boolean = true,
@@ -325,6 +328,11 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             delay(2_500)
             if (_ui.value.onboardingDone) maybeCheckForUpdates()
+        }
+        viewModelScope.launch {
+            container.musicSource.status.collect { status ->
+                _ui.update { it.copy(musicStatus = status) }
+            }
         }
         viewModelScope.launch {
             container.gameRepository.achievements.collect { ids ->
@@ -1068,6 +1076,12 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         container.settings.musicVolume = volume
         _ui.update { it.copy(musicVolume = volume) }
         container.ambientMusic.applyVolume()
+    }
+
+    /** Relance la vérification ou le téléchargement du pack musique. */
+    fun retryMusicPack() {
+        container.musicSource.refresh()
+        _ui.update { it.copy(musicStatus = container.musicSource.status.value) }
     }
 
     fun previewSound() {

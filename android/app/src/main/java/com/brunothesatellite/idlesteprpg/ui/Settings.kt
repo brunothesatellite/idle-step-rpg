@@ -57,6 +57,8 @@ import com.brunothesatellite.idlesteprpg.BuildConfig
 import com.brunothesatellite.idlesteprpg.GameViewModel
 import com.brunothesatellite.idlesteprpg.R
 import com.brunothesatellite.idlesteprpg.UiState
+import com.brunothesatellite.idlesteprpg.audio.MusicPackState
+import com.brunothesatellite.idlesteprpg.audio.MusicSourceStatus
 import com.brunothesatellite.idlesteprpg.engine.GameState
 import com.brunothesatellite.idlesteprpg.engine.OfflineMode
 import com.brunothesatellite.idlesteprpg.engine.OfflinePolicy
@@ -359,6 +361,7 @@ fun SettingsOverlay(vm: GameViewModel, ui: UiState, state: GameState, onClose: (
                         color = Muted2,
                         lineHeight = 9.sp
                     )
+                    MusicPackStatusLine(ui.musicStatus) { vm.retryMusicPack() }
                 }
             }
             Spacer(Modifier.height(10.dp))
@@ -1037,6 +1040,46 @@ private fun lastCheckLabel(timestamp: Long): String {
         .withZone(java.time.ZoneId.systemDefault())
     val value = formatter.format(java.time.Instant.ofEpochMilli(timestamp))
     return stringResource(R.string.settings_last_check, value)
+}
+
+/**
+ * État du pack musique Play, discret sous le réglage de musique.
+ * Rien quand la bande son est prête (APK GitHub ou pack téléchargé).
+ */
+@Composable
+private fun MusicPackStatusLine(status: MusicSourceStatus, onRetry: () -> Unit) {
+    if (status.state == MusicPackState.READY) return
+    Spacer(Modifier.height(6.dp))
+    val message = when (status.state) {
+        MusicPackState.DOWNLOADING -> stringResource(
+            R.string.settings_music_pack_downloading,
+            status.progress.coerceIn(0, 100)
+        )
+        MusicPackState.WAITING_FOR_WIFI -> stringResource(R.string.settings_music_pack_waiting_wifi)
+        MusicPackState.NOT_READY -> stringResource(R.string.settings_music_pack_pending)
+        MusicPackState.ERROR -> stringResource(R.string.settings_music_pack_unavailable)
+        MusicPackState.READY -> return
+    }
+    Text(
+        message,
+        fontSize = 6.8.sp,
+        color = if (status.state == MusicPackState.ERROR) Ember else Muted
+    )
+    if (status.state == MusicPackState.ERROR) {
+        Spacer(Modifier.height(5.dp))
+        OverlayAction(
+            stringResource(R.string.settings_music_pack_retry),
+            Modifier.fillMaxWidth(),
+            onClick = onRetry
+        )
+    }
+    Spacer(Modifier.height(3.dp))
+    Text(
+        stringResource(R.string.settings_music_pack_note),
+        fontSize = 6.2.sp,
+        color = Muted2,
+        lineHeight = 9.sp
+    )
 }
 
 @Composable

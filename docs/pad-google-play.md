@@ -1,30 +1,59 @@
 # Bande son et Play Asset Delivery
 
-> Plan et documentation de la migration de la bande son vers un module
-> **Play Asset Delivery (PAD)** de type `install-time`.
-> Branche : `pad-google-play` — base : `dev-android`.
-> Dernière mise à jour : 2026-12-11.
+> Documentation de la livraison de la bande son par **Play Asset Delivery
+> (PAD)**. Le pack `soundtrack_pack` est en **`fast-follow`** depuis la branche
+> `music-fast-follow`.
+> Conception détaillée : `docs/fast-follow-musique.md`.
+> Branche : `music-fast-follow` — base : `dev-android`.
+> Dernière mise à jour : 2026-12-13.
 
 ## 1. Objectif
 
-Sortir les 102 pistes d'ambiance (`.ogg`, ≈ 96,7 Mio) du module de base pour
-éviter de les retélécharger à chaque mise à jour Play, tout en gardant des APK
-GitHub (release et debug) autonomes et installables sans perte de données.
+Sortir les 102 pistes d'ambiance (`.ogg`, ≈ 96,7 Mio) du téléchargement
+bloquant de l'application Play et les livrer en **fast-follow**, tout en gardant
+des APK GitHub (release et debug) autonomes et installables sans perte de
+données.
 
 ## 2. Décisions
 
 | Sujet | Décision |
 |---|---|
-| Type de pack | `install-time` : disponible dès le lancement, aucun code Play Core |
+| Type de pack | `fast-follow` : Play le télécharge après l'installation, sans compter dans la taille affichée du Store |
 | Nom du module | `:soundtrack_pack`, `packName = "soundtrack_pack"` |
 | Emplacement canonique | `android/soundtrack_pack/src/main/assets/music/` |
 | Arborescence | on conserve `music/` : aucun chemin d'asset ne change |
 | APK GitHub | la bande son du pack est réinjectée dans le source set `github` |
 | AAB Play | la bande son n'existe que dans le pack |
-| Code Kotlin | **aucun changement** (`asset:///music/...` fonctionne tel quel) |
+| Code Kotlin | abstraction `MusicSource` : assets embarqués (github) ou pack Play (play) |
+| Dépendance Play Core | `com.google.android.play:asset-delivery:2.3.0`, flavor `play` **uniquement** |
 | Effets sonores | restent dans `:app` (`assets/audio/`, 348 Kio, SoundPool) |
 
-## 3. Pourquoi ce montage
+## 3. Pourquoi fast-follow
+
+Avec `install-time`, le pack est traité comme une partie de l'application : il
+compte dans la taille du Store et Play peut le retélécharger en entier à chaque
+version. Avec `fast-follow` :
+
+- Play télécharge le pack automatiquement après l'installation, en
+  arrière-plan ;
+- le pack ne compte plus dans la taille de la fiche Store ;
+- les mises à jour suivantes ne téléchargent que l'APK métier, le pack étant
+  géré séparément par Play ;
+- le jeu reste jouable sans musique tant que le pack n'est pas prêt.
+
+Contreparties acceptées :
+
+- la musique n'est pas garantie au tout premier lancement ;
+- le téléchargement est piloté par Play (pas de contrôle fin de l'app sur le
+  Wi-Fi ou le moment) ;
+- l'app doit gérer les états « en cours / en attente Wi-Fi / prêt / erreur » et
+  l'invalidation du pack après une mise à jour.
+
+Historique : la 0.35.2 livrait le même pack en `install-time`. La 0.36.0 passe
+en `fast-follow` ; l'ancien split install-time disparaît à la mise à jour et le
+pack est retéléchargé une fois.
+
+## 4. Montage Gradle
 
 Un asset pack n'est livré que par un **AAB** ; `assembleGithubRelease` et
 `assembleGithubDebug` ignorent les `assetPacks`. Sans précaution, les APK
@@ -40,6 +69,21 @@ sourceSets {
         assets.srcDir(rootProject.file("soundtrack_pack/src/main/assets"))
     }
 }
+
+dependencies {
+    "playImplementation"("com.google.android.play:asset-delivery:2.3.0")
+}
+```
+
+Le pack :
+
+```kotlin
+assetPack {
+    packName.set("soundtrack_pack")
+    dynamicDelivery {
+        deliveryType.set("fast-follow")
+    }
+}
 ```
 
 Résultat :
@@ -50,7 +94,48 @@ Résultat :
 | `bundlePlayRelease` / `bundlePlayDebug` | dans le split `soundtrack_pack` |
 | `assemblePlay*` (APK local) | **absente** → tester via l'AAB uniquement |
 
-## 4. Signature et données utilisateur
+## 5. Code Kotlin
+
+`src/main` définit l'interface et l'état :
+
+- `MusicSource` : `status: StateFlow<MusicSourceStatus>`,
+  `trackUri(relativePath): Uri?`, `refresh()`, `close()` ;
+- `MusicSourceStatus` : état (`READY`, `DOWNLOADING`, `WAITING_FOR_WIFI`,
+  `NOT_READY`, `ERROR`), progression, code d'erreur.
+
+Deux implémentations, une par flavor :
+
+| Flavor | Implémentation | URI |
+|---|---|---|
+| `github` | `EmbeddedAssetMusicSource` | `asset:///music/...` (toujours prêt) |
+| `play` | `PlayAssetPackMusicSource` | `file://<assetsPath>/music/...` quand le pack est prêt |
+
+`PlayAssetPackMusicSource` :
+
+1. au démarrage, vérifie `AssetPackManager.getPackLocation("soundtrack_pack")` ;
+2. si le pack est déjà téléchargé, utilise `assetsPath` ;
+3. sinon, appelle `fetch(listOf("soundtrack_pack"))` et écoute
+   `AssetPackStateUpdateListener` ;
+4. expose la progression et l'état dans `status` ;
+5. en cas de fallback `install-time` (rollback) ou de pack absent de Play,
+   utilise `asset:///` si `assets.list("music")` répond.
+
+`AmbientMusic` reçoit un `MusicSource` : sans pack prêt, il ne lit rien et ne
+plante pas ; il démarre dès que le pack devient prêt, met la musique en pause si
+le pack disparaît, et conserve biome, variantes, fondu et volume.
+
+`GameViewModel` expose `musicStatus` et `retryMusicPack()` (bouton Réessayer).
+Dans **Réglages → Musique**, une ligne discrète affiche l'état :
+
+- « Téléchargement en attente… » ;
+- « Téléchargement X % » ;
+- « En attente du Wi-Fi » ;
+- « Musiques indisponibles pour l'instant » + **Réessayer** ;
+- rien quand tout est prêt.
+
+Le jeu, l'onboarding et les autres écrans ne sont jamais bloqués.
+
+## 6. Signature et données utilisateur
 
 La clé de signature Play est la **clé release du dépôt** :
 
@@ -70,24 +155,7 @@ Règles :
 - `INSTALL_FAILED_UPDATE_INCOMPATIBLE` → arrêt, aucune donnée perdue, on
   diagnostique la signature.
 
-## 5. Modifications
-
-- `android/soundtrack_pack/build.gradle.kts` (nouveau module) ;
-- déplacement des 102 `.ogg` (`git mv`) vers le module ;
-- `android/settings.gradle.kts` : `include(":soundtrack_pack")` ;
-- `android/build.gradle.kts` : plugin `com.android.asset-pack` (AGP 8.10.1) ;
-- `android/app/build.gradle.kts` : `assetPacks` + source set `github` ;
-- `tools/generate_music.py` : écrit dans le module pack ;
-- `ModelTest.everyGameplayAssetExists` : cherche la musique dans le pack ;
-- `tools/stats/generate_stats.py` : comptabilise le pack et les entrées
-  `soundtrack_pack/assets/music/` de l'AAB ;
-- `LICENSES.md`, `assets/CREDITS.md` : chemins mis à jour ;
-- `playstore/05-distribution/README.md` : variante Play, PAD et test ;
-- `.opencode/agents/release.md` : contrôles PAD à chaque release ;
-- `.github/workflows/android.yml` : garde-fou « pack présent, base sans
-  musique, APK avec musique ».
-
-## 6. Vérifications
+## 7. Vérifications
 
 Depuis `android/` avec JDK 21 :
 
@@ -100,65 +168,73 @@ $env:JAVA_HOME="C:\Users\bruno\AndroidTools\jdk21"
 
 Contrôles :
 
-- APK debug et release : `assets/music/` = 102 entrées, signature attendue ;
-- AAB Play : `soundtrack_pack/assets/music/` = 102, `base/assets/music/` = 0 ;
-- manifeste du pack : `dist:delivery` = `install-time` ;
-- AVD : installation via `bundletool --local-testing`, musique audible
-  (`logcat -s AmbientMusic`) ;
+- APK GitHub debug et release : `assets/music/` = **102** entrées, signature
+  attendue ;
+- AAB Play : `soundtrack_pack/assets/music/` = **102**,
+  `base/assets/music/` = **0** ;
+- manifeste du pack : `dist:delivery` = **fast-follow** ;
+- DEX de l'APK GitHub : aucune occurrence de
+  `com/google/android/play/core/assetpacks` ;
+- AVD : installation via `bundletool --local-testing`, appel `fetch`,
+  progression, puis musique audible (`logcat -s AmbientMusic`) ;
 - téléphone : `adb install -r` des APK release et debug, `firstInstallTime`
   inchangé, palier conservé, musique OK.
 
-## 7. Points d'attention
+Le workflow `.github/workflows/android.yml` exécute les mêmes garde-fous :
+pack = 102, base = 0, APK GitHub = 102, manifeste `fast-follow`, aucune classe
+Play Core dans l'APK GitHub.
 
-- **Première mise à jour Play** : le pack est nouveau, les ~97 Mio sont
-  téléchargés une fois ; les mises à jour suivantes ne prennent que les
-  différences (delta patching).
-- **Espace libre** : `install-time` demande environ 2× la taille du pack
-  (~200 Mo) pendant l'installation/mise à jour. En cas d'espace insuffisant,
-  Play garde l'ancienne version (pas de perte).
-- **Taille Play** : le pack compte dans la taille affichée, comme la musique
-  actuelle.
+## 8. Points d'attention
+
+- **Premier lancement** : la musique peut être absente quelques minutes ; le
+  jeu reste jouable et l'état est visible dans les réglages.
+- **Données mobiles** : fast-follow peut télécharger ~97 Mio sans action de
+  l'utilisateur ; Play gère la politique Wi-Fi. En cas de refus, l'état
+  « En attente du Wi-Fi » reste affiché.
+- **Espace libre** : prévoir la place du pack (~97 Mio) pendant le
+  téléchargement. En cas d'espace insuffisant, Play signale une erreur et le
+  bouton Réessayer permet de relancer.
+- **Taille Play** : le pack fast-follow ne compte plus dans la taille affichée
+  de la fiche Store.
 - **APK Play local** (`assemblePlay*`) : sans musique, ne pas l'utiliser pour
   valider l'audio.
+- **Play Core absent** (app non installée par Play) : le jeu reste jouable sans
+  musique ; le fallback assets/erreur est prévu.
 - **Arrêt/désinstallation** : ne jamais désinstaller pour contourner un
   conflit de signature.
 - **Version** : tout envoi Play exige un `versionCode` supérieur à celui déjà
   publié.
 
-## 8. Validation effectuée
+## 9. Validation effectuée
 
-Le 2026-12-11, branche `pad-google-play`, JDK 21 :
+Le 2026-12-13, branche `music-fast-follow`, JDK 21 :
 
 - `:app:testGithubDebugUnitTest` : **326 tests**, 0 échec ;
 - `:app:lintGithubDebug` : OK ;
-- APK debug et release : `assets/music/` = **102** entrées, signatures
-  `B8:3E:…` (debug) et `0F:1A:…` (release) ;
+- APK debug GitHub : `assets/music/` = **102** entrées, aucune occurrence de
+  `com/google/android/play/core/assetpacks` dans les DEX ;
 - AAB `playDebug` : `soundtrack_pack/assets/music/` = **102**,
-  `base/assets/music/` = **0**, manifeste `install-time` ;
-- AVD `MarcheTest` : installation via `bundletool --local-testing`, split
-  `split_soundtrack_pack.apk` présent, musique `ready` dans logcat, données
-  conservées ;
-- téléphone Pixel 7a : APK release et debug installés avec `adb install -r`,
-  `firstInstallTime` inchangé, palier conservé, musique jouée et **confirmée à
-  l'écoute par l'utilisateur** sur les deux variantes.
+  `base/assets/music/` = **0**, manifeste `fast-follow`,
+  `REQUEST_INSTALL_PACKAGES` absent du manifeste de base ;
+- AVD `MarcheTest` (Android 15) : installation par
+  `bundletool 1.18.3 --local-testing` par-dessus la version précédente,
+  `firstInstallTime` inchangé, données conservées ;
+- logcat : `FakeAssetPackService startDownload([soundtrack_pack])`, pack prêt
+  dans `files/assetpacks/soundtrack_pack/96/96/assets`, **102** fichiers,
+  puis démarrage de la lecture (`AmbientMusic: ready … duration=180000`).
 
-## 9. Test Play interne (versionCode 95)
+## 10. Test Play interne
 
-Le `versionCode` 95 est un **build de validation** uploadé en test interne avec
-`versionName` 0.35.1 (version déjà publiée et taguée en v0.35.1).
+- 0.35.2 / `versionCode` 96 : pack `install-time` en production.
+- Prochaine release : **0.36.0 / versionCode 97**.
+- L'AAB 97 est testé en piste interne, vérifié sur un téléphone opt-in, puis
+  promu en production progressive. Ne pas reconstruire l'AAB après upload.
 
-- une fois uploadé, le code 95 est consommé et ne peut plus être réutilisé ;
-- il ne peut pas servir de release de production : le `versionName` 0.35.1 est
-  déjà celui de la production et de la release v0.35.1 ;
-- la release propre repart donc d'un `versionCode` **96** et d'un nouveau
-  `versionName` (0.35.2), construit depuis le commit de release sur `main` ;
-- l'AAB 96 est testé en interne puis promu en production (ne pas le
-  reconstruire après upload).
+## 11. Retour arrière
 
-## 10. Retour arrière
-
-- Rebasculer sur `dev-android` ;
-- `git mv` du dossier `music/` vers `android/app/src/main/assets/` ;
-- retirer `include(":soundtrack_pack")`, `assetPacks`, le source set et le
-  plugin ;
-- supprimer le module et ce document.
+- Rebasculer `deliveryType` sur `install-time` : le code Play garde le fallback
+  `asset:///` et continue de fonctionner ;
+- ou revenir à `dev-android` : `git mv` du dossier `music/` vers
+  `android/app/src/main/assets/`, retirer `include(":soundtrack_pack")`,
+  `assetPacks`, le source set, le plugin et la dépendance `playImplementation`,
+  puis supprimer le module et ce document.

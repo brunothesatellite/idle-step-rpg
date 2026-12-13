@@ -73,8 +73,11 @@ et t'arrêter juste avant le push, le tag ou la publication.
   pas d'installation d'APK.
 - **Bande son** : 102 `.ogg` dans `android/soundtrack_pack/src/main/assets/music/`,
   livrés par le module Play Asset Delivery `:soundtrack_pack`
-  (`install-time`). L'APK GitHub la réinjecte via le source set `github` ;
-  l'AAB Play la livre uniquement dans le pack.
+  (`fast-follow`). L'APK GitHub la réinjecte via le source set `github` ;
+  l'AAB Play la livre uniquement dans le pack. Le code Play
+  (`com.google.android.play:asset-delivery:2.3.0`) est limité au flavor
+  `play` : l'APK GitHub ne doit contenir aucune classe
+  `com.google.android.play.core.assetpacks`.
 - L'updater intégré lit
   `https://api.github.com/repos/brunothesatellite/idle-step-rpg/releases/latest`,
   prend le **premier asset `.apk`**, et lit le SHA-256 dans le corps avec
@@ -267,12 +270,12 @@ Depuis `android/` :
 Contrôle PAD obligatoire :
 
 ```powershell
-python -c "import zipfile; z=zipfile.ZipFile('app/build/outputs/bundle/playRelease/app-play-release.aab'); n=z.namelist(); print('pack', sum(x.startswith('soundtrack_pack/assets/music/') for x in n)); print('base', sum(x.startswith('base/assets/music/') for x in n))"
-python -c "import zipfile; z=zipfile.ZipFile('app/build/outputs/apk/github/release/app-github-release.apk'); print('apk', sum(x.startswith('assets/music/') for x in z.namelist()))"
+python -c "import zipfile; z=zipfile.ZipFile('app/build/outputs/bundle/playRelease/app-play-release.aab'); n=z.namelist(); m=z.read('soundtrack_pack/manifest/AndroidManifest.xml'); print('pack', sum(x.startswith('soundtrack_pack/assets/music/') for x in n)); print('base', sum(x.startswith('base/assets/music/') for x in n)); print('fast-follow', b'fast-follow' in m or 'fast-follow'.encode('utf-16-le') in m)"
+python -c "import zipfile; z=zipfile.ZipFile('app/build/outputs/apk/github/release/app-github-release.apk'); n=z.namelist(); d=b''.join(z.read(x) for x in n if x.startswith('classes') and x.endswith('.dex')); print('apk', sum(x.startswith('assets/music/') for x in n)); print('play-core', b'com/google/android/play/core/assetpacks' in d)"
 ```
 
-Attendu : `pack 102`, `base 0`, `apk 102`. Si l'un des comptes diffère,
-**stop** : ne rien publier.
+Attendu : `pack 102`, `base 0`, `fast-follow True`, `apk 102`,
+`play-core False`. Si l'une des valeurs diffère, **stop** : ne rien publier.
 
 Vérifie la signature de l'APK avec le certificat release. Trouve `apksigner`
 dans le SDK :
