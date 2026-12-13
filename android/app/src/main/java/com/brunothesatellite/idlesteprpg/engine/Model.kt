@@ -541,8 +541,8 @@ val CONSUMABLES = listOf(
     ),
     ConsumableTemplate(
         "fiole_rage", "Fiole de rage", "item/misc_orb.png", "uncommon",
-        "ATQ +50 %, mais dégâts subis +50 % pendant 20 s.", "berserk", 0.50, 20_000,
-        context = "combat", value = 60, secondary = 0.50
+        "ATQ +50 %, mais dégâts subis +30 % pendant 20 s.", "berserk", 0.50, 20_000,
+        context = "combat", value = 60, secondary = 0.30
     ),
     ConsumableTemplate(
         "ecorce_fer", "Écorce de fer", "item/cons_shield.png", "uncommon",
@@ -550,14 +550,14 @@ val CONSUMABLES = listOf(
         context = "combat", value = 65
     ),
     ConsumableTemplate(
-        "poudre_eclair", "Poudre d'éclair", "item/cons_lightning.png", "uncommon",
-        "VIT +60 % pendant 15 s.", "buff_vit", 0.60, 15_000,
+        "poudre_eclair", "Poudre d'assaut", "item/cons_lightning.png", "uncommon",
+        "ATQ +12 % pendant 15 s.", "buff_atk", 0.12, 15_000,
         context = "combat", value = 60
     ),
     ConsumableTemplate(
         "bombe_feu", "Bombe de feu", "item/cons_bomb.png", "rare",
-        "Inflige immédiatement 2× votre ATQ.", "damage", 2.0,
-        context = "combat", value = 90
+        "Inflige 12 % des PV max de l'ennemi (minimum 2× votre ATQ).", "damage", 2.0,
+        context = "combat", value = 150, secondary = 0.12
     ),
     ConsumableTemplate(
         "elixir_vampire", "Élixir de vampire", "item/cons_potion_purple.png", "rare",
@@ -566,27 +566,27 @@ val CONSUMABLES = listOf(
     ),
     ConsumableTemplate(
         "parchemin_critique", "Parchemin critique", "item/cons_scroll.png", "rare",
-        "Critique +50 % pendant 15 s.", "buff_crit", 0.50, 15_000,
+        "Dégâts critiques +30 % pendant 15 s.", "buff_crit_damage", 0.30, 15_000,
         context = "combat", value = 95
     ),
     ConsumableTemplate(
         "champignon_berserk", "Champignon berserk", "item/cons_mushroom_red.png", "rare",
-        "ATQ +80 %, mais dégâts subis +20 % pendant 15 s.", "berserk", 0.80, 15_000,
-        context = "combat", value = 100, secondary = 0.20
+        "ATQ +80 %, mais dégâts subis +30 % pendant 15 s.", "berserk", 0.80, 15_000,
+        context = "combat", value = 100, secondary = 0.30
     ),
     ConsumableTemplate(
-        "potion_hate", "Potion de hâte", "item/i-haste.png", "rare",
-        "VIT +60 % pendant 20 s.", "buff_vit", 0.60, 20_000,
+        "potion_hate", "Potion d'assaut", "item/i-haste.png", "rare",
+        "ATQ +15 % pendant 20 s.", "buff_atk", 0.15, 20_000,
         context = "combat", value = 75
     ),
     ConsumableTemplate(
         "potion_force", "Potion de force", "item/i-might.png", "uncommon",
-        "ATQ +40 %, mais dégâts subis +40 % pendant 20 s.", "berserk", 0.40, 20_000,
-        context = "combat", value = 65, secondary = 0.40
+        "ATQ +40 %, mais dégâts subis +20 % pendant 20 s.", "berserk", 0.40, 20_000,
+        context = "combat", value = 65, secondary = 0.20
     ),
     ConsumableTemplate(
         "potion_regen", "Potion de régénération", "item/i-regeneration.png", "rare",
-        "Régénération +2 PV/s pendant 30 s.", "buff_regen", 2.0, 30_000,
+        "Régénération 1,5 % PV max/s pendant 20 s.", "buff_regen_pct", 0.015, 20_000,
         context = "combat", value = 90
     ),
     ConsumableTemplate(
@@ -3116,6 +3116,7 @@ fun statsOf(state: GameState): Stats {
             "atk" -> atk = (atk * (1.0 + buff.magnitude)).roundToInt()
             "vit" -> vit *= 1.0 + buff.magnitude
             "crit" -> crit += (buff.magnitude * 100).roundToInt()
+            "critDamage" -> critDamage += buff.magnitude
             "def" -> damageReduction += buff.magnitude
             "lifesteal" -> lifesteal += buff.magnitude
             "regen" -> regen += buff.magnitude

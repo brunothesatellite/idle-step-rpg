@@ -499,6 +499,35 @@ rapport.
 
 ---
 
+## 8 quater. Lot consommables (0.37.0)
+
+Rapport `(12)` 0.36.0, palier 171 : les **nouveaux combats** sont à
+**3/6 = 50 %** (F168 gagné 19,3 s / 6 % PV ; F169 1/3 ; F170 1/2) ; le 29 %
+de l'alerte inclut encore les défaites 0.35.2. Build : 13 176 ATQ, 8 % vol
+de vie, ferveur 0 ; normaux 2,65 s / 14,3 % ; 35 potions/100. Le joueur a
+perdu F170 avec `potion_force` (57 k dégâts) et gagné avec `écorce de fer`
+(38 k dégâts) : le risque de la potion ATQ est trop élevé. La bombe (2× ATQ)
+a fait ~3 % des PV du gardien ; le parchemin critique et les potions de VIT
+sont morts aux caps (75 % crit, 4,0 VIT).
+
+Décisions :
+
+- **Bombe de feu** : `max(2× ATQ ; 12 % PV max ennemi)`, valeur 150 ;
+- **Potion de force** : +40 % ATQ / **+20 %** dégâts subis ;
+- **Fiole de rage** : +50 % ATQ / **+30 %** dégâts subis ;
+- **Champignon berserk** : +80 % ATQ / **+30 %** dégâts subis ;
+- **Parchemin critique** : **+30 % dégâts critiques** (au lieu de +50 % crit) ;
+- **Potion de hâte** → **Potion d'assaut** : **+15 % ATQ** ;
+- **Poudre d'éclair** → **Poudre d'assaut** : **+12 % ATQ** ;
+- **Potion de régénération** : **1,5 % PV max/s pendant 20 s** ;
+- version **0.37.0 (versionCode 98)**.
+
+Effet attendu : bombe ~1,5-2 s de burst sur un gardien ; potions ATQ avec un
+net de dégâts subis ~0,85-0,87 (au lieu de ~1,0) ; parchemin ~+13 % DPS ;
+les 10 consommables « morts » sur 100 combats redeviennent utiles.
+
+---
+
 ## Annexe A — Données mesurées (rapports)
 
 ### Release 0.35.2, palier 165

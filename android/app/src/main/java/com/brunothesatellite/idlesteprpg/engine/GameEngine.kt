@@ -952,8 +952,15 @@ object GameEngine {
                 (if (fighting) 1.0 / 3.0 else 1.0) *
                 (if (healLocked) 0.0 else (1.0 - healCut))
         }
+        val potionRegenPct = state.buffs
+            .filter { it.type == "regen_pct" && it.expiresAt > System.currentTimeMillis() }
+            .sumOf { it.magnitude }
+        val potionRegen = if (regenBlocked || potionRegenPct <= 0.0) 0.0 else {
+            s.maxHp * potionRegenPct *
+                (1.0 - min(Balance.Target.POTION_HEAL_CUT_CAP, healCut)) / 1000.0
+        }
         val hpBeforeRegen = state.hp
-        state.hp = min(s.maxHp.toDouble(), state.hp + regen * dtMs)
+        state.hp = min(s.maxHp.toDouble(), state.hp + (regen + potionRegen) * dtMs)
         if (fighting) {
             state.fight?.let { it.healRegen += (state.hp - hpBeforeRegen).coerceAtLeast(0.0) }
         }
@@ -1294,7 +1301,9 @@ object GameEngine {
             "damage" -> {
                 val fight = state.fight
                     ?: return SpecialOutcome("${template.name} · utilisable en combat uniquement.", false)
-                val damage = (stats.atk * template.magnitude).roundToInt()
+                val flat = (stats.atk * template.magnitude).roundToInt()
+                val percent = (fight.enemyMaxHp * template.secondary).roundToInt()
+                val damage = max(flat, percent)
                 fight.enemyHp -= damage
                 message = "$damage dégâts"
                 if (fight.enemyHp <= 0) victory(state, fight)
@@ -1315,6 +1324,10 @@ object GameEngine {
                 addBuff(state, "crit", template.magnitude, template.durationMs, "CRIT")
                 message = "Critique +${(template.magnitude * 100).roundToInt()} % · ${template.durationMs / 1000} s"
             }
+            "buff_crit_damage" -> {
+                addBuff(state, "critDamage", template.magnitude, template.durationMs, "CRIT DMG")
+                message = "Dégâts critiques +${(template.magnitude * 100).roundToInt()} % · ${template.durationMs / 1000} s"
+            }
             "buff_lifesteal" -> {
                 addBuff(state, "lifesteal", template.magnitude, template.durationMs, "VAMP")
                 message = "Vol de vie +${(template.magnitude * 100).roundToInt()} % · ${template.durationMs / 1000} s"
@@ -1322,6 +1335,10 @@ object GameEngine {
             "buff_regen" -> {
                 addBuff(state, "regen", template.magnitude, template.durationMs, "RÉGÉN")
                 message = "Régénération +${"%.1f".format(template.magnitude)} PV/s · ${template.durationMs / 1000} s"
+            }
+            "buff_regen_pct" -> {
+                addBuff(state, "regen_pct", template.magnitude, template.durationMs, "RÉGÉN")
+                message = "Régénération ${"%.1f".format(template.magnitude * 100)} % PV max/s · ${template.durationMs / 1000} s"
             }
             "berserk" -> {
                 addBuff(state, "atk", template.magnitude, template.durationMs, "BERSERK")

@@ -325,10 +325,33 @@ class BalanceTest {
     fun attackPotionsCarryARealRisk() {
         val force = CONSUMABLES.first { it.id == "potion_force" }
         assertEquals("berserk", force.effect)
-        assertEquals(0.40, force.secondary, 0.0001)
+        assertEquals(0.20, force.secondary, 0.0001)
         val rage = CONSUMABLES.first { it.id == "fiole_rage" }
         assertEquals("berserk", rage.effect)
-        assertEquals(0.50, rage.secondary, 0.0001)
+        assertEquals(0.30, rage.secondary, 0.0001)
+        val mushroom = CONSUMABLES.first { it.id == "champignon_berserk" }
+        assertEquals("berserk", mushroom.effect)
+        assertEquals(0.30, mushroom.secondary, 0.0001)
+    }
+
+    @Test
+    fun lateGameConsumablesTargetUncappedStats() {
+        val bomb = CONSUMABLES.first { it.id == "bombe_feu" }
+        assertEquals("damage", bomb.effect)
+        assertEquals(0.12, bomb.secondary, 0.0001)
+        assertEquals(150, bomb.value)
+        val scroll = CONSUMABLES.first { it.id == "parchemin_critique" }
+        assertEquals("buff_crit_damage", scroll.effect)
+        assertEquals(0.30, scroll.magnitude, 0.0001)
+        val hate = CONSUMABLES.first { it.id == "potion_hate" }
+        assertEquals("buff_atk", hate.effect)
+        assertEquals(0.15, hate.magnitude, 0.0001)
+        val lightning = CONSUMABLES.first { it.id == "poudre_eclair" }
+        assertEquals("buff_atk", lightning.effect)
+        assertEquals(0.12, lightning.magnitude, 0.0001)
+        val regen = CONSUMABLES.first { it.id == "potion_regen" }
+        assertEquals("buff_regen_pct", regen.effect)
+        assertEquals(0.015, regen.magnitude, 0.0001)
     }
 
     @Test
