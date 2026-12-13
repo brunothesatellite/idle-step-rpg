@@ -76,6 +76,12 @@
     <string name="settings_music_desc">Deux pistes par biome, reprise à une position aléatoire.</string>
     <string name="settings_music_volume">Volume musique</string>
     <string name="settings_music_note">Volume indépendant des effets sonores. La musique se met en pause quand l\'application passe en arrière-plan.</string>
+    <string name="settings_music_pack_pending">Téléchargement en attente…</string>
+    <string name="settings_music_pack_downloading">Téléchargement %1$d %%</string>
+    <string name="settings_music_pack_waiting_wifi">En attente du Wi-Fi…</string>
+    <string name="settings_music_pack_unavailable">Musiques indisponibles pour l\'instant.</string>
+    <string name="settings_music_pack_retry">RÉESSAYER</string>
+    <string name="settings_music_pack_note">Play télécharge la bande son en arrière-plan. Le jeu reste jouable sans musique.</string>
     <string name="settings_updates">Mises à jour</string>
     <string name="settings_auto_update">Vérification automatique</string>
     <string name="settings_auto_update_desc">Une fois par jour au lancement. L\'installation reste toujours confirmée par vous.</string>

@@ -3,6 +3,7 @@ package com.brunothesatellite.idlesteprpg
 import android.app.Application
 import android.content.Context
 import com.brunothesatellite.idlesteprpg.audio.AmbientMusic
+import com.brunothesatellite.idlesteprpg.audio.MusicSourceFactory
 import com.brunothesatellite.idlesteprpg.audio.SoundFx
 import com.brunothesatellite.idlesteprpg.data.GameRepository
 import com.brunothesatellite.idlesteprpg.data.SettingsStore
@@ -44,5 +45,6 @@ class AppContainer(val context: Context) {
         healthConnectSource,
         gameRepository
     )
-    val ambientMusic = AmbientMusic(context, settings)
+    val musicSource = MusicSourceFactory.create(context)
+    val ambientMusic = AmbientMusic(context, settings, musicSource)
 }
