@@ -241,7 +241,7 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 ### 4.4 bis Horloge de jeu et pause
 
 - Les **buffs de consommables** et les **cooldowns de soin** (soin et élixir) utilisent une **horloge de jeu** logique (`gameClockMs`).
-- La **pause**, le **camp**, l'**inventaire**, les **réglages**, les **overlays** et l'**arrière-plan** gèlent cette horloge : ces timers ne s'écoulent plus.
+- La **pause**, le **camp**, les **réglages**, les **overlays bloquants** (dont le SAC) et l'**arrière-plan** gèlent cette horloge : ces timers ne s'écoulent plus. L'onglet **Inventaire** du dashboard ne stoppe pas la simulation.
 - La **simulation d'absence** fait avancer l'horloge du **temps simulé**, pas du temps réel.
 - La **ferveur**, les **coffres** et le **reset quotidien** restent en **temps réel** : la ferveur décroît même en pause ou application fermée, avec rattrapage au premier tick après reprise.
 - Le **camp est interdit pendant un combat de gardien**.
