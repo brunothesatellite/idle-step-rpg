@@ -215,7 +215,7 @@ Le respec rembourse **70 %** de l'or investi et remet les trois améliorations �
 - Dégâts critiques : `× (1,6 + dégâts critiques)`.
 - Bouclier du gardien : dégâts × `(1 − 0,35)` pendant 3 s.
 - Vol de vie : soin = `min(dégâts × vol de vie, budget)` ; le budget se recharge à **3 % des PV max par seconde**.
-- Pression du gardien (sous **2/3 PV**) : les soins de vol de vie et de régénération sont **réduits de 50 %** (puis **75 %** à 50 % PV) ; l'auto-ration est **réduite d'un tiers** (30 % PV) et les soins passifs sont **verrouillés 3 s** après chaque capacité. Une onde de choc de **15 %** (puis **20 %**) des PV max frappe après **1,2 s**, avec la réduction de dégâts appliquée à moitié. Les potions manuelles restent utilisables : leur heal cut est **plafonné à 50 %** (15 % PV au palier 2, 50 % pour l'élixir). Ces valeurs sont **pleines à partir du palier 51** : pression et caps de puissance montent progressivement depuis le palier 1 (environ 48 % au palier 25). Le boss final 500 reste exclu.
+- Pression du gardien (sous **2/3 PV**) : les soins de vol de vie et de régénération sont **réduits de 50 %** (puis **75 %** à 50 % PV) ; l'auto-ration est **réduite d'un tiers** (30 % PV) et les soins passifs sont **verrouillés 3 s** après chaque capacité. Une onde de choc de **13 %** (puis **18 %**) des PV max frappe après **1,2 s**, avec la réduction de dégâts appliquée à moitié. Les potions manuelles restent utilisables : leur heal cut est **plafonné à 40 %** (18 % PV au palier 2, 60 % pour l'élixir). Ces valeurs sont **pleines à partir du palier 51** : pression et caps de puissance montent progressivement depuis le palier 1 (environ 48 % au palier 25). Le boss final 500 reçoit la pression pleine (palier 2 sans bonus d'ATQ).
 
 ### 4.2 Attaques ennemies
 
@@ -357,7 +357,7 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 | Souffle | dégâts ×2,0 et vulnérabilité +15 % pendant 6 s |
 | Racines | dégâts ×1,2 et VIT −25 % pendant 5 s |
 | Acide | dégâts ×1,4 et vulnérabilité +15 % pendant 6 s |
-| Pression | dégâts ×1,8 et ferveur −10 |
+| Pression | dégâts ×1,65 et ferveur −10 |
 | Rupture du Trône | dégâts ×2,3, ferveur −20 et soin ennemi de 3 % |
 | Édit du Trône | bouclier 2,5 s, dégâts ×0,9 et ferveur −6 |
 | Serment brisé | dégâts ×1,5, soin de 50 % des dégâts +1 % PV max, ferveur −8 |
@@ -370,9 +370,9 @@ Première capacité à **6,5 s**, puis toutes les **7 s** ; le blindage revient 
 
 | Modificateur | Effet |
 |---|---|
-| Blindé | PV ×1,30 |
+| Blindé | PV ×1,25 |
 | Berserk | ATQ ×1,30 |
-| Régénérant | PV ×1,15 et régénération de 0,8 % PV max/s |
+| Régénérant | PV ×1,15 et régénération de 0,6 % PV max/s |
 | Voleur | ATQ ×1,10 et vol de 50 % des dégâts en or |
 | Rapide | intervalle 900 ms |
 
@@ -381,8 +381,8 @@ Le tirage contient deux entrées vides et les cinq modificateurs. Rapide et Bers
 ### 5.7 Phases, enrage, pitié et relance
 
 - Enrage après **25 s** : +15 % ATQ toutes les 5 s, plafond **+60 %**.
-- Pression (gardiens **y compris le 100 et le boss final 500**) : palier 1 à **2/3 PV** (+50 % ATQ, soins -50 %, auto-ration -1/3, onde 15 %, soins passifs verrouillés 3 s) ; palier 2 à **50 % PV** (soins -75 %, auto-ration -1/3, onde 20 %). L'ATQ +25 % du palier 2 s'applique aux gardiens sauf au boss final 500, qui ne reçoit que le heal cut. Tags `PRESSION` / `ONDE DE CHOC`. Les potions manuelles sont plafonnées à -50 % de heal cut. Pression et caps de puissance montent de 0 à 100 % entre le palier 1 et le **51** ; ils sont pleins ensuite.
-- Puissance : les PV et l'ATQ du gardien sont multipliés par la puissance effective du héros par rapport au build de référence. PV : `(DPS avec chasse comptée à moitié / DPS réf)^0,90`, plafonné à **×10**. ATQ : `EHP / EHP réf`, plafonné à **×1,65**. Les caps montent de 1,0 à leur maximum entre le palier 1 et le **51**, puis restent pleins. L'arc +35 % du palier 101 est absorbé.
+- Pression (gardiens **y compris le 100 et le boss final 500**) : palier 1 à **2/3 PV** (+40 % ATQ, soins -50 %, auto-ration -1/3, onde 13 %, soins passifs verrouillés 3 s) ; palier 2 à **50 % PV** (soins -75 %, auto-ration -1/3, onde 18 %). L'ATQ +18 % du palier 2 s'applique aux gardiens sauf au boss final 500, qui ne reçoit que le heal cut. Tags `PRESSION` / `ONDE DE CHOC`. Les potions manuelles sont plafonnées à -40 % de heal cut. Pression et caps de puissance montent de 0 à 100 % entre le palier 1 et le **51** ; ils sont pleins ensuite.
+- Puissance : les PV et l'ATQ du gardien sont multipliés par la puissance effective du héros par rapport au build de référence. PV : `(DPS avec chasse comptée à moitié / DPS réf)^0,90`, plafonné à **×10**. ATQ : `EHP / EHP réf`, plafonné à **×1,50**. Les caps montent de 1,0 à leur maximum entre le palier 1 et le **51**, puis restent pleins. L'arc +35 % du palier 101 est absorbé.
 - Boss 100 : phases à 66 % et 33 % avec **+15 % ATQ** à chaque palier, en plus de la pression. Boss final 500 : PV `ratio DPS ×0,90` borné 0,40-9,00 ; ATQ **×0,70 × ratio EHP** plafonné à **×2,50** ; phases à 66 % et 33 % (+8 % puis +12 % ATQ), pression paliers 1 et 2, le palier 2 sans ATQ supplémentaire.
 - Pitié : **5 % par défaite** contre un gardien, cumulable jusqu'à **-25 %** ; réduit PV et ATQ du gardien et se remet à zéro à la victoire.
 - Relance du modificateur : **200 + 30 × palier or**, une fois par portail.
@@ -539,7 +539,7 @@ Une rencontre spéciale peut remplacer le combat normal à chaque point de comba
 
 - **Aucune limite de nombre** par combat.
 - **Cooldown global de soin : 3 s** ; **élixir du veilleur : 15 s** ; les **buffs n'ont pas de cooldown**.
-- Sous pression, le heal cut s'applique aux potions mais est plafonné à 50 % ; l'auto-ration est réduite d'un tiers à pleine pression (rampe 1 → 51).
+- Sous pression, le heal cut s'applique aux potions mais est plafonné à 40 % ; l'auto-ration est réduite d'un tiers à pleine pression (rampe 1 → 51).
 
 ### 9.3 Achats du camp
 

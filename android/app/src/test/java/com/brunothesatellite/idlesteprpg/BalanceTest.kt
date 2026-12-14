@@ -318,7 +318,14 @@ class BalanceTest {
         assertEquals(16.0, Balance.Target.BOSS_DIV_PRESSURE, 0.0001)
         assertEquals(20.5, Balance.Target.BOSS_DIV_RUPTURE, 0.0001)
         assertEquals(0.90, Balance.Target.BOSS_POWER_HP_EXPONENT, 0.0001)
-        assertEquals(1.65, Balance.Target.BOSS_POWER_ATK_MAX, 0.0001)
+        assertEquals(1.50, Balance.Target.BOSS_POWER_ATK_MAX, 0.0001)
+        assertEquals(1.40, Balance.Target.BOSS_PRESSURE_ATK_MULT, 0.0001)
+        assertEquals(1.18, Balance.Target.BOSS_PRESSURE_STAGE2_ATK_MULT, 0.0001)
+        assertEquals(0.13, Balance.Target.BOSS_PRESSURE_BURST_1, 0.0001)
+        assertEquals(0.18, Balance.Target.BOSS_PRESSURE_BURST_2, 0.0001)
+        assertEquals(0.40, Balance.Target.POTION_HEAL_CUT_CAP, 0.0001)
+        assertEquals(1.25, Balance.BOSS_MOD_BLINDED_HP, 0.0001)
+        assertEquals(0.006, Balance.BOSS_REGEN_RATE, 0.0001)
     }
 
     @Test

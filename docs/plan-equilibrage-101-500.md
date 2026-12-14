@@ -734,6 +734,40 @@ Décisions playtest :
 
 ---
 
+## 12. Lot 1 haut niveau : létalité des gardiens et potions (0.37.8)
+
+Rapports 0.37.7 du 14/12 :
+
+- **Release F176** : normaux 2,55 s / 13,3 % PV ; gardiens 14,4 s, **46,7 %**
+  de victoires (7/15, 8 retries), 42 % PV fin ; **61 potions / 100 combats**
+  dont 59 sur les 15 gardiens (3,9 par tentative, 4,7 par victoire) ; rations
+  30, 14,3/jour.
+- **Debug F42** : normaux 2,33 s / 8,3 % PV (alerte attrition faible) ;
+  gardiens 16,8 s, 75 % de victoires (9/12, 3 retries), 33,9 % PV fin ;
+  28 potions / 100 combats (2,3 par gardien).
+- Diagnostic : les gardiens hauts niveaux sont trop létaux sans être trop
+  longs ; la pression et les capacités lourdes créent des pics qui poussent à
+  empiler les potions. Les PV des gardiens ne doivent pas augmenter.
+
+Décisions lot 1 (sans toucher à la bombe de feu) :
+
+- **ATQ adaptative plafonnée** : `BOSS_POWER_ATK_MAX` 1,65 → **1,50**.
+- **Pression adoucie** : `BOSS_PRESSURE_ATK_MULT` 1,50 → **1,40** ;
+  `BOSS_PRESSURE_STAGE2_ATK_MULT` 1,25 → **1,18** ; ondes de choc
+  `BOSS_PRESSURE_BURST_1/2` 15/20 % → **13/18 %** ; capacité `pressure`
+  ×1,8 → **×1,65**.
+- **Soins manuels sous pression** : `POTION_HEAL_CUT_CAP` 50 % → **40 %**
+  (potion de soin 18 % PV, élixir 60 % au palier 2).
+- **Modificateurs** : `BLINDÉ` PV ×1,30 → **×1,25** ;
+  `RÉGÉNÉRANT` régénération 0,8 → **0,6 % PV max/s** (PV ×1,15 inchangé).
+- Aucun changement de PV de gardien, de `BOSS_TARGET_TTK`, de pitié, de
+  rations, de drops ni de sauvegarde (`SAVE_VERSION` 15).
+- Version **0.37.8 (versionCode 106)**.
+- À valider au playtest : cible **1–2 potions par gardien vaincu** sur build
+  normal, **≤ 1** sur build optimisé, TTK 15–20 s, win 70–85 %.
+
+---
+
 ## Annexe A - Données mesurées (rapports)
 
 ### Release 0.35.2, palier 165

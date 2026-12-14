@@ -2909,7 +2909,7 @@ object GameEngine {
                 addBuff(state, "vulnerable", 0.15, 6_000, "ACIDE")
             }
             "pressure" -> {
-                damage(1.8)
+                damage(1.65)
                 state.ferveur = max(0, state.ferveur - 10)
             }
             "rupture" -> {

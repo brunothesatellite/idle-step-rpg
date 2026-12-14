@@ -11,7 +11,7 @@ package com.brunothesatellite.idlesteprpg.engine
  * et vérifiée par `tools/equilibrage/check_constants.py`.
  */
 object Balance {
-    const val VERSION = "0.37.7"
+    const val VERSION = "0.37.8"
 
     // --- Comportement courant (0.20.0) ---
     const val XP_BASE = 120.0
@@ -85,7 +85,7 @@ object Balance {
     const val BOSS_ABILITY_INTERVAL_MS = 7_000.0
     const val BOSS_REGEN_RATE = 0.005
 
-    const val BOSS_MOD_BLINDED_HP = 1.30
+    const val BOSS_MOD_BLINDED_HP = 1.25
     const val BOSS_MOD_BERSERK_ATK = 1.30
     const val BOSS_MOD_REGEN_HP = 1.12
     const val BOSS_MOD_THIEF_ATK = 1.10
@@ -225,17 +225,17 @@ object Balance {
         /** La pression monte de 0 à 100 % entre le palier 1 et ce palier. */
         const val BOSS_PRESSURE_RAMP_END = 51
         // Variante de confort documentée pour plus tard : 81/81.
-        const val BOSS_PRESSURE_ATK_MULT = 1.50
+        const val BOSS_PRESSURE_ATK_MULT = 1.40
         const val BOSS_PRESSURE_HEAL_CUT = 0.50
-        /** Second palier de pression : à 50 % PV, soins -75 %, ATQ +25 %. */
+        /** Second palier de pression : à 50 % PV, soins -75 %, ATQ +18 %. */
         const val BOSS_PRESSURE_STAGE2_THRESHOLD = 0.50
-        const val BOSS_PRESSURE_STAGE2_ATK_MULT = 1.25
+        const val BOSS_PRESSURE_STAGE2_ATK_MULT = 1.18
         const val BOSS_PRESSURE_STAGE2_HEAL_CUT = 0.75
-        /** Les potions manuelles ne subissent jamais plus de -50 % de soin. */
-        const val POTION_HEAL_CUT_CAP = 0.50
+        /** Les potions manuelles ne subissent jamais plus de -40 % de soin. */
+        const val POTION_HEAL_CUT_CAP = 0.40
         /** Onde de choc télégraphiée, en % des PV max du héros. */
-        const val BOSS_PRESSURE_BURST_1 = 0.15
-        const val BOSS_PRESSURE_BURST_2 = 0.20
+        const val BOSS_PRESSURE_BURST_1 = 0.13
+        const val BOSS_PRESSURE_BURST_2 = 0.18
         const val BOSS_BURST_DELAY_MS = 1_200.0
         /** Les soins passifs sont verrouillés après chaque capacité. */
         const val BOSS_HEAL_LOCK_MS = 3_000.0
@@ -245,12 +245,12 @@ object Balance {
         /**
          * Scaling PV du gardien : quasi-verrouillage du TTK à 15-20 s.
          * `hpPower = min(10, ratioDps^0.90)` puis interpolation par la rampe.
-         * L'ATQ reste plafonnée à 1,65 : à 15-20 s, le gardien porte déjà
+         * L'ATQ reste plafonnée à 1,50 : à 15-20 s, le gardien porte déjà
          * 12-16 coups, donc monter l'ATQ rendrait le combat létal.
          */
         const val BOSS_POWER_HP_EXPONENT = 0.90
         const val BOSS_POWER_HP_LIMIT = 10.0
-        const val BOSS_POWER_ATK_MAX = 1.65
+        const val BOSS_POWER_ATK_MAX = 1.50
         /** Les caps de puissance montent de 1,0 à leur maximum jusqu'à ce palier. */
         const val BOSS_POWER_RAMP_END = 51
         /** Attrition des monstres normaux : scaling borné sur la puissance réelle. */

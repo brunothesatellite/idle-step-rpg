@@ -446,7 +446,7 @@ def _ability_fields(ability: str) -> dict:
     if ability == "acid":
         return {"ability_mult": 1.4, "ability_vulnerable": 0.15, "ability_vulnerable_ms": 6000}
     if ability == "pressure":
-        return {"ability_mult": 1.8, "ability_ferveur": 10}
+        return {"ability_mult": 1.65, "ability_ferveur": 10}
     if ability == "rupture":
         return {"ability_mult": 2.3, "ability_ferveur": 20, "ability_heal": 0.03}
     return {}

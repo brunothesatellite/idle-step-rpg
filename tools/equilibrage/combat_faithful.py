@@ -4,13 +4,13 @@ Ce module complète `balance_sim.simulate` avec les mécaniques du pack
 Gardiens 2.0 :
 
 - pression à deux paliers (2/3 PV puis 50 % PV) ;
-- ATQ du gardien multipliée par 1,5 puis 1,25 ;
+- ATQ du gardien multipliée par 1,40 puis 1,18 ;
 - heal cut 50 % puis 75 % sur le vol de vie et la régénération ;
-- ondes de choc télégraphiées (15 % puis 20 % des PV max, DR à moitié) ;
+- ondes de choc télégraphiées (13 % puis 18 % des PV max, DR à moitié) ;
 - heal lock de 3 s après une capacité ou une onde ;
 - auto-ration à 30 % sous pression, une fois par combat ;
 - potions de soin avec cooldown global de 3 s, élixir à 15 s et heal cut
-  plafonné à 50 % pour les soins manuels ;
+  plafonné à 40 % pour les soins manuels ;
 - phases du gardien 100 (+15 % ATQ à 66 % et 33 %) ;
 - phases du boss final 500 (+8 %/+12 % ATQ, capacités plus rapides).
 

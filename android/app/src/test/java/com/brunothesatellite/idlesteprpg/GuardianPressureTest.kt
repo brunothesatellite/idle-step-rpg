@@ -83,9 +83,13 @@ class GuardianPressureTest {
         GameEngine.tick(state, 16.0)
         val fight = state.fight!!
         assertTrue(fight.pressureTriggered)
-        assertEquals(100.0 * (1.0 + 0.5 * ramp), fight.enemyAtk, 0.001)
-        assertEquals(0.5 * ramp, fight.healCut, 0.001)
-        assertEquals(0.15 * ramp, fight.burstPct, 0.001)
+        assertEquals(
+            100.0 * (1.0 + (Balance.Target.BOSS_PRESSURE_ATK_MULT - 1.0) * ramp),
+            fight.enemyAtk,
+            0.001
+        )
+        assertEquals(Balance.Target.BOSS_PRESSURE_HEAL_CUT * ramp, fight.healCut, 0.001)
+        assertEquals(Balance.Target.BOSS_PRESSURE_BURST_1 * ramp, fight.burstPct, 0.001)
     }
 
     @Test
@@ -94,9 +98,9 @@ class GuardianPressureTest {
         GameEngine.tick(state, 16.0)
         val fight = state.fight!!
         assertTrue(fight.pressureTriggered)
-        assertEquals(150.0, fight.enemyAtk, 0.001)
-        assertEquals(0.5, fight.healCut, 0.001)
-        assertEquals(0.15, fight.burstPct, 0.001)
+        assertEquals(100.0 * Balance.Target.BOSS_PRESSURE_ATK_MULT, fight.enemyAtk, 0.001)
+        assertEquals(Balance.Target.BOSS_PRESSURE_HEAL_CUT, fight.healCut, 0.001)
+        assertEquals(Balance.Target.BOSS_PRESSURE_BURST_1, fight.burstPct, 0.001)
     }
 
     @Test
@@ -186,23 +190,24 @@ class GuardianPressureTest {
     }
 
     @Test
-    fun stageTwoPotionHealCutIsCappedAtHalf() {
+    fun stageTwoPotionHealCutUsesManualCap() {
         val state = bossState(100.0, pressure = true, healCut = 0.75)
         state.hp = statsOf(state).maxHp * 0.5
         state.consumables = mapOf("potion_soin" to 1, "elixir_veilleur" to 1)
         val maxHp = statsOf(state).maxHp
+        val healFactor = 1.0 - Balance.Target.POTION_HEAL_CUT_CAP
 
         val beforePotion = state.hp
         val potion = GameEngine.useConsumable(state, "potion_soin")
         assertTrue(potion.good)
-        assertEquals(maxHp * 0.15, state.hp - beforePotion, 1.0)
+        assertEquals(maxHp * 0.30 * healFactor, state.hp - beforePotion, 1.0)
 
         state.fight!!.healCooldownUntil = 0L
         state.hp = maxHp * 0.2
         val beforeElixir = state.hp
         val elixir = GameEngine.useConsumable(state, "elixir_veilleur")
         assertTrue(elixir.good)
-        assertEquals(maxHp * 0.5, state.hp - beforeElixir, 1.0)
+        assertEquals(maxHp * healFactor, state.hp - beforeElixir, 1.0)
     }
 
     @Test
@@ -225,7 +230,11 @@ class GuardianPressureTest {
         val before = state.hp
         val first = GameEngine.useConsumable(state, "potion_soin")
         assertTrue(first.good)
-        assertEquals(statsOf(state).maxHp * 0.15, state.hp - before, 1.0)
+        assertEquals(
+            statsOf(state).maxHp * 0.30 * (1.0 - Balance.Target.POTION_HEAL_CUT_CAP),
+            state.hp - before,
+            1.0
+        )
         assertTrue(state.fight!!.healCooldownUntil > System.currentTimeMillis())
 
         val second = GameEngine.useConsumable(state, "potion_soin")

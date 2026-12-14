@@ -1,5 +1,14 @@
 # Journal des versions
 
+## v0.37.8 - 14 décembre 2026
+- **Équilibrage haut niveau, lot 1** : réduction de la létalité des gardiens pour faire baisser la consommation de potions, sans augmenter leurs PV ni leur durée de combat.
+  - ATQ adaptative des gardiens : `BOSS_POWER_ATK_MAX` **1,65 → 1,50**.
+  - Pression : palier 1 **+50 % → +40 % ATQ** (`1,50 → 1,40`) ; palier 2 **+25 % → +18 % ATQ** (`1,25 → 1,18`) ; ondes de choc **15/20 % → 13/18 %** des PV max ; capacité Pression **×1,8 → ×1,65**.
+  - Potions manuelles sous pression : heal cut plafonné à **−40 %** au lieu de −50 % (potion de soin 18 % PV, élixir du veilleur 60 % au palier 2).
+  - Modificateurs : **Blindé** PV ×1,30 → **×1,25** ; **Régénérant** régénération **0,8 → 0,6 % PV max/s** (PV ×1,15 inchangé).
+- **Inchangés** : bombe de feu, PV et TTK cibles des gardiens, pitié, rations, butin, sauvegarde v15.
+- **Tests** : 348 / 348, lint Android OK, encodage propre, constantes et documents alignés.
+
 ## v0.37.7 - 14 décembre 2026
 - **Pause réelle** : horloge de jeu logique (`gameClockMs`) pour les buffs de consommables et les cooldowns de soin (soin et élixir) ; ils gèlent pendant la pause, le camp, l'inventaire, les réglages, les overlays et l'arrière-plan. Les potions restent utilisables pendant la pause et démarrent sur l'horloge figée. La **ferveur** reste en **temps réel** et décroît même en pause ou application fermée, avec rattrapage au premier tick après reprise.
 - **Absence simulée** : l'horloge de jeu avance avec le temps simulé, pas le temps réel. La ferveur, les coffres et le reset quotidien restent en temps réel.
