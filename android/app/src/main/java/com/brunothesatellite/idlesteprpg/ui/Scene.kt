@@ -2770,13 +2770,15 @@ private fun ConsumablesChip(
 
 @Composable
 private fun BuffStrip(state: GameState, modifier: Modifier = Modifier) {
-    var now by remember { mutableLongStateOf(GameEngine.gameNow(state)) }
+    val clockSource = remember { GameClockSource(state) }
+    clockSource.state = state
+    var now by remember { mutableLongStateOf(clockSource.now()) }
     val hasBuffs = state.buffs.any { it.expiresAt > now }
     LaunchedEffect(hasBuffs) {
         if (!hasBuffs) return@LaunchedEffect
         while (true) {
             delay(500)
-            now = GameEngine.gameNow(state)
+            now = clockSource.now()
         }
     }
     if (!hasBuffs) return

@@ -1,15 +1,23 @@
 package com.brunothesatellite.idlesteprpg
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.brunothesatellite.idlesteprpg.engine.ChestData
+import com.brunothesatellite.idlesteprpg.engine.GameEngine
 import com.brunothesatellite.idlesteprpg.engine.GameState
 import com.brunothesatellite.idlesteprpg.engine.Item
 import com.brunothesatellite.idlesteprpg.engine.SpecialOutcome
+import com.brunothesatellite.idlesteprpg.engine.deepCopy
 import com.brunothesatellite.idlesteprpg.ui.ChestDialog
 import com.brunothesatellite.idlesteprpg.ui.ConsumablesOverlay
+import com.brunothesatellite.idlesteprpg.ui.Dashboard
 import com.brunothesatellite.idlesteprpg.ui.ItemDialog
 import com.brunothesatellite.idlesteprpg.ui.MarcheTheme
 import com.brunothesatellite.idlesteprpg.ui.OnboardingOverlay
@@ -73,7 +81,8 @@ class OverlayUiTest {
                     onIdentify = {},
                     onReroll = {},
                     onUpgrade = {},
-                    onDismantle = {}
+                    onDismantle = {},
+                    onSendToStash = {}
                 )
             }
         }
@@ -131,7 +140,8 @@ class OverlayUiTest {
                     onIdentify = {},
                     onReroll = {},
                     onUpgrade = {},
-                    onDismantle = {}
+                    onDismantle = {},
+                    onSendToStash = {}
                 )
             }
         }
@@ -156,7 +166,8 @@ class OverlayUiTest {
                     onIdentify = {},
                     onReroll = {},
                     onUpgrade = {},
-                    onDismantle = {}
+                    onDismantle = {},
+                    onSendToStash = {}
                 )
             }
         }
@@ -177,5 +188,53 @@ class OverlayUiTest {
         rule.onNodeWithText("SAC DE CONSOMMABLES").assertExists()
         rule.onNodeWithText("Potion de soin").assertExists()
         rule.onNodeWithText("Fiole de rage").assertExists()
+    }
+
+    @Test
+    fun inventoryConsumableCooldownAdvancesWithGameClock() {
+        var state by mutableStateOf(GameState().apply {
+            gameClockMs = 10_000L
+            hp = 10.0
+            consumables = mapOf("potion_soin" to 2)
+        })
+        GameEngine.startBoss(state)
+        state.fight!!.healCooldownUntil = 13_000L
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val consumablesTab = context.getString(R.string.dashboard_consumables_tab, 2)
+        rule.setContent {
+            MarcheTheme {
+                Dashboard(
+                    state = state,
+                    ui = UiState(),
+                    activeTab = "inventory",
+                    onSync = {},
+                    onOpenSettings = {},
+                    onOpenCamp = {},
+                    onOpenJournal = {},
+                    onOpenPreferences = {},
+                    onBuyUpgrade = {},
+                    onSelectItem = {},
+                    onSellCommons = {},
+                    onEquipBest = {},
+                    onWithdrawStash = {},
+                    onWithdrawStashItem = {},
+                    onSelectStashItem = {},
+                    onUseConsumable = {},
+                    onToggleFarm = {},
+                    onOpenCodex = {},
+                    onOpenAchievements = {},
+                    onSelectTab = {}
+                )
+            }
+        }
+        rule.onNodeWithText(consumablesTab).performClick()
+        rule.onNodeWithText("3,0").assertExists()
+        rule.runOnIdle {
+            state = state.deepCopy().apply { gameClockMs = 12_000L }
+        }
+        rule.waitUntil(timeoutMillis = 2_000L) {
+            rule.onAllNodesWithText("1,0").fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithText("1,0").assertExists()
     }
 }
