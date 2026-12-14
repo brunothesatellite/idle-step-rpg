@@ -63,7 +63,7 @@ Pour les pas acceptés dans la journée :
 | Régénération | `+0,8 %` par point dans la formule de régénération |
 | Repos au feu | `+0,2 %` de soin par point |
 
-La ferveur est remise à **0** au changement de jour.
+La ferveur décroît en **temps réel** (y compris pendant la pause, les overlays, l'arrière-plan et l'absence), avec rattrapage au premier tick suivant la reprise. Elle est remise à **0** au changement de jour.
 
 ### 2.4 Jour, série et semaine
 
@@ -240,10 +240,10 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 
 ### 4.4 bis Horloge de jeu et pause
 
-- Les buffs de consommables, les cooldowns de soin et la décroissance de ferveur utilisent une **horloge de jeu** logique.
-- La **pause**, le **camp**, l'**inventaire**, les **réglages**, les **overlays** et l'**arrière-plan** gèlent cette horloge : les timers ne s'écoulent plus.
+- Les **buffs de consommables** et les **cooldowns de soin** (soin et élixir) utilisent une **horloge de jeu** logique (`gameClockMs`).
+- La **pause**, le **camp**, l'**inventaire**, les **réglages**, les **overlays** et l'**arrière-plan** gèlent cette horloge : ces timers ne s'écoulent plus.
 - La **simulation d'absence** fait avancer l'horloge du **temps simulé**, pas du temps réel.
-- Les **coffres** et le **reset quotidien** restent en temps réel.
+- La **ferveur**, les **coffres** et le **reset quotidien** restent en **temps réel** : la ferveur décroît même en pause ou application fermée, avec rattrapage au premier tick après reprise.
 - Le **camp est interdit pendant un combat de gardien**.
 
 ### 4.5 Défaite, ténacité et farm

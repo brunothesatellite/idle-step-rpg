@@ -82,11 +82,25 @@ object GameEngine {
         // v13 → v14 : les anciens timers étaient en heure réelle. On démarre
         // l'horloge de jeu à l'instant courant ; les deadlines encore futures
         // restent valides et les prochaines pauses les gèleront réellement.
+        // Les timestamps de ferveur restent en heure réelle : on ne les rebase
+        // pas sur gameClockMs.
+        val now = System.currentTimeMillis()
         if (state.gameClockMs <= 0L) {
-            val now = System.currentTimeMillis()
             state.gameClockMs = now
-            if (state.lastStepAt > 0L) state.lastStepAt = now
-            if (state.ferveurDecayAt > 0L) state.ferveurDecayAt = now
+        } else if (state.version in 14 until SAVE_VERSION) {
+            // v14 → v15 : lastStepAt/ferveurDecayAt avaient été écrits sur
+            // l'horloge de jeu (qui peut retarder sur le temps réel après une
+            // pause ou une absence peu simulée). On les ramène en temps réel
+            // en conservant leur écart avec gameClockMs.
+            val offset = (now - state.gameClockMs).coerceAtLeast(0L)
+            if (offset > 0L) {
+                if (state.lastStepAt > 0L) {
+                    state.lastStepAt = (state.lastStepAt + offset).coerceAtMost(now)
+                }
+                if (state.ferveurDecayAt > 0L) {
+                    state.ferveurDecayAt = (state.ferveurDecayAt + offset).coerceAtMost(now)
+                }
+            }
         }
         if (state.totalSteps <= 0 && state.stepLedger.isNotEmpty()) {
             state.totalSteps = state.stepLedger.values.sum()
@@ -1007,7 +1021,9 @@ object GameEngine {
     }
 
     private fun tickFerveur(state: GameState, dtMs: Double) {
-        val now = gameNow(state)
+        // La ferveur suit le temps réel (pause, overlays et absence compris),
+        // indépendamment de l'horloge de jeu des buffs et cooldowns.
+        val now = System.currentTimeMillis()
         if (state.ferveur <= 0) {
             state.ferveurDecayMs = 0.0
             state.ferveurDecayAt = now
@@ -1192,7 +1208,8 @@ object GameEngine {
                     state.gold -= special.goldCost
                     state.goldSpentToday += special.goldCost
                     state.ferveur = min(100, state.ferveur + 15)
-                    state.lastStepAt = gameNow(state)
+                    state.lastStepAt = System.currentTimeMillis()
+                    state.ferveurDecayAt = state.lastStepAt
                     state.shards = min(MAX_SHARDS, state.shards + 1)
                     val xp = flatReward(50, state.floor)
                     gainXp(state, xp)
@@ -1299,13 +1316,15 @@ object GameEngine {
                 val heal = maxHp * template.magnitude * healFactor
                 state.hp = min(maxHp, state.hp + heal)
                 state.ferveur = min(100, state.ferveur + template.secondary.toInt())
-                state.lastStepAt = gameNow(state)
+                state.lastStepAt = System.currentTimeMillis()
+                state.ferveurDecayAt = state.lastStepAt
                 message = "+${heal.roundToInt()} PV · +${template.secondary.toInt()} ferveur"
             }
             "ferveur" -> {
                 if (state.ferveur >= 100) return SpecialOutcome("Ferveur déjà au maximum.", false)
                 state.ferveur = min(100, state.ferveur + template.magnitude.toInt())
-                state.lastStepAt = gameNow(state)
+                state.lastStepAt = System.currentTimeMillis()
+                state.ferveurDecayAt = state.lastStepAt
                 message = "+${template.magnitude.toInt()} ferveur"
             }
             "full_heal" -> {
@@ -1531,9 +1550,9 @@ object GameEngine {
             state.maxDailySteps = maxOf(state.maxDailySteps, state.stepsToday)
             state.processedSteps = max(state.processedSteps, todayTotal)
             state.ferveur = min(100, state.ferveur + (accepted + 49) / 50)
-            state.lastStepAt = gameNow(state)
+            state.lastStepAt = now
             state.ferveurDecayMs = 0.0
-            state.ferveurDecayAt = state.lastStepAt
+            state.ferveurDecayAt = now
             state.stepBank += accepted
             state.totalSteps += accepted
             state.weeklySteps += accepted
@@ -1603,7 +1622,7 @@ object GameEngine {
         state.weeklySteps += steps
         state.bestWeeklySteps = maxOf(state.bestWeeklySteps, state.weeklySteps)
         state.ferveur = min(100, state.ferveur + (steps + 49) / 50)
-        state.lastStepAt = gameNow(state)
+        state.lastStepAt = System.currentTimeMillis()
         state.ferveurDecayMs = 0.0
         state.ferveurDecayAt = state.lastStepAt
         state.stepLedger = state.stepLedger + (todayString() to state.stepsToday)

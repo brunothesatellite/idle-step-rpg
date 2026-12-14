@@ -401,7 +401,7 @@ WorkManager ──► GarminSyncWorker (60 min, source active)
 
 ### Données et persistance
 
-La sauvegarde est un fichier **JSON versionné** (`SAVE_VERSION = 14`) :
+La sauvegarde est un fichier **JSON versionné** (`SAVE_VERSION = 15`) :
 
 - `game_state.json` : état du jeu.
 - `game_state.bak.json` : copie de secours (rotation).
@@ -412,7 +412,7 @@ La sauvegarde est un fichier **JSON versionné** (`SAVE_VERSION = 14`) :
 
 Deux champs pilotent l’import des pas : `stepLedger` (total retenu par jour, jamais recrédité) et `historyStart` (date de la première connexion, borne basse du rattrapage).
 
-Les évolutions de schéma utilisent des valeurs par défaut et `GameEngine.migrate()`. La migration v14 est en place ; une migration Room reste dans le backlog, pas dans cette version.
+Les évolutions de schéma utilisent des valeurs par défaut et `GameEngine.migrate()`. La migration v15 est en place ; une migration Room reste dans le backlog, pas dans cette version.
 
 ### Garmin
 
@@ -938,7 +938,7 @@ WorkManager ──► GarminSyncWorker (60 min, active source)
 
 ### Data and persistence
 
-The save is a **versioned JSON** file (`SAVE_VERSION = 14`):
+The save is a **versioned JSON** file (`SAVE_VERSION = 15`):
 
 - `game_state.json`: game state.
 - `game_state.bak.json`: backup copy (rotation).
@@ -949,7 +949,7 @@ The save is a **versioned JSON** file (`SAVE_VERSION = 14`):
 
 Two fields drive step import: `stepLedger` (total kept per day, never re-credited) and `historyStart` (first-connection date, lower bound for catch-up).
 
-Schema changes use default values and `GameEngine.migrate()`. The v14 migration is in place; a Room migration remains in the backlog, not in this version.
+Schema changes use default values and `GameEngine.migrate()`. The v15 migration is in place; a Room migration remains in the backlog, not in this version.
 
 ### Garmin
 

@@ -715,10 +715,12 @@ Correction :
 Décisions playtest :
 
 - **Pause** : horloge de jeu `gameClockMs`, avancée par les ticks et la
-  simulation d'absence. Buffs, cooldowns de soin et ferveur figés pendant la
-  pause, le camp, l'inventaire, les réglages, les overlays et l'arrière-plan.
-  Potions utilisables pendant la pause, avec timers figés. Les coffres et le
-  reset quotidien restent en temps réel. **SAVE_VERSION 14**.
+  simulation d'absence. Buffs et cooldowns de soin (soin/élixir) figés pendant
+  la pause, le camp, l'inventaire, les réglages, les overlays et l'arrière-plan.
+  Potions utilisables pendant la pause, avec timers figés. La ferveur reste en
+  temps réel (décroissance même en pause ou application fermée, rattrapage au
+  premier tick), comme les coffres et le reset quotidien. **SAVE_VERSION 15**
+  (conversion des timbres de ferveur v14).
 - **Camp** : interdit pendant un combat de gardien ; bouton grisé + message
   « Impossible pendant un combat de gardien. ». Aucun reset de combat.
   Comportement inchangé hors combat de gardien.
@@ -726,7 +728,7 @@ Décisions playtest :
   au-delà de 1,6 de scale. Appliqué à l'inventaire et au coffre. En mode non
   identifié, les filtres emplacement/ensemble/fusion sont ignorés, et
   « PRENDRE LES OBJETS AFFICHÉS » ne prend que les non identifiés visibles.
-- Tests : **340 / 340**, lint OK, validation émulateur (pause, cooldowns,
+- Tests : **348 / 348**, lint OK, validation émulateur (pause, cooldowns,
   camp bloqué, filtre).
 - version **0.37.7 (versionCode 105)**.
 
