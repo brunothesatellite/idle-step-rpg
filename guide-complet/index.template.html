@@ -508,7 +508,8 @@
   <p>Le bouton carré sous la synchronisation fige la marche, les combats, l'ouverture des coffres et les animations. Un second appui reprend exactement au même point.</p>
   <ul>
     <li>La pause est conservée si vous passez en arrière-plan ; fermer complètement l'application la termine.</li>
-    <li>La ferveur, les buffs temporisés, les coffres et le reset de minuit continuent de suivre l'horloge réelle.</li>
+    <li>Les buffs de consommables et les recharges de soin (soin et élixir) sont gelés pendant la pause, le camp, l'inventaire, les réglages, les overlays et le passage en arrière-plan ; la ferveur, les coffres et le reset de minuit continuent de suivre l'horloge réelle. La ferveur décroît même pendant la pause ou application fermée, avec rattrapage au premier tick après reprise.</li>
+    <li>Les potions restent utilisables pendant la pause : leurs effets et recharges démarrent sur l'horloge gelée. La simulation d'absence fait avancer l'horloge du temps simulé, pas du temps réel.</li>
     <li>Le badge <strong>PAUSE</strong> reste visible tant que la marche est figée.</li>
   </ul>
   <h3>Scène</h3>
@@ -601,7 +602,7 @@
   </table>
   <ul>
     <li>Après <strong>2 heures sans nouveau pas</strong>, la ferveur décroît d'environ 1 point toutes les 3 minutes.</li>
-    <li>La décroissance est rattrapée même si l'application était fermée.</li>
+    <li>La décroissance est rattrapée même si l'application était fermée ou en pause, au premier tick après la reprise.</li>
     <li>Les champignons, herbes et potions peuvent la restaurer.</li>
     <li>Une aura de braise entoure le héros selon son niveau.</li>
   </ul>
@@ -726,7 +727,7 @@
   <h2>10. Campement</h2>
   <figure class="shot">
     <img src="images/camp.jpg" alt="Campement avec tente, feu, héros et panneau de repos">
-    <figcaption>Le camp met la marche en pause, réinitialise un combat en cours et donne accès aux soins, potions et à l'inventaire.</figcaption>
+    <figcaption>Le camp met la marche en pause et donne accès aux soins, potions et à l'inventaire ; il réinitialise un combat normal en cours, mais il est impossible pendant un combat de gardien (bouton grisé et message « Impossible pendant un combat de gardien. »).</figcaption>
   </figure>
   <ul>
     <li><strong>Se reposer :</strong> +40 % PV pour 1 ration.</li>
@@ -773,7 +774,8 @@
     <li><strong>Démonter :</strong> détruit l'objet contre des éclats. Si les éclats sont au maximum (24/24), le démontage ne rapporte rien : vendez l'objet.</li>
   </ul>
   <h3>Trier et filtrer le butin</h3>
-  <p><strong>Score</strong>, <strong>Rareté</strong>, <strong>Niveau</strong>, <strong>Nom</strong> et <strong>Ensemble</strong> changent l'ordre de la liste ; le choix est conservé quand vous changez d'onglet. Le bouton <strong>Fusion</strong> est un filtre indépendant : activé, il ne montre que les objets dont le bouton <strong>FUSIONNER</strong> est actif, c'est-à-dire ceux qui ont au moins deux partenaires éligibles. Il se combine avec les filtres de <strong>rareté</strong> (Tous, Commun, Inhabituel, Rare, Épique, Légendaire) et d'<strong>emplacement</strong> (Tous, Arme, Tête, Torse, Mains, Bottes, Talisman), ainsi qu'avec le <strong>sélecteur d'ensemble</strong>. Ce dernier liste les sets présents dans le sac et le coffre, avec leurs compteurs découvertes/possédées ; le nom du set apparaît aussi sous la rareté dans le coffre. Aucun champ texte n'est nécessaire.</p>
+  <p><strong>Score</strong>, <strong>Rareté</strong>, <strong>Niveau</strong>, <strong>Nom</strong> et <strong>Ensemble</strong> changent l'ordre de la liste ; le choix est conservé quand vous changez d'onglet. Le bouton <strong>Fusion</strong> est un filtre indépendant : activé, il ne montre que les objets dont le bouton <strong>FUSIONNER</strong> est actif, c'est-à-dire ceux qui ont au moins deux partenaires éligibles. Il se combine avec les filtres de <strong>rareté</strong> (Tous, Commun, Inhabituel, Rare, Épique, Légendaire, Non identifié) et d'<strong>emplacement</strong> (Tous, Arme, Tête, Torse, Mains, Bottes, Talisman), ainsi qu'avec le <strong>sélecteur d'ensemble</strong>. Ce dernier liste les sets présents dans le sac et le coffre, avec leurs compteurs découvertes/possédées ; le nom du set apparaît aussi sous la rareté dans le coffre. Aucun champ texte n'est nécessaire.</p>
+  <p>Le filtre <strong>Non identifié</strong> n'affiche que les objets non identifiés dans l'inventaire et le coffre de camp ; il ignore les filtres emplacement, ensemble et fusion. Il s'affiche <code>NON IDENTIFIÉ</code> (abrégé <code>NON ID.</code> en grand texte), et <strong>PRENDRE LES OBJETS AFFICHÉS</strong> ne prend alors que les non identifiés visibles.</p>
   <h3>Atelier : comparer, améliorer, reforger</h3>
   <p>La fiche d'objet commence par un tableau <strong>Statistique / Équipé / Cet objet</strong> : la valeur de l'objet est verte si elle dépasse l'équipement, rouge sinon, avec le gain en petit. Pour un objet équipé, le tableau devient <strong>Actuel / Après +1 niv.</strong> et une ligne <strong>Héros</strong> indique l'impact sur l'ATQ et les PV totaux. La valeur de vente reste sous le tableau.</p>
   <p><strong>AMÉLIORER</strong> ouvre l'atelier : niveau actuel → suivant, tableau des statistiques (Équipé, Objet, Après), coût en or et éclats, puis bouton de validation. Après une amélioration, la feuille reste ouverte : un bandeau rappelle le gain appliqué, l'aperçu passe au niveau suivant et <strong>CONTINUER À AMÉLIORER</strong> enchaîne sans revenir à l'inventaire. La flèche ← revient à la fiche, FERMER quitte.</p>
@@ -834,7 +836,7 @@
     <tr><td>Potion de force</td><td>Inhabituel</td><td>ATQ +40 %, dégâts subis +20 % pendant 20 s.</td></tr>
     <tr><td>Potion de régénération</td><td>Rare</td><td>Régénération 1,5 % PV max/s pendant 20 s.</td></tr>
   </table>
-  <p><strong>Recharges :</strong> les soins instantanés partagent une recharge globale de <strong>3 s</strong> ; l'Élixir du veilleur a une recharge de <strong>15 s</strong>. Les buffs n'ont pas de recharge. Sous pression, les potions restent utilisables mais leur soin est plafonné à <strong>-50 %</strong> ; les soins passifs peuvent être verrouillés 3 s après une capacité.</p>
+  <p><strong>Recharges :</strong> les soins instantanés partagent une recharge globale de <strong>3 s</strong> ; l'Élixir du veilleur a une recharge de <strong>15 s</strong>. Les buffs n'ont pas de recharge. Les durées des buffs et les recharges de soin suivent l'horloge de jeu : elles sont gelées pendant la pause, le camp, l'inventaire, les réglages, les overlays et l'arrière-plan, et avancent du temps simulé pendant la simulation d'absence. Les potions restent utilisables pendant la pause : leurs effets et recharges démarrent sur l'horloge gelée. Sous pression, les potions restent utilisables mais leur soin est plafonné à <strong>-50 %</strong> ; les soins passifs peuvent être verrouillés 3 s après une capacité.</p>
   <h3>Où les trouver</h3>
   <ul>
     <li><strong>Monstres normaux :</strong> 18 % de chance, 1 objet.</li>
@@ -857,8 +859,8 @@
   <ul>
     <li>Les bonus sont colorés par famille : attaque, défense, vitesse, critique, vol de vie et régénération.</li>
     <li>Les malus (<strong>FRAGILE</strong>, <strong>RACINES</strong>, <strong>ACIDE</strong>, <strong>GIVRE</strong>) apparaissent en rouge.</li>
-    <li>Le compte à rebours se rafraîchit chaque seconde, même quand le jeu est en pause ou le sac ouvert.</li>
-    <li>Les durées sont réelles : un effet de 30 s expire au bout de 30 s, même application fermée. Utilisez-les juste avant de jouer.</li>
+    <li>Le compte à rebours suit l'horloge de jeu : il se fige pendant la pause, le camp, l'inventaire, les réglages, les overlays et l'arrière-plan, et avance du temps simulé pendant la simulation d'absence.</li>
+    <li>Un effet de 30 s dure donc 30 s de jeu ; utilisez-les juste avant de combattre. Les potions restent utilisables pendant la pause : leurs effets et recharges démarrent sur l'horloge gelée.</li>
     <li>Le bandeau disparaît quand aucun effet n'est actif et ne réserve aucun espace.</li>
   </ul>
 </section>
@@ -1354,7 +1356,7 @@
   <h3>Rapport persistant</h3>
   <p>Le résumé reste disponible tant que vous n'avez pas appuyé sur <strong>REPRENDRE LA MARCHE</strong>. Quitter l'application ou changer d'écran ne le marque pas comme lu.</p>
   <div class="warn"><strong>Horloge modifiée.</strong> Pour éviter les abus, l'absence est bornée entre 0 et 7 jours. Un changement d'heure ou une horloge avancée ne peut pas déclencher un gain démesuré.</div>
-  <div class="note"><strong>Ferveur.</strong> Elle décroît selon le temps réel, pas selon le temps simulé. Le résumé ne remplace pas une session active pour entretenir la ferveur.</div>
+  <div class="note"><strong>Ferveur.</strong> Elle décroît selon le <strong>temps réel</strong>, y compris pendant la pause et l'absence (rattrapage à la reprise), et non selon le temps simulé. Le résumé ne remplace pas une session active pour entretenir la ferveur.</div>
 </section>
 
 <section id="faq">

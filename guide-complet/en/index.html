@@ -508,7 +508,8 @@
   <p>The square button under sync freezes the walk, fights, chest opening and animations. A second tap resumes at exactly the same point.</p>
   <ul>
     <li>Pause is kept if you switch to the background; closing the app completely ends it.</li>
-    <li>Fervour, timed buffs, chests and the midnight reset keep following the real clock.</li>
+    <li>Consumable buffs and heal cooldowns (heal and elixir) are frozen during pause, camp, inventory, settings, overlays and background; fervour, chests and the midnight reset keep following the real clock. Fervour decays even while paused or with the app closed, catching up on the first tick after resume.</li>
+    <li>Potions remain usable while paused: their effects and cooldowns start on the frozen clock. The absence simulation advances the clock by simulated time, not real time.</li>
     <li>The <strong>PAUSE</strong> badge stays visible as long as the walk is frozen.</li>
   </ul>
   <h3>Scene</h3>
@@ -601,7 +602,7 @@
   </table>
   <ul>
     <li>After <strong>2 hours without new steps</strong>, fervour decays by about 1 point every 3 minutes.</li>
-    <li>Decay is caught up even if the app was closed.</li>
+    <li>Decay is caught up even if the app was closed or paused, on the first tick after resuming.</li>
     <li>Mushrooms, herbs and potions can restore it.</li>
     <li>An ember aura surrounds the hero depending on its tier.</li>
   </ul>
@@ -726,7 +727,7 @@
   <h2>10. Camp</h2>
   <figure class="shot">
     <img src="images/camp.jpg" alt="Camp with tent, fire, hero and rest panel">
-    <figcaption>Camp pauses the walk, resets an ongoing fight and gives access to healing, potions and the inventory.</figcaption>
+    <figcaption>Camp pauses the walk and gives access to healing, potions and the inventory; it resets an ongoing normal fight, but it is impossible during a guardian fight (button greyed out and message “Impossible during a guardian fight.”).</figcaption>
   </figure>
   <ul>
     <li><strong>Rest:</strong> +40% HP for 1 ration.</li>
@@ -773,7 +774,8 @@
     <li><strong>Salvage:</strong> destroys the item for shards. When shards are maxed (24/24), salvaging gives nothing: sell the item instead.</li>
   </ul>
   <h3>Sorting and filtering loot</h3>
-  <p><strong>Score</strong>, <strong>Rarity</strong>, <strong>Level</strong>, <strong>Name</strong> and <strong>Set</strong> change the list order; the choice is kept when you switch tabs. The <strong>Fusion</strong> button is an independent filter: when active, it only shows items whose <strong>FUSE</strong> button is enabled, meaning those with at least two eligible partners. It combines with the <strong>rarity</strong> filters (All, Common, Uncommon, Rare, Epic, Legendary), the <strong>slot</strong> filters (All, Weapon, Head, Body, Hands, Boots, Talisman) and the <strong>set selector</strong>. The selector lists sets present in the bag and stash, with discovered/owned counts; the set name also appears under rarity in the stash. No text field is needed.</p>
+  <p><strong>Score</strong>, <strong>Rarity</strong>, <strong>Level</strong>, <strong>Name</strong> and <strong>Set</strong> change the list order; the choice is kept when you switch tabs. The <strong>Fusion</strong> button is an independent filter: when active, it only shows items whose <strong>FUSE</strong> button is enabled, meaning those with at least two eligible partners. It combines with the <strong>rarity</strong> filters (All, Common, Uncommon, Rare, Epic, Legendary, Unidentified), the <strong>slot</strong> filters (All, Weapon, Head, Body, Hands, Boots, Talisman) and the <strong>set selector</strong>. The selector lists sets present in the bag and stash, with discovered/owned counts; the set name also appears under rarity in the stash. No text field is needed.</p>
+  <p>The <strong>Unidentified</strong> filter only shows unidentified items in the inventory and camp stash; it ignores slot, set and fusion filters. Its label is <code>UNIDENTIFIED</code> (shortened to <code>UNID.</code> in large text), and <strong>TAKE VISIBLE ITEMS</strong> then only takes visible unidentified items.</p>
   <h3>Workshop: compare, upgrade, reforge</h3>
   <p>The item sheet starts with a <strong>Stat / Equipped / This item</strong> table: the item value is green if it beats the equipped gear, red otherwise, with the gain in small text. For an equipped item, the table becomes <strong>Current / After +1 lv.</strong> and a <strong>Hero</strong> line shows the impact on total ATK and HP. The sale value stays under the table.</p>
   <p><strong>UPGRADE</strong> opens the workshop: current level → next, stat table (Equipped, Item, After), gold and shard cost, then a confirm button. After an upgrade the sheet stays open: a banner recalls the gain applied, the preview moves to the next level and <strong>KEEP UPGRADING</strong> chains without returning to the inventory. The ← arrow returns to the item sheet, CLOSE exits.</p>
@@ -834,7 +836,7 @@
     <tr><td>Strength Potion</td><td>Uncommon</td><td>ATK +40%, damage taken +20% for 20 s.</td></tr>
     <tr><td>Regeneration Potion</td><td>Rare</td><td>Regeneration 1.5% max HP/s for 20 s.</td></tr>
   </table>
-  <p><strong>Cooldowns:</strong> instant heals share a global <strong>3 s</strong> cooldown; the Watcher's Elixir has a <strong>15 s</strong> cooldown. Buffs have no cooldown. Under pressure, potions remain usable but their healing is capped at <strong>-50%</strong>; passive healing can be locked for 3 s after an ability.</p>
+  <p><strong>Cooldowns:</strong> instant heals share a global <strong>3 s</strong> cooldown; the Watcher's Elixir has a <strong>15 s</strong> cooldown. Buffs have no cooldown. Buff durations and heal cooldowns follow the game clock: they are frozen during pause, camp, inventory, settings, overlays and background, and advance with simulated time during the absence simulation. Potions remain usable while paused: their effects and cooldowns start on the frozen clock. Under pressure, potions remain usable but their healing is capped at <strong>-50%</strong>; passive healing can be locked for 3 s after an ability.</p>
   <h3>Where to find them</h3>
   <ul>
     <li><strong>Normal monsters:</strong> 18% chance, 1 item.</li>
@@ -857,8 +859,8 @@
   <ul>
     <li>Bonuses are coloured by family: attack, defence, speed, crit, lifesteal and regeneration.</li>
     <li>Debuffs (<strong>FRAGILE</strong>, <strong>ROOTS</strong>, <strong>ACID</strong>, <strong>FROST</strong>) appear in red.</li>
-    <li>The countdown refreshes every second, even when the game is paused or the bag is open.</li>
-    <li>Durations are real: a 30 s effect expires after 30 s, even with the app closed. Use them just before playing.</li>
+    <li>The countdown follows the game clock: it freezes during pause, camp, inventory, settings, overlays and background, and advances with simulated time during the absence simulation.</li>
+    <li>A 30 s effect therefore lasts 30 s of game time; use them just before fighting. Potions remain usable while paused: their effects and cooldowns start on the frozen clock.</li>
     <li>The strip disappears when no effect is active and reserves no space.</li>
   </ul>
 </section>
@@ -1354,7 +1356,7 @@
   <h3>Persistent report</h3>
   <p>The summary stays available until you tap <strong>RESUME THE WALK</strong>. Leaving the app or changing screen does not mark it as read.</p>
   <div class="warn"><strong>Changed clock.</strong> To prevent abuse, absence is bounded between 0 and 7 days. A time change or an advanced clock cannot trigger an excessive gain.</div>
-  <div class="note"><strong>Fervour.</strong> It decays with real time, not simulated time. The summary does not replace an active session to maintain fervour.</div>
+  <div class="note"><strong>Fervour.</strong> It decays in <strong>real time</strong>, including during pause and absence (caught up on resume), not with simulated time. The summary does not replace an active session to maintain fervour.</div>
 </section>
 
 <section id="faq">
