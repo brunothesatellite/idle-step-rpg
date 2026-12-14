@@ -70,7 +70,24 @@ object GameEngine {
 
     private val rnd = Random.Default
 
+    /** Horloge de jeu : temps qui n'avance que pendant les ticks. */
+    fun gameNow(state: GameState): Long =
+        if (state.gameClockMs > 0L) state.gameClockMs else System.currentTimeMillis()
+
+    fun ensureGameClock(state: GameState) {
+        if (state.gameClockMs <= 0L) state.gameClockMs = System.currentTimeMillis()
+    }
+
     fun migrate(state: GameState): GameState {
+        // v13 → v14 : les anciens timers étaient en heure réelle. On démarre
+        // l'horloge de jeu à l'instant courant ; les deadlines encore futures
+        // restent valides et les prochaines pauses les gèleront réellement.
+        if (state.gameClockMs <= 0L) {
+            val now = System.currentTimeMillis()
+            state.gameClockMs = now
+            if (state.lastStepAt > 0L) state.lastStepAt = now
+            if (state.ferveurDecayAt > 0L) state.ferveurDecayAt = now
+        }
         if (state.totalSteps <= 0 && state.stepLedger.isNotEmpty()) {
             state.totalSteps = state.stepLedger.values.sum()
         }
@@ -496,7 +513,11 @@ object GameEngine {
         }
     }
 
+    /** Le camp est interdit pendant un combat de gardien. */
+    fun canOpenCamp(state: GameState): Boolean = state.fight?.isBoss != true
+
     fun prepareCamp(state: GameState) {
+        if (!canOpenCamp(state)) return
         if (state.mode == "chest") state.mode = "walk"
         if (state.mode == "farmWait") {
             state.mode = "walk"
@@ -930,9 +951,11 @@ object GameEngine {
 
     fun tick(state: GameState, dtMs: Double) {
         ensureDay(state)
+        ensureGameClock(state)
+        state.gameClockMs += dtMs.roundToLong()
         normalizeProgress(state)
         expireChests(state)
-        val now = System.currentTimeMillis()
+        val now = state.gameClockMs
         if (state.buffs.any { it.expiresAt <= now }) {
             state.buffs = state.buffs.filter { it.expiresAt > now }
         }
@@ -953,7 +976,7 @@ object GameEngine {
                 (if (healLocked) 0.0 else (1.0 - healCut))
         }
         val potionRegenPct = state.buffs
-            .filter { it.type == "regen_pct" && it.expiresAt > System.currentTimeMillis() }
+            .filter { it.type == "regen_pct" && it.expiresAt > now }
             .sumOf { it.magnitude }
         val potionRegen = if (regenBlocked || potionRegenPct <= 0.0) 0.0 else {
             s.maxHp * potionRegenPct *
@@ -984,7 +1007,7 @@ object GameEngine {
     }
 
     private fun tickFerveur(state: GameState, dtMs: Double) {
-        val now = System.currentTimeMillis()
+        val now = gameNow(state)
         if (state.ferveur <= 0) {
             state.ferveurDecayMs = 0.0
             state.ferveurDecayAt = now
@@ -1169,7 +1192,7 @@ object GameEngine {
                     state.gold -= special.goldCost
                     state.goldSpentToday += special.goldCost
                     state.ferveur = min(100, state.ferveur + 15)
-                    state.lastStepAt = System.currentTimeMillis()
+                    state.lastStepAt = gameNow(state)
                     state.shards = min(MAX_SHARDS, state.shards + 1)
                     val xp = flatReward(50, state.floor)
                     gainXp(state, xp)
@@ -1222,7 +1245,7 @@ object GameEngine {
         durationMs: Long,
         label: String
     ) {
-        val expiresAt = System.currentTimeMillis() + durationMs
+        val expiresAt = gameNow(state) + durationMs
         state.buffs = state.buffs.filter { it.type != type } +
             Buff(type, magnitude, expiresAt, label)
     }
@@ -1236,7 +1259,7 @@ object GameEngine {
             return SpecialOutcome("${template.name} · utilisable en combat uniquement.", false)
         }
         val fight = state.fight
-        val now = System.currentTimeMillis()
+        val now = gameNow(state)
         val healing = template.effect in setOf("heal_pct", "full_heal", "heal_ration", "heal_ferveur")
         if (fight != null && healing) {
             val elixir = template.id == "elixir_veilleur"
@@ -1276,13 +1299,13 @@ object GameEngine {
                 val heal = maxHp * template.magnitude * healFactor
                 state.hp = min(maxHp, state.hp + heal)
                 state.ferveur = min(100, state.ferveur + template.secondary.toInt())
-                state.lastStepAt = System.currentTimeMillis()
+                state.lastStepAt = gameNow(state)
                 message = "+${heal.roundToInt()} PV · +${template.secondary.toInt()} ferveur"
             }
             "ferveur" -> {
                 if (state.ferveur >= 100) return SpecialOutcome("Ferveur déjà au maximum.", false)
                 state.ferveur = min(100, state.ferveur + template.magnitude.toInt())
-                state.lastStepAt = System.currentTimeMillis()
+                state.lastStepAt = gameNow(state)
                 message = "+${template.magnitude.toInt()} ferveur"
             }
             "full_heal" -> {
@@ -1508,9 +1531,9 @@ object GameEngine {
             state.maxDailySteps = maxOf(state.maxDailySteps, state.stepsToday)
             state.processedSteps = max(state.processedSteps, todayTotal)
             state.ferveur = min(100, state.ferveur + (accepted + 49) / 50)
-            state.lastStepAt = now
+            state.lastStepAt = gameNow(state)
             state.ferveurDecayMs = 0.0
-            state.ferveurDecayAt = now
+            state.ferveurDecayAt = state.lastStepAt
             state.stepBank += accepted
             state.totalSteps += accepted
             state.weeklySteps += accepted
@@ -1580,7 +1603,7 @@ object GameEngine {
         state.weeklySteps += steps
         state.bestWeeklySteps = maxOf(state.bestWeeklySteps, state.weeklySteps)
         state.ferveur = min(100, state.ferveur + (steps + 49) / 50)
-        state.lastStepAt = System.currentTimeMillis()
+        state.lastStepAt = gameNow(state)
         state.ferveurDecayMs = 0.0
         state.ferveurDecayAt = state.lastStepAt
         state.stepLedger = state.stepLedger + (todayString() to state.stepsToday)
@@ -1634,7 +1657,7 @@ object GameEngine {
         f.bossPity = state.bossPity
         f.heroAtStart = reportStats(statsOf(state))
         f.buffsAtStart = state.buffs
-            .filter { it.expiresAt > System.currentTimeMillis() }
+            .filter { it.expiresAt > gameNow(state) }
             .map { it.type }
         state.fight = f
         state.mode = if (farm) "fight" else "fight"
@@ -1651,7 +1674,7 @@ object GameEngine {
         f.bossPity = state.bossPity
         f.heroAtStart = reportStats(statsOf(state))
         f.buffsAtStart = state.buffs
-            .filter { it.expiresAt > System.currentTimeMillis() }
+            .filter { it.expiresAt > gameNow(state) }
             .map { it.type }
         state.fight = f
         state.pendingBoss = null
@@ -1687,7 +1710,7 @@ object GameEngine {
         f.bossPity = state.bossPity
         f.heroAtStart = reportStats(statsOf(state))
         f.buffsAtStart = state.buffs
-            .filter { it.expiresAt > System.currentTimeMillis() }
+            .filter { it.expiresAt > gameNow(state) }
             .map { it.type }
         state.fight = f
         state.hunt = HuntState(
@@ -1728,7 +1751,7 @@ object GameEngine {
         f.bossPity = state.bossPity
         f.heroAtStart = reportStats(statsOf(state))
         f.buffsAtStart = state.buffs
-            .filter { it.expiresAt > System.currentTimeMillis() }
+            .filter { it.expiresAt > gameNow(state) }
             .map { it.type }
         state.fight = f
         state.hunt = HuntState(
@@ -1878,7 +1901,7 @@ object GameEngine {
         f.bossPity = state.bossPity
         f.heroAtStart = reportStats(statsOf(state))
         f.buffsAtStart = state.buffs
-            .filter { it.expiresAt > System.currentTimeMillis() }
+            .filter { it.expiresAt > gameNow(state) }
             .map { it.type }
         state.fight = f
         state.hunt = HuntState(

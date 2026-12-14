@@ -939,6 +939,7 @@ private fun InventoryTab(
     var sort by rememberSaveable { mutableStateOf("score") }
     var slotFilter by rememberSaveable { mutableStateOf("all") }
     var rarityFilter by rememberSaveable { mutableStateOf("all") }
+    val unidentifiedOnly = rarityFilter == "unidentified"
     var setFilter by rememberSaveable { mutableStateOf("all") }
     var setPickerOpen by remember { mutableStateOf(false) }
     var fusionOnly by rememberSaveable { mutableStateOf(false) }
@@ -953,6 +954,7 @@ private fun InventoryTab(
     val largeText = LocalDensity.current.fontScale > 1.6f
 
     fun matchesFilters(item: Item): Boolean {
+        if (unidentifiedOnly) return !item.identified
         if (slotFilter != "all" && item.slot != slotFilter) return false
         if (rarityFilter != "all" && item.rarity != rarityFilter) return false
         if (setFilter != "all" && (!item.identified || item.setName != setFilter)) return false
@@ -961,7 +963,7 @@ private fun InventoryTab(
 
     val filtered = state.inventory
         .filter(::matchesFilters)
-        .filter { !fusionOnly || GameEngine.canFuse(state, it) }
+        .filter { unidentifiedOnly || !fusionOnly || GameEngine.canFuse(state, it) }
         .sortedWith(
             when (sort) {
                 "rarity" -> compareByDescending<Item> { rarityRank(it.rarity) }
@@ -976,7 +978,7 @@ private fun InventoryTab(
             }
         )
     val visibleStash = state.stash.filter(::matchesFilters)
-    val stashFiltered = slotFilter != "all" || rarityFilter != "all" || setFilter != "all"
+    val stashFiltered = unidentifiedOnly || slotFilter != "all" || rarityFilter != "all" || setFilter != "all"
     val availableSets = (state.inventory + state.stash)
         .asSequence()
         .filter { it.identified && it.setName.isNotBlank() }
@@ -1054,14 +1056,14 @@ private fun InventoryTab(
         MiniChip(stringResource(R.string.dashboard_sort_level), sort == "level") { sort = "level" }
         MiniChip(stringResource(R.string.dashboard_sort_name), sort == "name") { sort = "name" }
         MiniChip(stringResource(R.string.dashboard_sort_set), sort == "set") { sort = "set" }
-        MiniChip(stringResource(R.string.dashboard_fusion), fusionOnly) { fusionOnly = !fusionOnly }
+        MiniChip(stringResource(R.string.dashboard_fusion), fusionOnly, enabled = !unidentifiedOnly) { fusionOnly = !fusionOnly }
     }
     Spacer(Modifier.height(4.dp))
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        MiniChip(stringResource(R.string.dashboard_all), slotFilter == "all") { slotFilter = "all" }
+        MiniChip(stringResource(R.string.dashboard_all), slotFilter == "all", enabled = !unidentifiedOnly) { slotFilter = "all" }
         listOf(
             "weapon" to stringResource(R.string.dashboard_slot_weapon),
             "head" to stringResource(R.string.dashboard_slot_head),
@@ -1070,7 +1072,7 @@ private fun InventoryTab(
             "feet" to stringResource(R.string.dashboard_slot_feet),
             "talisman" to stringResource(R.string.dashboard_slot_talisman)
         ).forEach { (slot, label) ->
-            MiniChip(label, slotFilter == slot) { slotFilter = slot }
+            MiniChip(label, slotFilter == slot, enabled = !unidentifiedOnly) { slotFilter = slot }
         }
     }
     Spacer(Modifier.height(4.dp))
@@ -1082,6 +1084,13 @@ private fun InventoryTab(
         listOf("common", "uncommon", "rare", "epic", "legendary").forEach { rarity ->
             MiniChip(rarityLabelRes(rarity), rarityFilter == rarity) { rarityFilter = rarity }
         }
+        MiniChip(
+            stringResource(
+                if (largeText) R.string.dashboard_rarity_unidentified_short
+                else R.string.dashboard_rarity_unidentified
+            ),
+            unidentifiedOnly
+        ) { rarityFilter = "unidentified" }
     }
     Spacer(Modifier.height(4.dp))
     Row(
@@ -1090,19 +1099,19 @@ private fun InventoryTab(
             .clip(RoundedCornerShape(4.dp))
             .background(Panel)
             .border(1.dp, Line, RoundedCornerShape(4.dp))
-            .clickable { setPickerOpen = true }
+            .clickable(enabled = !unidentifiedOnly) { setPickerOpen = true }
             .padding(horizontal = 7.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             stringResource(R.string.dashboard_set_filter, selectedSetLabel),
             fontSize = 6.5.sp,
-            color = if (setFilter == "all") Muted else GoldLight,
+            color = if (unidentifiedOnly) Muted2 else if (setFilter == "all") Muted else GoldLight,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
-        Text("▾", fontSize = 9.sp, color = Gold)
+        Text("▾", fontSize = 9.sp, color = if (unidentifiedOnly) Muted2 else Gold)
     }
     if (setPickerOpen) {
         SetFilterDialog(
@@ -1130,7 +1139,7 @@ private fun InventoryTab(
     Spacer(Modifier.height(4.dp))
     if (filtered.isEmpty()) {
         Text(
-            if (fusionOnly) stringResource(R.string.dashboard_no_fusable) else stringResource(R.string.dashboard_no_filtered_items),
+            if (fusionOnly && !unidentifiedOnly) stringResource(R.string.dashboard_no_fusable) else stringResource(R.string.dashboard_no_filtered_items),
             modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
             textAlign = TextAlign.Center,
             fontSize = 7.sp,
@@ -1309,11 +1318,11 @@ private fun rarityRank(rarity: String): Int = when (rarity) {
 private fun ConsumablesSection(state: GameState, onUse: (String) -> Unit) {
     val stats = statsOf(state)
     val owned = CONSUMABLES.filter { (state.consumables[it.id] ?: 0) > 0 }
-    var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var clock by remember { mutableLongStateOf(GameEngine.gameNow(state)) }
     LaunchedEffect(Unit) {
         while (true) {
             delay(50)
-            clock = System.currentTimeMillis()
+            clock = GameEngine.gameNow(state)
         }
     }
     var pendingHealUntil by remember { mutableLongStateOf(0L) }
@@ -1480,7 +1489,7 @@ private fun ConsumablesSection(state: GameState, onUse: (String) -> Unit) {
                     Modifier.widthIn(min = 82.dp),
                     onClick = {
                         if (fight != null && healing) {
-                            val t = System.currentTimeMillis()
+                            val t = GameEngine.gameNow(state)
                             pendingHealUntil =
                                 t + Balance.Target.HEAL_COOLDOWN_MS.toLong()
                             if (elixir) {
@@ -1662,16 +1671,44 @@ private val BASE_SET_KEYS = setOf(
 )
 
 @Composable
-private fun MiniChip(label: String, active: Boolean, onClick: () -> Unit) {
+private fun MiniChip(
+    label: String,
+    active: Boolean,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
     Box(
         Modifier
             .clip(RoundedCornerShape(4.dp))
-            .background(if (active) Gold.copy(alpha = 0.16f) else Panel)
-            .border(1.dp, if (active) Gold.copy(alpha = 0.55f) else Line, RoundedCornerShape(4.dp))
-            .clickable(onClick = onClick)
+            .background(
+                when {
+                    !enabled -> Panel3
+                    active -> Gold.copy(alpha = 0.16f)
+                    else -> Panel
+                }
+            )
+            .border(
+                1.dp,
+                when {
+                    !enabled -> Line
+                    active -> Gold.copy(alpha = 0.55f)
+                    else -> Line
+                },
+                RoundedCornerShape(4.dp)
+            )
+            .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 7.dp, vertical = 4.dp)
     ) {
-        Text(label, fontSize = 6.sp, color = if (active) GoldLight else Muted, maxLines = 1)
+        Text(
+            label,
+            fontSize = 6.sp,
+            color = when {
+                !enabled -> Muted2
+                active -> GoldLight
+                else -> Muted
+            },
+            maxLines = 1
+        )
     }
 }
 

@@ -420,7 +420,8 @@
     <string name="dashboard_rarity_rare">RARE</string>
     <string name="dashboard_rarity_epic">ÉPIQUE</string>
     <string name="dashboard_rarity_legendary">LÉGENDAIRE</string>
-    <string name="dashboard_set_veilleur">SERVICE DU VEILLEUR</string>
+    <string name="dashboard_rarity_unidentified">NON IDENTIFIÉ</string>
+    <string name="dashboard_rarity_unidentified_short">NON ID.</string>    <string name="dashboard_set_veilleur">SERVICE DU VEILLEUR</string>
     <string name="dashboard_set_braise">BRAISE ANCIENNE</string>
     <string name="dashboard_set_givre">SERMENT DE GIVRE</string>
     <string name="dashboard_set_os">OSSATURE ANCIENNE</string>
@@ -981,7 +982,7 @@
     <string name="overlay_camp_resupply">Se ressourcer</string>
     <string name="overlay_camp_resupply_desc">PV complets · 1 éclat</string>
     <string name="overlay_camp_vigil">Veillée gratuite</string>
-    <string name="overlay_camp_vigil_desc" formatted="false">+20 % PV · 2 fois par jour</string>
+    <string name="overlay_camp_vigil_desc" formatted="false">+25 % PV · 3 fois par jour</string>
     <string name="overlay_used">UTILISÉE</string>
     <string name="overlay_free">GRATUIT</string>
     <string name="overlay_camp_stash">Coffre de camp</string>
@@ -1267,6 +1268,7 @@
     <string name="scene_floor_prefix">PALIER</string>
     <string name="scene_dev_build">Build de développement</string>
     <string name="scene_camp">Feu de camp</string>
+    <string name="scene_camp_blocked">Camp indisponible pendant un combat de gardien</string>
     <string name="scene_level">NIVEAU %1$d</string>
     <string name="scene_next_fight">prochain combat dans %1$d m</string>
     <string name="scene_away">À %1$d m</string>
@@ -1395,6 +1397,7 @@
     <string name="toast_reroll_fail">Relance impossible.</string>
     <string name="toast_camp_buy_ok">Achat effectué.</string>
     <string name="toast_camp_buy_fail">Or insuffisant.</string>
+    <string name="toast_camp_boss_blocked">Impossible pendant un combat de gardien.</string>
     <string name="toast_respec_ok">Camp remis à zéro · +%1$d or.</string>
     <string name="toast_respec_fail">Aucune amélioration à rembourser.</string>
     <string name="toast_hp_restored">PV restaurés.</string>

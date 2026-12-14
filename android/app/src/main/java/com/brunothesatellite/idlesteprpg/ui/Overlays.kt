@@ -3507,11 +3507,11 @@ fun ConsumablesOverlay(
 ) {
     val stats = statsOf(state)
     val owned = CONSUMABLES.filter { (state.consumables[it.id] ?: 0) > 0 }
-    var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var clock by remember { mutableLongStateOf(GameEngine.gameNow(state)) }
     LaunchedEffect(Unit) {
         while (true) {
             delay(50)
-            clock = System.currentTimeMillis()
+            clock = GameEngine.gameNow(state)
         }
     }
     var pendingHealUntil by remember { mutableLongStateOf(0L) }
@@ -3722,7 +3722,7 @@ fun ConsumablesOverlay(
                             Modifier.width(92.dp),
                             {
                                 if (fight != null && healing) {
-                                    val t = System.currentTimeMillis()
+                                    val t = GameEngine.gameNow(state)
                                     pendingHealUntil =
                                         t + Balance.Target.HEAL_COOLDOWN_MS.toLong()
                                     if (elixir) {

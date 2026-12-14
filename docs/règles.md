@@ -238,6 +238,14 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 - Impossible pendant un combat de farm.
 - Toute utilisation remet `floorsNoRation` à zéro.
 
+### 4.4 bis Horloge de jeu et pause
+
+- Les buffs de consommables, les cooldowns de soin et la décroissance de ferveur utilisent une **horloge de jeu** logique.
+- La **pause**, le **camp**, l'**inventaire**, les **réglages**, les **overlays** et l'**arrière-plan** gèlent cette horloge : les timers ne s'écoulent plus.
+- La **simulation d'absence** fait avancer l'horloge du **temps simulé**, pas du temps réel.
+- Les **coffres** et le **reset quotidien** restent en temps réel.
+- Le **camp est interdit pendant un combat de gardien**.
+
 ### 4.5 Défaite, ténacité et farm
 
 - Recul de **20 m**, arrondi au multiple de 10 inférieur.

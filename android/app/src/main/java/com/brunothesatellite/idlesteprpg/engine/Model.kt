@@ -81,7 +81,7 @@ const val MAX_RATIONS = Balance.Target.RATIONS_CAP
 const val FERVEUR_GRACE_MS = 2L * 60L * 60L * 1000L
 const val FERVEUR_DECAY_STEP_MS = 180_000.0
 const val MAX_STEPS_PER_MINUTE = 250
-const val SAVE_VERSION = 13
+const val SAVE_VERSION = 14
 
 @Serializable
 data class Upgrades(
@@ -785,6 +785,12 @@ data class GameState(
     var annexStep: Int = 0,
     var freeRestDay: String = "",
     var freeRestUses: Int = 0,
+    /**
+     * Horloge de jeu logique : avance uniquement avec les ticks et la
+     * simulation d'absence. Les buffs, cooldowns de soin et la ferveur
+     * l'utilisent pour que pause, camp et menus gèlent réellement le temps.
+     */
+    var gameClockMs: Long = 0L,
     var lastStepAt: Long = 0L,
     var lastActiveAt: Long = 0L,
     var ferveurDecayMs: Double = 0.0,
@@ -3112,7 +3118,7 @@ fun statsOf(state: GameState): Stats {
     damageReduction += setDamageReduction
     bossDamage += setBossDamage
     critDamage += setCritDamage
-    val now = System.currentTimeMillis()
+    val now = GameEngine.gameNow(state)
     var damageTaken = 0.0
     state.buffs.filter { it.expiresAt > now }.forEach { buff ->
         when (buff.type) {
