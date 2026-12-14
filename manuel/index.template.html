@@ -366,7 +366,7 @@
   <ul>
     <li>La journée et les compteurs quotidiens se réinitialisent à <strong>00:00</strong>, heure locale.</li>
     <li>Les serments, les coffres, le camp et les récompenses de gardien suivent la journée.</li>
-    <li>La <strong>pause</strong> arrête la marche sans consommer la réserve. Le bouton reprend au même endroit.</li>
+    <li>La <strong>pause</strong> arrête la marche sans consommer la réserve. Le bouton reprend au même endroit. Pendant la pause (comme au camp, dans l'inventaire, les réglages, les overlays et en arrière-plan), seules les durées des buffs et les recharges de soin ne s'écoulent pas ; la ferveur continue de diminuer en temps réel, même en pause ou application fermée, avec rattrapage à la reprise. Les potions restent utilisables pendant la pause.</li>
     <li>Le <strong>journal</strong> conserve les événements, la légende et le bestiaire découvert.</li>
   </ul>
 
@@ -398,6 +398,7 @@
     <li><strong>Soin par éclats :</strong> une récupération immédiate contre des éclats.</li>
     <li><strong>Marchand :</strong> potions, écorce, force et élixir, avec des prix qui suivent le palier.</li>
     <li><strong>Respec :</strong> rembourse une partie de l'or investi et remet les améliorations du camp à zéro.</li>
+    <li><strong>Combat de gardien :</strong> le camp est impossible pendant un combat de gardien ; le bouton est grisé et un message l'explique. Hors combat de gardien, il réinitialise un combat normal en cours.</li>
   </ul>
 
   <h3>Le portail du gardien</h3>
@@ -429,7 +430,7 @@
   <h2>5. Combat et gardiens</h2>
   <p>Les combats sont automatiques. Kaelen attaque selon sa vitesse, ses critiques et sa ferveur ; vous n'avez pas à cliquer pendant l'affrontement. Votre préparation, elle, compte : équipement, améliorations, potions et rations.</p>
   <ul>
-    <li><strong>Ferveur :</strong> augmente les chances de critique et se consume avec le temps. Elle se recharge au camp et avec certains objets.</li>
+    <li><strong>Ferveur :</strong> augmente les chances de critique et diminue d'environ 1 point toutes les 3 minutes après 2 heures sans nouveau pas. Elle diminue en temps réel, y compris pendant la pause et quand l'application est fermée (rattrapage à la reprise), et se recharge au camp et avec certains objets.</li>
     <li><strong>Rations :</strong> soignent automatiquement quand les PV descendent trop bas, si vous en avez.</li>
     <li><strong>Potions :</strong> utilisables pendant le combat, selon leur contexte. Les soins instantanés partagent une recharge de <strong>3 s</strong> ; l'élixir du veilleur a une recharge de <strong>15 s</strong>. Les buffs n'ont pas de recharge.</li>
     <li><strong>Défaite :</strong> un repli, pas une punition. Vous reculez, vous gardez votre progression et vous pouvez repartir.</li>
@@ -467,6 +468,7 @@
     <li>Les <strong>ensembles</strong> donnent un bonus quand vous portez plusieurs pièces du même set.</li>
     <li>Les coffres, les gardiens et les rencontres spéciales complètent le butin.</li>
     <li>Le sac, le coffre de camp et l'atelier permettent de trier, comparer et conserver.</li>
+    <li>Dans l'inventaire et le coffre de camp, le filtre de rareté propose <strong>Non identifié</strong> (affiché <code>NON ID.</code> en grand texte) pour ne voir que les objets à identifier.</li>
   </ul>
 
   <h3>Ressources et rythme</h3>

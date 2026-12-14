@@ -37,6 +37,10 @@ depuis le **SAC** (bouton en haut à droite de la scène), depuis l'onglet
 - **Élixir du veilleur** : recharge de **15 s**.
 - **Buffs** (rage, écorce, VIT, critique, vol de vie, régénération) : **aucune
   recharge**, mais ils ne se cumulent pas ; un second usage rafraîchit la durée.
+- **Horloge de jeu** : les durées des buffs et les recharges de soin suivent
+  l'horloge de jeu (gelées pendant la pause, le camp, l'inventaire, les
+  réglages, les overlays et l'arrière-plan ; avancées du temps simulé en
+  absence). Voir `règles.md` section 4.4 bis.
 - Sous **pression** de gardien, le heal cut passif peut monter à 75 %, mais le
   soin des potions manuelles est **plafonné à -50 %** : une Potion de soin rend
   **15 %** des PV max au palier 2, l'Élixir **50 %**. Les soins passifs peuvent

@@ -245,6 +245,7 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 - La **simulation d'absence** fait avancer l'horloge du **temps simulé**, pas du temps réel.
 - La **ferveur**, les **coffres** et le **reset quotidien** restent en **temps réel** : la ferveur décroît même en pause ou application fermée, avec rattrapage au premier tick après reprise.
 - Le **camp est interdit pendant un combat de gardien**.
+- Les **potions** restent utilisables pendant la pause : leurs effets et recharges démarrent sur l'horloge figée.
 
 ### 4.5 Défaite, ténacité et farm
 

@@ -366,7 +366,7 @@
   <ul>
     <li>The day and daily counters reset at <strong>00:00</strong>, local time.</li>
     <li>Oaths, chests, camp and guardian rewards follow the day.</li>
-    <li><strong>Pause</strong> stops walking without consuming the reserve. The button resumes at the same place.</li>
+    <li><strong>Pause</strong> stops walking without consuming the reserve. The button resumes at the same place. During pause (as at camp, in the inventory, settings, overlays and in the background), only buff durations and heal cooldowns do not elapse; fervour keeps decaying in real time, even while paused or with the app closed, catching up on resume. Potions remain usable while paused.</li>
     <li>The <strong>journal</strong> keeps events, the legend and the discovered bestiary.</li>
   </ul>
 
@@ -398,6 +398,7 @@
     <li><strong>Shard heal:</strong> immediate recovery for shards.</li>
     <li><strong>Merchant:</strong> potions, bark, strength and elixir, with prices that follow the floor.</li>
     <li><strong>Respec:</strong> refunds part of the invested gold and resets camp upgrades.</li>
+    <li><strong>Guardian fight:</strong> camp is impossible during a guardian fight; the button is greyed out and a message explains why. Outside a guardian fight, it resets an ongoing normal fight.</li>
   </ul>
 
   <h3>The guardian gate</h3>
@@ -429,7 +430,7 @@
   <h2>5. Combat and guardians</h2>
   <p>Fights are automatic. Kaelen attacks according to his speed, crits and fervour; you do not need to click during the fight. Preparation is what matters: gear, upgrades, potions and rations.</p>
   <ul>
-    <li><strong>Fervour:</strong> increases crit chance and decays over time. It refills at camp and with some items.</li>
+    <li><strong>Fervour:</strong> increases crit chance and decays by about 1 point every 3 minutes after 2 hours without new steps. It decays in real time, including during pause and when the app is closed (caught up on resume), and refills at camp and with some items.</li>
     <li><strong>Rations:</strong> heal automatically when HP falls too low, if you have any.</li>
     <li><strong>Potions:</strong> usable during combat, depending on their context. Instant heals share a <strong>3 s</strong> cooldown; the watcher's elixir has a <strong>15 s</strong> cooldown. Buffs have no cooldown.</li>
     <li><strong>Defeat:</strong> a retreat, not a punishment. You step back, keep your progression and can go again.</li>
@@ -467,6 +468,7 @@
     <li><strong>Sets</strong> grant a bonus when you wear several pieces of the same set.</li>
     <li>Chests, guardians and special encounters add to your loot.</li>
     <li>The bag, camp stash and workshop let you sort, compare and keep.</li>
+    <li>In the inventory and camp stash, the rarity filter offers <strong>Unidentified</strong> (shown as <code>UNID.</code> in large text) to show only items to identify.</li>
   </ul>
 
   <h3>Resources and rhythm</h3>
