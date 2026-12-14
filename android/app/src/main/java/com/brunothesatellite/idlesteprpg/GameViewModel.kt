@@ -766,6 +766,10 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun openCamp() {
+        if (!GameEngine.canOpenCamp(game.value)) {
+            _toasts.tryEmit(tr(R.string.toast_camp_boss_blocked))
+            return
+        }
         viewModelScope.launch {
             container.gameRepository.mutate { GameEngine.prepareCamp(it) }
             _ui.update { it.withCampOpen() }

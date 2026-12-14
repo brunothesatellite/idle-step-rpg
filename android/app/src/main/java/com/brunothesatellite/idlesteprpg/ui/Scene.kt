@@ -1883,7 +1883,10 @@ private fun TopHud(
     modifier: Modifier = Modifier
 ) {
     val devBuildDescription = stringResource(R.string.scene_dev_build)
-    val campDescription = stringResource(R.string.scene_camp)
+    val campBlocked = state.fight?.isBoss == true
+    val campDescription = stringResource(
+        if (campBlocked) R.string.scene_camp_blocked else R.string.scene_camp
+    )
     Row(
         modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -1957,7 +1960,12 @@ private fun TopHud(
                 .size(29.dp)
                 .clip(RoundedCornerShape(3.dp))
                 .background(Brush.verticalGradient(listOf(Panel2, Ink2)))
-                .border(1.dp, Gold.copy(alpha = 0.34f), RoundedCornerShape(3.dp))
+                .border(
+                    1.dp,
+                    if (campBlocked) Line else Gold.copy(alpha = 0.34f),
+                    RoundedCornerShape(3.dp)
+                )
+                .alpha(if (campBlocked) 0.45f else 1f)
                 .clickable(onClick = onCamp)
                 .semantics { contentDescription = campDescription },
             contentAlignment = Alignment.Center
@@ -2709,7 +2717,7 @@ private fun ConsumablesChip(
 ) {
     val count = state.consumables.values.sum()
     val healCooldown = ((state.fight?.healCooldownUntil ?: 0L) -
-        System.currentTimeMillis()).coerceAtLeast(0L).toDouble()
+        GameEngine.gameNow(state)).coerceAtLeast(0L).toDouble()
     val bagDescription = stringResource(R.string.scene_bag_desc)
     Row(
         modifier
@@ -2762,13 +2770,15 @@ private fun ConsumablesChip(
 
 @Composable
 private fun BuffStrip(state: GameState, modifier: Modifier = Modifier) {
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val clockSource = remember { GameClockSource(state) }
+    clockSource.state = state
+    var now by remember { mutableLongStateOf(clockSource.now()) }
     val hasBuffs = state.buffs.any { it.expiresAt > now }
     LaunchedEffect(hasBuffs) {
         if (!hasBuffs) return@LaunchedEffect
         while (true) {
             delay(500)
-            now = System.currentTimeMillis()
+            now = clockSource.now()
         }
     }
     if (!hasBuffs) return

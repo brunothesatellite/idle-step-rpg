@@ -710,6 +710,28 @@ Correction :
 
 ---
 
+## 11. Pause réelle, camp et filtre (0.37.7)
+
+Décisions playtest :
+
+- **Pause** : horloge de jeu `gameClockMs`, avancée par les ticks et la
+  simulation d'absence. Buffs, cooldowns de soin et ferveur figés pendant la
+  pause, le camp, l'inventaire, les réglages, les overlays et l'arrière-plan.
+  Potions utilisables pendant la pause, avec timers figés. Les coffres et le
+  reset quotidien restent en temps réel. **SAVE_VERSION 14**.
+- **Camp** : interdit pendant un combat de gardien ; bouton grisé + message
+  « Impossible pendant un combat de gardien. ». Aucun reset de combat.
+  Comportement inchangé hors combat de gardien.
+- **Filtre** : `NON IDENTIFIÉ` comme 7e valeur de rareté, libellé `NON ID.`
+  au-delà de 1,6 de scale. Appliqué à l'inventaire et au coffre. En mode non
+  identifié, les filtres emplacement/ensemble/fusion sont ignorés, et
+  « PRENDRE LES OBJETS AFFICHÉS » ne prend que les non identifiés visibles.
+- Tests : **340 / 340**, lint OK, validation émulateur (pause, cooldowns,
+  camp bloqué, filtre).
+- version **0.37.7 (versionCode 105)**.
+
+---
+
 ## Annexe A - Données mesurées (rapports)
 
 ### Release 0.35.2, palier 165

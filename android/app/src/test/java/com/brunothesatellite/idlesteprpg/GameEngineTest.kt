@@ -3,6 +3,7 @@ package com.brunothesatellite.idlesteprpg
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
 import com.brunothesatellite.idlesteprpg.engine.GameState
 import com.brunothesatellite.idlesteprpg.engine.BalanceReport
+import com.brunothesatellite.idlesteprpg.engine.Buff
 import com.brunothesatellite.idlesteprpg.engine.AutoOptimizePolicy
 import com.brunothesatellite.idlesteprpg.engine.ChestData
 import com.brunothesatellite.idlesteprpg.engine.FightData
@@ -1369,9 +1370,9 @@ class GameEngineTest {
     }
 
     @Test
-    fun campResetsTheCurrentFight() {
+    fun campResetsTheCurrentNormalFight() {
         val state = GameState()
-        GameEngine.startBoss(state)
+        GameEngine.startFight(state)
         val fight = state.fight!!
         fight.enemyHp = 10.0
         fight.enemyTimerMs = 1.0
@@ -1379,6 +1380,107 @@ class GameEngineTest {
         assertEquals(fight.enemyMaxHp, state.fight!!.enemyHp, 0.001)
         assertEquals(380.0, state.fight!!.heroTimerMs, 0.001)
         assertTrue(state.journal.any { it.text.contains("combat réinitialisé") })
+    }
+
+    @Test
+    fun campDoesNotResetGuardianFight() {
+        val state = GameState()
+        GameEngine.startBoss(state)
+        val fight = state.fight!!
+        fight.enemyHp = 10.0
+        assertFalse(GameEngine.canOpenCamp(state))
+        GameEngine.prepareCamp(state)
+        assertEquals(10.0, state.fight!!.enemyHp, 0.001)
+        assertFalse(state.journal.any { it.text.contains("combat réinitialisé") })
+    }
+
+    @Test
+    fun gameClockOnlyAdvancesWithTicks() {
+        val state = GameState().apply { gameClockMs = 10_000L }
+        assertEquals(10_000L, GameEngine.gameNow(state))
+        GameEngine.tick(state, 500.0)
+        assertEquals(10_500L, state.gameClockMs)
+    }
+
+    @Test
+    fun gameClockFreezesBuffTimersOutsideTicks() {
+        val state = GameState().apply {
+            gameClockMs = 10_000L
+            buffs = listOf(Buff("atk", 0.10, 12_000L, "RAGE"))
+        }
+        assertEquals(10_000L, GameEngine.gameNow(state))
+        GameEngine.tick(state, 1_000.0)
+        assertEquals(11_000L, state.gameClockMs)
+        assertEquals(1, state.buffs.size)
+        GameEngine.tick(state, 1_500.0)
+        assertTrue(state.buffs.isEmpty())
+    }
+
+    @Test
+    fun healCooldownUsesGameClock() {
+        val state = GameState().apply {
+            gameClockMs = 50_000L
+            hp = 1.0
+            consumables = mapOf("potion_soin" to 2)
+        }
+        GameEngine.startBoss(state)
+        assertTrue(GameEngine.useConsumable(state, "potion_soin").good)
+        assertEquals(53_000L, state.fight!!.healCooldownUntil)
+        assertFalse(GameEngine.useConsumable(state, "potion_soin").good)
+        state.gameClockMs += 3_000L
+        assertTrue(GameEngine.useConsumable(state, "potion_soin").good)
+    }
+
+    @Test
+    fun consumablesUsedDuringPauseResumeTimersAfterUnpause() {
+        val state = GameState().apply {
+            gameClockMs = 50_000L
+            hp = 1.0
+            consumables = mapOf("potion_soin" to 2, "fiole_rage" to 1, "ecorce_fer" to 1)
+        }
+        GameEngine.startBoss(state)
+        val fight = state.fight!!
+        fight.enemyHp = 1_000_000_000.0
+        fight.enemyAtk = 0.0
+        fight.enemyTimerMs = 1_000_000.0
+        fight.specialMs = 1_000_000.0
+        assertTrue(GameEngine.useConsumable(state, "potion_soin").good)
+        assertTrue(GameEngine.useConsumable(state, "fiole_rage").good)
+        assertTrue(GameEngine.useConsumable(state, "ecorce_fer").good)
+        assertEquals(53_000L, fight.healCooldownUntil)
+        assertEquals(70_000L, state.buffs.first { it.type == "atk" }.expiresAt)
+        assertEquals(70_000L, state.buffs.first { it.type == "def" }.expiresAt)
+
+        GameEngine.tick(state, 1_000.0)
+        assertEquals(51_000L, state.gameClockMs)
+        assertEquals(2_000L, fight.healCooldownUntil - state.gameClockMs)
+        assertTrue(state.buffs.any { it.type == "atk" })
+        assertTrue(state.buffs.any { it.type == "def" })
+        assertFalse(GameEngine.useConsumable(state, "potion_soin").good)
+
+        GameEngine.tick(state, 2_000.0)
+        assertEquals(53_000L, state.gameClockMs)
+        state.hp = 1.0
+        val secondUse = GameEngine.useConsumable(state, "potion_soin")
+        assertTrue(secondUse.text, secondUse.good)
+        GameEngine.tick(state, 20_000.0)
+        assertTrue(state.buffs.isEmpty())
+    }
+
+    @Test
+    fun migrationInitializesGameClock() {
+        val now = System.currentTimeMillis()
+        val state = GameState().apply {
+            version = 13
+            gameClockMs = 0L
+            buffs = listOf(Buff("atk", 0.10, now + 60_000L, "RAGE"))
+            lastStepAt = now - 1_000L
+            ferveurDecayAt = now - 1_000L
+        }
+        GameEngine.migrate(state)
+        assertTrue(state.gameClockMs > 0L)
+        assertTrue(state.buffs.single().expiresAt > state.gameClockMs)
+        assertEquals(state.gameClockMs, state.lastStepAt)
     }
 
     @Test

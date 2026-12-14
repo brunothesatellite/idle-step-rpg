@@ -1,5 +1,13 @@
 # Journal des versions
 
+## v0.37.7 - 14 décembre 2026
+- **Pause réelle** : horloge de jeu logique (`gameClockMs`) ; les buffs de consommables, les cooldowns de soin et la décroissance de ferveur gèlent pendant la pause, le camp, l'inventaire, les réglages, les overlays et l'arrière-plan. Les potions restent utilisables pendant la pause et démarrent sur l'horloge figée.
+- **Absence simulée** : l'horloge avance avec le temps simulé, pas le temps réel. Les coffres et le reset quotidien restent en temps réel.
+- **Sauvegarde v14** : migration des timers v13 en conservant le temps restant.
+- **Camp et gardiens** : camp interdit pendant un combat de gardien, bouton grisé et message explicite ; aucun reset de combat, aucune récupération de PV du gardien.
+- **Filtre non identifié** : nouvelle valeur `NON IDENTIFIÉ` dans la rangée de rareté (`NON ID.` dès 1,6 de scale), appliquée à l'inventaire et au coffre de camp. Les filtres emplacement/ensemble/fusion sont ignorés dans ce mode ; « PRENDRE LES OBJETS AFFICHÉS » ne prend que les non identifiés visibles.
+- **Tests** : **340 / 340**, lint Android OK, encodage propre, documents alignés ; validation sur émulateur (pause, cooldowns, camp bloqué, filtre).
+
 ## v0.35.2 - 11 décembre 2026
 - **Bande son en Play Asset Delivery** : les 102 pistes `.ogg` sont livrées par le module `:soundtrack_pack` (`install-time`), hors du module de base. Les APK GitHub restent autonomes via le source set `github`, sans changement de chemin d'asset ni de code Kotlin.
 - **Première mise à jour Play** : le pack est nouveau, les ~97 Mio de musique sont téléchargés **une seule fois** ; les mises à jour suivantes ne prennent que les différences. Prévoir environ 2× la taille du pack d'espace libre pendant l'installation.

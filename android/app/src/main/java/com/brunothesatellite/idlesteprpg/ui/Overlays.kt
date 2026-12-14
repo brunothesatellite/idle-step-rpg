@@ -104,7 +104,6 @@ import com.brunothesatellite.idlesteprpg.engine.SpecialData
 import com.brunothesatellite.idlesteprpg.engine.allMobTemplates
 import com.brunothesatellite.idlesteprpg.engine.SpecialOutcome
 import com.brunothesatellite.idlesteprpg.engine.chestRemainingMs
-import com.brunothesatellite.idlesteprpg.engine.consumableContextLabel
 import com.brunothesatellite.idlesteprpg.engine.effectDescription
 import com.brunothesatellite.idlesteprpg.engine.effectLabel
 import com.brunothesatellite.idlesteprpg.engine.formatRemaining
@@ -3505,19 +3504,8 @@ fun ConsumablesOverlay(
     onUse: (String) -> Unit,
     onClose: () -> Unit
 ) {
-    val stats = statsOf(state)
     val owned = CONSUMABLES.filter { (state.consumables[it.id] ?: 0) > 0 }
-    var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(50)
-            clock = System.currentTimeMillis()
-        }
-    }
-    var pendingHealUntil by remember { mutableLongStateOf(0L) }
-    var pendingElixirUntil by remember { mutableLongStateOf(0L) }
-    val fight = state.fight
-    val healCut = fight?.healCut ?: 0.0
+    val clock = rememberGameClock(state)
     val now = clock
     val activeBuffs = state.buffs.filter { it.expiresAt > now }
     Box(
@@ -3581,162 +3569,7 @@ fun ConsumablesOverlay(
                         color = Muted2
                     )
                 }
-                owned.forEach { template ->
-                    val quantity = state.consumables[template.id] ?: 0
-                    val healing = isHealingEffect(template.effect)
-                    val elixir = template.id == "elixir_veilleur"
-                    val totalCooldown = if (elixir) {
-                        Balance.Target.ELIXIR_COOLDOWN_MS
-                    } else {
-                        Balance.Target.HEAL_COOLDOWN_MS
-                    }
-                    val remaining = if (fight != null && healing) {
-                        maxOf(
-                            (fight.healCooldownUntil - clock).coerceAtLeast(0L),
-                            if (elixir) {
-                                (fight.elixirCooldownUntil - clock).coerceAtLeast(0L)
-                            } else {
-                                0L
-                            },
-                            (pendingHealUntil - clock).coerceAtLeast(0L),
-                            if (elixir) {
-                                (pendingElixirUntil - clock).coerceAtLeast(0L)
-                            } else {
-                                0L
-                            }
-                        ).toDouble()
-                    } else {
-                        0.0
-                    }
-                    val cooling = remaining > 0.0
-                    val usable = !cooling && when {
-                        template.context == "combat" && state.fight == null -> false
-                        template.effect == "heal_pct" || template.effect == "full_heal" -> state.hp < stats.maxHp
-                        template.effect == "heal_ration" -> state.hp < stats.maxHp
-                        template.effect == "ferveur" -> state.ferveur < 100
-                        template.effect == "heal_ferveur" -> state.hp < stats.maxHp || state.ferveur < 100
-                        else -> true
-                    }
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp)
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(Panel)
-                            .border(1.dp, rarityColor(template.rarity).copy(alpha = 0.5f), RoundedCornerShape(6.dp))
-                            .padding(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            Modifier
-                                .size(38.dp)
-                                .clip(RoundedCornerShape(4.dp))
-                                .background(Panel2)
-                                .border(1.dp, rarityColor(template.rarity).copy(alpha = 0.6f), RoundedCornerShape(4.dp)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            AssetIcon(template.icon, 28.dp)
-                            if (cooling) {
-                                CooldownOverlay(remaining, totalCooldown, Modifier.fillMaxSize())
-                            }
-                        }
-                        Spacer(Modifier.width(7.dp))
-                        Column(Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    consumableNameRes(template.id),
-                                    modifier = Modifier.weight(1f),
-                                    fontSize = 8.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Parchment,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Spacer(Modifier.width(4.dp))
-                                Text(
-                                    "×$quantity",
-                                    fontFamily = Press,
-                                    fontSize = 6.sp,
-                                    color = Gold,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                            val base = (template.magnitude * 100).roundToInt()
-                            val effective = (
-                                template.magnitude * consumableHealFactor(healCut) * 100
-                            ).roundToInt()
-                            val pressuredHeal = healing && fight != null && healCut > 0.0
-                            Text(
-                                if (pressuredHeal) {
-                                    stringResource(
-                                        R.string.overlay_bag_heal_effective,
-                                        base,
-                                        effective
-                                    )
-                                } else {
-                                    consumableDescRes(template.id)
-                                },
-                                fontSize = 6.3.sp,
-                                color = if (pressuredHeal) Blood else Muted,
-                                lineHeight = 9.sp,
-                                minLines = if (healing) 2 else 1,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(
-                                    rarityLabelRes(template.rarity),
-                                    fontSize = 6.sp,
-                                    color = rarityColor(template.rarity),
-                                    maxLines = 1
-                                )
-                                Text(
-                                    stringResource(
-                                        if (healing) {
-                                            R.string.overlay_bag_heal_tag
-                                        } else {
-                                            R.string.overlay_bag_buff_tag
-                                        }
-                                    ),
-                                    fontSize = 6.sp,
-                                    color = if (healing) GoldLight else Muted,
-                                    maxLines = 1
-                                )
-                                Text(
-                                    consumableContextLabel(template.context),
-                                    modifier = Modifier.weight(1f),
-                                    fontSize = 6.sp,
-                                    color = if (template.context == "combat") Ember else Green,
-                                    maxLines = 2
-                                )
-                            }
-                        }
-                        Spacer(Modifier.width(6.dp))
-                        OverlayAction(
-                            if (cooling) {
-                                stringResource(R.string.overlay_bag_recharge)
-                            } else {
-                                stringResource(R.string.overlay_bag_use)
-                            },
-                            Modifier.width(92.dp),
-                            {
-                                if (fight != null && healing) {
-                                    val t = System.currentTimeMillis()
-                                    pendingHealUntil =
-                                        t + Balance.Target.HEAL_COOLDOWN_MS.toLong()
-                                    if (elixir) {
-                                        pendingElixirUntil =
-                                            t + Balance.Target.ELIXIR_COOLDOWN_MS.toLong()
-                                    }
-                                }
-                                onUse(template.id)
-                            },
-                            primary = true,
-                            enabled = usable
-                        )
-                    }
-                }
+                ConsumableCards(state, clock, onUse, overlay = true)
                 Spacer(Modifier.height(8.dp))
                 Text(
                     stringResource(R.string.overlay_bag_note),

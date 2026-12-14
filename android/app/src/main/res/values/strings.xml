@@ -421,7 +421,8 @@
     <string name="dashboard_rarity_rare">RARE</string>
     <string name="dashboard_rarity_epic">EPIC</string>
     <string name="dashboard_rarity_legendary">LEGENDARY</string>
-    <string name="dashboard_set_veilleur">SERVICE OF THE WATCHER</string>
+    <string name="dashboard_rarity_unidentified">UNIDENTIFIED</string>
+    <string name="dashboard_rarity_unidentified_short">UNID.</string>    <string name="dashboard_set_veilleur">SERVICE OF THE WATCHER</string>
     <string name="dashboard_set_braise">ANCIENT EMBER</string>
     <string name="dashboard_set_givre">FROST OATH</string>
     <string name="dashboard_set_os">ANCIENT FRAME</string>
@@ -982,7 +983,7 @@
     <string name="overlay_camp_resupply">Resupply</string>
     <string name="overlay_camp_resupply_desc">Full HP · 1 shard</string>
     <string name="overlay_camp_vigil">Free vigil</string>
-    <string name="overlay_camp_vigil_desc" formatted="false">+20% HP · twice a day</string>
+    <string name="overlay_camp_vigil_desc" formatted="false">+25% HP · 3 times a day</string>
     <string name="overlay_used">USED</string>
     <string name="overlay_free">FREE</string>
     <string name="overlay_camp_stash">Camp stash</string>
@@ -1268,6 +1269,7 @@
     <string name="scene_floor_prefix">FLOOR</string>
     <string name="scene_dev_build">Development build</string>
     <string name="scene_camp">Campfire</string>
+    <string name="scene_camp_blocked">Camp unavailable during a guardian fight</string>
     <string name="scene_level">LEVEL %1$d</string>
     <string name="scene_next_fight">next fight in %1$d m</string>
     <string name="scene_away">%1$d m away</string>
@@ -1396,6 +1398,7 @@
     <string name="toast_reroll_fail">Reroll unavailable.</string>
     <string name="toast_camp_buy_ok">Purchase complete.</string>
     <string name="toast_camp_buy_fail">Not enough gold.</string>
+    <string name="toast_camp_boss_blocked">Impossible during a guardian fight.</string>
     <string name="toast_respec_ok">Camp reset · +%1$d gold.</string>
     <string name="toast_respec_fail">No upgrade to refund.</string>
     <string name="toast_hp_restored">HP restored.</string>
