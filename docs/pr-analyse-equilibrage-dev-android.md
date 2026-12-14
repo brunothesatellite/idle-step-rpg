@@ -15,7 +15,7 @@ La branche part de `dev-android` (musique Play fast-follow déjà mergée) et ap
 - des **consommables réellement utiles** (bombe 12 % PV max, potions d'assaut VIT/ATQ conditionnelles, berserk, parchemin critique, régénération) ;
 - la **télémétrie de challenge** schéma 6 et les alertes d'équilibrage ;
 - le **portail de farm compact** avec `ENGAGER ET AVANCER` / `ENGAGER (FARM)` / `CONTINUER LE FARM` ;
-- une **pause réelle** (horloge de jeu) pour buffs, cooldowns de soin et ferveur ;
+- une **pause réelle** (horloge de jeu) pour buffs et cooldowns de soin ; la ferveur reste en temps réel ;
 - le **camp bloqué pendant un combat de gardien** ;
 - le filtre **NON IDENTIFIÉ** dans l'inventaire et le coffre de camp ;
 - les correctifs UX (popups d'événement, toast d'export, noms d'objets).
@@ -23,19 +23,19 @@ La branche part de `dev-android` (musique Play fast-follow déjà mergée) et ap
 ## Version et sauvegarde
 
 - `versionName` **0.37.7**, `versionCode` **105**.
-- `SAVE_VERSION` **14** (migration automatique depuis la v13 ; les timers v13 sont conservés).
+- `SAVE_VERSION` **15** (migration automatique depuis la v13/v14 ; timers v13 conservés, timbres de ferveur v14 convertis en temps réel).
 - Aucun changement d'`applicationId` ni de clé de signature.
 
 ## Validation
 
-- `:app:testGithubDebugUnitTest` : **340 / 340**.
+- `:app:testGithubDebugUnitTest` : **348 / 348**.
 - `:app:lintGithubDebug` : OK.
 - `:app:assembleGithubDebug`, `:app:assembleGithubRelease`, `:app:bundlePlayDebug` : OK.
 - APK GitHub : **102** pistes `assets/music/`, **aucune** classe `com.google.android.play.core` dans les DEX.
 - AAB Play : **102** pistes dans `soundtrack_pack/assets/music/`, **0** dans `base/assets/music/`, manifeste du pack en `fast-follow`.
 - `check_encoding.py`, `check_constants.py` (110 / 127), `check_hero_items.py` (315/315), `check_docs.py` : OK.
 - Validation AVD `MarcheTest` (SDK 35) :
-  - migration réelle d'une sauvegarde v13 vers v14 (`game_state.pre_migration_v13.json`) ;
+  - migration réelle d'une sauvegarde v13 vers v15 (`game_state.pre_migration_v13.json`) et v14 vers v15 ;
   - pause : buffs et cooldowns de soin figés pendant 5 s, potion utilisable pendant la pause, reprise correcte ;
   - camp : toast « Impossible pendant un combat de gardien. », aucun camp ouvert ;
   - filtre : `NON IDENTIFIÉ` affiche 1 objet mystérieux, `NON ID.` visible à 1,8 de scale, ligne scrollable.

@@ -6,6 +6,7 @@ import com.brunothesatellite.idlesteprpg.engine.BalanceReport
 import com.brunothesatellite.idlesteprpg.engine.Buff
 import com.brunothesatellite.idlesteprpg.engine.AutoOptimizePolicy
 import com.brunothesatellite.idlesteprpg.engine.ChestData
+import com.brunothesatellite.idlesteprpg.engine.FERVEUR_GRACE_MS
 import com.brunothesatellite.idlesteprpg.engine.FightData
 import com.brunothesatellite.idlesteprpg.engine.GATE_METERS
 import com.brunothesatellite.idlesteprpg.engine.FirstSeen
@@ -989,6 +990,75 @@ class GameEngineTest {
     }
 
     @Test
+    fun ferveurDecaysOnRealTimeEvenWhenGameClockIsFrozen() {
+        val now = System.currentTimeMillis()
+        val state = GameState().apply {
+            gameClockMs = 10_000L
+            ferveur = 50
+            lastStepAt = now - FERVEUR_GRACE_MS - 10 * 60_000L
+            ferveurDecayAt = lastStepAt
+        }
+        GameEngine.tick(state, 100.0)
+        assertEquals(10_100L, state.gameClockMs)
+        assertTrue(state.ferveur < 50)
+    }
+
+    @Test
+    fun ferveurConsumablesStampRealTimeWhileTimersUseGameClock() {
+        val state = GameState().apply {
+            gameClockMs = 10_000L
+            hp = 1.0
+            ferveur = 0
+            consumables = mapOf("herbe_lune" to 1, "champignon_braise" to 1)
+        }
+        val before = System.currentTimeMillis()
+        assertTrue(GameEngine.useConsumable(state, "herbe_lune").good)
+        val after = System.currentTimeMillis()
+        assertTrue(state.lastStepAt in before..after)
+        assertEquals(state.lastStepAt, state.ferveurDecayAt)
+        assertEquals(10_000L, state.gameClockMs)
+
+        state.hp = 1.0
+        state.lastStepAt = 0L
+        state.ferveurDecayAt = 0L
+        val before2 = System.currentTimeMillis()
+        assertTrue(GameEngine.useConsumable(state, "champignon_braise").good)
+        val after2 = System.currentTimeMillis()
+        assertTrue(state.lastStepAt in before2..after2)
+        assertEquals(state.lastStepAt, state.ferveurDecayAt)
+        assertEquals(10_000L, state.gameClockMs)
+    }
+
+    @Test
+    fun ingestStepsStampsFerveurTimersInRealTime() {
+        val state = GameState().apply {
+            gameClockMs = 10_000L
+            ferveur = 0
+        }
+        val before = System.currentTimeMillis()
+        GameEngine.ingestSteps(state, 500, LocalDate.of(2026, 12, 14))
+        val after = System.currentTimeMillis()
+        assertEquals(10_000L, state.gameClockMs)
+        assertTrue(state.lastStepAt in before..after)
+        assertEquals(state.lastStepAt, state.ferveurDecayAt)
+        assertTrue(state.ferveur > 0)
+    }
+
+    @Test
+    fun debugAddStepsStampsFerveurTimersInRealTime() {
+        val state = GameState().apply {
+            gameClockMs = 10_000L
+            ferveur = 0
+        }
+        val before = System.currentTimeMillis()
+        GameEngine.debugAddSteps(state, 500)
+        val after = System.currentTimeMillis()
+        assertEquals(10_000L, state.gameClockMs)
+        assertTrue(state.lastStepAt in before..after)
+        assertEquals(state.lastStepAt, state.ferveurDecayAt)
+    }
+
+    @Test
     fun equipBestSelectsStrongestPerSlot() {
         val state = GameState()
         val strong = Item(
@@ -1325,6 +1395,7 @@ class GameEngineTest {
     @Test
     fun specialEncounterResolvesStatue() {
         val state = GameState()
+        state.gameClockMs = 10_000L
         state.gold = 200
         state.mode = "special"
         state.special = SpecialData(
@@ -1335,10 +1406,15 @@ class GameEngineTest {
             goldCost = 100,
             rewardText = "+15 ferveur"
         )
+        val before = System.currentTimeMillis()
         val outcome = GameEngine.resolveSpecial(state, true)
+        val after = System.currentTimeMillis()
         assertTrue(outcome.good)
         assertEquals(100, state.gold)
         assertEquals(15, state.ferveur)
+        assertTrue(state.lastStepAt in before..after)
+        assertEquals(state.lastStepAt, state.ferveurDecayAt)
+        assertEquals(10_000L, state.gameClockMs)
         assertNull(state.special)
         assertEquals("walk", state.mode)
     }
@@ -1468,19 +1544,50 @@ class GameEngineTest {
     }
 
     @Test
-    fun migrationInitializesGameClock() {
+    fun migrationInitializesGameClockWithoutRebasingFerveurTimers() {
         val now = System.currentTimeMillis()
         val state = GameState().apply {
             version = 13
             gameClockMs = 0L
             buffs = listOf(Buff("atk", 0.10, now + 60_000L, "RAGE"))
-            lastStepAt = now - 1_000L
-            ferveurDecayAt = now - 1_000L
+            lastStepAt = now - 60_000L
+            ferveurDecayAt = now - 30_000L
         }
         GameEngine.migrate(state)
         assertTrue(state.gameClockMs > 0L)
         assertTrue(state.buffs.single().expiresAt > state.gameClockMs)
-        assertEquals(state.gameClockMs, state.lastStepAt)
+        assertEquals(now - 60_000L, state.lastStepAt)
+        assertEquals(now - 30_000L, state.ferveurDecayAt)
+        assertEquals(SAVE_VERSION, state.version)
+    }
+
+    @Test
+    fun migrationV14ConvertsFerveurTimersFromGameClockToRealTime() {
+        val now = System.currentTimeMillis()
+        val gameClock = now - 30 * 60_000L
+        val state = GameState().apply {
+            version = 14
+            gameClockMs = gameClock
+            ferveur = 40
+            buffs = listOf(Buff("atk", 0.10, gameClock + 20_000L, "RAGE"))
+            lastStepAt = gameClock - 60_000L
+            ferveurDecayAt = gameClock - 30_000L
+        }
+        GameEngine.migrate(state)
+        assertEquals(15, SAVE_VERSION)
+        assertEquals(SAVE_VERSION, state.version)
+        assertEquals(gameClock, state.gameClockMs)
+        assertEquals(gameClock + 20_000L, state.buffs.single().expiresAt)
+        val before = System.currentTimeMillis()
+        assertTrue(state.lastStepAt in (now - 60_000L - 2_000L)..before)
+        assertTrue(state.ferveurDecayAt in (now - 30_000L - 2_000L)..before)
+
+        // Une seconde migration ne doit pas décaler une deuxième fois.
+        val lastStep = state.lastStepAt
+        val decay = state.ferveurDecayAt
+        GameEngine.migrate(state)
+        assertEquals(lastStep, state.lastStepAt)
+        assertEquals(decay, state.ferveurDecayAt)
     }
 
     @Test

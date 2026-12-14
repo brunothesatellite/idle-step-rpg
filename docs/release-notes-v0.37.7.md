@@ -5,12 +5,12 @@
 ## Pause réelle
 
 - Nouvelle **horloge de jeu** logique (`gameClockMs`) : elle n'avance que pendant les ticks et la simulation d'absence.
-- Les **buffs de consommables**, les **cooldowns de soin** et la **décroissance de ferveur** utilisent cette horloge.
-- La pause, le camp, l'inventaire, les réglages, les overlays et le passage en arrière-plan **gèlent les timers**.
+- Les **buffs de consommables** et les **cooldowns de soin** (soin et élixir) utilisent cette horloge.
+- La pause, le camp, l'inventaire, les réglages, les overlays et le passage en arrière-plan **gèlent ces timers**.
 - Les potions restent utilisables pendant la pause : leurs effets et cooldowns démarrent sur l'horloge figée.
 - La simulation d'absence avance l'horloge du **temps simulé**, pas du temps réel.
-- Les coffres et le reset quotidien restent en temps réel.
-- **Sauvegarde v14** : migration des anciens timers en conservant le temps restant.
+- La **ferveur**, les coffres et le reset quotidien restent en **temps réel** : la ferveur décroît même en pause ou application fermée, avec rattrapage au premier tick après reprise.
+- **Sauvegarde v15** : migration des anciens timers en conservant le temps restant et conversion des timbres de ferveur v14 (horloge de jeu → temps réel).
 
 ## Camp et gardiens
 
@@ -29,14 +29,14 @@
 
 ## Données et compatibilité
 
-- **Sauvegarde v14**, migration automatique depuis la v13.
+- **Sauvegarde v15**, migration automatique depuis la v13 et la v14.
 - Version **0.37.7**, `versionCode 105`.
-- **340 tests** unitaires, lint Android OK, encodage propre, constantes et documents alignés.
+- **348 tests** unitaires, lint Android OK, encodage propre, constantes et documents alignés.
 - Aucun changement de gameplay hors pause, camp et filtre.
 
 ## English summary
 
-v0.37.7 adds a real **game clock**: consumable buffs, heal cooldowns and fervour decay now freeze during pause, camp, menus and background, while offline simulation advances them with simulated time. Potions stay usable while paused and start their timers on the frozen clock. Save v14 migrates legacy timers. Camp is now **blocked during a guardian fight** with an explicit message, and the inventory/camp stash gain a **NON IDENTIFIED** rarity filter (`NON ID.` at large text) that ignores slot/set/fusion filters and only takes visible unidentified items. 340 unit tests, green Android lint, clean encoding and checked docs.
+v0.37.7 adds a real **game clock** for consumable buffs and heal cooldowns (heal and elixir): they freeze during pause, camp, menus and background, while offline simulation advances them with simulated time. Potions stay usable while paused and start their timers on the frozen clock. **Fervour remains on real time** and decays even while paused or closed, catching up on the first tick after resume. Save v15 migrates legacy timers and converts v14 fervour timestamps from game time to real time. Camp is now **blocked during a guardian fight** with an explicit message, and the inventory/camp stash gain a **NON IDENTIFIED** rarity filter (`NON ID.` at large text) that ignores slot/set/fusion filters and only takes visible unidentified items.
 
 ---
 
