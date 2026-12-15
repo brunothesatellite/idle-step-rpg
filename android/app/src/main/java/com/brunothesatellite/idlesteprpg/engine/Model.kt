@@ -81,7 +81,7 @@ const val MAX_RATIONS = Balance.Target.RATIONS_CAP
 const val FERVEUR_GRACE_MS = 2L * 60L * 60L * 1000L
 const val FERVEUR_DECAY_STEP_MS = 180_000.0
 const val MAX_STEPS_PER_MINUTE = 250
-const val SAVE_VERSION = 13
+const val SAVE_VERSION = 15
 
 @Serializable
 data class Upgrades(
@@ -166,6 +166,17 @@ fun splitFusedName(value: String): Pair<String, Int> {
     return base to fused
 }
 
+/** Nom de base sans suffixe de fusion ni suffixe d'effet. */
+fun itemBaseName(value: String): String =
+    splitFusedName(value).first.substringBefore(" · ").trim()
+
+/** Nom canonique : base + libellé de l'effet réel de l'objet. */
+fun itemNameWithEffect(value: String, effect: String): String {
+    val base = itemBaseName(value)
+    val label = effectLabel(effect)
+    return if (label.isBlank()) base else "$base · $label"
+}
+
 /** Niveau de fusion effectif, y compris les anciens noms à suffixes empilés. */
 fun fusionLevelOf(item: Item): Int =
     maxOf(item.fusionLevel, splitFusedName(item.name).second)
@@ -186,7 +197,7 @@ data class JournalEntry(
     val type: String = "neutral"
 )
 
-const val TELEMETRY_SCHEMA = 5
+const val TELEMETRY_SCHEMA = 6
 const val TELEMETRY_FIGHTS = 100
 const val TELEMETRY_DAYS = 60
 const val TELEMETRY_LEVELS = 200
@@ -357,6 +368,13 @@ data class BalanceReport(
     var lifestealCapPerSecond: Double = 0.0,
     var guardianWinRate20: Double = 0.0,
     var guardianTtkAvg: Double = 0.0,
+    var normalTtkAvg: Double = 0.0,
+    var normalHpLossPct: Double = 0.0,
+    var potionsPer100: Int = 0,
+    var rationsPerDay: Double = 0.0,
+    var bossRetriesLast20: Int = 0,
+    var avgHpEndBossPct: Double = 0.0,
+    var challengeAlerts: List<String> = emptyList(),
     var stats: ReportStats = ReportStats(),
     var equipment: List<Item> = emptyList(),
     var upgrades: Upgrades = Upgrades(),
@@ -523,8 +541,8 @@ val CONSUMABLES = listOf(
     ),
     ConsumableTemplate(
         "fiole_rage", "Fiole de rage", "item/misc_orb.png", "uncommon",
-        "ATQ +50 %, mais dégâts subis +50 % pendant 20 s.", "berserk", 0.50, 20_000,
-        context = "combat", value = 60, secondary = 0.50
+        "ATQ +50 %, mais dégâts subis +30 % pendant 20 s.", "berserk", 0.50, 20_000,
+        context = "combat", value = 60, secondary = 0.30
     ),
     ConsumableTemplate(
         "ecorce_fer", "Écorce de fer", "item/cons_shield.png", "uncommon",
@@ -532,14 +550,14 @@ val CONSUMABLES = listOf(
         context = "combat", value = 65
     ),
     ConsumableTemplate(
-        "poudre_eclair", "Poudre d'éclair", "item/cons_lightning.png", "uncommon",
-        "VIT +60 % pendant 15 s.", "buff_vit", 0.60, 15_000,
-        context = "combat", value = 60
+        "poudre_eclair", "Poudre d'assaut", "item/cons_lightning.png", "uncommon",
+        "VIT +60 % (ou ATQ +12 % si VIT au maximum) pendant 15 s.", "buff_vit_or_atk", 0.60, 15_000,
+        context = "combat", value = 60, secondary = 0.12
     ),
     ConsumableTemplate(
         "bombe_feu", "Bombe de feu", "item/cons_bomb.png", "rare",
-        "Inflige immédiatement 2× votre ATQ.", "damage", 2.0,
-        context = "combat", value = 90
+        "Inflige 12 % des PV max de l'ennemi (minimum 2× votre ATQ).", "damage", 2.0,
+        context = "combat", value = 150, secondary = 0.12
     ),
     ConsumableTemplate(
         "elixir_vampire", "Élixir de vampire", "item/cons_potion_purple.png", "rare",
@@ -548,27 +566,27 @@ val CONSUMABLES = listOf(
     ),
     ConsumableTemplate(
         "parchemin_critique", "Parchemin critique", "item/cons_scroll.png", "rare",
-        "Critique +50 % pendant 15 s.", "buff_crit", 0.50, 15_000,
+        "Dégâts critiques +30 % pendant 15 s.", "buff_crit_damage", 0.30, 15_000,
         context = "combat", value = 95
     ),
     ConsumableTemplate(
         "champignon_berserk", "Champignon berserk", "item/cons_mushroom_red.png", "rare",
-        "ATQ +80 %, mais dégâts subis +20 % pendant 15 s.", "berserk", 0.80, 15_000,
-        context = "combat", value = 100, secondary = 0.20
+        "ATQ +80 %, mais dégâts subis +30 % pendant 15 s.", "berserk", 0.80, 15_000,
+        context = "combat", value = 100, secondary = 0.30
     ),
     ConsumableTemplate(
-        "potion_hate", "Potion de hâte", "item/i-haste.png", "rare",
-        "VIT +60 % pendant 20 s.", "buff_vit", 0.60, 20_000,
-        context = "combat", value = 75
+        "potion_hate", "Potion d'assaut", "item/i-haste.png", "rare",
+        "VIT +60 % (ou ATQ +15 % si VIT au maximum) pendant 20 s.", "buff_vit_or_atk", 0.60, 20_000,
+        context = "combat", value = 75, secondary = 0.15
     ),
     ConsumableTemplate(
         "potion_force", "Potion de force", "item/i-might.png", "uncommon",
-        "ATQ +40 %, mais dégâts subis +40 % pendant 20 s.", "berserk", 0.40, 20_000,
-        context = "combat", value = 65, secondary = 0.40
+        "ATQ +40 %, mais dégâts subis +20 % pendant 20 s.", "berserk", 0.40, 20_000,
+        context = "combat", value = 65, secondary = 0.20
     ),
     ConsumableTemplate(
         "potion_regen", "Potion de régénération", "item/i-regeneration.png", "rare",
-        "Régénération +2 PV/s pendant 30 s.", "buff_regen", 2.0, 30_000,
+        "Régénération 1,5 % PV max/s pendant 20 s.", "buff_regen_pct", 0.015, 20_000,
         context = "combat", value = 90
     ),
     ConsumableTemplate(
@@ -806,6 +824,12 @@ data class GameState(
     var annexStep: Int = 0,
     var freeRestDay: String = "",
     var freeRestUses: Int = 0,
+    /**
+     * Horloge de jeu logique : avance uniquement avec les ticks et la
+     * simulation d'absence. Les buffs, cooldowns de soin et la ferveur
+     * l'utilisent pour que pause, camp et menus gèlent réellement le temps.
+     */
+    var gameClockMs: Long = 0L,
     var lastStepAt: Long = 0L,
     var lastActiveAt: Long = 0L,
     var ferveurDecayMs: Double = 0.0,
@@ -1915,15 +1939,15 @@ fun endgameEnemyMult(floor: Int): Double {
 
 fun biomeRuleFor(floor: Int): BiomeRule {
     if (floor >= Balance.Target.EXTENSION_START_FLOOR) {
-        val mult = endgameEnemyMult(floor)
-        val pct = ((mult - 1.0) * 100).roundToInt()
+        val arc = arcHpMultiplier(floor)
+        val pct = ((arc - 1.0) * 100).roundToInt()
         val key = biomeKeyFor(floor)
         return BiomeRule(
             "ext_$key",
             BIOMES.firstOrNull { it.key == key }?.name ?: "Marche lointaine",
-            "+$pct % PV et ATQ ennemis",
-            enemyHpMult = mult,
-            enemyAtkMult = mult,
+            "+$pct % PV et ATQ ennemis · arc",
+            enemyHpMult = arc,
+            enemyAtkMult = arcAtkMultiplier(floor),
             bossHpMult = Balance.Target.ENDGAME_BOSS_HP_MULT,
             bossAtkMult = Balance.Target.ENDGAME_BOSS_ATK_MULT
         )
@@ -2865,16 +2889,19 @@ fun effectDescription(effect: String): String = when (effect) {
 
 fun itemScore(item: Item): Int {
     val effectBonus = when (item.effect) {
-        "vampirisme" -> 30
-        "rempart" -> 38
+        "vampirisme" -> 42
+        "rempart" -> 48
         "frenesie" -> 30
         "chasse" -> 26
-        "vitalite" -> 34
+        "vitalite" -> 38
         "precision" -> 30
         else -> 0
     }
+    // Au-delà de 30 points, le critique est déjà au cap (75 %) sur un build
+    // normal : ne pas surévaluer les objets critiques dans l'auto-optimisation.
+    val critValue = min(item.critPct, 30)
     return (item.atk * 2 + item.hp * 0.6 + item.vitPct * 3 +
-        item.critPct * 4 + item.regen * 20 + effectBonus).roundToInt()
+        critValue * 4 + item.regen * 20 + effectBonus).roundToInt()
 }
 
 fun rarityRank(rarity: String): Int = when (rarity) {
@@ -3130,13 +3157,14 @@ fun statsOf(state: GameState): Stats {
     damageReduction += setDamageReduction
     bossDamage += setBossDamage
     critDamage += setCritDamage
-    val now = System.currentTimeMillis()
+    val now = GameEngine.gameNow(state)
     var damageTaken = 0.0
     state.buffs.filter { it.expiresAt > now }.forEach { buff ->
         when (buff.type) {
             "atk" -> atk = (atk * (1.0 + buff.magnitude)).roundToInt()
             "vit" -> vit *= 1.0 + buff.magnitude
             "crit" -> crit += (buff.magnitude * 100).roundToInt()
+            "critDamage" -> critDamage += buff.magnitude
             "def" -> damageReduction += buff.magnitude
             "lifesteal" -> lifesteal += buff.magnitude
             "regen" -> regen += buff.magnitude

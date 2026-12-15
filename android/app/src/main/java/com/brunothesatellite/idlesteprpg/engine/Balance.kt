@@ -11,7 +11,7 @@ package com.brunothesatellite.idlesteprpg.engine
  * et vérifiée par `tools/equilibrage/check_constants.py`.
  */
 object Balance {
-    const val VERSION = "0.35.0"
+    const val VERSION = "0.37.7"
 
     // --- Comportement courant (0.20.0) ---
     const val XP_BASE = 120.0
@@ -183,11 +183,11 @@ object Balance {
         const val BOSS_RATIONS = 2
         const val BOSS_VICTORY_HP_CAP = 0.65
         const val CHEST_RATIONS = 3
-        const val MOB_RATION_CHANCE = 0.20
+        const val MOB_RATION_CHANCE = 0.25
         const val ELITE_RATION_GUARANTEED = 1
         const val FARM_HEAL_RATIO = 0.10
-        const val FREE_REST_HEAL = 0.20
-        const val FREE_REST_PER_DAY = 2
+        const val FREE_REST_HEAL = 0.25
+        const val FREE_REST_PER_DAY = 3
         const val HOLD_FLOOR_SHARDS = 1
         const val HOLD_FLOOR_RATIONS = 1
         const val FARM_BOSS_REWARD_CAP = 5
@@ -242,11 +242,38 @@ object Balance {
         /** Cooldown global des soins manuels, et cooldown long de l'élixir. */
         const val HEAL_COOLDOWN_MS = 3_000.0
         const val ELIXIR_COOLDOWN_MS = 15_000.0
-        /** Bornes du scaling PV/ATQ du gardien sur la puissance effective du héros. */
-        const val BOSS_POWER_HP_MAX = 1.60
-        const val BOSS_POWER_ATK_MAX = 1.80
+        /**
+         * Scaling PV du gardien : quasi-verrouillage du TTK à 15-20 s.
+         * `hpPower = min(10, ratioDps^0.90)` puis interpolation par la rampe.
+         * L'ATQ reste plafonnée à 1,65 : à 15-20 s, le gardien porte déjà
+         * 12-16 coups, donc monter l'ATQ rendrait le combat létal.
+         */
+        const val BOSS_POWER_HP_EXPONENT = 0.90
+        const val BOSS_POWER_HP_LIMIT = 10.0
+        const val BOSS_POWER_ATK_MAX = 1.65
         /** Les caps de puissance montent de 1,0 à leur maximum jusqu'à ce palier. */
         const val BOSS_POWER_RAMP_END = 51
+        /** Attrition des monstres normaux : scaling borné sur la puissance réelle. */
+        const val ADAPTIVE_MOB_START_FLOOR = 50
+        const val ADAPTIVE_MOB_FULL_FLOOR = 70
+        const val MOB_POWER_HP_EXPONENT = 0.55
+        const val MOB_POWER_HP_MAX = 2.50
+        const val MOB_POWER_ATK_EXPONENT = 0.45
+        const val MOB_POWER_ATK_MAX = 1.50
+        /** Plancher des courbes de monstres : évite les combats à 0,0 s après 300. */
+        const val MOB_HP_TARGET_FLOOR = 6.0
+        const val MOB_ATK_TARGET_FLOOR = 2.5
+        /**
+         * Soulagement d'attrition des monstres normaux sous le palier 50 :
+         * plein de 25 à 50, puis fondu jusqu'à 70. Au-dessus, les courbes
+         * normales et le scaling adaptatif reprennent la main.
+         */
+        const val ATTRITION_RELIEF_START_FLOOR = 20
+        const val ATTRITION_RELIEF_FULL_FLOOR = 25
+        const val ATTRITION_RELIEF_HOLD_FLOOR = 50
+        const val ATTRITION_RELIEF_END_FLOOR = 70
+        const val ATTRITION_RELIEF_ATK_MULT = 0.55
+        const val ATTRITION_RELIEF_HP_MULT = 0.60
         // Variante de confort documentée pour plus tard : 81/81.
         const val ENDGAME_RAMP_START = 81
         const val ENDGAME_FINAL_FLOOR = 500
@@ -255,10 +282,15 @@ object Balance {
         const val ENDGAME_BOSS_HP_MULT = 1.10
         const val ENDGAME_BOSS_ATK_MULT = 1.05
         const val FINAL_BOSS_HP_MULT = 1.35
-        const val FINAL_BOSS_ATK_MULT = 0.80
+        const val FINAL_BOSS_ATK_MULT = 0.70
+        /** Le boss final reçoit le scaling d'ATQ, mais borné plus bas. */
+        const val FINAL_BOSS_POWER_ATK_MAX = 2.50
         const val LEVEL_GAP_FREE = 4
         const val LEVEL_GAP_PCT = 0.02
         const val LEVEL_GAP_CAP = 1.25
+        /** Plafond de gap plus doux sur les premiers paliers, avant le 100. */
+        const val LEVEL_GAP_CAP_EARLY = 1.15
+        const val LEVEL_GAP_CAP_RAMP_END = 100
         const val EARLY_CURVE_PEAK_START = 6
         const val EARLY_CURVE_PEAK_END = 8
         const val EARLY_CURVE_END = 20
@@ -266,8 +298,8 @@ object Balance {
         const val EARLY_ATK_MAX = 2.5
         const val DEFEAT_XP_RATIO = 0.25
         const val LIFESTEAL_PER_SECOND_CAP = 0.03
-        const val PITY_HP_STEP = 0.03
-        const val PITY_CAP = 0.15
+        const val PITY_HP_STEP = 0.05
+        const val PITY_CAP = 0.25
         const val FUSION_RATIO = 0.90
         const val LOOT_PITY_RARE_KILLS = 5
         const val LOOT_PITY_SET_BOSSES = 10

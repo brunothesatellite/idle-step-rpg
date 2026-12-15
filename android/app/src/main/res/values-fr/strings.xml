@@ -420,7 +420,8 @@
     <string name="dashboard_rarity_rare">RARE</string>
     <string name="dashboard_rarity_epic">ÉPIQUE</string>
     <string name="dashboard_rarity_legendary">LÉGENDAIRE</string>
-    <string name="dashboard_set_veilleur">SERVICE DU VEILLEUR</string>
+    <string name="dashboard_rarity_unidentified">NON IDENTIFIÉ</string>
+    <string name="dashboard_rarity_unidentified_short">NON ID.</string>    <string name="dashboard_set_veilleur">SERVICE DU VEILLEUR</string>
     <string name="dashboard_set_braise">BRAISE ANCIENNE</string>
     <string name="dashboard_set_givre">SERMENT DE GIVRE</string>
     <string name="dashboard_set_os">OSSATURE ANCIENNE</string>
@@ -740,25 +741,25 @@
     <string name="content_consumable_pain_route">Pain de route</string>
     <string name="content_consumable_pain_route_desc" formatted="false">Rend 20 % des PV et 1 ration.</string>
     <string name="content_consumable_fiole_rage">Fiole de rage</string>
-    <string name="content_consumable_fiole_rage_desc" formatted="false">ATQ +50 %, mais dégâts subis +50 % pendant 20 s.</string>
+    <string name="content_consumable_fiole_rage_desc" formatted="false">ATQ +50 %, mais dégâts subis +30 % pendant 20 s.</string>
     <string name="content_consumable_ecorce_fer">Écorce de fer</string>
     <string name="content_consumable_ecorce_fer_desc" formatted="false">Dégâts subis −40 % pendant 20 s.</string>
-    <string name="content_consumable_poudre_eclair">Poudre d\'éclair</string>
-    <string name="content_consumable_poudre_eclair_desc" formatted="false">VIT +60 % pendant 15 s.</string>
+    <string name="content_consumable_poudre_eclair">Poudre d\'assaut</string>
+    <string name="content_consumable_poudre_eclair_desc" formatted="false">VIT +60 % (ou ATQ +12 % si VIT au maximum) pendant 15 s.</string>
     <string name="content_consumable_bombe_feu">Bombe de feu</string>
-    <string name="content_consumable_bombe_feu_desc">Inflige immédiatement 2× votre ATQ.</string>
+    <string name="content_consumable_bombe_feu_desc">Inflige 12 % des PV max de l\'ennemi (minimum 2× votre ATQ).</string>
     <string name="content_consumable_elixir_vampire">Élixir de vampire</string>
     <string name="content_consumable_elixir_vampire_desc" formatted="false">20 % des dégâts rendus en PV pendant 30 s.</string>
     <string name="content_consumable_parchemin_critique">Parchemin critique</string>
-    <string name="content_consumable_parchemin_critique_desc" formatted="false">Critique +50 % pendant 15 s.</string>
+    <string name="content_consumable_parchemin_critique_desc" formatted="false">Dégâts critiques +30 % pendant 15 s.</string>
     <string name="content_consumable_champignon_berserk">Champignon berserk</string>
-    <string name="content_consumable_champignon_berserk_desc" formatted="false">ATQ +80 %, mais dégâts subis +20 % pendant 15 s.</string>
-    <string name="content_consumable_potion_hate">Potion de hâte</string>
-    <string name="content_consumable_potion_hate_desc" formatted="false">VIT +60 % pendant 20 s.</string>
+    <string name="content_consumable_champignon_berserk_desc" formatted="false">ATQ +80 %, mais dégâts subis +30 % pendant 15 s.</string>
+    <string name="content_consumable_potion_hate">Potion d\'assaut</string>
+    <string name="content_consumable_potion_hate_desc" formatted="false">VIT +60 % (ou ATQ +15 % si VIT au maximum) pendant 20 s.</string>
     <string name="content_consumable_potion_force">Potion de force</string>
-    <string name="content_consumable_potion_force_desc" formatted="false">ATQ +40 %, mais dégâts subis +40 % pendant 20 s.</string>
+    <string name="content_consumable_potion_force_desc" formatted="false">ATQ +40 %, mais dégâts subis +20 % pendant 20 s.</string>
     <string name="content_consumable_potion_regen">Potion de régénération</string>
-    <string name="content_consumable_potion_regen_desc">Régénération +2 PV/s pendant 30 s.</string>
+    <string name="content_consumable_potion_regen_desc">Régénération 1,5 % PV max/s pendant 20 s.</string>
     <string name="content_consumable_viande_sechee">Viande séchée</string>
     <string name="content_consumable_viande_sechee_desc" formatted="false">Rend 25 % des PV et 1 ration.</string>
     <string name="content_effect_vampirisme">VAMPIRISME</string>
@@ -981,7 +982,7 @@
     <string name="overlay_camp_resupply">Se ressourcer</string>
     <string name="overlay_camp_resupply_desc">PV complets · 1 éclat</string>
     <string name="overlay_camp_vigil">Veillée gratuite</string>
-    <string name="overlay_camp_vigil_desc" formatted="false">+20 % PV · 2 fois par jour</string>
+    <string name="overlay_camp_vigil_desc" formatted="false">+25 % PV · 3 fois par jour</string>
     <string name="overlay_used">UTILISÉE</string>
     <string name="overlay_free">GRATUIT</string>
     <string name="overlay_camp_stash">Coffre de camp</string>
@@ -1260,6 +1261,11 @@
     <string name="gate_tenacity">TÉNACITÉ +%1$d %% · +%1$d %% ATQ/PV</string>
     <string name="gate_engage">ENGAGER</string>
     <string name="gate_farm">FARMER CE PALIER</string>
+    <string name="gate_farm_active">FARM ACTIF</string>
+    <string name="gate_engage_farm">ENGAGER (FARM)</string>
+    <string name="gate_engage_advance">ENGAGER ET AVANCER</string>
+    <string name="gate_continue_farm">CONTINUER LE FARM</string>
+    <string name="gate_farm_hint">ENGAGER ET AVANCER coupe le farm et fait avancer le palier. ENGAGER (FARM) garde le palier verrouillé et donne les récompenses de gardien.</string>
     <string name="gate_camp">CAMPER</string>
     <string name="gate_reroll">RELANCER LE MODIFICATEUR · %1$d OR</string>
     <string name="gate_hero_stats">Héros · PV %1$s / %2$s · ATQ %3$s</string>
@@ -1287,6 +1293,7 @@
     <string name="scene_floor_prefix">PALIER</string>
     <string name="scene_dev_build">Build de développement</string>
     <string name="scene_camp">Feu de camp</string>
+    <string name="scene_camp_blocked">Camp indisponible pendant un combat de gardien</string>
     <string name="scene_level">NIVEAU %1$d</string>
     <string name="scene_next_fight">prochain combat dans %1$d m</string>
     <string name="scene_away">À %1$d m</string>
@@ -1368,6 +1375,8 @@
     <string name="toast_progress_cleared">Progression effacée. La clé Garmin est conservée.</string>
     <string name="toast_export_ok">Sauvegarde exportée.</string>
     <string name="toast_export_fail">Export impossible.</string>
+    <string name="toast_report_export_ok">Rapport d\'équilibrage exporté.</string>
+    <string name="toast_report_export_fail">Export du rapport impossible.</string>
     <string name="toast_import_invalid">Fichier de sauvegarde invalide ou incompatible.</string>
     <string name="toast_import_ok">Sauvegarde importée.</string>
     <string name="toast_import_fail">Import impossible.</string>
@@ -1413,6 +1422,7 @@
     <string name="toast_reroll_fail">Relance impossible.</string>
     <string name="toast_camp_buy_ok">Achat effectué.</string>
     <string name="toast_camp_buy_fail">Or insuffisant.</string>
+    <string name="toast_camp_boss_blocked">Impossible pendant un combat de gardien.</string>
     <string name="toast_respec_ok">Camp remis à zéro · +%1$d or.</string>
     <string name="toast_respec_fail">Aucune amélioration à rembourser.</string>
     <string name="toast_hp_restored">PV restaurés.</string>

@@ -253,7 +253,7 @@
   <h1>THE MARCH OF SOULS</h1>
   <p>Player's manual — your steps become your progression.</p>
   <p class="lang"><a href="../index.html">Français</a> · <strong>English</strong></p>
-  <span class="badge">Version 0.35.2 · Android 14+ · Garmin or Health Connect</span>
+  <span class="badge">Version 0.37.7 · Android 14+ · Garmin or Health Connect</span>
 </header>
 
 <nav class="toc">
@@ -366,7 +366,7 @@
   <ul>
     <li>The day and daily counters reset at <strong>00:00</strong>, local time.</li>
     <li>Oaths, chests, camp and guardian rewards follow the day.</li>
-    <li><strong>Pause</strong> stops walking without consuming the reserve. The button resumes at the same place.</li>
+    <li><strong>Pause</strong> stops walking without consuming the reserve. The button resumes at the same place. During pause (as at camp, in the inventory, settings, overlays and in the background), only buff durations and heal cooldowns do not elapse; fervour keeps decaying in real time, even while paused or with the app closed, catching up on resume. Potions remain usable while paused.</li>
     <li>The <strong>journal</strong> keeps events, the legend and the discovered bestiary.</li>
   </ul>
 
@@ -398,10 +398,12 @@
     <li><strong>Shard heal:</strong> immediate recovery for shards.</li>
     <li><strong>Merchant:</strong> potions, bark, strength and elixir, with prices that follow the floor.</li>
     <li><strong>Respec:</strong> refunds part of the invested gold and resets camp upgrades.</li>
+    <li><strong>Guardian fight:</strong> camp is impossible during a guardian fight; the button is greyed out and a message explains why. Outside a guardian fight, it resets an ongoing normal fight.</li>
   </ul>
 
   <h3>The guardian gate</h3>
   <p>Near the exit of a floor, a gate opens. You can <strong>engage</strong> the guardian, <strong>farm</strong> the floor or <strong>camp</strong> to prepare. The choice is yours: the gate waits.</p>
+  <p>When farm is active, the gate offers <strong>Engage (farm)</strong>, <strong>Engage and advance</strong> or <strong>Continue farming</strong>. Engage and advance stops farming and moves to the next floor; Engage (farm) keeps the floor locked and grants guardian rewards.</p>
   <div class="note">The gate does not regenerate HP: the guardian is watching. Camp, rations and potions remain the ways to recover.</div>
 
   <h3>Auto-optimization</h3>
@@ -428,7 +430,7 @@
   <h2>5. Combat and guardians</h2>
   <p>Fights are automatic. Kaelen attacks according to his speed, crits and fervour; you do not need to click during the fight. Preparation is what matters: gear, upgrades, potions and rations.</p>
   <ul>
-    <li><strong>Fervour:</strong> increases crit chance and decays over time. It refills at camp and with some items.</li>
+    <li><strong>Fervour:</strong> increases crit chance and decays by about 1 point every 3 minutes after 2 hours without new steps. It decays in real time, including during pause and when the app is closed (caught up on resume), and refills at camp and with some items.</li>
     <li><strong>Rations:</strong> heal automatically when HP falls too low, if you have any.</li>
     <li><strong>Potions:</strong> usable during combat, depending on their context. Instant heals share a <strong>3 s</strong> cooldown; the watcher's elixir has a <strong>15 s</strong> cooldown. Buffs have no cooldown.</li>
     <li><strong>Defeat:</strong> a retreat, not a punishment. You step back, keep your progression and can go again.</li>
@@ -437,7 +439,7 @@
   <h3>Guardians</h3>
   <p>Each floor ends with a guardian. It announces its abilities through visible effects: read the fight, adapt your gear and do not engage if your margin is too thin. The gate always leaves you the choice.</p>
   <div class="warn">This manual does not list guardian abilities: discovering them is part of the game. Watch the warnings, phases and effects, then adjust your preparation.</div>
-  <div class="note"><strong>Pressure:</strong> some guardians become more dangerous as they lose HP: reduced healing, stronger attacks and telegraphed shockwaves. This pressure ramps up to <strong>floor 51</strong>, then stays at full strength. Healing potions remain usable, but their healing is capped at <strong>-50%</strong> under pressure. The final guardian at 500 is excluded.</div>
+  <div class="note"><strong>Pressure:</strong> some guardians become more dangerous as they lose HP: reduced healing, stronger attacks and telegraphed shockwaves. This pressure ramps up to <strong>floor 51</strong>, then stays at full strength. Healing potions remain usable, but their healing is capped at <strong>-50%</strong> under pressure. The final guardian at 500 receives pressure, but its stage 2 adds no ATK.</div>
 
   <h3>The Throne of Souls (71–100)</h3>
   <p>The last biome of the base game lasts <strong>30 floors</strong> and is played in three acts. Each act has its own atmosphere and rhythm; floor 100 ends with a threshold guardian and a transition to the extension. No extra power is granted on the way.</p>
@@ -466,6 +468,7 @@
     <li><strong>Sets</strong> grant a bonus when you wear several pieces of the same set.</li>
     <li>Chests, guardians and special encounters add to your loot.</li>
     <li>The bag, camp stash and workshop let you sort, compare and keep.</li>
+    <li>In the inventory and camp stash, the rarity filter offers <strong>Unidentified</strong> (shown as <code>UNID.</code> in large text) to show only items to identify.</li>
   </ul>
 
   <h3>Resources and rhythm</h3>
@@ -562,7 +565,7 @@
 </section>
 
 <footer>
-  The March of Souls — player's manual v0.35.2 · <a href="#top">Back to contents</a><br>
+  The March of Souls — player's manual v0.37.7 · <a href="#top">Back to contents</a><br>
   Garmin or Health Connect · no data sent to a publisher server.
 </footer>
 </div>

@@ -99,7 +99,16 @@ RARITY_MULT = {
     "legendary": TARGET["RARITY_LEGENDARY"],
 }
 RARITY_RANK = {"common": 1, "uncommon": 2, "rare": 3, "epic": 4, "legendary": 5}
-RARITY_NEXT = {"common": "uncommon", "uncommon": "rare", "rare": "epic", "epic": "legendary"}
+RARITY_NEXT = {
+    "common": "uncommon",
+    "uncommon": "rare",
+    "rare": "epic",
+    "epic": "legendary",
+    "legendary": "legendary",
+}
+# Le rapport réel a des pièces légendaires fusionLevel 5 : on borne la
+# simulation pour ne pas sur-fusionner au-delà du stuff observé.
+SIM_MAX_FUSION_LEVEL = 5
 SLOTS = ("weapon", "head", "body", "hands", "feet", "talisman")
 EFFECTS = ("vampirisme", "rempart", "frenesie", "chasse", "vitalite", "precision")
 SET_NAMES = {
@@ -237,6 +246,7 @@ class Item:
     set_name: str = ""
     identified: bool = True
     max_level: int = 0
+    fusion_level: int = 0
     base_atk: int = 0
     base_hp: int = 0
     base_vit: int = 0
@@ -697,7 +707,23 @@ def boss_gold(level: int, floor: int) -> int:
 
 def gap_mult(level: int, floor: int) -> float:
     gap = max(0, level - floor - int(TARGET["LEVEL_GAP_FREE"]))
-    return min(TARGET["LEVEL_GAP_CAP"], 1.0 + gap * TARGET["LEVEL_GAP_PCT"])
+    ramp = max(
+        0.0,
+        min(
+            1.0,
+            (floor - TARGET["ATTRITION_RELIEF_START_FLOOR"])
+            / (TARGET["LEVEL_GAP_CAP_RAMP_END"] - TARGET["ATTRITION_RELIEF_START_FLOOR"]),
+        ),
+    )
+    cap = TARGET["LEVEL_GAP_CAP_EARLY"] + (
+        TARGET["LEVEL_GAP_CAP"] - TARGET["LEVEL_GAP_CAP_EARLY"]
+    ) * ramp
+    return min(cap, 1.0 + gap * TARGET["LEVEL_GAP_PCT"])
+
+
+def arc_mult(floor: int) -> float:
+    """Multiplicateur d'arc héros/ennemis : +35 % par tranche de 100 paliers."""
+    return 1.0 + TARGET["ARC_HP_PCT"] * max(0, (floor - 1) // int(TARGET["ARC_SIZE"]))
 
 
 def make_tier_enemy(floor: int, tier: str, elite: bool, gap: float) -> Enemy:
@@ -712,6 +738,11 @@ def make_tier_enemy(floor: int, tier: str, elite: bool, gap: float) -> Enemy:
     atk *= CURRENT["ELITE_ATK_MULT"] if elite else 1.0
     atk *= _code_mob_atk_scale(floor) * rule.enemy_atk * gap
     atk *= _early_threat(floor, TARGET["EARLY_ATK_MAX"])
+    # L3 : à partir du 101, l'arc remplace le multiplicateur de fin de jeu.
+    if floor >= int(TARGET["EXTENSION_START_FLOOR"]):
+        arc = arc_mult(floor)
+        hp *= arc / rule.enemy_hp
+        atk *= arc / rule.enemy_atk
     interval = (CURRENT["ELITE_INTERVAL_MS"] if elite else CURRENT["MOB_INTERVAL_MS"]) / 1000.0 * rule.enemy_interval
     return Enemy(
         name=f"{tier}{' elite' if elite else ''}",
@@ -730,6 +761,10 @@ def make_farm_enemy(floor: int, gap: float) -> Enemy:
     hp *= FARM_HP_MULT * rule.enemy_hp * gap * _early_threat(floor, TARGET["EARLY_HP_MAX"])
     atk = (CURRENT["MOB_ATK_BASE"] + CURRENT["MOB_ATK_PER_LEVEL"] * (level - 1))
     atk *= FARM_ATK_MULT * rule.enemy_atk * gap * _early_threat(floor, TARGET["EARLY_ATK_MAX"])
+    if floor >= int(TARGET["EXTENSION_START_FLOOR"]):
+        arc = arc_mult(floor)
+        hp *= arc / rule.enemy_hp
+        atk *= arc / rule.enemy_atk
     interval = CURRENT["MOB_INTERVAL_MS"] / 1000.0 * rule.enemy_interval
     return Enemy(
         name="farm",
@@ -765,12 +800,40 @@ def combat_metrics(hero: Hero, floor: int, enemy: Enemy, boss: bool = False) -> 
     return ttk, net * ttk, dps
 
 
+def adaptive_mob_multipliers(hero, floor: int) -> tuple[float, float]:
+    """L2 : attrition bornée des monstres normaux, ratio calculé hors arc."""
+    span = max(1.0, TARGET["ADAPTIVE_MOB_FULL_FLOOR"] - TARGET["ADAPTIVE_MOB_START_FLOOR"])
+    weight = max(0.0, min(1.0, (floor - TARGET["ADAPTIVE_MOB_START_FLOOR"]) / span))
+    if weight <= 0.0:
+        return 1.0, 1.0
+    s = hero.stats(floor)
+    arc = arc_mult(floor)
+    crit = min(TARGET["CRIT_CAP"] / 100.0, (s.crit + 2.0) / 100.0)
+    dps = s.atk * (1.0 + crit * (0.6 + s.crit_damage)) / hero_interval(s) / arc
+    ehp = s.max_hp / (1.0 - s.damage_reduction) / arc
+    rule = rule_for(floor, "auto")
+    hp_mult = min(
+        TARGET["MOB_POWER_HP_MAX"],
+        max(1.0, (dps / max(1.0, _ref_dps(floor, rule))) ** TARGET["MOB_POWER_HP_EXPONENT"]),
+    )
+    atk_mult = min(
+        TARGET["MOB_POWER_ATK_MAX"],
+        max(1.0, (ehp / max(1.0, _ref_ehp(floor, rule))) ** TARGET["MOB_POWER_ATK_EXPONENT"]),
+    )
+    return (
+        1.0 + (hp_mult - 1.0) * weight,
+        1.0 + (atk_mult - 1.0) * weight,
+    )
+
+
 def fight_normal(hero: Hero, floor: int, tier: str, rng: random.Random) -> dict:
     s = hero.stats(floor)
     hero.hp = min(hero.hp, s.max_hp)
     gap = gap_mult(hero.level, floor)
     elite = rng.random() < CURRENT["ELITE_CHANCE"]
     enemy = make_tier_enemy(floor, tier, elite, gap)
+    mob_hp, mob_atk = adaptive_mob_multipliers(hero, floor)
+    enemy = replace(enemy, hp=enemy.hp * mob_hp, atk=enemy.atk * mob_atk)
     level = max(1, floor + (-1 if tier == "easy" else 0 if tier == "mid" else 1) + (2 if elite else 0))
     enemy = replace(enemy, xp=mob_xp(level, floor, hero.level, elite))
     ttk, dmg, dps = combat_metrics(hero, floor, enemy, boss=False)
@@ -830,8 +893,10 @@ def final_boss_gear_hp(hero: Hero, floor: int = 100) -> float:
     crit = min(0.75, (s.crit + 2.0) / 100.0)
     dps = s.atk * (1.0 + crit * (0.6 + s.crit_damage)) / interval * (1.0 + s.boss_damage)
     ref = _ref_dps(floor, rule_for(floor, "auto"))
-    ratio = min(4.0, max(0.35, dps / max(ref, 1.0)))
-    return min(3.5, max(0.75, ratio ** 0.85))
+    ratio = min(8.0, max(0.35, dps / arc_mult(floor) / max(ref, 1.0)))
+    # Verrou de TTK du boss final : ~22 s de base, 17-28 s selon le build,
+    # avec un plancher pour ne pas finir en 10 s.
+    return min(9.0, max(0.40, ratio * 0.90))
 
 
 def boss_power_multipliers(
@@ -842,11 +907,9 @@ def boss_power_multipliers(
     """Scaling PV/ATQ du gardien sur la puissance réelle du héros.
 
     Miroir de `GameEngine.makeBoss` : DPS/EHP du héros comparés à la
-    référence, bornés à ×1,60 PV et ×1,80 ATQ. Le boss final 500 est
-    exclu (il a son propre scaling de stuff).
+    référence, bornés à ×1,60 PV et ×1,80 ATQ. Le boss final 500 garde son
+    propre scaling de PV (`final_boss_gear_hp`) mais reçoit le scaling d'ATQ.
     """
-    if floor >= int(TARGET["ENDGAME_FINAL_FLOOR"]):
-        return 1.0, 1.0
     s = hero.stats(floor)
     crit = min(0.75, (s.crit + 2.0) / 100.0)
     interval = max(
@@ -854,25 +917,34 @@ def boss_power_multipliers(
         1.0 / (s.vit * (1.0 + 0.004 * 100.0)),
     )
     dps = s.atk * (1.0 + crit * (0.6 + s.crit_damage)) * (
-        1.0 + s.boss_damage
+        1.0 + s.boss_damage * 0.5
     ) / interval
     ehp = s.max_hp / (1.0 - s.damage_reduction)
     rule = rule_for(floor, "auto")
+    # Le ratio est calculé avant l'arc : l'arc est déjà porté par les ennemis.
+    arc = arc_mult(floor)
+    dps /= arc
+    ehp /= arc
     ramp = (
         min(1.0, max(0.0, (floor - 1) / (ramp_end - 1)))
         if ramp_end > 1
         else 1.0
     )
-    hp_cap = 1.0 + (TARGET["BOSS_POWER_HP_MAX"] - 1.0) * ramp
     atk_cap = 1.0 + (TARGET["BOSS_POWER_ATK_MAX"] - 1.0) * ramp
-    hp_power = min(
-        hp_cap,
-        max(1.0, dps / max(1.0, _ref_dps(floor, rule))),
-    )
     atk_power = min(
         atk_cap,
         max(1.0, ehp / max(1.0, _ref_ehp(floor, rule))),
     )
+    if floor >= int(TARGET["ENDGAME_FINAL_FLOOR"]):
+        return 1.0, min(
+            TARGET["FINAL_BOSS_POWER_ATK_MAX"],
+            max(1.0, ehp / max(1.0, _ref_ehp(floor, rule))),
+        )
+    hp_full = min(
+        TARGET["BOSS_POWER_HP_LIMIT"],
+        max(1.0, (dps / max(1.0, _ref_dps(floor, rule))) ** TARGET["BOSS_POWER_HP_EXPONENT"]),
+    )
+    hp_power = 1.0 + (hp_full - 1.0) * ramp
     return hp_power, atk_power
 
 
@@ -1111,7 +1183,7 @@ def fuse_items(hero: Hero, profile: Profile, rng: random.Random, floor: int) -> 
         for item in hero.pool:
             if id(item) in equipped_ids or not item.identified:
                 continue
-            if item.rarity == "legendary":
+            if item.fusion_level >= SIM_MAX_FUSION_LEVEL:
                 continue
             if profile.protect_sets and item.set_name:
                 continue
@@ -1149,6 +1221,7 @@ def fuse_items(hero: Hero, profile: Profile, rng: random.Random, floor: int) -> 
                 set_name=set_name,
                 identified=True,
                 max_level=max(i.level for i in chosen) + item_max_levels(floor),
+                fusion_level=max(i.fusion_level for i in chosen) + 1,
                 base_atk=atk,
                 base_hp=hp,
                 base_vit=vit,
@@ -1585,10 +1658,11 @@ class Progression:
                 mod = self.rng.choice(modifier_pool(ability))
         enemy = make_boss(self.floor, "code", "auto", ability, mod, self.boss_pity, Tuning())
         gap = gap_mult(self.hero.level, self.floor)
+        arc = arc_mult(self.floor)
         enemy = replace(
             enemy,
-            hp=enemy.hp * gap,
-            atk=enemy.atk * gap,
+            hp=enemy.hp * gap * arc,
+            atk=enemy.atk * gap * arc,
             xp=boss_xp(self.floor + 1, self.floor, self.hero.level),
             gold=boss_gold(self.floor + 1, self.floor),
         )
@@ -1871,15 +1945,20 @@ def ttk_table(result: RunResult, potion: str = "") -> list[dict]:
         }
         for tier in ("easy", "mid", "hard"):
             enemy = make_tier_enemy(floor, tier, False, gap)
+            mob_hp, mob_atk = adaptive_mob_multipliers(hero, floor)
+            enemy = replace(enemy, hp=enemy.hp * mob_hp, atk=enemy.atk * mob_atk)
             res = simulate(build, enemy, runs=120, seed=1234, rule=rule_for(floor, "auto"), potion=potion)
             row[f"ttk_{tier}"] = round(res.ttk, 1) if res.ttk else None
             row[f"win_{tier}"] = round(res.win_rate, 0)
         elite = make_tier_enemy(floor, "hard", True, gap)
+        mob_hp, mob_atk = adaptive_mob_multipliers(hero, floor)
+        elite = replace(elite, hp=elite.hp * mob_hp, atk=elite.atk * mob_atk)
         res = simulate(build, elite, runs=120, seed=1235, rule=rule_for(floor, "auto"), potion=potion)
         row["ttk_elite"] = round(res.ttk, 1) if res.ttk else None
         row["win_elite"] = round(res.win_rate, 0)
         variants = boss_variants(floor, "code", "auto", ability_for(floor, "auto"), 0.0, Tuning())
-        variants = [(w, replace(e, hp=e.hp * gap, atk=e.atk * gap)) for w, e in variants]
+        arc = arc_mult(floor)
+        variants = [(w, replace(e, hp=e.hp * gap * arc, atk=e.atk * gap * arc)) for w, e in variants]
         if GEAR_SCALING:
             scale = gear_scale(hero, floor)
             variants = [(w, replace(e, hp=e.hp * scale, atk=e.atk * scale)) for w, e in variants]
@@ -1892,7 +1971,7 @@ def ttk_table(result: RunResult, potion: str = "") -> list[dict]:
         if floor >= int(TARGET["ENDGAME_FINAL_FLOOR"]):
             final_scale = final_boss_gear_hp(hero, floor)
             variants = [
-                (w, replace(e, hp=e.hp * final_scale, atk=e.atk * 1.08, ability_period=6.0))
+                (w, replace(e, hp=e.hp * final_scale, ability_period=6.0))
                 for w, e in variants
             ]
         res = simulate_mixed(

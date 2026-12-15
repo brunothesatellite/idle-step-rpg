@@ -253,7 +253,7 @@
   <h1>LA MARCHE DES ÂMES</h1>
   <p>Manuel du joueur — vos pas deviennent votre progression.</p>
   <p class="lang"><strong>Français</strong> · <a href="en/index.html">English</a></p>
-  <span class="badge">Version 0.35.2 · Android 14+ · Garmin ou Santé Connect</span>
+  <span class="badge">Version 0.37.7 · Android 14+ · Garmin ou Santé Connect</span>
 </header>
 
 <nav class="toc">
@@ -366,7 +366,7 @@
   <ul>
     <li>La journée et les compteurs quotidiens se réinitialisent à <strong>00:00</strong>, heure locale.</li>
     <li>Les serments, les coffres, le camp et les récompenses de gardien suivent la journée.</li>
-    <li>La <strong>pause</strong> arrête la marche sans consommer la réserve. Le bouton reprend au même endroit.</li>
+    <li>La <strong>pause</strong> arrête la marche sans consommer la réserve. Le bouton reprend au même endroit. Pendant la pause (comme au camp, dans l'inventaire, les réglages, les overlays et en arrière-plan), seules les durées des buffs et les recharges de soin ne s'écoulent pas ; la ferveur continue de diminuer en temps réel, même en pause ou application fermée, avec rattrapage à la reprise. Les potions restent utilisables pendant la pause.</li>
     <li>Le <strong>journal</strong> conserve les événements, la légende et le bestiaire découvert.</li>
   </ul>
 
@@ -398,10 +398,12 @@
     <li><strong>Soin par éclats :</strong> une récupération immédiate contre des éclats.</li>
     <li><strong>Marchand :</strong> potions, écorce, force et élixir, avec des prix qui suivent le palier.</li>
     <li><strong>Respec :</strong> rembourse une partie de l'or investi et remet les améliorations du camp à zéro.</li>
+    <li><strong>Combat de gardien :</strong> le camp est impossible pendant un combat de gardien ; le bouton est grisé et un message l'explique. Hors combat de gardien, il réinitialise un combat normal en cours.</li>
   </ul>
 
   <h3>Le portail du gardien</h3>
   <p>À l'approche de la sortie d'un palier, un portail s'ouvre. Vous pouvez <strong>engager</strong> le gardien, <strong>farmer</strong> le palier ou <strong>camper</strong> pour préparer la suite. Le choix est libre : le portail attend.</p>
+  <p>Quand le farm est actif, le portail propose <strong>Engager (farm)</strong>, <strong>Engager et avancer</strong> ou <strong>Continuer le farm</strong>. Engager et avancer coupe le farm et fait progresser le palier ; Engager (farm) garde le palier verrouillé et donne les récompenses de gardien.</p>
   <div class="note">Le portail ne régénère pas les PV : le gardien veille. Le camp, les rations et les potions restent les moyens de récupérer.</div>
 
   <h3>L'auto-optimisation</h3>
@@ -428,7 +430,7 @@
   <h2>5. Combat et gardiens</h2>
   <p>Les combats sont automatiques. Kaelen attaque selon sa vitesse, ses critiques et sa ferveur ; vous n'avez pas à cliquer pendant l'affrontement. Votre préparation, elle, compte : équipement, améliorations, potions et rations.</p>
   <ul>
-    <li><strong>Ferveur :</strong> augmente les chances de critique et se consume avec le temps. Elle se recharge au camp et avec certains objets.</li>
+    <li><strong>Ferveur :</strong> augmente les chances de critique et diminue d'environ 1 point toutes les 3 minutes après 2 heures sans nouveau pas. Elle diminue en temps réel, y compris pendant la pause et quand l'application est fermée (rattrapage à la reprise), et se recharge au camp et avec certains objets.</li>
     <li><strong>Rations :</strong> soignent automatiquement quand les PV descendent trop bas, si vous en avez.</li>
     <li><strong>Potions :</strong> utilisables pendant le combat, selon leur contexte. Les soins instantanés partagent une recharge de <strong>3 s</strong> ; l'élixir du veilleur a une recharge de <strong>15 s</strong>. Les buffs n'ont pas de recharge.</li>
     <li><strong>Défaite :</strong> un repli, pas une punition. Vous reculez, vous gardez votre progression et vous pouvez repartir.</li>
@@ -437,7 +439,7 @@
   <h3>Les gardiens</h3>
   <p>Chaque palier se termine par un gardien. Il annonce ses capacités par des effets visibles : lisez le combat, adaptez votre stuff et n'engagez pas si votre marge est trop faible. Le portail vous laisse toujours le choix.</p>
   <div class="warn">Ce manuel ne liste pas les capacités des gardiens : les découvrir fait partie du jeu. Observez les annonces, les phases et les effets, puis ajustez votre préparation.</div>
-  <div class="note"><strong>Pression :</strong> certains gardiens deviennent plus dangereux quand ils perdent des PV : soins réduits, attaques renforcées et ondes de choc télégraphiées. Cette pression monte progressivement jusqu'au <strong>palier 51</strong>, puis reste pleine. Les potions de soin restent utilisables, mais leur soin est plafonné à <strong>-50 %</strong> sous pression. Le gardien final 500 est exclu.</div>
+  <div class="note"><strong>Pression :</strong> certains gardiens deviennent plus dangereux quand ils perdent des PV : soins réduits, attaques renforcées et ondes de choc télégraphiées. Cette pression monte progressivement jusqu'au <strong>palier 51</strong>, puis reste pleine. Les potions de soin restent utilisables, mais leur soin est plafonné à <strong>-50 %</strong> sous pression. Le gardien final 500 reçoit la pression, mais son palier 2 n'ajoute pas d'ATQ.</div>
 
   <h3>Le Trône des Âmes (71–100)</h3>
   <p>Dernier biome du jeu de base, il dure <strong>30 paliers</strong> et se joue en trois actes. Chaque acte possède sa propre ambiance et son rythme ; le palier 100 se conclut par un gardien de seuil et une transition vers l'extension. Aucun bonus de puissance n'est accordé au passage.</p>
@@ -466,6 +468,7 @@
     <li>Les <strong>ensembles</strong> donnent un bonus quand vous portez plusieurs pièces du même set.</li>
     <li>Les coffres, les gardiens et les rencontres spéciales complètent le butin.</li>
     <li>Le sac, le coffre de camp et l'atelier permettent de trier, comparer et conserver.</li>
+    <li>Dans l'inventaire et le coffre de camp, le filtre de rareté propose <strong>Non identifié</strong> (affiché <code>NON ID.</code> en grand texte) pour ne voir que les objets à identifier.</li>
   </ul>
 
   <h3>Ressources et rythme</h3>
@@ -562,7 +565,7 @@
 </section>
 
 <footer>
-  La Marche des Âmes — manuel du joueur v0.35.2 · <a href="#top">Retour au sommaire</a><br>
+  La Marche des Âmes — manuel du joueur v0.37.7 · <a href="#top">Retour au sommaire</a><br>
   Garmin ou Santé Connect · aucune donnée envoyée à un serveur éditeur.
 </footer>
 </div>

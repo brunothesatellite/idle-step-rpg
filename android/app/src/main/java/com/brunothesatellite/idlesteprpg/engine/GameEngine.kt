@@ -70,7 +70,38 @@ object GameEngine {
 
     private val rnd = Random.Default
 
+    /** Horloge de jeu : temps qui n'avance que pendant les ticks. */
+    fun gameNow(state: GameState): Long =
+        if (state.gameClockMs > 0L) state.gameClockMs else System.currentTimeMillis()
+
+    fun ensureGameClock(state: GameState) {
+        if (state.gameClockMs <= 0L) state.gameClockMs = System.currentTimeMillis()
+    }
+
     fun migrate(state: GameState): GameState {
+        // v13 → v14 : les anciens timers étaient en heure réelle. On démarre
+        // l'horloge de jeu à l'instant courant ; les deadlines encore futures
+        // restent valides et les prochaines pauses les gèleront réellement.
+        // Les timestamps de ferveur restent en heure réelle : on ne les rebase
+        // pas sur gameClockMs.
+        val now = System.currentTimeMillis()
+        if (state.gameClockMs <= 0L) {
+            state.gameClockMs = now
+        } else if (state.version in 14 until SAVE_VERSION) {
+            // v14 → v15 : lastStepAt/ferveurDecayAt avaient été écrits sur
+            // l'horloge de jeu (qui peut retarder sur le temps réel après une
+            // pause ou une absence peu simulée). On les ramène en temps réel
+            // en conservant leur écart avec gameClockMs.
+            val offset = (now - state.gameClockMs).coerceAtLeast(0L)
+            if (offset > 0L) {
+                if (state.lastStepAt > 0L) {
+                    state.lastStepAt = (state.lastStepAt + offset).coerceAtMost(now)
+                }
+                if (state.ferveurDecayAt > 0L) {
+                    state.ferveurDecayAt = (state.ferveurDecayAt + offset).coerceAtMost(now)
+                }
+            }
+        }
         if (state.totalSteps <= 0 && state.stepLedger.isNotEmpty()) {
             state.totalSteps = state.stepLedger.values.sum()
         }
@@ -213,16 +244,17 @@ object GameEngine {
      */
     private fun normalizeFusedItems(state: GameState) {
         fun normalize(item: Item): Item {
-            val (base, legacy) = splitFusedName(item.name)
+            val (legacyName, legacy) = splitFusedName(item.name)
             val level = maxOf(item.fusionLevel, legacy)
-            if (base == item.name && level == item.fusionLevel) return item
-            return item.copy(name = base, fusionLevel = level)
+            val name = itemNameWithEffect(legacyName, item.effect)
+            if (name == item.name && level == item.fusionLevel) return item
+            return item.copy(name = name, fusionLevel = level)
         }
         state.inventory = state.inventory.map(::normalize)
         state.stash = state.stash.map(::normalize)
         state.equipment = state.equipment.map(::normalize)
         state.discoveredItems = state.discoveredItems
-            .map { splitFusedName(it).first }
+            .map { itemBaseName(it) }
             .distinct()
     }
 
@@ -495,7 +527,11 @@ object GameEngine {
         }
     }
 
+    /** Le camp est interdit pendant un combat de gardien. */
+    fun canOpenCamp(state: GameState): Boolean = state.fight?.isBoss != true
+
     fun prepareCamp(state: GameState) {
+        if (!canOpenCamp(state)) return
         if (state.mode == "chest") state.mode = "walk"
         if (state.mode == "farmWait") {
             state.mode = "walk"
@@ -933,9 +969,11 @@ object GameEngine {
 
     fun tick(state: GameState, dtMs: Double) {
         ensureDay(state)
+        ensureGameClock(state)
+        state.gameClockMs += dtMs.roundToLong()
         normalizeProgress(state)
         expireChests(state)
-        val now = System.currentTimeMillis()
+        val now = state.gameClockMs
         if (state.buffs.any { it.expiresAt <= now }) {
             state.buffs = state.buffs.filter { it.expiresAt > now }
         }
@@ -955,8 +993,15 @@ object GameEngine {
                 (if (fighting) 1.0 / 3.0 else 1.0) *
                 (if (healLocked) 0.0 else (1.0 - healCut))
         }
+        val potionRegenPct = state.buffs
+            .filter { it.type == "regen_pct" && it.expiresAt > now }
+            .sumOf { it.magnitude }
+        val potionRegen = if (regenBlocked || potionRegenPct <= 0.0) 0.0 else {
+            s.maxHp * potionRegenPct *
+                (1.0 - min(Balance.Target.POTION_HEAL_CUT_CAP, healCut)) / 1000.0
+        }
         val hpBeforeRegen = state.hp
-        state.hp = min(s.maxHp.toDouble(), state.hp + regen * dtMs)
+        state.hp = min(s.maxHp.toDouble(), state.hp + (regen + potionRegen) * dtMs)
         if (fighting) {
             state.fight?.let { it.healRegen += (state.hp - hpBeforeRegen).coerceAtLeast(0.0) }
         }
@@ -980,6 +1025,8 @@ object GameEngine {
     }
 
     private fun tickFerveur(state: GameState, dtMs: Double) {
+        // La ferveur suit le temps réel (pause, overlays et absence compris),
+        // indépendamment de l'horloge de jeu des buffs et cooldowns.
         val now = System.currentTimeMillis()
         if (state.ferveur <= 0) {
             state.ferveurDecayMs = 0.0
@@ -1166,6 +1213,7 @@ object GameEngine {
                     state.goldSpentToday += special.goldCost
                     state.ferveur = min(100, state.ferveur + 15)
                     state.lastStepAt = System.currentTimeMillis()
+                    state.ferveurDecayAt = state.lastStepAt
                     state.shards = min(MAX_SHARDS, state.shards + 1)
                     val xp = flatReward(50, state.floor)
                     gainXp(state, xp)
@@ -1218,7 +1266,7 @@ object GameEngine {
         durationMs: Long,
         label: String
     ) {
-        val expiresAt = System.currentTimeMillis() + durationMs
+        val expiresAt = gameNow(state) + durationMs
         state.buffs = state.buffs.filter { it.type != type } +
             Buff(type, magnitude, expiresAt, label)
     }
@@ -1232,7 +1280,7 @@ object GameEngine {
             return SpecialOutcome("${template.name} · utilisable en combat uniquement.", false)
         }
         val fight = state.fight
-        val now = System.currentTimeMillis()
+        val now = gameNow(state)
         val healing = template.effect in setOf("heal_pct", "full_heal", "heal_ration", "heal_ferveur")
         if (fight != null && healing) {
             val elixir = template.id == "elixir_veilleur"
@@ -1273,12 +1321,14 @@ object GameEngine {
                 state.hp = min(maxHp, state.hp + heal)
                 state.ferveur = min(100, state.ferveur + template.secondary.toInt())
                 state.lastStepAt = System.currentTimeMillis()
+                state.ferveurDecayAt = state.lastStepAt
                 message = "+${heal.roundToInt()} PV · +${template.secondary.toInt()} ferveur"
             }
             "ferveur" -> {
                 if (state.ferveur >= 100) return SpecialOutcome("Ferveur déjà au maximum.", false)
                 state.ferveur = min(100, state.ferveur + template.magnitude.toInt())
                 state.lastStepAt = System.currentTimeMillis()
+                state.ferveurDecayAt = state.lastStepAt
                 message = "+${template.magnitude.toInt()} ferveur"
             }
             "full_heal" -> {
@@ -1297,7 +1347,9 @@ object GameEngine {
             "damage" -> {
                 val fight = state.fight
                     ?: return SpecialOutcome("${template.name} · utilisable en combat uniquement.", false)
-                val damage = (stats.atk * template.magnitude).roundToInt()
+                val flat = (stats.atk * template.magnitude).roundToInt()
+                val percent = (fight.enemyMaxHp * template.secondary).roundToInt()
+                val damage = max(flat, percent)
                 fight.enemyHp -= damage
                 message = "$damage dégâts"
                 if (fight.enemyHp <= 0) victory(state, fight)
@@ -1314,9 +1366,22 @@ object GameEngine {
                 addBuff(state, "vit", template.magnitude, template.durationMs, "VIF")
                 message = "VIT +${(template.magnitude * 100).roundToInt()} % · ${template.durationMs / 1000} s"
             }
+            "buff_vit_or_atk" -> {
+                if (stats.vit < Balance.Target.VIT_CAP - 0.001) {
+                    addBuff(state, "vit", template.magnitude, template.durationMs, "VIF")
+                    message = "VIT +${(template.magnitude * 100).roundToInt()} % · ${template.durationMs / 1000} s"
+                } else {
+                    addBuff(state, "atk", template.secondary, template.durationMs, "RAGE")
+                    message = "ATQ +${(template.secondary * 100).roundToInt()} % · ${template.durationMs / 1000} s"
+                }
+            }
             "buff_crit" -> {
                 addBuff(state, "crit", template.magnitude, template.durationMs, "CRIT")
                 message = "Critique +${(template.magnitude * 100).roundToInt()} % · ${template.durationMs / 1000} s"
+            }
+            "buff_crit_damage" -> {
+                addBuff(state, "critDamage", template.magnitude, template.durationMs, "CRIT DMG")
+                message = "Dégâts critiques +${(template.magnitude * 100).roundToInt()} % · ${template.durationMs / 1000} s"
             }
             "buff_lifesteal" -> {
                 addBuff(state, "lifesteal", template.magnitude, template.durationMs, "VAMP")
@@ -1325,6 +1390,10 @@ object GameEngine {
             "buff_regen" -> {
                 addBuff(state, "regen", template.magnitude, template.durationMs, "RÉGÉN")
                 message = "Régénération +${"%.1f".format(template.magnitude)} PV/s · ${template.durationMs / 1000} s"
+            }
+            "buff_regen_pct" -> {
+                addBuff(state, "regen_pct", template.magnitude, template.durationMs, "RÉGÉN")
+                message = "Régénération ${"%.1f".format(template.magnitude * 100)} % PV max/s · ${template.durationMs / 1000} s"
             }
             "berserk" -> {
                 addBuff(state, "atk", template.magnitude, template.durationMs, "BERSERK")
@@ -1621,7 +1690,7 @@ object GameEngine {
         f.bossPity = state.bossPity
         f.heroAtStart = reportStats(statsOf(state))
         f.buffsAtStart = state.buffs
-            .filter { it.expiresAt > System.currentTimeMillis() }
+            .filter { it.expiresAt > gameNow(state) }
             .map { it.type }
         state.fight = f
         state.mode = if (farm) "fight" else "fight"
@@ -1638,7 +1707,7 @@ object GameEngine {
         f.bossPity = state.bossPity
         f.heroAtStart = reportStats(statsOf(state))
         f.buffsAtStart = state.buffs
-            .filter { it.expiresAt > System.currentTimeMillis() }
+            .filter { it.expiresAt > gameNow(state) }
             .map { it.type }
         state.fight = f
         state.pendingBoss = null
@@ -1674,7 +1743,7 @@ object GameEngine {
         f.bossPity = state.bossPity
         f.heroAtStart = reportStats(statsOf(state))
         f.buffsAtStart = state.buffs
-            .filter { it.expiresAt > System.currentTimeMillis() }
+            .filter { it.expiresAt > gameNow(state) }
             .map { it.type }
         state.fight = f
         state.hunt = HuntState(
@@ -1715,7 +1784,7 @@ object GameEngine {
         f.bossPity = state.bossPity
         f.heroAtStart = reportStats(statsOf(state))
         f.buffsAtStart = state.buffs
-            .filter { it.expiresAt > System.currentTimeMillis() }
+            .filter { it.expiresAt > gameNow(state) }
             .map { it.type }
         state.fight = f
         state.hunt = HuntState(
@@ -1865,7 +1934,7 @@ object GameEngine {
         f.bossPity = state.bossPity
         f.heroAtStart = reportStats(statsOf(state))
         f.buffsAtStart = state.buffs
-            .filter { it.expiresAt > System.currentTimeMillis() }
+            .filter { it.expiresAt > gameNow(state) }
             .map { it.type }
         state.fight = f
         state.hunt = HuntState(
@@ -2002,8 +2071,9 @@ object GameEngine {
         state.journal = addJournal(state, "Portail du gardien — ${state.pendingBoss?.enemyName}", "neutral")
     }
 
-    fun engageBoss(state: GameState): Boolean {
+    fun engageBoss(state: GameState, advance: Boolean = false): Boolean {
         if (state.mode != "gate") return false
+        if (advance) state.holdFloor = false
         startBoss(state)
         return true
     }
@@ -2041,7 +2111,7 @@ object GameEngine {
 
     private fun mobHpScale(floor: Int): Double {
         val target = max(
-            1.0,
+            Balance.Target.MOB_HP_TARGET_FLOOR,
             Balance.MOB_HP_TARGET_BASE - Balance.MOB_HP_TARGET_STEP * (floor - Balance.DEPTH_START_FLOOR)
         )
         return lerp(depthMultiplier(floor), target, targetWeight(floor))
@@ -2049,7 +2119,7 @@ object GameEngine {
 
     private fun mobAtkScale(floor: Int): Double {
         val target = max(
-            1.0,
+            Balance.Target.MOB_ATK_TARGET_FLOOR,
             Balance.MOB_ATK_TARGET_BASE - Balance.MOB_ATK_TARGET_STEP * (floor - Balance.DEPTH_START_FLOOR)
         )
         return lerp(depthMultiplier(floor), target, targetWeight(floor))
@@ -2073,13 +2143,45 @@ object GameEngine {
 
     /**
      * Difficulté adaptative : un héros qui dépasse le palier de plus de
-     * LEVEL_GAP_FREE niveaux affronte des ennemis plus solides. Aucun effet
-     * au niveau du palier, pour préserver le début de partie.
+     * LEVEL_GAP_FREE niveaux affronte des ennemis plus solides. Le plafond
+     * monte doucement de 1,15 (palier 20) à 1,25 (palier 100) pour ne pas
+     * punir un début de partie où le héros monte plus vite que le sentier.
      */
     internal fun levelGapMultiplier(state: GameState): Double {
         val gap = (state.level - state.floor - Balance.Target.LEVEL_GAP_FREE).coerceAtLeast(0)
-        return (1.0 + gap * Balance.Target.LEVEL_GAP_PCT)
-            .coerceAtMost(Balance.Target.LEVEL_GAP_CAP)
+        val ramp = ((state.floor - Balance.Target.ATTRITION_RELIEF_START_FLOOR).toDouble() /
+            (Balance.Target.LEVEL_GAP_CAP_RAMP_END -
+                Balance.Target.ATTRITION_RELIEF_START_FLOOR)).coerceIn(0.0, 1.0)
+        val cap = lerp(
+            Balance.Target.LEVEL_GAP_CAP_EARLY,
+            Balance.Target.LEVEL_GAP_CAP,
+            ramp
+        )
+        return (1.0 + gap * Balance.Target.LEVEL_GAP_PCT).coerceAtMost(cap)
+    }
+
+    /**
+     * Soulagement d'attrition des combats normaux : sous le palier 50, les
+     * monstres infligent moins de dégâts et meurent plus vite. Le poids est
+     * plein du palier 25 au palier 50, puis fondu jusqu'au palier 70.
+     */
+    internal fun attritionRelief(floor: Int): Pair<Double, Double> {
+        val weight = when {
+            floor <= Balance.Target.ATTRITION_RELIEF_START_FLOOR -> 0.0
+            floor < Balance.Target.ATTRITION_RELIEF_FULL_FLOOR ->
+                (floor - Balance.Target.ATTRITION_RELIEF_START_FLOOR).toDouble() /
+                    (Balance.Target.ATTRITION_RELIEF_FULL_FLOOR -
+                        Balance.Target.ATTRITION_RELIEF_START_FLOOR)
+            floor <= Balance.Target.ATTRITION_RELIEF_HOLD_FLOOR -> 1.0
+            floor < Balance.Target.ATTRITION_RELIEF_END_FLOOR ->
+                (Balance.Target.ATTRITION_RELIEF_END_FLOOR - floor).toDouble() /
+                    (Balance.Target.ATTRITION_RELIEF_END_FLOOR -
+                        Balance.Target.ATTRITION_RELIEF_HOLD_FLOOR)
+            else -> 0.0
+        }.coerceIn(0.0, 1.0)
+        val hp = 1.0 - (1.0 - Balance.Target.ATTRITION_RELIEF_HP_MULT) * weight
+        val atk = 1.0 - (1.0 - Balance.Target.ATTRITION_RELIEF_ATK_MULT) * weight
+        return hp to atk
     }
 
     /**
@@ -2106,6 +2208,8 @@ object GameEngine {
         val gapMult = levelGapMultiplier(state)
         val earlyHp = earlyThreatMultiplier(state.floor, Balance.Target.EARLY_HP_MAX)
         val earlyAtk = earlyThreatMultiplier(state.floor, Balance.Target.EARLY_ATK_MAX)
+        val (reliefHp, reliefAtk) = attritionRelief(state.floor)
+        val (mobHpPower, mobAtkPower) = adaptiveMobMultipliers(state)
         val biomePool = mobPoolFor(state.floor)
         val tier = when {
             pos >= 80 -> "hard"
@@ -2141,9 +2245,9 @@ object GameEngine {
             enemyIcon = t.icon,
             enemyId = t.id,
             enemyLevel = level,
-            enemyHp = hp * hpScale * rule.enemyHpMult * gapMult * earlyHp,
-            enemyMaxHp = hp * hpScale * rule.enemyHpMult * gapMult * earlyHp,
-            enemyAtk = atk * atkScale * rule.enemyAtkMult * gapMult * earlyAtk,
+            enemyHp = hp * hpScale * rule.enemyHpMult * gapMult * earlyHp * mobHpPower * reliefHp,
+            enemyMaxHp = hp * hpScale * rule.enemyHpMult * gapMult * earlyHp * mobHpPower * reliefHp,
+            enemyAtk = atk * atkScale * rule.enemyAtkMult * gapMult * earlyAtk * mobAtkPower * reliefAtk,
             enemyIntervalMs = ((if (elite) Balance.ELITE_INTERVAL_MS else Balance.MOB_INTERVAL_MS) *
                 rule.enemyIntervalMult * t.intervalMult).roundToLong(),
             gold = gold,
@@ -2240,10 +2344,12 @@ object GameEngine {
         )
         val critChance = min(Balance.Target.CRIT_CAP / 100.0, (s.crit + 2.0) / 100.0)
         val dps = s.atk * (1.0 + critChance * (0.6 + s.critDamage)) / interval *
-            (1.0 + s.bossDamage)
+            (1.0 + s.bossDamage) / arcAtkMultiplier(Balance.Target.ENDGAME_FINAL_FLOOR)
         val ratio = (dps / referenceDps(Balance.Target.ENDGAME_FINAL_FLOOR, rule))
-            .coerceIn(0.35, 4.0)
-        return ratio.pow(0.85).coerceIn(0.75, 3.5)
+            .coerceIn(0.35, 8.0)
+        // Verrou de TTK du boss final : ~22 s de base, 17-28 s selon le build,
+        // avec un plancher pour ne pas finir en 10 s.
+        return (ratio * 0.90).coerceIn(0.40, 9.00)
     }
 
     private fun referenceEhp(floor: Int, rule: BiomeRule): Double {
@@ -2253,18 +2359,53 @@ object GameEngine {
     }
 
     /** DPS effectif du héros face à un gardien, pour le scaling des PV du boss. */
-    private fun playerDps(state: GameState): Double {
+    private fun playerDps(state: GameState, boss: Boolean = true): Double {
         val s = statsOf(state)
         val crit = ((s.crit + state.ferveur * 0.02) / 100.0)
             .coerceAtMost(Balance.Target.CRIT_CAP / 100.0)
-        return s.atk * (1.0 + crit * (0.6 + s.critDamage)) *
-            (1.0 + s.bossDamage) / heroIntervalMs(state)
+        val bossMult = if (boss) 1.0 + s.bossDamage else 1.0
+        // `heroIntervalMs` est en millisecondes, `referenceDps` en secondes.
+        val intervalSeconds = heroIntervalMs(state) / 1000.0
+        return s.atk * (1.0 + crit * (0.6 + s.critDamage)) * bossMult / intervalSeconds
     }
+
+    /** DPS hors bonus d'arc : l'arc est déjà porté par les ennemis (L3). */
+    private fun preArcPlayerDps(state: GameState, boss: Boolean = true): Double =
+        playerDps(state, boss = boss) / arcAtkMultiplier(state.floor)
 
     /** EHP effectif du héros, pour le scaling de l'ATQ du boss. */
     private fun playerEhp(state: GameState): Double {
         val s = statsOf(state)
         return s.maxHp / ((1.0 - s.damageReduction) * (1.0 + s.damageTaken))
+    }
+
+    /** EHP hors bonus d'arc : l'arc est déjà porté par les ennemis (L3). */
+    private fun preArcPlayerEhp(state: GameState): Double =
+        playerEhp(state) / arcHpMultiplier(state.floor)
+
+    /**
+     * Attrition des monstres normaux : scaling borné sur la puissance réelle.
+     * Le ratio est calculé avant l'arc, car la règle de biome applique déjà
+     * l'arc aux ennemis ; cela évite de compter deux fois la puissance d'arc.
+     */
+    private fun adaptiveMobMultipliers(state: GameState): Pair<Double, Double> {
+        val span = (Balance.Target.ADAPTIVE_MOB_FULL_FLOOR -
+            Balance.Target.ADAPTIVE_MOB_START_FLOOR).coerceAtLeast(1)
+        val weight = ((state.floor - Balance.Target.ADAPTIVE_MOB_START_FLOOR).toDouble() / span)
+            .coerceIn(0.0, 1.0)
+        if (weight <= 0.0) return 1.0 to 1.0
+        val rule = biomeRuleFor(state.floor)
+        val dpsRatio = preArcPlayerDps(state, boss = false) / referenceDps(state.floor, rule)
+        val ehpRatio = preArcPlayerEhp(state) / referenceEhp(state.floor, rule)
+        val hpMult = min(
+            Balance.Target.MOB_POWER_HP_MAX,
+            max(1.0, dpsRatio.pow(Balance.Target.MOB_POWER_HP_EXPONENT))
+        )
+        val atkMult = min(
+            Balance.Target.MOB_POWER_ATK_MAX,
+            max(1.0, ehpRatio.pow(Balance.Target.MOB_POWER_ATK_EXPONENT))
+        )
+        return (1.0 + (hpMult - 1.0) * weight) to (1.0 + (atkMult - 1.0) * weight)
     }
 
     private fun shieldFactor(abilityId: String): Double =
@@ -2320,17 +2461,30 @@ object GameEngine {
         // référence reste à ×1,0, un build optimisé affronte plus résistant.
         // Les caps montent progressivement jusqu'au palier de rampe.
         val powerRamp = powerRampFor(state.floor)
-        val hpCap = 1.0 + (Balance.Target.BOSS_POWER_HP_MAX - 1.0) * powerRamp
-        val atkCap = 1.0 + (Balance.Target.BOSS_POWER_ATK_MAX - 1.0) * powerRamp
-        val hpPower = (playerDps(state) / referenceDps(state.floor, rule))
-            .coerceIn(1.0, hpCap)
-        val atkPower = (playerEhp(state) / referenceEhp(state.floor, rule))
+        val atkCap = if (state.floor >= Balance.Target.ENDGAME_FINAL_FLOOR) {
+            Balance.Target.FINAL_BOSS_POWER_ATK_MAX
+        } else {
+            1.0 + (Balance.Target.BOSS_POWER_ATK_MAX - 1.0) * powerRamp
+        }
+        // Le TTK est verrouillé avec une récompense : le `chasse` n'entre
+        // qu'à moitié dans le ratio, donc +50 % de dégâts gardiens donne
+        // +25 % d'avantage réel au lieu d'être annulé par le scaling.
+        val s = statsOf(state)
+        val dpsRatio = preArcPlayerDps(state, boss = false) *
+            (1.0 + s.bossDamage * 0.5) / referenceDps(state.floor, rule)
+        val hpPowerFull = min(
+            Balance.Target.BOSS_POWER_HP_LIMIT,
+            max(1.0, dpsRatio.pow(Balance.Target.BOSS_POWER_HP_EXPONENT))
+        )
+        val hpPower = 1.0 + (hpPowerFull - 1.0) * powerRamp
+        val atkPower = (preArcPlayerEhp(state) / referenceEhp(state.floor, rule))
             .coerceIn(1.0, atkCap)
-        // Le boss final 500 a déjà son scaling de stuff : on ne double pas.
+        // Le boss final 500 a son propre scaling de PV (`finalBossGearHp`) ;
+        // on lui applique quand même le scaling d'ATQ sur l'EHP du héros.
         if (state.floor < Balance.Target.ENDGAME_FINAL_FLOOR) {
             hp *= hpPower
-            atk *= atkPower
         }
+        atk *= atkPower
         var interval = Balance.MOB_INTERVAL_MS.toLong()
         val modifier = bossModifierPool(ability.id).random(rnd)
         when (modifier) {
@@ -2355,9 +2509,12 @@ object GameEngine {
             enemyIcon = t.icon,
             enemyId = t.id,
             enemyLevel = level,
-            enemyHp = hp * hpMult * gapMult * earlyHp * finalHpMult * finalGearHp * (1.0 - pity),
-            enemyMaxHp = hp * hpMult * gapMult * earlyHp * finalHpMult * finalGearHp * (1.0 - pity),
-            enemyAtk = atk * atkMult * gapMult * earlyAtk * finalAtkMult * (1.0 - pity),
+            enemyHp = hp * hpMult * gapMult * earlyHp * finalHpMult * finalGearHp *
+                (1.0 - pity) * arcHpMultiplier(state.floor),
+            enemyMaxHp = hp * hpMult * gapMult * earlyHp * finalHpMult * finalGearHp *
+                (1.0 - pity) * arcHpMultiplier(state.floor),
+            enemyAtk = atk * atkMult * gapMult * earlyAtk * finalAtkMult *
+                (1.0 - pity) * arcAtkMultiplier(state.floor),
             enemyIntervalMs = (interval * rule.enemyIntervalMult).roundToLong(),
             gold = (12 * (6 + 3 * level) * reward).roundToInt(),
             xp = bossXpReward(level, state.floor, state.level),
@@ -2484,7 +2641,6 @@ object GameEngine {
         }
         if (f.isBoss && !f.farm && !f.pressureTriggered &&
             pressureRamp > 0.0 &&
-            state.floor < Balance.Target.ENDGAME_FINAL_FLOOR &&
             f.enemyHp < f.enemyMaxHp * Balance.Target.BOSS_PRESSURE_THRESHOLD
         ) {
             f.pressureTriggered = true
@@ -2507,14 +2663,17 @@ object GameEngine {
                 "bad"
             )
         } else if (f.isBoss && !f.farm && f.pressureTriggered && !f.pressureStage2 &&
-            state.floor < Balance.Target.ENDGAME_FINAL_FLOOR &&
             f.enemyHp < f.enemyMaxHp * Balance.Target.BOSS_PRESSURE_STAGE2_THRESHOLD
         ) {
             f.pressureStage2 = true
             f.pressureStage2AtMs = f.elapsedMs
             f.healCut = Balance.Target.BOSS_PRESSURE_STAGE2_HEAL_CUT * pressureRamp
-            f.enemyAtk *= 1.0 +
-                (Balance.Target.BOSS_PRESSURE_STAGE2_ATK_MULT - 1.0) * pressureRamp
+            // Le boss final gagne le heal cut du palier 2, mais pas l'ATQ
+            // supplémentaire : on cherche la tension, pas l'exécution.
+            if (state.floor < Balance.Target.ENDGAME_FINAL_FLOOR) {
+                f.enemyAtk *= 1.0 +
+                    (Balance.Target.BOSS_PRESSURE_STAGE2_ATK_MULT - 1.0) * pressureRamp
+            }
             f.lifestealBudget = min(
                 f.lifestealBudget,
                 statsOf(state).maxHp * Balance.Target.LIFESTEAL_PER_SECOND_CAP *
@@ -2593,7 +2752,9 @@ object GameEngine {
 
     /**
      * Rampe linéaire 0 → 1 entre le palier 1 et `end`, puis 1.
-     * Le boss final 500 reste hors pression : rampe nulle.
+     * Le boss final 500 n'utilise pas la rampe de puissance générique
+     * (il a son propre scaling), mais `pressureRampFor` lui applique
+     * la pression pleine.
      */
     private fun bossRamp(floor: Int, end: Int): Double {
         if (floor >= Balance.Target.ENDGAME_FINAL_FLOOR) return 0.0
@@ -2602,7 +2763,11 @@ object GameEngine {
     }
 
     internal fun pressureRampFor(floor: Int): Double =
-        bossRamp(floor, Balance.Target.BOSS_PRESSURE_RAMP_END)
+        if (floor >= Balance.Target.ENDGAME_FINAL_FLOOR) {
+            1.0
+        } else {
+            bossRamp(floor, Balance.Target.BOSS_PRESSURE_RAMP_END)
+        }
 
     internal fun powerRampFor(floor: Int): Double =
         bossRamp(floor, Balance.Target.BOSS_POWER_RAMP_END)
@@ -3494,7 +3659,7 @@ object GameEngine {
         if (policy.autoHeal) {
             var maxHp = statsOf(state).maxHp
             if (state.hp < 0.80 * maxHp) {
-                repeat(2) { if (freeRest(state)) heals++ }
+                repeat(Balance.Target.FREE_REST_PER_DAY) { if (freeRest(state)) heals++ }
             }
             var healGuard = 0
             maxHp = statsOf(state).maxHp
@@ -3621,10 +3786,10 @@ object GameEngine {
         val missingShards = (1 - state.shards).coerceAtLeast(0)
         if (missingShards > 0) return ForgeOutcome.Missing(0, missingShards)
         val effect = if (rnd.nextDouble() < 0.25) "" else ITEM_EFFECTS.random(rnd)
-        val baseName = item.name.substringBefore(" · ")
+        val baseName = itemBaseName(item.name)
         updateItem(state, itemId) {
             it.copy(
-                name = if (effect.isEmpty()) baseName else "$baseName · ${effectLabel(effect)}",
+                name = itemNameWithEffect(baseName, effect),
                 effect = effect
             )
         } ?: return ForgeOutcome.NotFound
@@ -3794,11 +3959,11 @@ object GameEngine {
         val vit = (chosen.sumOf { it.vitPct } * Balance.Target.FUSION_RATIO).roundToInt()
         val crit = (chosen.sumOf { it.critPct } * Balance.Target.FUSION_RATIO).roundToInt()
         val level = chosen.maxOf { it.level }
-        val baseName = splitFusedName(item.name).first
+        val baseName = itemBaseName(item.name)
         val nextFusionLevel = chosen.maxOf { fusionLevelOf(it) } + 1
         val fused = item.copy(
             id = "fused_${System.nanoTime()}",
-            name = baseName,
+            name = itemNameWithEffect(baseName, effect),
             fusionLevel = nextFusionLevel,
             rarity = next,
             level = level,
