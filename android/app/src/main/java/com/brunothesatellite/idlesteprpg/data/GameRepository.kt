@@ -118,7 +118,8 @@ class GameRepository(
             warnings = GameEngine.chestWarnings(s)
             _state.value = s
             after = s
-            if (warnings.isNotEmpty()) saveLocked(s)
+            val victoryQueued = s.guardianVictoryQueue.size > before.guardianVictoryQueue.size
+            if (warnings.isNotEmpty() || victoryQueued) saveLocked(s)
         }
         if (unlocked.isNotEmpty()) _achievements.tryEmit(unlocked)
         GameNotifications.diff(context, before, after)

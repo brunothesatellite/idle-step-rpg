@@ -2,6 +2,7 @@ package com.brunothesatellite.idlesteprpg
 
 import com.brunothesatellite.idlesteprpg.data.SaveSummary
 import com.brunothesatellite.idlesteprpg.engine.GameState
+import com.brunothesatellite.idlesteprpg.engine.GuardianVictorySummary
 import com.brunothesatellite.idlesteprpg.engine.Item
 import com.brunothesatellite.idlesteprpg.engine.SpecialOutcome
 import com.brunothesatellite.idlesteprpg.update.UpdateInfo
@@ -40,7 +41,8 @@ enum class RouteKind(val blocking: Boolean = true) {
     HuntAbandonConfirm,
     HuntResult,
     BiomeSplash,
-    ChapterCard
+    ChapterCard,
+    GuardianVictory
 }
 
 /**
@@ -159,6 +161,10 @@ sealed interface Route {
     data class ChapterCard(val card: ChapterCardUi) : Route {
         override val kind = RouteKind.ChapterCard
     }
+
+    data class GuardianVictory(val summary: GuardianVictorySummary) : Route {
+        override val kind = RouteKind.GuardianVictory
+    }
 }
 
 /**
@@ -236,6 +242,7 @@ fun UiState.navigationLayers(state: GameState): List<Route> {
         if (state.offlineReport?.acknowledgedAt == 0L && !nav.has(RouteKind.Resume)) {
             add(Route.OfflineReport)
         }
+        state.guardianVictoryQueue.firstOrNull()?.let { add(Route.GuardianVictory(it)) }
         state.huntResult?.let { add(Route.HuntResult) }
         if (state.endingPending && !nav.has(RouteKind.EndingPreview)) add(Route.Ending)
         if (state.mode == "hunt") add(Route.HuntBanner)
@@ -274,6 +281,7 @@ fun UiState.navigationLayers(state: GameState): List<Route> {
 /** Action exacte de la touche Retour pour l'état courant. */
 enum class BackAction {
     ChapterCard,
+    GuardianVictory,
     BiomeSplash,
     HuntResult,
     HuntAbandon,
@@ -306,6 +314,7 @@ fun UiState.backAction(state: GameState): BackAction {
     val top = navigationLayers(state).lastOrNull { it.blocking }
     return when (top) {
         is Route.ChapterCard -> BackAction.ChapterCard
+        is Route.GuardianVictory -> BackAction.GuardianVictory
         is Route.BiomeSplash -> BackAction.BiomeSplash
         Route.HuntResult -> BackAction.HuntResult
         Route.HuntAbandonConfirm -> BackAction.HuntAbandon

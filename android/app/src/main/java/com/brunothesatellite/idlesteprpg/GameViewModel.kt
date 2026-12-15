@@ -256,6 +256,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                 if (visible && !resuming && !uiNow.paused && uiNow.biomeSplash == null &&
                     uiNow.chapterCard == null &&
                     !uiNow.nav.hasGameScreens() && !reportOpen &&
+                    game.value.guardianVictoryQueue.isEmpty() &&
                     !game.value.endingPending
                 ) {
                     val snapshot = game.value
@@ -367,7 +368,9 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         val reportOpen = state.offlineReport?.let { it.acknowledgedAt == 0L } == true
         // Un résumé ou une étape déjà ouverte fige la partie : on ne simule pas
         // par-dessus, et on ne rouvre pas un second écran.
-        if (reportOpen || state.mode == "camp" || state.mode == "special") {
+        if (reportOpen || state.mode == "camp" || state.mode == "special" ||
+            state.guardianVictoryQueue.isNotEmpty()
+        ) {
             viewModelScope.launch { container.gameRepository.markActive() }
             return
         }
@@ -597,6 +600,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         if (ui.nav.has(RouteKind.ChapterCard) || ui.nav.has(RouteKind.BiomeSplash)) return
         if (ui.nav.hasGameScreens()) return
         if (game.value.offlineReport?.acknowledgedAt == 0L) return
+        if (game.value.guardianVictoryQueue.isNotEmpty()) return
         val card = chapterCardFor(game.value) ?: return
         _ui.update { it.copy(nav = it.nav.push(Route.ChapterCard(card))) }
     }
@@ -917,6 +921,16 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                 started = GameEngine.startAnnex(state, key)
             }
             if (started) closeCamp()
+        }
+    }
+
+    fun dismissGuardianVictory() {
+        viewModelScope.launch {
+            var dismissed = false
+            container.gameRepository.mutate { state ->
+                dismissed = GameEngine.dismissGuardianVictorySummary(state)
+            }
+            if (dismissed) container.gameRepository.save()
         }
     }
 

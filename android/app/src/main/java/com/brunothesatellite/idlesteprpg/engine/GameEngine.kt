@@ -793,6 +793,9 @@ object GameEngine {
         // Une Chasse ne se simule jamais hors ligne : on rend le sentier avant
         // de calculer le budget de pas, en conservant les blessures déjà subies.
         cancelHuntOnPause(state)
+        // Les victoires simulées restent agrégées dans le rapport hors ligne :
+        // elles ne doivent pas ouvrir l'écran de butin en file.
+        val guardianSummariesBefore = state.guardianVictoryQueue
         val startBank = state.stepBank.toInt()
         val startGold = state.gold
         val startFloor = state.floor
@@ -891,6 +894,7 @@ object GameEngine {
             .take(12)
         // Les coups simulés ne doivent pas produire de float à la reprise.
         state.recentHits = emptyList()
+        state.guardianVictoryQueue = guardianSummariesBefore
         return AbsenceSim(
             elapsedMs = elapsedMs,
             simulatedMs = ((iterations + extraIterations) * dtMs).toLong(),
@@ -1439,13 +1443,17 @@ object GameEngine {
         return weighted.last().first
     }
 
-    fun dropConsumables(state: GameState, source: String, forcedCount: Int = 0) {
+    fun dropConsumables(
+        state: GameState,
+        source: String,
+        forcedCount: Int = 0
+    ): Map<String, Int> {
         val chance = when (source) {
             "boss" -> 1.0
             "chest" -> 0.70
             else -> 0.18
         }
-        if (forcedCount <= 0 && rnd.nextDouble() > chance) return
+        if (forcedCount <= 0 && rnd.nextDouble() > chance) return emptyMap()
         val quantity = if (forcedCount > 0) forcedCount else when (source) {
             "boss" -> rnd.nextInt(1, 3)
             "chest" -> if (state.floor >= 200) rnd.nextInt(2, 5) else rnd.nextInt(1, 3)
@@ -1453,9 +1461,14 @@ object GameEngine {
         }
         val rich = source != "mob" || state.floor >= 10
         val names = mutableListOf<String>()
+        val dropped = linkedMapOf<String, Int>()
         repeat(quantity) {
             val template = rollConsumable(state.floor, rich)
+            val before = state.consumables[template.id] ?: 0
             addConsumable(state, template.id)
+            val after = state.consumables[template.id] ?: 0
+            val gained = (after - before).coerceAtLeast(0)
+            if (gained > 0) dropped[template.id] = (dropped[template.id] ?: 0) + gained
             names += template.name
         }
         if (names.isNotEmpty()) {
@@ -1463,6 +1476,7 @@ object GameEngine {
                 .entries.joinToString(" · ") { "${it.key} ×${it.value}" }
             state.journal = addJournal(state, "Butin · $text", "good")
         }
+        return dropped
     }
 
     fun ingestSteps(state: GameState, totalSteps: Int, date: LocalDate = LocalDate.now()) {
@@ -3008,6 +3022,23 @@ object GameEngine {
         }
 
         if (f.isBoss) {
+            val baseBoss = killedId
+            val firstBossVictory = (state.bossKills[baseBoss] ?: 0) == 0
+            val bossTemplate = bossFor(clearedFloor)
+            val discoveredBefore = state.discoveredItems.toSet()
+            var summaryFarmRewardCap = false
+            var summaryShards = 0
+            var summaryRations = 0
+            var summaryShardsCapped = false
+            var summaryRationsCapped = false
+            var summaryItem: Item? = null
+            var summaryItemToStash = false
+            var summaryItemNew = false
+            var summaryConsumables: Map<String, Int> = emptyMap()
+            var summaryMilestoneFloor = 0
+            var summaryMilestoneGold = 0
+            var summaryMilestoneShards = 0
+            var summaryEnding = false
             state.bosses++
             state.bossesToday++
             val bossMaxHp = maxHpAtVictory
@@ -3023,7 +3054,6 @@ object GameEngine {
             state.telemetry.bossWinsByFloor = state.telemetry.bossWinsByFloor + (
                 clearedFloor to ((state.telemetry.bossWinsByFloor[clearedFloor] ?: 0) + 1)
                 )
-            val baseBoss = killedId
             state.bossKills = state.bossKills + (
                 baseBoss to ((state.bossKills[baseBoss] ?: 0) + 1)
                 )
@@ -3037,11 +3067,22 @@ object GameEngine {
                 val canReward = state.farmBossesToday < Balance.Target.FARM_BOSS_REWARD_CAP
                 if (canReward) {
                     state.farmBossesToday++
+                    val beforeShards = state.shards
+                    val beforeRations = state.rations
                     state.shards = min(MAX_SHARDS, state.shards + Balance.Target.HOLD_FLOOR_SHARDS)
                     state.rations = min(MAX_RATIONS, state.rations + Balance.Target.HOLD_FLOOR_RATIONS)
+                    summaryShards = state.shards - beforeShards
+                    summaryRations = state.rations - beforeRations
+                    summaryShardsCapped = summaryShards < Balance.Target.HOLD_FLOOR_SHARDS
+                    summaryRationsCapped = summaryRations < Balance.Target.HOLD_FLOOR_RATIONS
+                } else {
+                    summaryFarmRewardCap = true
                 }
-                grantBossLoot(state, clearedFloor)
-                dropConsumables(state, "boss")
+                val item = grantBossLoot(state, clearedFloor)
+                summaryItem = item
+                summaryItemToStash = state.inventory.none { it.id == item.id }
+                summaryItemNew = discoveryNameOf(item).let { it.isNotBlank() && it !in discoveredBefore }
+                summaryConsumables = dropConsumables(state, "boss")
                 state.journal = addJournal(
                     state,
                     if (canReward) {
@@ -3057,8 +3098,14 @@ object GameEngine {
             } else {
                 val noLoot = f.smiteWin
                 if (!noLoot) {
+                    val beforeShards = state.shards
+                    val beforeRations = state.rations
                     state.shards = min(MAX_SHARDS, state.shards + Balance.BOSS_SHARDS)
                     state.rations = min(MAX_RATIONS, state.rations + Balance.Target.BOSS_RATIONS)
+                    summaryShards = state.shards - beforeShards
+                    summaryRations = state.rations - beforeRations
+                    summaryShardsCapped = summaryShards < Balance.BOSS_SHARDS
+                    summaryRationsCapped = summaryRations < Balance.Target.BOSS_RATIONS
                 }
                 state.floor++
                 state.floorsGainedToday++
@@ -3066,8 +3113,11 @@ object GameEngine {
                 state.floorsNoPotion++
                 state.floorsNoRation++
                 if (!noLoot) {
-                    grantBossLoot(state, state.floor)
-                    dropConsumables(state, "boss")
+                    val item = grantBossLoot(state, state.floor)
+                    summaryItem = item
+                    summaryItemToStash = state.inventory.none { it.id == item.id }
+                    summaryItemNew = discoveryNameOf(item).let { it.isNotBlank() && it !in discoveredBefore }
+                    summaryConsumables = dropConsumables(state, "boss")
                     state.journal = addJournal(state, "${f.enemyName} vaincu — palier ${state.floor}", "good")
                 } else {
                     state.journal = addJournal(
@@ -3079,6 +3129,7 @@ object GameEngine {
                 if (clearedFloor == Balance.Target.ENDGAME_FINAL_FLOOR && !state.endingSeen) {
                     state.endingSeen = true
                     state.endingPending = true
+                    summaryEnding = true
                     addLegend(state, "Le Trône est brisé — L'Âme Première est tombée")
                     state.journal = addJournal(
                         state,
@@ -3094,8 +3145,12 @@ object GameEngine {
                     }
                 }
                 if (clearedFloor % 10 == 0 && !noLoot) {
+                    val beforeShards = state.shards
                     state.shards = min(MAX_SHARDS, state.shards + Balance.MILESTONE_SHARDS)
+                    summaryMilestoneFloor = clearedFloor
+                    summaryMilestoneShards = state.shards - beforeShards
                     val milestoneGold = flatReward(50, clearedFloor)
+                    summaryMilestoneGold = milestoneGold
                     state.gold += milestoneGold
                     state.goldEarned += milestoneGold
                     state.goldEarnedToday += milestoneGold
@@ -3108,6 +3163,36 @@ object GameEngine {
                     )
                 }
             }
+            state.guardianVictoryQueue = state.guardianVictoryQueue + GuardianVictorySummary(
+                id = System.nanoTime(),
+                bossId = baseBoss,
+                bossName = bossTemplate.name,
+                bossIcon = bossTemplate.icon.ifBlank { f.enemyIcon },
+                clearedFloor = clearedFloor,
+                resultingFloor = state.floor,
+                bossLevel = f.enemyLevel,
+                modifier = f.modifier,
+                smited = f.smiteWin,
+                farm = state.holdFloor,
+                farmRewardCapReached = summaryFarmRewardCap,
+                gold = earned,
+                xp = f.xp,
+                levelBefore = levelAtVictory,
+                levelAfter = state.level,
+                shards = summaryShards,
+                rations = summaryRations,
+                shardsCapped = summaryShardsCapped,
+                rationsCapped = summaryRationsCapped,
+                item = summaryItem,
+                itemToStash = summaryItemToStash,
+                itemNew = summaryItemNew,
+                consumables = summaryConsumables,
+                milestoneFloor = summaryMilestoneFloor,
+                milestoneGold = summaryMilestoneGold,
+                milestoneShards = summaryMilestoneShards,
+                firstVictory = firstBossVictory,
+                ending = summaryEnding
+            )
             checkOaths(state)
             val maxHp = statsOf(state).maxHp.toDouble()
             val cappedHp = maxHp * Balance.Target.BOSS_VICTORY_HP_CAP
@@ -4017,7 +4102,7 @@ object GameEngine {
         return true
     }
 
-    private fun grantBossLoot(state: GameState, floor: Int) {
+    private fun grantBossLoot(state: GameState, floor: Int): Item {
         val forceSet = state.bossesSinceSet >= Balance.Target.LOOT_PITY_SET_BOSSES
         val item = lootItem(state, floor, "rare", forceSet = forceSet)
         if (item.setName.isNotBlank()) {
@@ -4026,6 +4111,17 @@ object GameEngine {
             state.bossesSinceSet++
         }
         addLoot(state, item)
+        return item
+    }
+
+    private fun discoveryNameOf(item: Item): String =
+        splitFusedName(item.name).first.substringBefore(" · ")
+
+    /** Ferme l'écran de butin courant et passe au gardien suivant en attente. */
+    fun dismissGuardianVictorySummary(state: GameState): Boolean {
+        if (state.guardianVictoryQueue.isEmpty()) return false
+        state.guardianVictoryQueue = state.guardianVictoryQueue.drop(1)
+        return true
     }
 
     private fun lootItem(
