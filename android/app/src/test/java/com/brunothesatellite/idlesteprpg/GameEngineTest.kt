@@ -4,6 +4,7 @@ import com.brunothesatellite.idlesteprpg.engine.GameEngine
 import com.brunothesatellite.idlesteprpg.engine.GameState
 import com.brunothesatellite.idlesteprpg.engine.BalanceReport
 import com.brunothesatellite.idlesteprpg.engine.AutoOptimizePolicy
+import com.brunothesatellite.idlesteprpg.engine.Balance
 import com.brunothesatellite.idlesteprpg.engine.ChestData
 import com.brunothesatellite.idlesteprpg.engine.FightData
 import com.brunothesatellite.idlesteprpg.engine.GATE_METERS
@@ -175,6 +176,232 @@ class GameEngineTest {
         GameEngine.victory(state, fight)
         assertEquals(123.0, state.hp, 0.001)
         assertEquals("walk", state.mode)
+    }
+
+    @Test
+    fun guardianVictorySummaryCapturesLootAndCreditedGains() {
+        val state = GameState().apply {
+            floor = 11
+            holdFloor = false
+            shards = 0
+            rations = 0
+            gold = 0
+            xp = 0
+            inventory = emptyList()
+            stash = emptyList()
+            oaths.bossesClaimed = true
+        }
+        val fight = FightData(
+            enemyName = "Roi des Cryptes",
+            enemyIcon = "mon/lich.png",
+            enemyLevel = 13,
+            enemyHp = 1.0,
+            enemyMaxHp = 100.0,
+            enemyAtk = 0.0,
+            enemyIntervalMs = 1250,
+            gold = 100,
+            xp = 80,
+            isBoss = true,
+            modifier = "BERSERK"
+        )
+        val expectedGold = GameEngine.goldGain(state, 100)
+        GameEngine.victory(state, fight)
+
+        val summary = state.guardianVictoryQueue.single()
+        assertEquals(11, summary.clearedFloor)
+        assertEquals(12, summary.resultingFloor)
+        assertEquals(13, summary.bossLevel)
+        assertEquals("BERSERK", summary.modifier)
+        assertEquals(expectedGold, summary.gold)
+        assertEquals(80, summary.xp)
+        assertEquals(3, summary.shards)
+        assertEquals(2, summary.rations)
+        assertFalse(summary.farm)
+        assertFalse(summary.smited)
+        assertFalse(summary.shardsCapped)
+        assertFalse(summary.rationsCapped)
+        assertTrue(summary.firstVictory)
+        assertNotNull(summary.item)
+        assertTrue(state.inventory.any { it.id == summary.item?.id })
+        assertFalse(summary.itemToStash)
+        assertTrue(summary.consumables.isNotEmpty())
+        assertEquals(0, summary.milestoneFloor)
+
+        assertTrue(GameEngine.dismissGuardianVictorySummary(state))
+        assertTrue(state.guardianVictoryQueue.isEmpty())
+        assertFalse(GameEngine.dismissGuardianVictorySummary(state))
+    }
+
+    @Test
+    fun guardianVictorySummaryMarksFarmCapAndKeepsFloor() {
+        val state = GameState().apply {
+            floor = 10
+            holdFloor = true
+            shards = 0
+            rations = 0
+            farmBossesToday = Balance.Target.FARM_BOSS_REWARD_CAP
+            inventory = emptyList()
+            stash = emptyList()
+            oaths.bossesClaimed = true
+        }
+        val fight = FightData(
+            enemyName = "Roi des Cryptes",
+            enemyIcon = "mon/lich.png",
+            enemyLevel = 12,
+            enemyHp = 1.0,
+            enemyMaxHp = 100.0,
+            enemyAtk = 0.0,
+            enemyIntervalMs = 1250,
+            gold = 100,
+            xp = 100,
+            isBoss = true
+        )
+        GameEngine.victory(state, fight)
+
+        val summary = state.guardianVictoryQueue.single()
+        assertTrue(summary.farm)
+        assertTrue(summary.farmRewardCapReached)
+        assertEquals(10, summary.clearedFloor)
+        assertEquals(10, summary.resultingFloor)
+        assertEquals(0, summary.shards)
+        assertEquals(0, summary.rations)
+        assertNotNull(summary.item)
+        assertTrue(summary.consumables.isNotEmpty())
+        assertEquals(0, summary.milestoneFloor)
+    }
+
+    @Test
+    fun smitedGuardianSummaryHasNoLootOrShards() {
+        val state = GameState().apply {
+            floor = 12
+            shards = 0
+            rations = 0
+            inventory = emptyList()
+            stash = emptyList()
+            oaths.bossesClaimed = true
+        }
+        val fight = FightData(
+            enemyName = "Roi des Cryptes",
+            enemyIcon = "mon/lich.png",
+            enemyLevel = 14,
+            enemyHp = 0.0,
+            enemyMaxHp = 100.0,
+            enemyAtk = 0.0,
+            enemyIntervalMs = 1250,
+            gold = 100,
+            xp = 100,
+            isBoss = true,
+            smiteWin = true
+        )
+        GameEngine.victory(state, fight)
+
+        val summary = state.guardianVictoryQueue.single()
+        assertTrue(summary.smited)
+        assertNull(summary.item)
+        assertTrue(summary.consumables.isEmpty())
+        assertEquals(0, summary.shards)
+        assertEquals(0, summary.rations)
+        assertEquals(13, summary.resultingFloor)
+        assertTrue(summary.gold > 0)
+    }
+
+    @Test
+    fun finalBossSummaryCarriesMilestoneAndEndingFlagOnce() {
+        val state = GameState().apply {
+            floor = 500
+            shards = 0
+            rations = 0
+            inventory = emptyList()
+            stash = emptyList()
+            oaths.bossesClaimed = true
+        }
+        val fight = FightData(
+            enemyName = "L'Âme Première",
+            enemyIcon = "mon/cerebov.png",
+            enemyLevel = 501,
+            enemyHp = 0.0,
+            enemyMaxHp = 200_000.0,
+            enemyAtk = 600.0,
+            enemyIntervalMs = 1250,
+            gold = 500,
+            xp = 5_000,
+            isBoss = true,
+            enemyId = "cerebov"
+        )
+        GameEngine.victory(state, fight)
+
+        val first = state.guardianVictoryQueue.single()
+        assertTrue(first.ending)
+        assertEquals(500, first.milestoneFloor)
+        assertTrue(first.milestoneGold > 0)
+        assertTrue(state.endingPending)
+
+        assertTrue(GameEngine.dismissGuardianVictorySummary(state))
+        state.endingPending = false
+        GameEngine.victory(state, fight.copy())
+        val second = state.guardianVictoryQueue.single()
+        assertFalse(second.ending)
+    }
+
+    @Test
+    fun guardianVictoryQueueSurvivesJsonRoundTrip() {
+        val state = GameState().apply {
+            floor = 11
+            inventory = emptyList()
+            stash = emptyList()
+            oaths.bossesClaimed = true
+        }
+        GameEngine.victory(
+            state,
+            FightData(
+                enemyName = "Roi des Cryptes",
+                enemyIcon = "mon/lich.png",
+                enemyLevel = 11,
+                enemyHp = 0.0,
+                enemyMaxHp = 100.0,
+                enemyAtk = 0.0,
+                enemyIntervalMs = 1250,
+                gold = 100,
+                xp = 100,
+                isBoss = true
+            )
+        )
+        val json = Json { encodeDefaults = true; ignoreUnknownKeys = true }
+        val restored = json.decodeFromString<GameState>(json.encodeToString(state))
+        val summary = restored.guardianVictoryQueue.single()
+        assertEquals(state.guardianVictoryQueue.single().bossName, summary.bossName)
+        assertEquals(state.guardianVictoryQueue.single().item?.id, summary.item?.id)
+        assertEquals(state.guardianVictoryQueue.single().consumables, summary.consumables)
+    }
+
+    @Test
+    fun offlineAbsenceDoesNotQueueGuardianSummary() {
+        val state = GameState().apply {
+            floor = 10
+            mode = "boss"
+            stepsToday = 100
+            stepBank = 1.0
+            hp = 10_000.0
+            oaths.bossesClaimed = true
+            fight = FightData(
+                enemyName = "Roi des Cryptes",
+                enemyIcon = "mon/lich.png",
+                enemyLevel = 12,
+                enemyHp = 0.5,
+                enemyMaxHp = 100.0,
+                enemyAtk = 0.0,
+                enemyIntervalMs = 60_000L,
+                gold = 100,
+                xp = 100,
+                isBoss = true,
+                heroTimerMs = 0.0,
+                enemyTimerMs = 60_000.0
+            )
+        }
+        val beforeBosses = state.bosses
+        GameEngine.simulateAbsence(state, elapsedMs = 5_000L)
+        assertTrue(state.bosses > beforeBosses)
+        assertTrue(state.guardianVictoryQueue.isEmpty())
     }
 
     @Test

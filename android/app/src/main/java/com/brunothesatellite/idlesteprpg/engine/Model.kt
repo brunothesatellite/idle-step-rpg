@@ -651,6 +651,43 @@ data class OfflineReport(
     val acknowledgedAt: Long = 0L
 )
 
+/**
+ * Photographie d'une victoire contre un gardien, affichée dans l'écran de
+ * butin. Les récompenses sont déjà créditées quand ce résumé est créé ; il
+ * reste en file jusqu'à ce que le joueur ferme l'écran.
+ */
+@Serializable
+data class GuardianVictorySummary(
+    val id: Long = 0L,
+    val bossId: String = "",
+    val bossName: String = "",
+    val bossIcon: String = "",
+    val clearedFloor: Int = 1,
+    val resultingFloor: Int = 1,
+    val bossLevel: Int = 1,
+    val modifier: String = "",
+    val smited: Boolean = false,
+    val farm: Boolean = false,
+    val farmRewardCapReached: Boolean = false,
+    val gold: Int = 0,
+    val xp: Int = 0,
+    val levelBefore: Int = 1,
+    val levelAfter: Int = 1,
+    val shards: Int = 0,
+    val rations: Int = 0,
+    val shardsCapped: Boolean = false,
+    val rationsCapped: Boolean = false,
+    val item: Item? = null,
+    val itemToStash: Boolean = false,
+    val itemNew: Boolean = false,
+    val consumables: Map<String, Int> = emptyMap(),
+    val milestoneFloor: Int = 0,
+    val milestoneGold: Int = 0,
+    val milestoneShards: Int = 0,
+    val firstVictory: Boolean = false,
+    val ending: Boolean = false
+)
+
 @Serializable
 data class SpecialData(
     val type: String,
@@ -739,6 +776,8 @@ data class GameState(
     var historyStart: String = "",
     var stepLedger: Map<String, Int> = emptyMap(),
     var offlineReport: OfflineReport? = null,
+    /** Victoires de gardiens en attente de fermeture de l'écran de butin (FIFO). */
+    var guardianVictoryQueue: List<GuardianVictorySummary> = emptyList(),
     var bossesToday: Int = 0,
     var smitesToday: Int = 0,
     var farmBossesToday: Int = 0,
