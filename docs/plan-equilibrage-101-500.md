@@ -833,6 +833,32 @@ Décisions « wow » pour deux événements rares :
 
 ---
 
+## 15. Gardiens : marge pour des victoires sans potion (0.37.11)
+
+Rapport 0.37.9 F190 / niveau 126, 8 tentatives après la 0.37.9 :
+
+- 6 victoires / 2 défaites (75 %), TTK 17,4 s, 1,83 potion par victoire,
+  aucune victoire sans consommable ; 2 victoires sans soin mais avec un buff
+  (`poudre d'assaut`, `écorce de fer`).
+- Sur les victoires : 135 % de dégâts subis en moyenne, 30 % de soin de ration,
+  17,4 % de vol de vie, 3,1 % de régénération, 40 % de soin de potion.
+  Sans potion, le solde moyen tomberait vers 5 % de PV, d'où l'impression de
+  « toujours limite ».
+
+Décision : **`BOSS_POWER_ATK_MAX` 1,50 → 1,40**, soit **−6,7 % d'ATQ** pour
+les builds au plafond (le cas actuel), appliqué aussi aux capacités et à la
+pression. Aucun changement de PV, de TTK, de pression ou de modificateurs.
+
+Attendu : les combats à modificateur favorable (`VOLEUR`, sans modificateur)
+deviennent des candidats crédibles à une fin sans potion autour de 5–20 % PV ;
+`RÉGÉNÉRANT` et `BLINDÉ` restent des combats à potion. Garde-fous : win rate
+70–85 %, TTK 15–20 s, potions ≤1 par victoire sur build optimisé.
+
+Version **0.37.11 (versionCode 109)**, sauvegarde v15, télémétrie 7.
+Tests : 358 / 358, lint Android OK.
+
+---
+
 ## Annexe A - Données mesurées (rapports)
 
 ### Release 0.35.2, palier 165

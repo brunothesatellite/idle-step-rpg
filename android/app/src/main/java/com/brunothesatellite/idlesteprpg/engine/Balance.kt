@@ -250,14 +250,14 @@ object Balance {
          * - ratio <= genou : ratio^0.90 (protection du sous-stuff) ;
          * - ratio > genou : genou^0.90 × (ratio / genou)^0.60 ;
          * - plancher de TTK à 12 s pour les builds sur-stuffés.
-         * L'ATQ reste plafonnée à 1,50 : à 15-20 s, le gardien porte déjà
+         * L'ATQ reste plafonnée à 1,40 : à 15-20 s, le gardien porte déjà
          * 12-16 coups, donc monter l'ATQ rendrait le combat létal.
          */
         const val BOSS_POWER_HP_KNEE = 2.0
         const val BOSS_POWER_HP_LOW_EXPONENT = 0.90
         const val BOSS_POWER_HP_EXPONENT = 0.60
         const val BOSS_POWER_HP_LIMIT = 10.0
-        const val BOSS_POWER_ATK_MAX = 1.50
+        const val BOSS_POWER_ATK_MAX = 1.40
         /** Les caps de puissance montent de 1,0 à leur maximum jusqu'à ce palier. */
         const val BOSS_POWER_RAMP_END = 51
         /** Attrition des monstres normaux : scaling borné sur la puissance réelle. */

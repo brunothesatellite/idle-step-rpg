@@ -1,5 +1,10 @@
 # Journal des versions
 
+## v0.37.11 - 15 décembre 2026
+- **Gardiens — plus de marge pour finir sans potion** : `BOSS_POWER_ATK_MAX` **1,50 → 1,40**, soit environ **−6,7 % d'ATQ de gardien** pour les builds au plafond (toutes les attaques et capacités), sans changer les PV, le TTK, la pression ni les modificateurs.
+- Objectif : permettre occasionnellement des victoires **sans aucun consommable** sur les gardiens à modificateur favorable, tout en gardant les combats `RÉGÉNÉRANT` / `BLINDÉ` à potion.
+- **Tests** : 358 / 358, lint Android OK, encodage propre, constantes et documents alignés.
+
 ## v0.37.10 - 15 décembre 2026
 - **Événements rares — XP utile** :
   - **Statue du Serment** : XP = `max(ancienne valeur, 6 % de xpNext(niveau), 1 × XP d'un monstre normal au palier)` ;

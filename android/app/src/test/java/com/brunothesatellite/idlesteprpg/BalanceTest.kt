@@ -321,7 +321,7 @@ class BalanceTest {
         assertEquals(2.0, Balance.Target.BOSS_POWER_HP_KNEE, 0.0001)
         assertEquals(0.90, Balance.Target.BOSS_POWER_HP_LOW_EXPONENT, 0.0001)
         assertEquals(0.60, Balance.Target.BOSS_POWER_HP_EXPONENT, 0.0001)
-        assertEquals(1.50, Balance.Target.BOSS_POWER_ATK_MAX, 0.0001)
+        assertEquals(1.40, Balance.Target.BOSS_POWER_ATK_MAX, 0.0001)
         assertEquals(1.40, Balance.Target.BOSS_PRESSURE_ATK_MULT, 0.0001)
         assertEquals(1.18, Balance.Target.BOSS_PRESSURE_STAGE2_ATK_MULT, 0.0001)
         assertEquals(0.13, Balance.Target.BOSS_PRESSURE_BURST_1, 0.0001)
