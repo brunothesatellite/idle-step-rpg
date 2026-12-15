@@ -220,6 +220,7 @@ rapports restent lisibles avec des valeurs par défaut.
 ## Compatibilité
 
 - Schéma de télémétrie : **7**.
-- Version de sauvegarde : **9**.
+- Version de sauvegarde : **15**.
+- Ajouts schéma 7 : `baseStats` vs `stats` (buffs actifs), `bossDpsRatio`, `bossHpPower`, `bossAtkPower`, `bossBaseHp`, `bossEstimatedTtk`, `guardianDpsRatioAvg`, `guardianHpPowerAvg`, `guardianEffectiveDpsGainPct`, `bossRecentCount`.
 - Les anciennes sauvegardes sont complétées avec des champs vides ; les nouvelles
   sauvegardes restent lisibles par les versions qui ignorent les champs inconnus.

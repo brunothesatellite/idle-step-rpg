@@ -250,6 +250,11 @@ data class FightSample(
     var bossDamage: Double = 0.0,
     var enemyHp: Double = 0.0,
     var enemyAtk: Double = 0.0,
+    var bossDpsRatio: Double = 0.0,
+    var bossHpPower: Double = 1.0,
+    var bossAtkPower: Double = 1.0,
+    var bossBaseHp: Double = 0.0,
+    var bossEstimatedTtk: Double = 0.0,
     var enemyIntervalMs: Long = 0L,
     var modifier: String = "",
     var ability: String = "",
@@ -384,6 +389,10 @@ data class BalanceReport(
     var lifestealCapPerSecond: Double = 0.0,
     var guardianWinRate20: Double = 0.0,
     var guardianTtkAvg: Double = 0.0,
+    var guardianDpsRatioAvg: Double = 0.0,
+    var guardianHpPowerAvg: Double = 0.0,
+    var guardianEffectiveDpsGainPct: Double = 0.0,
+    var bossRecentCount: Int = 0,
     var normalTtkAvg: Double = 0.0,
     var normalHpLossPct: Double = 0.0,
     var potionsPer100: Int = 0,
@@ -409,6 +418,7 @@ data class BalanceReport(
     var statCapsOverflow: Map<String, Double> = emptyMap(),
     var autoConsumableBuys: Int = 0,
     var stats: ReportStats = ReportStats(),
+    var baseStats: ReportStats = ReportStats(),
     var equipment: List<Item> = emptyList(),
     var upgrades: Upgrades = Upgrades(),
     var telemetry: BalanceTelemetry = BalanceTelemetry()
@@ -422,6 +432,11 @@ data class FightData(
     var enemyHp: Double,
     var enemyMaxHp: Double,
     var enemyAtk: Double,
+    var bossDpsRatio: Double = 0.0,
+    var bossHpPower: Double = 1.0,
+    var bossAtkPower: Double = 1.0,
+    var bossBaseHp: Double = 0.0,
+    var bossEstimatedTtk: Double = 0.0,
     var enemyIntervalMs: Long,
     var gold: Int,
     var xp: Int,
@@ -967,6 +982,28 @@ data class Stats(
     val power: Int
         get() = (atk * 2 + maxHp / 4.0 + vit * 20 + crit + regen * 10).roundToInt()
 }
+
+data class GuardianPreview(
+    val floor: Int = 1,
+    val maxHp: Double = 0.0,
+    val baseHp: Double = 0.0,
+    val hpPower: Double = 1.0,
+    val atkPower: Double = 1.0,
+    val dpsRatio: Double = 0.0,
+    val estimatedTtk: Double = 0.0,
+    val effectiveDps: Double = 0.0
+)
+
+data class ItemImpact(
+    val before: Stats,
+    val after: Stats,
+    val guardianTtkBefore: Double = 0.0,
+    val guardianTtkAfter: Double = 0.0,
+    val ehpBefore: Double = 0.0,
+    val ehpAfter: Double = 0.0,
+    /** Identifiants stables des stats de l'objet déjà au cap : crit, vit, boss_damage, etc. */
+    val capWarnings: List<String> = emptyList()
+)
 
 data class MobTemplate(
     val name: String,

@@ -768,6 +768,47 @@ Décisions lot 1 (sans toucher à la bombe de feu) :
 
 ---
 
+## 13. Lots 1 et 2 : transparence et récompense de l'ATQ (0.37.9)
+
+Rapport 0.37.8 du 15/12 (release F184, niveau 124) :
+
+- Gardiens F176–F183 : **8/11 = 72,7 %**, TTK **16,6 s**, **31,7 % PV fin**
+  sur les victoires, **2,0 potions par victoire** (1,8 par tentative) :
+  le lot 1 a réduit la létalité et les potions.
+- Le joueur a remplacé les mains par une pièce niveau 198 : +5 058 PV
+  (+16 %) mais seulement **+45 ATQ (+0,35 %)** ; l'arme reste niveau 162.
+- Diagnostic confirmé : la formule `ratio^0,90` absorbait **90 % de l'ATQ**
+  dans les PV du gardien (+20 % ATQ → +17,8 % PV, TTK −1,8 % seulement).
+  Le facteur d'adaptation caché valait ×2,2–3,0 et les caps rendaient
+  `PRÉCISION` ou une 3e pièce `CHASSE` sans effet visible.
+
+Décisions 0.37.9 :
+
+- **Lot 1 — transparence** :
+  - portail : PV sans adaptation, facteur d'adaptation, DPS effectif, TTK estimé ;
+  - comparaison d'objets : TTK gardien avant/après, delta EHP, effets réels
+    après caps, alertes de stats au cap ;
+  - télémétrie **schéma 7** : `baseStats` vs `stats`, champs `bossDpsRatio`,
+    `bossHpPower`, `bossAtkPower`, `bossBaseHp`, `bossEstimatedTtk`,
+    `guardianDpsRatioAvg`, `guardianHpPowerAvg`, `guardianEffectiveDpsGainPct`,
+    `bossRecentCount` ; libellé des retries avec le vrai dénominateur.
+- **Lot 2 — formule d'adaptation** :
+  - courbe à deux pentes : `ratio^0,90` jusqu'au genou **2,0**, puis
+    `2,0^0,90 × (ratio / 2,0)^0,60` ;
+  - `BOSS_TARGET_TTK` 18 → **19,5 s** ; plancher de TTK **12 s** ;
+  - `bossDamage × 0,5` conservé ; ATQ gardien toujours plafonnée à ×1,50 ;
+  - la référence des monstres normaux n'est pas modifiée : le genou 2,0 sert
+    d'ancrage sans changer `referenceDps`/`referenceEhp` ; le recalibrage
+    complet de la droite de référence reste au backlog, à faire avec des
+    mesures multi-paliers.
+- Version **0.37.9 (versionCode 107)**, sauvegarde v15, schéma télémétrie 7.
+- Tests : **357 / 357**, lint Android OK (PR #11 incluse après rebase).
+- À valider au prochain rapport : +20 % d'ATQ doit donner ~−7 % de TTK
+  au-dessus du genou, TTK gardien 15–20 s (normal) / 13–16 s (optimisé),
+  plancher 12 s, win 70–85 %, potions 1–2 / ≤1, monstres normaux inchangés.
+
+---
+
 ## Annexe A - Données mesurées (rapports)
 
 ### Release 0.35.2, palier 165

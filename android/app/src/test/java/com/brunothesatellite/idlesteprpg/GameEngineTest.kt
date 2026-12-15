@@ -2453,6 +2453,8 @@ class GameEngineTest {
         assertTrue(reportJson.contains("challengeAlerts"))
         assertTrue(reportJson.contains("consumableStock"))
         assertTrue(reportJson.contains("statCapsOverflow"))
+        assertTrue(reportJson.contains("baseStats"))
+        assertTrue(reportJson.contains("guardianHpPowerAvg"))
     }
 
     @Test

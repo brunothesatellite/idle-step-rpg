@@ -336,7 +336,7 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 
 - Niveau : `palier + 1`.
 - PV et ATQ de base : mêmes formules que les monstres.
-- PV cible : `DPS de référence × 18 s × facteur bouclier / multiplicateur PV`.
+- PV cible : `DPS de référence × 19,5 s × facteur bouclier / multiplicateur PV`.
 - ATQ cible : `EHP de référence / diviseur de capacité / multiplicateur ATQ`.
 - Interpolation entre la courbe de profondeur et la cible avec le poids de palier.
 - DPS de référence : `ATQ réf × (1 + critique réf / 100 × 0,6) / intervalle réf`.
@@ -382,7 +382,7 @@ Le tirage contient deux entrées vides et les cinq modificateurs. Rapide et Bers
 
 - Enrage après **25 s** : +15 % ATQ toutes les 5 s, plafond **+60 %**.
 - Pression (gardiens **y compris le 100 et le boss final 500**) : palier 1 à **2/3 PV** (+40 % ATQ, soins -50 %, auto-ration -1/3, onde 13 %, soins passifs verrouillés 3 s) ; palier 2 à **50 % PV** (soins -75 %, auto-ration -1/3, onde 18 %). L'ATQ +18 % du palier 2 s'applique aux gardiens sauf au boss final 500, qui ne reçoit que le heal cut. Tags `PRESSION` / `ONDE DE CHOC`. Les potions manuelles sont plafonnées à -40 % de heal cut. Pression et caps de puissance montent de 0 à 100 % entre le palier 1 et le **51** ; ils sont pleins ensuite.
-- Puissance : les PV et l'ATQ du gardien sont multipliés par la puissance effective du héros par rapport au build de référence. PV : `(DPS avec chasse comptée à moitié / DPS réf)^0,90`, plafonné à **×10**. ATQ : `EHP / EHP réf`, plafonné à **×1,50**. Les caps montent de 1,0 à leur maximum entre le palier 1 et le **51**, puis restent pleins. L'arc +35 % du palier 101 est absorbé.
+- Puissance : les PV et l'ATQ du gardien sont multipliés par la puissance effective du héros par rapport au build de référence. PV : jusqu'à un ratio de **2,0**, `ratio^0,90` ; au-delà, `2,0^0,90 × (ratio / 2,0)^0,60` ; plafonné à **×10** et plancher de TTK **12 s** (le facteur de PV ne peut pas descendre sous `ratio × 12 / 19,5 × (1 + dégâts gardiens) / (1 + 0,5 × dégâts gardiens)`). ATQ : `EHP / EHP réf`, plafonné à **×1,50**. Les caps montent de 1,0 à leur maximum entre le palier 1 et le **51**, puis restent pleins. L'arc +35 % du palier 101 est absorbé.
 - Boss 100 : phases à 66 % et 33 % avec **+15 % ATQ** à chaque palier, en plus de la pression. Boss final 500 : PV `ratio DPS ×0,90` borné 0,40-9,00 ; ATQ **×0,70 × ratio EHP** plafonné à **×2,50** ; phases à 66 % et 33 % (+8 % puis +12 % ATQ), pression paliers 1 et 2, le palier 2 sans ATQ supplémentaire.
 - Pitié : **5 % par défaite** contre un gardien, cumulable jusqu'à **-25 %** ; réduit PV et ATQ du gardien et se remet à zéro à la victoire.
 - Relance du modificateur : **200 + 30 × palier or**, une fois par portail.
@@ -393,6 +393,7 @@ Le tirage contient deux entrées vides et les cinq modificateurs. Rapide et Bers
 - Hors farm, trois choix : **ENGAGER** (combat de gardien), **FARMER** (verrouille le palier et repart au début) ou **CAMPER** (ouvre le camp).
 - Farm actif : le portail compact propose **ENGAGER ET AVANCER** (coupe le farm et fait progresser), **ENGAGER (FARM)** (garde le palier et donne les récompenses de gardien) ou **CONTINUER LE FARM**.
 - Farmer depuis le portail met `holdFloor` à vrai : le palier ne progresse plus, mais les gardiens de farm peuvent encore donner leurs récompenses limitées à 5 par jour.
+- Le portail affiche aussi les PV sans adaptation, le facteur d'adaptation, le DPS effectif retenu et le TTK estimé.
 - Le modificateur du gardien peut être relancé une fois par portail, avant l'engagement.
 
 ## 6. Sorts de gardien

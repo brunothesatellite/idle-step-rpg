@@ -940,10 +940,26 @@ def boss_power_multipliers(
             TARGET["FINAL_BOSS_POWER_ATK_MAX"],
             max(1.0, ehp / max(1.0, _ref_ehp(floor, rule))),
         )
-    hp_full = min(
-        TARGET["BOSS_POWER_HP_LIMIT"],
-        max(1.0, (dps / max(1.0, _ref_dps(floor, rule))) ** TARGET["BOSS_POWER_HP_EXPONENT"]),
-    )
+    ratio = dps / max(1.0, _ref_dps(floor, rule))
+    ratio = max(1.0, ratio)
+    knee = TARGET["BOSS_POWER_HP_KNEE"]
+    if ratio <= knee:
+        hp_full = ratio ** TARGET["BOSS_POWER_HP_LOW_EXPONENT"]
+    else:
+        hp_full = (
+            knee ** TARGET["BOSS_POWER_HP_LOW_EXPONENT"]
+            * (ratio / knee) ** TARGET["BOSS_POWER_HP_EXPONENT"]
+        )
+    if int(TARGET["BOSS_POWER_RAMP_END"]) <= 1 or floor >= int(TARGET["BOSS_POWER_RAMP_END"]):
+        actual_to_ratio = (1.0 + s.boss_damage) / (1.0 + s.boss_damage * 0.5)
+        floor_power = (
+            ratio
+            * TARGET["BOSS_TTK_FLOOR"]
+            / TARGET["BOSS_TARGET_TTK"]
+            * actual_to_ratio
+        )
+        hp_full = max(hp_full, floor_power)
+    hp_full = min(TARGET["BOSS_POWER_HP_LIMIT"], max(1.0, hp_full))
     hp_power = 1.0 + (hp_full - 1.0) * ramp
     return hp_power, atk_power
 

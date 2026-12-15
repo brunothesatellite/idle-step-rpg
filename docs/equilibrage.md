@@ -336,7 +336,7 @@ coût = 30 × niveau + 20 // or, +1 éclat
 ### 5.6 Gardiens
 
 - Niveau : **palier + 1** (au lieu de +2), pour coller à la cible.
-- PV : calibrés pour **18 s** de TTK avec le stuff attendu (bouclier inclus).
+- PV : calibrés pour **19,5 s** de TTK avec le stuff attendu (bouclier inclus) ; au-delà d'un ratio de puissance de 2,0, l'excédent n'est absorbé qu'à l'exposant 0,60 et le TTK gardien est plancher à 12 s.
 - ATQ : calibrée sur l'EHP du stuff attendu, avec un diviseur **par capacité** : 14,5 (bouclier), 16 (pression), 17,5 (frappe/acide), 18 (drain/racines), 19 (souffle), 20,5 (rupture).
 - Bouclier : **35 % / 3 s / 8 s**.
 - Phase 2 à 50 % PV : **capacité télégraphiée**, sans réduction permanente de l'intervalle à 950 ms.

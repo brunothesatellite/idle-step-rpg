@@ -309,7 +309,8 @@ class BalanceTest {
 
     @Test
     fun guardianCalibrationIsLocked() {
-        assertEquals(18.0, Balance.Target.BOSS_TARGET_TTK, 0.0001)
+        assertEquals(19.5, Balance.Target.BOSS_TARGET_TTK, 0.0001)
+        assertEquals(12.0, Balance.Target.BOSS_TTK_FLOOR, 0.0001)
         assertEquals(1.35, Balance.Target.FINAL_BOSS_HP_MULT, 0.0001)
         assertEquals(0.70, Balance.Target.FINAL_BOSS_ATK_MULT, 0.0001)
         assertEquals(2.50, Balance.Target.FINAL_BOSS_POWER_ATK_MAX, 0.0001)
@@ -317,7 +318,9 @@ class BalanceTest {
         assertEquals(19.0, Balance.Target.BOSS_DIV_BREATH, 0.0001)
         assertEquals(16.0, Balance.Target.BOSS_DIV_PRESSURE, 0.0001)
         assertEquals(20.5, Balance.Target.BOSS_DIV_RUPTURE, 0.0001)
-        assertEquals(0.90, Balance.Target.BOSS_POWER_HP_EXPONENT, 0.0001)
+        assertEquals(2.0, Balance.Target.BOSS_POWER_HP_KNEE, 0.0001)
+        assertEquals(0.90, Balance.Target.BOSS_POWER_HP_LOW_EXPONENT, 0.0001)
+        assertEquals(0.60, Balance.Target.BOSS_POWER_HP_EXPONENT, 0.0001)
         assertEquals(1.50, Balance.Target.BOSS_POWER_ATK_MAX, 0.0001)
         assertEquals(1.40, Balance.Target.BOSS_PRESSURE_ATK_MULT, 0.0001)
         assertEquals(1.18, Balance.Target.BOSS_PRESSURE_STAGE2_ATK_MULT, 0.0001)
@@ -390,6 +393,60 @@ class BalanceTest {
         val regen = CONSUMABLES.first { it.id == "potion_regen" }
         assertEquals("buff_regen_pct", regen.effect)
         assertEquals(0.015, regen.magnitude, 0.0001)
+    }
+
+    @Test
+    fun guardianPowerCurveRewardsAtkAboveKneeAndKeepsTtkFloor() {
+        val floor = 184
+        val knee = Balance.Target.BOSS_POWER_HP_KNEE
+        assertEquals(
+            Math.pow(knee, Balance.Target.BOSS_POWER_HP_LOW_EXPONENT),
+            GameEngine.bossHpPowerFor(floor, knee, 0.5),
+            0.0001
+        )
+        val baseRatio = 2.8
+        val basePower = GameEngine.bossHpPowerFor(floor, baseRatio, 0.5)
+        val boostedPower = GameEngine.bossHpPowerFor(floor, baseRatio * 1.2, 0.5)
+        val hpGrowth = boostedPower / basePower
+        assertTrue("hpGrowth=$hpGrowth", hpGrowth in 1.10..1.13)
+        val ttkGain = 1.2 / hpGrowth
+        assertTrue("ttkGain=$ttkGain", ttkGain in 1.06..1.08)
+        val floorPower = GameEngine.bossHpPowerFor(floor, 5.0, 0.5)
+        assertEquals(
+            5.0 * Balance.Target.BOSS_TTK_FLOOR / Balance.Target.BOSS_TARGET_TTK * 1.2,
+            floorPower,
+            0.0001
+        )
+    }
+
+    @Test
+    fun guardianPreviewAndItemImpactExposeAdaptationAndCaps() {
+        val state = GameState().copy(
+            floor = 184,
+            level = 124,
+            equipment = listOf(
+                Item(
+                    id = "crit-head", name = "Crit", slot = "head", rarity = "rare",
+                    icon = "item/helmet3.png", level = 180, atk = 5000, hp = 10000,
+                    critPct = 500, baseAtk = 5000, baseHp = 10000, baseCritPct = 500
+                )
+            )
+        )
+        val preview = GameEngine.previewGuardian(state)
+        assertTrue(preview.maxHp > 0.0)
+        assertEquals(preview.maxHp, preview.baseHp * preview.hpPower, 1.0)
+        assertTrue(preview.estimatedTtk > 0.0)
+
+        val candidate = Item(
+            id = "precision-hands", name = "Precision", slot = "hands", rarity = "legendary",
+            icon = "item/large_shield3.png", level = 198, atk = 45, hp = 4443,
+            effect = "precision", baseAtk = 26, baseHp = 2524
+        )
+        val impact = GameEngine.previewItemImpact(state, candidate)
+        assertTrue(impact.capWarnings.contains("crit"))
+        assertTrue(impact.guardianTtkBefore > 0.0)
+        assertTrue(impact.guardianTtkAfter > 0.0)
+        assertEquals(impact.ehpBefore, impact.before.maxHp / (1.0 - impact.before.damageReduction), 0.1)
     }
 
     @Test

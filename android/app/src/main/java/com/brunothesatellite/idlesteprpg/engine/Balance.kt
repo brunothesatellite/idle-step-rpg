@@ -11,7 +11,7 @@ package com.brunothesatellite.idlesteprpg.engine
  * et vérifiée par `tools/equilibrage/check_constants.py`.
  */
 object Balance {
-    const val VERSION = "0.37.8"
+    const val VERSION = "0.37.9"
 
     // --- Comportement courant (0.20.0) ---
     const val XP_BASE = 120.0
@@ -203,7 +203,9 @@ object Balance {
         const val SHIELD_PERIOD_MS = 8_000.0
         const val BOSS_ABILITY_INTERVAL_MS = 7_000.0
         /** TTK visé pour un gardien avec le stuff de référence. */
-        const val BOSS_TARGET_TTK = 18.0
+        const val BOSS_TARGET_TTK = 19.5
+        /** Plancher dur de TTK gardien pour les builds sur-stuffés. */
+        const val BOSS_TTK_FLOOR = 12.0
         /** Diviseurs d'ATQ par capacité : plus la capacité frappe fort, plus le diviseur est grand. */
         const val BOSS_DIV_SHIELD = 14.5
         const val BOSS_DIV_BREATH = 19.0
@@ -243,12 +245,17 @@ object Balance {
         const val HEAL_COOLDOWN_MS = 3_000.0
         const val ELIXIR_COOLDOWN_MS = 15_000.0
         /**
-         * Scaling PV du gardien : quasi-verrouillage du TTK à 15-20 s.
-         * `hpPower = min(10, ratioDps^0.90)` puis interpolation par la rampe.
+         * Scaling PV du gardien : courbe à deux pentes pour que l'ATQ reste
+         * rentable au-delà du genou de ratio.
+         * - ratio <= genou : ratio^0.90 (protection du sous-stuff) ;
+         * - ratio > genou : genou^0.90 × (ratio / genou)^0.60 ;
+         * - plancher de TTK à 12 s pour les builds sur-stuffés.
          * L'ATQ reste plafonnée à 1,50 : à 15-20 s, le gardien porte déjà
          * 12-16 coups, donc monter l'ATQ rendrait le combat létal.
          */
-        const val BOSS_POWER_HP_EXPONENT = 0.90
+        const val BOSS_POWER_HP_KNEE = 2.0
+        const val BOSS_POWER_HP_LOW_EXPONENT = 0.90
+        const val BOSS_POWER_HP_EXPONENT = 0.60
         const val BOSS_POWER_HP_LIMIT = 10.0
         const val BOSS_POWER_ATK_MAX = 1.50
         /** Les caps de puissance montent de 1,0 à leur maximum jusqu'à ce palier. */

@@ -48,6 +48,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -354,6 +355,7 @@ fun ItemDialog(
                             softWrap = false,
                             overflow = TextOverflow.Ellipsis
                         )
+                        ItemImpactSummary(state, nextLevel)
                     } else {
                         ItemCompareTable(
                             leftTitle = stringResource(R.string.overlay_equipped_lower),
@@ -361,6 +363,7 @@ fun ItemDialog(
                             left = equippedItem,
                             right = item
                         )
+                        ItemImpactSummary(state, item)
                     }
                     Spacer(Modifier.height(4.dp))
                     StatRow(stringResource(R.string.overlay_value), stringResource(R.string.overlay_gold_value, formatCompact(GameEngine.itemSaleValue(item, state.floor))))
@@ -678,6 +681,7 @@ fun StashItemDialog(
                         left = equippedItem,
                         right = item
                     )
+                    ItemImpactSummary(state, item)
                     if (item.effect.isNotBlank()) {
                         Spacer(Modifier.height(5.dp))
                         Text(
@@ -1003,6 +1007,7 @@ private fun UpgradePanel(
             color = Muted2
         )
     }
+    ItemImpactSummary(state, next)
 
     Spacer(Modifier.height(7.dp))
     CostRow(stringResource(R.string.overlay_cost), stringResource(R.string.overlay_cost_one_shard, formatCompact(upgradePrice)))
@@ -1027,6 +1032,143 @@ private fun UpgradePanel(
         color = Muted2,
         modifier = Modifier.padding(top = 5.dp)
     )
+}
+
+@Composable
+private fun ItemImpactSummary(
+    state: GameState,
+    candidate: Item,
+    modifier: Modifier = Modifier
+) {
+    val impact = GameEngine.previewItemImpact(state, candidate)
+    val res = LocalContext.current.resources
+    fun signedNumber(value: Double, digits: Int): String {
+        val text = "%.${digits}f".format(abs(value))
+        return when {
+            value > 0.0001 -> "+$text"
+            value < -0.0001 -> "-$text"
+            else -> text
+        }
+    }
+    fun signedPoints(value: Double): String {
+        val points = (value * 100.0).roundToInt()
+        return when {
+            points > 0 -> "+$points %"
+            points < 0 -> "$points %"
+            else -> "0 %"
+        }
+    }
+    val dAtk = impact.after.atk - impact.before.atk
+    val dHp = impact.after.maxHp - impact.before.maxHp
+    val dVit = impact.after.vit - impact.before.vit
+    val dCrit = impact.after.crit - impact.before.crit
+    val dRegen = impact.after.regen - impact.before.regen
+    val dLifesteal = impact.after.lifesteal - impact.before.lifesteal
+    val dReduction = impact.after.damageReduction - impact.before.damageReduction
+    val dCritDamage = impact.after.critDamage - impact.before.critDamage
+    val dBossDamage = impact.after.bossDamage - impact.before.bossDamage
+    val parts = buildList {
+        if (dAtk != 0) add("${res.getString(R.string.overlay_atk)} ${signedNumber(dAtk.toDouble(), 0)}")
+        if (dHp != 0) add("${res.getString(R.string.overlay_hp)} ${signedNumber(dHp.toDouble(), 0)}")
+        if (abs(dVit) > 0.005) {
+            val vitLabel = res.getString(R.string.overlay_pct_vit).replace("%", "").trim()
+            add("$vitLabel ${signedNumber(dVit, 2)}")
+        }
+        if (dCrit != 0) add("${res.getString(R.string.overlay_crit)} ${signedPoints(dCrit / 100.0)}")
+        if (abs(dRegen) > 0.05) add("${res.getString(R.string.overlay_regen_short)} ${signedNumber(dRegen, 1)}")
+        if (abs(dLifesteal) > 0.0005) add("${res.getString(R.string.overlay_lifesteal_short)} ${signedPoints(dLifesteal)}")
+        if (abs(dReduction) > 0.0005) add("${res.getString(R.string.overlay_damage_reduction_short)} ${signedPoints(dReduction)}")
+        if (abs(dCritDamage) > 0.0005) add("${res.getString(R.string.overlay_crit_damage_short)} ${signedPoints(dCritDamage)}")
+        if (abs(dBossDamage) > 0.0005) add("${res.getString(R.string.overlay_boss_damage_short)} ${signedPoints(dBossDamage)}")
+    }
+    val ttkBefore = impact.guardianTtkBefore
+    val ttkAfter = impact.guardianTtkAfter
+    val ttkDeltaPct = if (ttkBefore > 0.0) (ttkAfter - ttkBefore) / ttkBefore * 100.0 else 0.0
+    val ehpDeltaPct = if (impact.ehpBefore > 0.0) {
+        (impact.ehpAfter - impact.ehpBefore) / impact.ehpBefore * 100.0
+    } else {
+        0.0
+    }
+    val capTexts = impact.capWarnings.map { key ->
+        when (key) {
+            "crit" -> res.getString(R.string.overlay_cap_crit, Balance.Target.CRIT_CAP.roundToInt())
+            "vit" -> res.getString(R.string.overlay_cap_vit, "%.1f".format(Balance.Target.VIT_CAP))
+            "boss_damage" -> res.getString(
+                R.string.overlay_cap_boss_damage,
+                (Balance.Target.BOSS_DAMAGE_CAP * 100).roundToInt()
+            )
+            "crit_damage" -> res.getString(
+                R.string.overlay_cap_crit_damage,
+                (Balance.Target.CRIT_DAMAGE_CAP * 100).roundToInt()
+            )
+            "lifesteal" -> res.getString(
+                R.string.overlay_cap_lifesteal,
+                (Balance.Target.LIFESTEAL_CAP * 100).roundToInt()
+            )
+            "damage_reduction" -> res.getString(
+                R.string.overlay_cap_damage_reduction,
+                (Balance.Target.DAMAGE_REDUCTION_CAP * 100).roundToInt()
+            )
+            else -> key
+        }
+    }
+    Column(
+        modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp)
+            .clip(RoundedCornerShape(4.dp))
+            .background(Blue.copy(alpha = 0.06f))
+            .border(1.dp, Blue.copy(alpha = 0.25f), RoundedCornerShape(4.dp))
+            .padding(horizontal = 6.dp, vertical = 4.dp)
+    ) {
+        if (ttkBefore > 0.0 && ttkAfter > 0.0) {
+            Text(
+                res.getString(
+                    R.string.overlay_impact_ttk,
+                    "%.1f".format(ttkBefore),
+                    "%.1f".format(ttkAfter),
+                    signedNumber(ttkDeltaPct, 1)
+                ),
+                fontSize = 6.1.sp,
+                color = if (ttkDeltaPct < -0.05) Green else if (ttkDeltaPct > 0.05) Blood else Muted,
+                lineHeight = 9.sp
+            )
+            Text(
+                res.getString(
+                    R.string.overlay_impact_ehp,
+                    formatCompact(impact.ehpBefore.roundToInt()),
+                    formatCompact(impact.ehpAfter.roundToInt()),
+                    signedNumber(ehpDeltaPct, 1)
+                ),
+                fontSize = 6.1.sp,
+                color = if (ehpDeltaPct > 0.05) Green else if (ehpDeltaPct < -0.05) Blood else Muted,
+                lineHeight = 9.sp
+            )
+        }
+        if (parts.isNotEmpty()) {
+            Text(
+                res.getString(R.string.overlay_impact_stats, parts.joinToString(" · ")),
+                fontSize = 6.1.sp,
+                color = Blue,
+                lineHeight = 9.sp
+            )
+        } else {
+            Text(
+                res.getString(R.string.overlay_impact_no_change),
+                fontSize = 6.1.sp,
+                color = Muted,
+                lineHeight = 9.sp
+            )
+        }
+        capTexts.forEach { warning ->
+            Text(
+                warning,
+                fontSize = 6.1.sp,
+                color = Ember,
+                lineHeight = 9.sp
+            )
+        }
+    }
 }
 
 @Composable
@@ -1421,6 +1563,11 @@ fun GuardianGateDialog(
     onReroll: () -> Unit
 ) {
     val boss = state.pendingBoss ?: return
+    val effectiveDps = if (boss.bossEstimatedTtk > 0.0) {
+        (boss.enemyMaxHp / boss.bossEstimatedTtk).roundToInt()
+    } else {
+        0
+    }
     Box(
         Modifier.fillMaxSize().background(Ink.copy(alpha = 0.88f)),
         contentAlignment = Alignment.Center
@@ -1474,6 +1621,29 @@ fun GuardianGateDialog(
                     stringResource(R.string.dashboard_atk),
                     formatCompact(boss.enemyAtk.roundToInt()),
                     Modifier.weight(1f)
+                )
+            }
+            if (boss.bossDpsRatio > 0.0) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    stringResource(
+                        R.string.gate_adaptation,
+                        formatCompact(boss.bossBaseHp.roundToInt()),
+                        "%.2f".format(boss.bossHpPower)
+                    ),
+                    fontSize = 6.1.sp,
+                    color = Muted,
+                    lineHeight = 9.sp
+                )
+                Text(
+                    stringResource(
+                        R.string.gate_preview,
+                        formatCompact(effectiveDps),
+                        "%.1f".format(boss.bossEstimatedTtk)
+                    ),
+                    fontSize = 6.1.sp,
+                    color = Blue,
+                    lineHeight = 9.sp
                 )
             }
             val hero = statsOf(state)

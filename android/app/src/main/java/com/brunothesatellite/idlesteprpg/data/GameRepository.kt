@@ -353,6 +353,7 @@ class GameRepository(
         val state = _state.value.deepCopy()
         state.telemetry.schema = TELEMETRY_SCHEMA
         val s = statsOf(state)
+        val baseS = statsOf(state.copy(buffs = emptyList()))
         val ownedItems = state.equipment + state.inventory + state.stash
         val maxItemLevel = ownedItems.maxOfOrNull { it.level } ?: 0
         val topSlotHp = state.equipment.maxOfOrNull { it.hp } ?: 0
@@ -449,6 +450,22 @@ class GameRepository(
             )
 
         val bossRetriesLast20 = lastBosses.count { !it.win }
+        val poweredBosses = lastBosses.filter { it.bossDpsRatio > 0.0 && it.bossHpPower > 0.0 }
+        val guardianDpsRatioAvg = if (poweredBosses.isEmpty()) {
+            0.0
+        } else {
+            poweredBosses.map { it.bossDpsRatio }.average()
+        }
+        val guardianHpPowerAvg = if (poweredBosses.isEmpty()) {
+            0.0
+        } else {
+            poweredBosses.map { it.bossHpPower }.average()
+        }
+        val guardianEffectiveDpsGainPct = if (poweredBosses.isEmpty()) {
+            0.0
+        } else {
+            poweredBosses.map { ((it.bossDpsRatio / it.bossHpPower) - 1.0) * 100.0 }.average()
+        }
         val bossHpEnd = lastBosses.filter { it.win }.map { fight ->
             if (fight.maxHp > 0) fight.hpEnd.toDouble() / fight.maxHp else 0.0
         }
@@ -549,6 +566,10 @@ class GameRepository(
             lifestealCapPerSecond = s.maxHp * Balance.Target.LIFESTEAL_PER_SECOND_CAP,
             guardianWinRate20 = bossWinRate,
             guardianTtkAvg = bossTtk,
+            guardianDpsRatioAvg = guardianDpsRatioAvg,
+            guardianHpPowerAvg = guardianHpPowerAvg,
+            guardianEffectiveDpsGainPct = guardianEffectiveDpsGainPct,
+            bossRecentCount = lastBosses.size,
             normalTtkAvg = normalTtk,
             normalHpLossPct = normalHpLoss,
             potionsPer100 = potionsPer100,
@@ -585,6 +606,19 @@ class GameRepository(
                 bossDamage = s.bossDamage,
                 damageTaken = s.damageTaken,
                 power = s.power
+            ),
+            baseStats = ReportStats(
+                atk = baseS.atk,
+                maxHp = baseS.maxHp,
+                vit = baseS.vit,
+                crit = baseS.crit,
+                regen = baseS.regen,
+                lifesteal = baseS.lifesteal,
+                damageReduction = baseS.damageReduction,
+                critDamage = baseS.critDamage,
+                bossDamage = baseS.bossDamage,
+                damageTaken = baseS.damageTaken,
+                power = baseS.power
             ),
             equipment = state.equipment,
             upgrades = state.upgrades,

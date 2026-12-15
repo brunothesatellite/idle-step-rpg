@@ -722,6 +722,11 @@ object GameEngine {
             enemyHp = f.enemyMaxHp,
             // Conserve l'ATQ d'avant la pression pour comparer les paliers.
             enemyAtk = f.enemyAtk / pressureAtk,
+            bossDpsRatio = f.bossDpsRatio,
+            bossHpPower = f.bossHpPower,
+            bossAtkPower = f.bossAtkPower,
+            bossBaseHp = f.bossBaseHp,
+            bossEstimatedTtk = f.bossEstimatedTtk,
             enemyIntervalMs = f.enemyIntervalMs,
             modifier = f.modifier,
             ability = f.ability,
@@ -2507,6 +2512,155 @@ object GameEngine {
         else -> Balance.Target.BOSS_DIV_DEFAULT
     }
 
+    private data class BossPowerMetrics(
+        val dpsRatio: Double,
+        val hpPower: Double,
+        val atkPower: Double
+    )
+
+    /**
+     * Facteur de PV du gardien pour un ratio de DPS donné.
+     * Courbe à deux pentes : protection du sous-stuff jusqu'au genou, puis
+     * absorption réduite pour que l'ATQ reste rentable, avec plancher de TTK.
+     */
+    internal fun bossHpPowerFor(floor: Int, dpsRatio: Double, bossDamage: Double): Double {
+        val safeRatio = max(1.0, dpsRatio)
+        val knee = Balance.Target.BOSS_POWER_HP_KNEE
+        val lowExponent = Balance.Target.BOSS_POWER_HP_LOW_EXPONENT
+        val highExponent = Balance.Target.BOSS_POWER_HP_EXPONENT
+        var power = if (safeRatio <= knee) {
+            safeRatio.pow(lowExponent)
+        } else {
+            knee.pow(lowExponent) * (safeRatio / knee).pow(highExponent)
+        }
+        if (floor >= Balance.Target.BOSS_POWER_RAMP_END) {
+            val actualToRatio = (1.0 + bossDamage) / (1.0 + bossDamage * 0.5)
+            val floorPower = safeRatio * Balance.Target.BOSS_TTK_FLOOR /
+                Balance.Target.BOSS_TARGET_TTK * actualToRatio
+            power = max(power, floorPower)
+        }
+        return min(Balance.Target.BOSS_POWER_HP_LIMIT, max(1.0, power))
+    }
+
+    private fun bossPowerMetrics(
+        state: GameState,
+        rule: BiomeRule,
+        s: Stats
+    ): BossPowerMetrics {
+        val floor = state.floor
+        val powerRamp = powerRampFor(floor)
+        val atkCap = if (floor >= Balance.Target.ENDGAME_FINAL_FLOOR) {
+            Balance.Target.FINAL_BOSS_POWER_ATK_MAX
+        } else {
+            1.0 + (Balance.Target.BOSS_POWER_ATK_MAX - 1.0) * powerRamp
+        }
+        val dpsRatio = preArcPlayerDps(state, boss = false) *
+            (1.0 + s.bossDamage * 0.5) / referenceDps(floor, rule)
+        val hpPowerFull = bossHpPowerFor(floor, dpsRatio, s.bossDamage)
+        val hpPower = 1.0 + (hpPowerFull - 1.0) * powerRamp
+        val atkPower = (preArcPlayerEhp(state) / referenceEhp(floor, rule))
+            .coerceIn(1.0, atkCap)
+        return BossPowerMetrics(dpsRatio, hpPower, atkPower)
+    }
+
+    /**
+     * Aperçu déterministe du gardien courant pour l'interface (portail et
+     * comparaison d'objets) : pas de modificateur aléatoire ni de tirage RNG.
+     */
+    fun previewGuardian(state: GameState): GuardianPreview {
+        val floor = state.floor
+        val rule = biomeRuleFor(floor)
+        val ability = bossAbilityFor(bossFor(floor).name, floor)
+        val weight = targetWeight(floor)
+        val level = floor + Balance.Target.BOSS_LEVEL_OFFSET
+        val earlyHp = earlyThreatMultiplier(floor, Balance.Target.EARLY_HP_MAX)
+        val hpMult = rule.enemyHpMult * rule.bossHpMult
+        val baseHp = Balance.MOB_HP_BASE + Balance.MOB_HP_PER_LEVEL * (level - 1)
+        val targetHpBase = referenceDps(floor, rule) *
+            Balance.Target.BOSS_TARGET_TTK * shieldFactor(ability.id) / hpMult
+        var hp = lerp(baseHp * bossHpScale(floor), targetHpBase, weight)
+        val s = statsOf(state)
+        val power = bossPowerMetrics(state, rule, s)
+        val finalHpMult =
+            if (floor >= Balance.Target.ENDGAME_FINAL_FLOOR) Balance.Target.FINAL_BOSS_HP_MULT else 1.0
+        val finalGearHp =
+            if (floor >= Balance.Target.ENDGAME_FINAL_FLOOR) finalBossGearHp(state) else 1.0
+        if (floor < Balance.Target.ENDGAME_FINAL_FLOOR) {
+            hp *= power.hpPower
+        }
+        val pity = state.bossPity.coerceIn(0.0, Balance.Target.PITY_CAP)
+        val maxHp = hp * hpMult * levelGapMultiplier(state) * earlyHp * finalHpMult *
+            finalGearHp * (1.0 - pity) * arcHpMultiplier(floor)
+        val effectiveHpPower = (if (floor >= Balance.Target.ENDGAME_FINAL_FLOOR) {
+            finalGearHp
+        } else {
+            power.hpPower
+        }).coerceAtLeast(1e-6)
+        val dps = playerDps(state, boss = true).coerceAtLeast(1.0)
+        return GuardianPreview(
+            floor = floor,
+            maxHp = maxHp,
+            baseHp = maxHp / effectiveHpPower,
+            hpPower = effectiveHpPower,
+            atkPower = power.atkPower,
+            dpsRatio = power.dpsRatio,
+            estimatedTtk = maxHp / dps,
+            effectiveDps = dps
+        )
+    }
+
+    /** Impact effectif d'un équipement candidat sur les stats, l'EHP et le TTK gardien. */
+    fun previewItemImpact(state: GameState, candidate: Item): ItemImpact {
+        val before = statsOf(state)
+        val afterState = state.copy(
+            equipment = state.equipment.filter { it.slot != candidate.slot } + candidate
+        )
+        val after = statsOf(afterState)
+        val beforeGuardian = previewGuardian(state)
+        val afterGuardian = previewGuardian(afterState)
+        fun ehp(s: Stats): Double =
+            s.maxHp / ((1.0 - s.damageReduction) * (1.0 + s.damageTaken))
+        val warnings = buildList {
+            if (before.crit >= Balance.Target.CRIT_CAP - 1e-6 &&
+                (candidate.critPct > 0 || candidate.effect == "precision")
+            ) {
+                add("crit")
+            }
+            if (before.vit >= Balance.Target.VIT_CAP - 1e-6 && candidate.vitPct > 0) {
+                add("vit")
+            }
+            if (before.bossDamage >= Balance.Target.BOSS_DAMAGE_CAP - 1e-6 &&
+                candidate.effect == "chasse"
+            ) {
+                add("boss_damage")
+            }
+            if (before.critDamage >= Balance.Target.CRIT_DAMAGE_CAP - 1e-6 &&
+                candidate.effect == "frenesie"
+            ) {
+                add("crit_damage")
+            }
+            if (before.lifesteal >= Balance.Target.LIFESTEAL_CAP - 1e-6 &&
+                candidate.effect == "vampirisme"
+            ) {
+                add("lifesteal")
+            }
+            if (before.damageReduction >= Balance.Target.DAMAGE_REDUCTION_CAP - 1e-6 &&
+                candidate.effect == "rempart"
+            ) {
+                add("damage_reduction")
+            }
+        }
+        return ItemImpact(
+            before = before,
+            after = after,
+            guardianTtkBefore = beforeGuardian.estimatedTtk,
+            guardianTtkAfter = afterGuardian.estimatedTtk,
+            ehpBefore = ehp(before),
+            ehpAfter = ehp(after),
+            capWarnings = warnings
+        )
+    }
+
     private fun makeBoss(state: GameState): FightData {
         val t = bossFor(state.floor)
         val ability = bossAbilityFor(t.name, state.floor)
@@ -2531,28 +2685,13 @@ object GameEngine {
         val targetAtkBase = referenceEhp(state.floor, rule) / bossAtkDivisor(ability.id) / atkMult
         var hp = lerp(baseHp * bossHpScale(state.floor), targetHpBase, weight)
         var atk = lerp(baseAtk * bossAtkScale(state.floor), targetAtkBase, weight)
-        // Le gardien suit la puissance effective du héros : le build de
-        // référence reste à ×1,0, un build optimisé affronte plus résistant.
-        // Les caps montent progressivement jusqu'au palier de rampe.
-        val powerRamp = powerRampFor(state.floor)
-        val atkCap = if (state.floor >= Balance.Target.ENDGAME_FINAL_FLOOR) {
-            Balance.Target.FINAL_BOSS_POWER_ATK_MAX
-        } else {
-            1.0 + (Balance.Target.BOSS_POWER_ATK_MAX - 1.0) * powerRamp
-        }
-        // Le TTK est verrouillé avec une récompense : le `chasse` n'entre
-        // qu'à moitié dans le ratio, donc +50 % de dégâts gardiens donne
-        // +25 % d'avantage réel au lieu d'être annulé par le scaling.
+        // Le gardien suit la puissance effective du héros via la courbe à deux
+        // pentes (voir bossHpPowerFor) ; le `chasse` n'entre qu'à moitié dans
+        // le ratio, donc +50 % de dégâts gardiens garde un avantage net.
         val s = statsOf(state)
-        val dpsRatio = preArcPlayerDps(state, boss = false) *
-            (1.0 + s.bossDamage * 0.5) / referenceDps(state.floor, rule)
-        val hpPowerFull = min(
-            Balance.Target.BOSS_POWER_HP_LIMIT,
-            max(1.0, dpsRatio.pow(Balance.Target.BOSS_POWER_HP_EXPONENT))
-        )
-        val hpPower = 1.0 + (hpPowerFull - 1.0) * powerRamp
-        val atkPower = (preArcPlayerEhp(state) / referenceEhp(state.floor, rule))
-            .coerceIn(1.0, atkCap)
+        val power = bossPowerMetrics(state, rule, s)
+        val hpPower = power.hpPower
+        val atkPower = power.atkPower
         // Le boss final 500 a son propre scaling de PV (`finalBossGearHp`) ;
         // on lui applique quand même le scaling d'ATQ sur l'EHP du héros.
         if (state.floor < Balance.Target.ENDGAME_FINAL_FLOOR) {
@@ -2578,17 +2717,30 @@ object GameEngine {
         }
         val reward = min(Balance.REWARD_BOSS_CAP, sqrt(depthMultiplier(state.floor, boss = true)))
         val pity = state.bossPity.coerceIn(0.0, Balance.Target.PITY_CAP)
+        val finalEnemyMaxHp = hp * hpMult * gapMult * earlyHp * finalHpMult * finalGearHp *
+            (1.0 - pity) * arcHpMultiplier(state.floor)
+        val finalEnemyAtk = atk * atkMult * gapMult * earlyAtk * finalAtkMult *
+            (1.0 - pity) * arcAtkMultiplier(state.floor)
+        val effectiveHpPower = (if (state.floor >= Balance.Target.ENDGAME_FINAL_FLOOR) {
+            finalGearHp
+        } else {
+            hpPower
+        }).coerceAtLeast(1e-6)
+        val estimatedTtk = finalEnemyMaxHp /
+            playerDps(state, boss = true).coerceAtLeast(1.0)
         return FightData(
             enemyName = t.name + suffix,
             enemyIcon = t.icon,
             enemyId = t.id,
             enemyLevel = level,
-            enemyHp = hp * hpMult * gapMult * earlyHp * finalHpMult * finalGearHp *
-                (1.0 - pity) * arcHpMultiplier(state.floor),
-            enemyMaxHp = hp * hpMult * gapMult * earlyHp * finalHpMult * finalGearHp *
-                (1.0 - pity) * arcHpMultiplier(state.floor),
-            enemyAtk = atk * atkMult * gapMult * earlyAtk * finalAtkMult *
-                (1.0 - pity) * arcAtkMultiplier(state.floor),
+            enemyHp = finalEnemyMaxHp,
+            enemyMaxHp = finalEnemyMaxHp,
+            enemyAtk = finalEnemyAtk,
+            bossDpsRatio = power.dpsRatio,
+            bossHpPower = effectiveHpPower,
+            bossAtkPower = power.atkPower,
+            bossBaseHp = finalEnemyMaxHp / effectiveHpPower,
+            bossEstimatedTtk = estimatedTtk,
             enemyIntervalMs = (interval * rule.enemyIntervalMult).roundToLong(),
             gold = (12 * (6 + 3 * level) * reward).roundToInt(),
             xp = bossXpReward(level, state.floor, state.level),

@@ -1,5 +1,19 @@
 # Journal des versions
 
+## v0.37.9 - 15 décembre 2026
+- **Lot 1 — transparence de l'adaptation des gardiens** :
+  - le portail du gardien affiche les **PV sans adaptation**, le **facteur d'adaptation**, le **DPS effectif** et le **TTK estimé** ;
+  - la comparaison d'objets (sac, coffre, atelier) affiche le **TTK gardien estimé avant/après**, le delta d'**EHP**, les **effets réels après caps** et des alertes quand une statistique est déjà au cap (critique, VIT, dégâts gardiens, dégâts critiques, vol de vie, réduction) ;
+  - la télémétrie passe au **schéma 7** : `baseStats` séparé de `stats` (buffs actifs), `bossDpsRatio`, `bossHpPower`, `bossAtkPower`, `bossBaseHp`, `bossEstimatedTtk`, `guardianDpsRatioAvg`, `guardianHpPowerAvg`, `guardianEffectiveDpsGainPct`, `bossRecentCount` ; le libellé des retries utilise le vrai dénominateur de gardiens récents.
+- **Lot 2 — formule d'adaptation des PV gardien** :
+  - courbe à deux pentes : `ratio^0,90` jusqu'au genou **2,0**, puis `2,0^0,90 × (ratio / 2,0)^0,60` au-delà ;
+  - `BOSS_TARGET_TTK` **18 → 19,5 s** et plancher de TTK **12 s** pour les builds sur-stuffés ;
+  - l'ATQ reste plafonnée à **×1,50** et le traitement `bossDamage × 0,5` est conservé ;
+  - la référence des monstres normaux est inchangée ; le miroir simulateur est aligné.
+- **Écran de butin du gardien (PR #11)** : récapitulatif bloquant après victoire (butin, consommables, gains, jalons, file de résumés), fermé par CONTINUER ou Retour.
+- **Inchangés** : bombe de feu, pression 0.37.8, pitié, rations, butin, sauvegarde v15. Les monstres normaux ne sont pas affectés.
+- **Tests** : **357 / 357**, lint Android OK, encodage propre, constantes et documents alignés.
+
 ## v0.37.8 - 14 décembre 2026
 - **Équilibrage haut niveau, lot 1** : réduction de la létalité des gardiens pour faire baisser la consommation de potions, sans augmenter leurs PV ni leur durée de combat.
   - ATQ adaptative des gardiens : `BOSS_POWER_ATK_MAX` **1,65 → 1,50**.
