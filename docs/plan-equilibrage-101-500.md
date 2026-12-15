@@ -809,6 +809,30 @@ Décisions 0.37.9 :
 
 ---
 
+## 14. Événements rares : XP de la Statue et de l'Autel (0.37.10)
+
+Constat au palier 189, niveau 126 : la Statue du Serment donnait 258 XP
+(0,014 % du niveau) et l'Autel de braise 3 182 XP (0,17 %), malgré leur rareté
+(8 % de rencontre spéciale × 1/5 par type, soit ~1,6 % par combat normal).
+
+Décisions « wow » pour deux événements rares :
+
+- **Statue du Serment** : `max(flatReward(50, palier), 6 % de xpNext(niveau),
+  XP d'un monstre normal au palier)`.
+- **Autel de braise** : `max(ancien altarXp(palier), 12 % de xpNext(niveau),
+  2 × XP d'un monstre normal au palier)`.
+- L'ancienne récompense reste un plancher pour ne pas modifier le début de
+  partie.
+- Le popup affiche l'XP et la part approximative du niveau
+  (`≈6 % du niveau` / `≈12 % du niveau`), et le message de résolution reprend
+  la même information.
+- Exemple F189 / niveau 126 : statue **~114 700 XP** (6 %), autel
+  **~229 400 XP** (12 %), contre 258 et 3 182 XP avant.
+- Version **0.37.10 (versionCode 108)**, sauvegarde v15, schéma télémétrie 7.
+- Tests : **358 / 358**, lint Android OK.
+
+---
+
 ## Annexe A - Données mesurées (rapports)
 
 ### Release 0.35.2, palier 165

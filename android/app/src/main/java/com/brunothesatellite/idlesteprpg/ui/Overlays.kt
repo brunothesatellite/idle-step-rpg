@@ -3439,7 +3439,7 @@ fun SpecialDialog(
                     stringResource(R.string.overlay_special_reward) + if (special.type == "marchand") {
                         special.offer?.let { localizedItem(it) } ?: ""
                     } else {
-                        specialRewardRes(special.type, special.goldCost, state.floor)
+                        specialRewardRes(special.type, special.goldCost, state.floor, state.level)
                     },
                     fontSize = 6.8.sp,
                     color = GoldLight,

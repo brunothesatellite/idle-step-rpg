@@ -1644,6 +1644,7 @@ class GameEngineTest {
         assertEquals(10_000L, state.gameClockMs)
         assertNull(state.special)
         assertEquals("walk", state.mode)
+        assertEquals(50, state.xp)
     }
 
     @Test

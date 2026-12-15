@@ -485,14 +485,14 @@ Une rencontre spéciale peut remplacer le combat normal à chaque point de comba
 
 | Rencontre | Coût | Résultat |
 |---|---|---|
-| **Autel de braise** (offrande) | **2 éclats** | XP = `altarXp(palier)` = `round(180 × min(60 ; 1 + 0,12 × max(0 ; palier − 50)))` |
+| **Autel de braise** (offrande) | **2 éclats** | XP = `max(ancienne valeur ; 12 % de xpNext(niveau) ; 2 × XP d'un monstre normal)` |
 | **Source claire** | **1 ration** | PV complets |
 | **Marchand errant** | `max(60 + 2 × palier ; 1,5 × valeur)` or | 1 objet rare ou épique (30 % épique) |
-| **Statue du serment** (offrande) | `flatReward(100)` or | +15 ferveur, +1 éclat, `flatReward(50)` XP |
+| **Statue du serment** (offrande) | `flatReward(100)` or | +15 ferveur, +1 éclat, XP = `max(ancienne valeur ; 6 % de xpNext(niveau) ; 1 × XP d'un monstre normal)` |
 | **Coffre scellé** (pari) | `flatReward(100)` or | 45 % : gain de **3 × la mise** ; sinon mise perdue |
 
 - `flatReward(base)` applique le facteur de palier : `round(base × P(palier))`. `P` vaut le facteur milestone actuel jusqu'au palier 50, puis augmente de 3 % par palier, plafonné à ×12.
-- `altarXp` reste à 180 XP jusqu'au palier 50, puis augmente de 12 % par palier, plafonné à ×60. Le coût de l'offrande reste **2 éclats**.
+- L'**Autel de braise** et la **Statue du serment** affichent leur récompense d'XP avec la part approximative du niveau courant (`≈12 % du niveau`, `≈6 % du niveau`). L'ancienne récompense reste un plancher pour préserver le début de partie.
 - Pour le pari, la mise et le gain affichés dans la popup utilisent `flatReward(100)` : à un palier donné, mise = `flatReward(100)`, gain = `3 × mise`.
 - Refuser ne coûte rien. Accepter sans la ressource requise est impossible.
 - Une rencontre en attente met la marche en pause (`mode special`).

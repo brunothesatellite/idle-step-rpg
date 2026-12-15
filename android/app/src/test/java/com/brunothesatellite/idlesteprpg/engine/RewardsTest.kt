@@ -1,7 +1,9 @@
 package com.brunothesatellite.idlesteprpg.engine
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.roundToInt
 
 class RewardsTest {
 
@@ -27,13 +29,26 @@ class RewardsTest {
     }
 
     @Test
-    fun altarXpStartsAtOneHundredEightyAndScalesAfterFifty() {
-        assertEquals(180, altarXp(1))
-        assertEquals(180, altarXp(50))
-        assertEquals(266, altarXp(54))
-        assertEquals(1_260, altarXp(100))
-        assertEquals(3_420, altarXp(200))
-        assertEquals(9_900, altarXp(500))
+    fun altarXpUsesTwelvePercentOfLevelAndPreservesEarlyGame() {
+        assertEquals(180, altarXp(1, 1))
+        assertTrue(altarXp(50, 1) > 180)
+        val floor = 189
+        val level = 126
+        val expected = (xpNext(level) * 0.12).roundToInt()
+        assertEquals(expected, altarXp(floor, level))
+        assertTrue(altarXp(floor, level) > 100_000)
+        assertEquals(12, specialXpLevelPercent(altarXp(floor, level), level))
+    }
+
+    @Test
+    fun statueXpUsesSixPercentOfLevelAndPreservesEarlyGame() {
+        assertEquals(50, statueXp(1, 1))
+        val floor = 189
+        val level = 126
+        val expected = (xpNext(level) * 0.06).roundToInt()
+        assertEquals(expected, statueXp(floor, level))
+        assertTrue(statueXp(floor, level) > 50_000)
+        assertEquals(6, specialXpLevelPercent(statueXp(floor, level), level))
     }
 
     @Test

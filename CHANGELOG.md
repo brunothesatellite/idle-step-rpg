@@ -1,5 +1,14 @@
 # Journal des versions
 
+## v0.37.10 - 15 décembre 2026
+- **Événements rares — XP utile** :
+  - **Statue du Serment** : XP = `max(ancienne valeur, 6 % de xpNext(niveau), 1 × XP d'un monstre normal au palier)` ;
+  - **Autel de braise** : XP = `max(ancienne valeur, 12 % de xpNext(niveau), 2 × XP d'un monstre normal au palier)` ;
+  - l'ancienne récompense reste un plancher pour préserver le début de partie ;
+  - le texte de récompense du popup affiche désormais l'XP et la part approximative du niveau (`≈6 % du niveau`, `≈12 % du niveau`).
+- **Exemple au palier 189, niveau 126** : statue ~114 700 XP (6 %), autel ~229 400 XP (12 %), contre 258 et 3 182 XP avant.
+- **Tests** : 358 / 358, lint Android OK, encodage propre, constantes et documents alignés.
+
 ## v0.37.9 - 15 décembre 2026
 - **Lot 1 — transparence de l'adaptation des gardiens** :
   - le portail du gardien affiche les **PV sans adaptation**, le **facteur d'adaptation**, le **DPS effectif** et le **TTK estimé** ;
