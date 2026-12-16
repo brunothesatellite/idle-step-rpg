@@ -1,7 +1,7 @@
 # Documentation active — La Marche des Âmes
 
 Index des documents de référence conservés au HEAD. Les anciens plans, analyses historiques, audits, maquettes, captures 0.21.0 et runbooks anciens ont été retirés du HEAD le **16/12/2026** ; ils restent disponibles dans l’historique Git au commit **`15e99b9`** (dernier commit avant le nettoyage) et dans l’archive locale
-`C:\Users\bruno\AppData\Local\Temp\opencode\archive-nettoyage-2026-12-16.zip`
+`D:\VS_Code_Workspaces\archive-nettoyage-2026-12-16.zip`
 (180 226 589 octets, SHA-256 `A6CA1540DFA6655EB35FA282ABAC7787439CBBBA1F925F23BBEE30C05ED34692`).
 
 ## Règles et équilibrage
