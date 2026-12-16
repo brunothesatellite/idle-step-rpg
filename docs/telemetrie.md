@@ -170,6 +170,47 @@ profit des agrégats par palier et par jour.
 - **Soin vampire** : plafonné à 3 % des PV max par seconde ; `healLifesteal`
   mesure le soin réellement rendu.
 
+## Schéma 7 — consommables, sorts et stats gaspillées
+
+Le schéma 7 ajoute le suivi détaillé des consommables et des sorts ; les anciens
+rapports restent lisibles avec des valeurs par défaut.
+
+### Rapport racine
+
+- `consumableStock`, `healConsumableStock`, `combatBuffStock` : stock à l'export.
+- `consumablesAcquired7d`, `consumablesUsedCombat7d`, `consumablesUsedOther7d`,
+  `consumablesDaysCovered` : flux agrégés sur les 7 derniers jours disponibles.
+- `guardianAttemptsRecent`, `guardianConsumablesPerAttemptRecent`,
+  `guardianConsumablesPerWinRecent`, `guardianAttemptsOver2Recent`,
+  `guardianWins0to1ConsumablesRecent`, `guardianDefeatConsumablesRecent`,
+  `guardianWinConsumablesRecent` : **pression de consommables par tentative**
+  sur les combats de gardien des `recentFights`.
+- `spellsCastRecent` : sorts lancés dans les `recentFights`.
+- `statCapsOverflow` : dépassements des caps effectifs (`crit`, `vit`,
+  `damageReduction`, `lifesteal`, `bossDamage`, `critDamage`) pour le build courant.
+- `autoConsumableBuys` : cumul des achats automatiques de consommables.
+
+### Combats et jours
+
+- `FightSample` : `consumableUses` (compteur complet par id, non tronqué),
+  `consumableTotal`, `consumableHealCount`, `consumableBuffCount`, `spellsUsed`,
+  `consecutiveLossesOnFloor`. La liste historique `potions` reste limitée aux
+  6 derniers ids pour l'affichage.
+- `DayTelemetry` : `consumablesAcquired`, `consumablesUsedCombat`,
+  `consumablesUsedOther`, `goldSpentConsumables`, `spellsCast`.
+
+### Nouvelles alertes
+
+- `gardiens trop faciles` seulement au-delà de 95 % de victoires ;
+  `gardiens sans pression` si >90 % avec moins de 0,8 consommable par tentative.
+- `pression consommables élevée` : moyenne >1,3 par tentative, ou plus de 25 %
+  des tentatives à plus de 2 consommables, ou plus de 40 % des consommables
+  brûlés sur les défaites.
+- `défaites coûteuses`, `dérive consommables : dépenses > revenus (7 j)`,
+  `consommables de soin épuisés`.
+- `auto-optimisation : stats gaspillées` quand l'auto-optimisation est active et
+  qu'un dépassement significatif est détecté.
+
 ## Confidentialité
 
 - Tout est **local** : aucun réseau, aucune permission supplémentaire.
@@ -178,7 +219,7 @@ profit des agrégats par palier et par jour.
 
 ## Compatibilité
 
-- Schéma de télémétrie : **4**.
+- Schéma de télémétrie : **7**.
 - Version de sauvegarde : **9**.
 - Les anciennes sauvegardes sont complétées avec des champs vides ; les nouvelles
   sauvegardes restent lisibles par les versions qui ignorent les champs inconnus.

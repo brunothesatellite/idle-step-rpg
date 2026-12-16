@@ -97,6 +97,8 @@ def simulate(
     enemy_hits: list[int] = []
     win_times: list[float] = []
     loss_times: list[float] = []
+    heal_potions_used: list[int] = []
+    elixirs_used: list[int] = []
 
     pressure_enabled = (
         pressure_model and enemy.is_boss and boss_floor > 0
@@ -153,6 +155,8 @@ def simulate(
         elixir_cd = 0.0
         potions_left = max(0, heal_potions)
         elixirs_left = max(0, elixirs)
+        heal_used = 0
+        elixir_used = 0
 
         def crit_chance() -> float:
             return min(CRIT_CAP / 100.0, (build.crit + ferveur * 0.02) / 100.0)
@@ -189,6 +193,8 @@ def simulate(
             damage_taken.append(taken)
             hero_hits.append(hero_swings)
             enemy_hits.append(enemy_swings)
+            heal_potions_used.append(heal_used)
+            elixirs_used.append(elixir_used)
 
         def record_win() -> None:
             nonlocal wins
@@ -200,9 +206,12 @@ def simulate(
             damage_taken.append(taken)
             hero_hits.append(hero_swings)
             enemy_hits.append(enemy_swings)
+            heal_potions_used.append(heal_used)
+            elixirs_used.append(elixir_used)
 
         def use_heals() -> None:
             nonlocal hp, potions_left, elixirs_left, heal_cd, elixir_cd
+            nonlocal heal_used, elixir_used
             if not potion_policy or hp <= 0.0:
                 return
             factor = 1.0 - min(heal_cut, POTION_HEAL_CUT_CAP)
@@ -216,6 +225,7 @@ def simulate(
             ):
                 hp = min(build.hp, hp + build.hp * ELIXIR_HEAL * factor)
                 elixirs_left -= 1
+                elixir_used += 1
                 if potion_cooldowns:
                     elixir_cd = ELIXIR_COOLDOWN
                     heal_cd = max(heal_cd, HEAL_COOLDOWN)
@@ -226,6 +236,7 @@ def simulate(
             ):
                 hp = min(build.hp, hp + build.hp * POTION_HEAL * factor)
                 potions_left -= 1
+                heal_used += 1
                 if potion_cooldowns:
                     heal_cd = HEAL_COOLDOWN
 
@@ -428,6 +439,8 @@ def simulate(
             damage_taken.append(taken)
             hero_hits.append(hero_swings)
             enemy_hits.append(enemy_swings)
+            heal_potions_used.append(heal_used)
+            elixirs_used.append(elixir_used)
 
     return Result(
         runs=runs,
@@ -440,6 +453,8 @@ def simulate(
         avg_enemy_hits=sum(enemy_hits) / len(enemy_hits) if enemy_hits else 0.0,
         ttk=sum(win_times) / len(win_times) if win_times else None,
         ttd=sum(loss_times) / len(loss_times) if loss_times else None,
+        avg_heal_potions=sum(heal_potions_used) / len(heal_potions_used) if heal_potions_used else 0.0,
+        avg_elixirs=sum(elixirs_used) / len(elixirs_used) if elixirs_used else 0.0,
     )
 
 

@@ -197,7 +197,7 @@ data class JournalEntry(
     val type: String = "neutral"
 )
 
-const val TELEMETRY_SCHEMA = 6
+const val TELEMETRY_SCHEMA = 7
 const val TELEMETRY_FIGHTS = 100
 const val TELEMETRY_DAYS = 60
 const val TELEMETRY_LEVELS = 200
@@ -225,6 +225,14 @@ data class FightSample(
     var healPotion: Int = 0,
     var rations: Int = 0,
     var potions: List<String> = emptyList(),
+    /** Nombre exact d'utilisations par identifiant de consommable (non tronqué). */
+    var consumableUses: Map<String, Int> = emptyMap(),
+    var consumableTotal: Int = 0,
+    var consumableHealCount: Int = 0,
+    var consumableBuffCount: Int = 0,
+    var spellsUsed: List<String> = emptyList(),
+    /** Défaites consécutives déjà subies sur ce palier avant cette tentative de gardien. */
+    var consecutiveLossesOnFloor: Int = 0,
     var buffs: List<String> = emptyList(),
     var ferveur: Int = 0,
     var tenacityStacks: Int = 0,
@@ -299,6 +307,11 @@ data class DayTelemetry(
     var damageTaken: Long = 0L,
     var rations: Int = 0,
     var potions: Int = 0,
+    var consumablesAcquired: Map<String, Int> = emptyMap(),
+    var consumablesUsedCombat: Map<String, Int> = emptyMap(),
+    var consumablesUsedOther: Map<String, Int> = emptyMap(),
+    var goldSpentConsumables: Int = 0,
+    var spellsCast: Map<String, Int> = emptyMap(),
     var levelStart: Int = 1,
     var levelEnd: Int = 1
 )
@@ -317,6 +330,7 @@ data class BalanceTelemetry(
     var autoCampBuys: Int = 0,
     var autoChests: Int = 0,
     var autoHeals: Int = 0,
+    var autoConsumableBuys: Int = 0,
     var tenacityMax: Int = 0,
     var bossAttempts: Map<Int, Int> = emptyMap(),
     var bossWinsByFloor: Map<Int, Int> = emptyMap(),
@@ -375,6 +389,23 @@ data class BalanceReport(
     var bossRetriesLast20: Int = 0,
     var avgHpEndBossPct: Double = 0.0,
     var challengeAlerts: List<String> = emptyList(),
+    var consumableStock: Map<String, Int> = emptyMap(),
+    var healConsumableStock: Int = 0,
+    var combatBuffStock: Int = 0,
+    var consumablesAcquired7d: Map<String, Int> = emptyMap(),
+    var consumablesUsedCombat7d: Map<String, Int> = emptyMap(),
+    var consumablesUsedOther7d: Map<String, Int> = emptyMap(),
+    var consumablesDaysCovered: Int = 0,
+    var guardianAttemptsRecent: Int = 0,
+    var guardianConsumablesPerAttemptRecent: Double = 0.0,
+    var guardianConsumablesPerWinRecent: Double = 0.0,
+    var guardianAttemptsOver2Recent: Int = 0,
+    var guardianWins0to1ConsumablesRecent: Int = 0,
+    var guardianDefeatConsumablesRecent: Int = 0,
+    var guardianWinConsumablesRecent: Int = 0,
+    var spellsCastRecent: Map<String, Int> = emptyMap(),
+    var statCapsOverflow: Map<String, Double> = emptyMap(),
+    var autoConsumableBuys: Int = 0,
     var stats: ReportStats = ReportStats(),
     var equipment: List<Item> = emptyList(),
     var upgrades: Upgrades = Upgrades(),
@@ -452,6 +483,9 @@ data class FightData(
     var heroHits: Int = 0,
     var enemyHits: Int = 0,
     var potionsUsed: List<String> = emptyList(),
+    /** Compteur complet des consommables utilisés, non tronqué à 6. */
+    var consumableUses: Map<String, Int> = emptyMap(),
+    var spellsUsed: List<String> = emptyList(),
     var buffsAtStart: List<String> = emptyList(),
     var heroAtStart: ReportStats = ReportStats(),
     /** Pool d'apparition : easy, mid, hard ou farm. */
@@ -597,6 +631,13 @@ val CONSUMABLES = listOf(
 )
 
 fun consumableById(id: String): ConsumableTemplate? = CONSUMABLES.firstOrNull { it.id == id }
+
+/** Consommables qui rendent des PV (soin direct, élixir, herbe, pain, viande). */
+fun isHealingConsumable(id: String): Boolean =
+    consumableById(id)?.effect in setOf("heal_pct", "full_heal", "heal_ration", "heal_ferveur")
+
+fun isCombatBuffConsumable(id: String): Boolean =
+    consumableById(id) != null && !isHealingConsumable(id)
 
 fun defaultConsumables(): Map<String, Int> = mapOf(
     "potion_soin" to 2,
@@ -3086,7 +3127,8 @@ fun maxItemLevelFor(floor: Int, level: Int): Int {
     return min(level + forgeCap, floor + headroom)
 }
 
-fun statsOf(state: GameState): Stats {
+/** Statistiques avant application des plafonds globaux (critique, VIT, vol de vie, etc.). */
+internal fun uncappedStatsOf(state: GameState): Stats {
     val milestone = milestoneBonus(state.floor)
     val baseAtk = Balance.HERO_ATK_BASE + Balance.HERO_ATK_PER_LEVEL * (state.level - 1) +
         Balance.HERO_ATK_PER_MILESTONE * milestone
@@ -3185,11 +3227,6 @@ fun statsOf(state: GameState): Stats {
     atk = (atk * arcAtkMultiplier(state.floor)).roundToInt()
     maxHp = (maxHp * arcHpMultiplier(state.floor)).roundToInt()
     vit *= arcVitMultiplier(state.floor)
-    vit = vit.coerceAtMost(Balance.Target.VIT_CAP)
-    crit = crit.coerceAtMost(Balance.Target.CRIT_CAP.toInt())
-    lifesteal = lifesteal.coerceAtMost(Balance.Target.LIFESTEAL_CAP)
-    critDamage = critDamage.coerceAtMost(Balance.Target.CRIT_DAMAGE_CAP)
-    bossDamage = bossDamage.coerceAtMost(Balance.Target.BOSS_DAMAGE_CAP)
     return Stats(
         atk = atk,
         maxHp = maxHp,
@@ -3197,10 +3234,45 @@ fun statsOf(state: GameState): Stats {
         crit = crit,
         regen = regen,
         lifesteal = lifesteal,
-        damageReduction = damageReduction.coerceIn(0.0, Balance.Target.DAMAGE_REDUCTION_CAP),
+        damageReduction = damageReduction,
         critDamage = critDamage,
         bossDamage = bossDamage,
         damageTaken = damageTaken
+    )
+}
+
+fun statsOf(state: GameState): Stats {
+    val raw = uncappedStatsOf(state)
+    return raw.copy(
+        vit = raw.vit.coerceAtMost(Balance.Target.VIT_CAP),
+        crit = raw.crit.coerceAtMost(Balance.Target.CRIT_CAP.toInt()),
+        lifesteal = raw.lifesteal.coerceAtMost(Balance.Target.LIFESTEAL_CAP),
+        damageReduction = raw.damageReduction.coerceIn(0.0, Balance.Target.DAMAGE_REDUCTION_CAP),
+        critDamage = raw.critDamage.coerceAtMost(Balance.Target.CRIT_DAMAGE_CAP),
+        bossDamage = raw.bossDamage.coerceAtMost(Balance.Target.BOSS_DAMAGE_CAP)
+    )
+}
+
+/** Dépassement des plafonds effectifs pour le build courant, utilisé par le rapport d'équilibrage. */
+fun statCapsOverflow(state: GameState): Map<String, Double> {
+    val raw = uncappedStatsOf(state)
+    val ferveur = state.ferveur.coerceIn(0, 100)
+    val speedCeiling = 1000.0 / (
+        Balance.Target.HERO_MIN_INTERVAL_MS * (1.0 + 0.004 * ferveur)
+        )
+    val vitCapEffective = min(Balance.Target.VIT_CAP, speedCeiling)
+    fun positive(value: Double): Double {
+        val safe = if (value > 0.0 && value < 1e-9) 0.0 else value
+        val rounded = kotlin.math.round(safe.coerceAtLeast(0.0) * 10_000.0) / 10_000.0
+        return rounded
+    }
+    return linkedMapOf(
+        "crit" to positive(raw.crit - Balance.Target.CRIT_CAP),
+        "vit" to positive(raw.vit - vitCapEffective),
+        "damageReduction" to positive(raw.damageReduction - Balance.Target.DAMAGE_REDUCTION_CAP),
+        "lifesteal" to positive(raw.lifesteal - Balance.Target.LIFESTEAL_CAP),
+        "bossDamage" to positive(raw.bossDamage - Balance.Target.BOSS_DAMAGE_CAP),
+        "critDamage" to positive(raw.critDamage - Balance.Target.CRIT_DAMAGE_CAP)
     )
 }
 

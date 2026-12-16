@@ -100,6 +100,8 @@ class Result:
     avg_enemy_hits: float
     ttk: float | None
     ttd: float | None
+    avg_heal_potions: float = 0.0
+    avg_elixirs: float = 0.0
 
     @property
     def win_rate(self) -> float:
@@ -877,6 +879,8 @@ def merge_results(results: list[Result]) -> Result:
         avg_enemy_hits=weighted("avg_enemy_hits", 1),
         ttk=win_ttk,
         ttd=loss_ttd,
+        avg_heal_potions=weighted("avg_heal_potions", 1),
+        avg_elixirs=weighted("avg_elixirs", 1),
     )
 
 

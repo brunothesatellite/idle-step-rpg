@@ -124,8 +124,14 @@ ajoute au modèle historique :
 Hypothèses encore simplifiées : ferveur initiale à 100, une potion de soin =
 30 % PV max, un élixir = 100 % PV max, pas de buffs de consommables
 (ATQ/VIT/crit/vol de vie/défense), et une politique de soin simple (élixir
-sous 28 %, potion sous 40 %, cooldowns respectés). Les profils de progression
-embarquent un loadout de 2 à 6 potions et 1 à 3 élixirs par tentative.
+sous 28 %, potion sous 40 %, cooldowns respectés). Depuis le lot 0 de la
+télémétrie des consommables, les profils de progression utilisent un **stock
+unique de consommables de combat** (soins et buffs agrégés) : stock initial
+de 3 (équivalent 2 potions de soin + 1 herbe de lune), gains sur les gardiens
+(1–2), coffres (1–3), monstres (18 %) et achats au camp ; chaque tentative de
+gardien consomme au plus **2 consommables** prélevés sur le stock réel. Le JSON
+de sortie expose consommation, gains, stock final, moyenne par tentative et
+par victoire, et suite maximale de défaites contre un même gardien.
 
 Pour produire une référence **avant Pack A+B** avec les mêmes systèmes
 d'extension, lancer `progression_sim_500.py --legacy-boss` : pression, ondes,

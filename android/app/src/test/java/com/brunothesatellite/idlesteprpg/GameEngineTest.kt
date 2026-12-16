@@ -2448,9 +2448,11 @@ class GameEngineTest {
             )
         )
         assertTrue(reportJson.contains("telemetry"))
-        assertTrue(reportJson.contains("\"schema\":6"))
+        assertTrue(reportJson.contains("\"schema\":7"))
         assertTrue(reportJson.contains("normalTtkAvg"))
         assertTrue(reportJson.contains("challengeAlerts"))
+        assertTrue(reportJson.contains("consumableStock"))
+        assertTrue(reportJson.contains("statCapsOverflow"))
     }
 
     @Test

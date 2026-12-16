@@ -545,32 +545,32 @@ PROFILES = {
         "passif_auto_heal", "Passif + auto-optimisation + soins", "smart", "normal", "normal", "light",
         chests=False, specials="none", boss_threshold=0.0, farm_mobs=0,
         farm_boss=0, preheal=True, potions="none",
-        heal_potions=2, elixirs=1,
+        heal_potions=1, elixirs=1,
     ),
     "passif_heal": Profile(
         "passif_heal", "Passif + soins", "greedy", "none", "none", "none",
         chests=False, specials="none", boss_threshold=0.0, farm_mobs=0,
         farm_boss=0, preheal=True, potions="none",
-        heal_potions=2, elixirs=1,
+        heal_potions=1, elixirs=1,
     ),
     "passif_plus": Profile(
         "passif_plus", "Passif + coffres + auto-optimisation", "smart", "normal", "normal", "light",
         chests=True, specials="safe", boss_threshold=0.0, farm_mobs=0,
         farm_boss=0, preheal=True, potions="none",
-        heal_potions=2, elixirs=1,
+        heal_potions=1, elixirs=1,
     ),
     "passif_auto_game": Profile(
         "passif_auto_game", "Passif + auto-optimisation du jeu", "greedy", "normal", "max", "max",
         chests=True, specials="safe", boss_threshold=0.0, farm_mobs=0,
         farm_boss=0, preheal=True, potions="none", protect_sets=True,
-        heal_potions=2, elixirs=1,
+        heal_potions=1, elixirs=1,
     ),
     "normal": Profile(
         "normal", "Normal", "greedy", "light", "light", "light",
         chests=True, specials="safe", boss_threshold=0.35, farm_mobs=5,
         farm_boss=0, preheal=True, potions="situational",
         reroll=0.25, merchant=1,
-        heal_potions=4, elixirs=2,
+        heal_potions=1, elixirs=1,
     ),
     "optimise": Profile(
         "optimise", "Optimise", "smart", "normal", "normal", "normal",
@@ -578,7 +578,7 @@ PROFILES = {
         farm_boss=1, preheal=True, potions="situational",
         reroll=0.75, merchant=2, respec_floors=(30,),
         camp_order_late=("swift", "blade", "breath"),
-        heal_potions=5, elixirs=2,
+        heal_potions=1, elixirs=1,
     ),
     "hyper": Profile(
         "hyper", "Hyper-optimise", "oracle", "heavy", "max", "max",
@@ -586,7 +586,7 @@ PROFILES = {
         farm_boss=3, preheal=True, potions="aggressive",
         reroll=1.0, merchant=3, respec_floors=(30,),
         camp_order_late=("swift", "blade", "breath"),
-        heal_potions=6, elixirs=3,
+        heal_potions=1, elixirs=1,
     ),
 }
 
@@ -1387,6 +1387,17 @@ class RunResult:
     potions_bought: int = 0
     respecs: int = 0
     camp_refunded: int = 0
+    consumables_used_total: int = 0
+    consumables_gained_total: int = 0
+    consumables_stock_end: int = 0
+    consumables_per_attempt: float = 0.0
+    consumables_per_win: float = 0.0
+    attempts_over_2_consumables: int = 0
+    wins_0_1_consumables: int = 0
+    defeat_consumables: int = 0
+    win_consumables: int = 0
+    max_loss_streak_guardian: int = 0
+    days_consumption_exceeds_income: int = 0
     snapshots: dict[int, Snapshot] = field(default_factory=dict)
     floor_stats: dict[int, dict] = field(default_factory=dict)
     wall_floor: int | None = None
@@ -1398,6 +1409,9 @@ class Progression:
         self.steps_per_day = min(steps_per_day, MAX_STEPS_PER_DAY)
         self.rng = random.Random(seed)
         self.hero = Hero(equipment=default_equipment())
+        # Stock unique de consommables de combat (soins + buffs agrégés).
+        # Stock initial = 2 potions de soin + 1 herbe de lune, comme le jeu.
+        self.hero.potions = 3
         self.hero.hp = self.hero.stats(1).max_hp
         self.day = 1.0
         self.steps_left = self.steps_per_day
@@ -1413,6 +1427,11 @@ class Progression:
         self.result = RunResult(profile.key, steps_per_day, seed, False, 1, 1, 0.0, 0)
         self.tenacity_stacks = 0
         self.tenacity_floor = 1
+        self.boss_loss_streak = 0
+        self.boss_loss_floor = 0
+        self.daily_consumables_gained = 0
+        self.daily_consumables_used = 0
+        self.day_flow_closed = False
         self.hero.tenacity = 0
         self.floor_start_steps = 0
         self.floor_start_power = self.hero.stats(1).power
@@ -1432,7 +1451,33 @@ class Progression:
                 if self.hero.hp < s.max_hp:
                     self.hero.hp = min(s.max_hp, self.hero.hp + TARGET["FREE_REST_HEAL"] * s.max_hp)
 
+    def gain_consumables(self, quantity: int) -> int:
+        if quantity <= 0:
+            return 0
+        before = self.hero.potions
+        self.hero.potions = min(99, before + quantity)
+        gained = self.hero.potions - before
+        self.result.consumables_gained_total += gained
+        self.daily_consumables_gained += gained
+        return gained
+
+    def use_consumables(self, quantity: int) -> int:
+        if quantity <= 0:
+            return 0
+        used = min(quantity, self.hero.potions)
+        self.hero.potions -= used
+        self.result.consumables_used_total += used
+        self.daily_consumables_used += used
+        return used
+
+    def close_day_flow(self) -> None:
+        if self.daily_consumables_used > self.daily_consumables_gained:
+            self.result.days_consumption_exceeds_income += 1
+        self.daily_consumables_gained = 0
+        self.daily_consumables_used = 0
+
     def day_advance(self) -> None:
+        self.close_day_flow()
         self.day += 1
         self.steps_left = self.steps_per_day
         self.daily_rewards()
@@ -1510,8 +1555,7 @@ class Progression:
         self.hero.rations = min(MAX_RATIONS, self.hero.rations + 3)
         self.hero.shards = min(MAX_SHARDS, self.hero.shards + 2)
         self.add_loot(loot_item(self.floor, rarity, self.rng, self.hero.level))
-        if self.rng.random() < 0.7:
-            self.hero.potions += self.rng.randint(1, 3)
+        self.gain_consumables(self.rng.randint(1, 3))
         self.result.chests += 1
 
     def spawn_chest(self) -> None:
@@ -1631,7 +1675,7 @@ class Progression:
         reserve = 5 * price
         while self.hero.potions < target and self.hero.gold >= price + reserve:
             self.hero.gold -= price
-            self.hero.potions += 1
+            self.gain_consumables(1)
             self.hero.potions_bought += 1
             self.result.potions_bought += 1
             self.result.gold_spent += price
@@ -1686,9 +1730,22 @@ class Progression:
                 ability_period=6.0,
             )
         build = self.hero.build(self.floor)
-        potion = self.default_potion()
-        if potion:
-            self.hero.potions = max(0, self.hero.potions - 1)
+        max_per_attempt = 0 if self.profile.key in ("passif", "passif_strict") else 2
+        buff_used = 0
+        potion = ""
+        if max_per_attempt > 0 and self.hero.potions > 0:
+            potion = self.default_potion()
+            if potion:
+                buff_used = self.use_consumables(1)
+                if buff_used <= 0:
+                    potion = ""
+        budget_left = max(0, max_per_attempt - buff_used)
+        heal_available = min(self.profile.heal_potions, budget_left, self.hero.potions)
+        elixir_available = min(
+            self.profile.elixirs,
+            budget_left - heal_available,
+            max(0, self.hero.potions - heal_available),
+        )
         start_hp = None if self.profile.preheal else self.hero.hp
         res = simulate(
             build,
@@ -1699,12 +1756,18 @@ class Progression:
             rule=rule_for(self.floor, "auto"),
             start_hp=start_hp,
             boss_floor=self.floor,
-            heal_potions=self.profile.heal_potions,
-            elixirs=self.profile.elixirs,
+            heal_potions=heal_available,
+            elixirs=elixir_available,
             pressure_model=PRESSURE_MODEL,
             potion_cooldowns=POTION_COOLDOWNS,
             pressure_ramp_end=PRESSURE_RAMP_END,
         )
+        heal_used = max(0, int(round(res.avg_heal_potions)))
+        elixir_used = max(0, int(round(res.avg_elixirs)))
+        self.use_consumables(heal_used + elixir_used)
+        attempt_used = buff_used + heal_used + elixir_used
+        if attempt_used > 2:
+            self.result.attempts_over_2_consumables += 1
         win = res.wins > 0
         self.hero.rations = max(0, self.hero.rations - int(res.avg_rations))
         self.result.rations_used += int(res.avg_rations)
@@ -1725,7 +1788,12 @@ class Progression:
                 self.bosses_since_set += 1
             self.add_loot(item)
             if self.rng.random() < 1.0:  # dropConsumables boss = 100 %
-                self.hero.potions += self.rng.randint(1, 2)
+                self.gain_consumables(self.rng.randint(1, 2))
+            self.result.win_consumables += attempt_used
+            if attempt_used <= 1:
+                self.result.wins_0_1_consumables += 1
+            self.boss_loss_streak = 0
+            self.boss_loss_floor = 0
             self.boss_pity = 0.0
             self.result.kills_boss += 1
             fs["wins"] += 1
@@ -1737,6 +1805,15 @@ class Progression:
         # defaite
         self.result.retreats += 1
         fs["retreats"] += 1
+        self.result.defeat_consumables += attempt_used
+        if self.boss_loss_floor == self.floor:
+            self.boss_loss_streak += 1
+        else:
+            self.boss_loss_floor = self.floor
+            self.boss_loss_streak = 1
+        self.result.max_loss_streak_guardian = max(
+            self.result.max_loss_streak_guardian, self.boss_loss_streak
+        )
         self.xp_gain(round(enemy.xp * DEFEAT_XP_RATIO))
         self.on_defeat()
         self.boss_pity = min(TARGET["PITY_CAP"], self.boss_pity + TARGET["PITY_HP_STEP"])
@@ -1809,6 +1886,8 @@ class Progression:
             self.add_loot(loot_item(self.floor, "rare", self.rng, self.hero.level))
         if self.rng.random() < TARGET["MOB_RATION_CHANCE"]:
             self.hero.rations = min(MAX_RATIONS, self.hero.rations + 1)
+        if self.rng.random() < 0.18:
+            self.gain_consumables(1)
         if out["elite"]:
             self.hero.rations = min(MAX_RATIONS, self.hero.rations + int(TARGET["ELITE_RATION_GUARANTEED"]))
             if self.rng.random() < CURRENT["ELITE_SHARD_CHANCE"]:
@@ -1914,6 +1993,16 @@ class Progression:
         self.result.camp_refunded = self.hero.camp_refunded
         self.result.potions_bought = self.hero.potions_bought
         self.result.rerolls = self.hero.rerolls
+        self.close_day_flow()
+        self.result.consumables_stock_end = self.hero.potions
+        attempts = max(1, self.result.boss_attempts)
+        self.result.consumables_per_attempt = (
+            self.result.consumables_used_total / attempts
+        )
+        wins = max(1, self.result.kills_boss)
+        self.result.consumables_per_win = (
+            self.result.win_consumables / wins
+        )
         return self.result
 
 
@@ -1982,7 +2071,7 @@ def ttk_table(result: RunResult, potion: str = "") -> list[dict]:
             rule_for(floor, "auto"),
             seed=1236,
             boss_floor=floor,
-            heal_potions=2,
+            heal_potions=1,
             elixirs=1,
             pressure_model=PRESSURE_MODEL,
             potion_cooldowns=POTION_COOLDOWNS,
@@ -2117,6 +2206,17 @@ def main() -> None:
                     "camp_refunded": res.camp_refunded,
                     "chests": res.chests,
                     "gold_earned": res.gold_earned,
+                    "consumables_used_total": res.consumables_used_total,
+                    "consumables_gained_total": res.consumables_gained_total,
+                    "consumables_stock_end": res.consumables_stock_end,
+                    "consumables_per_attempt": round(res.consumables_per_attempt, 3),
+                    "consumables_per_win": round(res.consumables_per_win, 3),
+                    "attempts_over_2_consumables": res.attempts_over_2_consumables,
+                    "wins_0_1_consumables": res.wins_0_1_consumables,
+                    "defeat_consumables": res.defeat_consumables,
+                    "win_consumables": res.win_consumables,
+                    "max_loss_streak_guardian": res.max_loss_streak_guardian,
+                    "days_consumption_exceeds_income": res.days_consumption_exceeds_income,
                     "floor_stats": res.floor_stats,
                 })
             finished = [r for r in runs if r.finished]
@@ -2148,6 +2248,16 @@ def main() -> None:
                 "rations_median": round(statistics.median([r.rations_used for r in runs]), 0),
                 "gold_median": round(statistics.median([r.gold_earned for r in runs]), 0),
                 "level_100_floor_median": round(statistics.median([r.level_100_floor or 101 for r in runs]), 0),
+                "consumables_used_median": round(statistics.median([r.consumables_used_total for r in runs]), 1),
+                "consumables_gained_median": round(statistics.median([r.consumables_gained_total for r in runs]), 1),
+                "consumables_stock_end_median": round(statistics.median([r.consumables_stock_end for r in runs]), 1),
+                "consumables_per_attempt_median": round(statistics.median([r.consumables_per_attempt for r in runs]), 3),
+                "consumables_per_win_median": round(statistics.median([r.consumables_per_win for r in runs]), 3),
+                "attempts_over_2_consumables_total": sum(r.attempts_over_2_consumables for r in runs),
+                "wins_0_1_consumables_median": round(statistics.median([r.wins_0_1_consumables for r in runs]), 1),
+                "defeat_consumables_median": round(statistics.median([r.defeat_consumables for r in runs]), 1),
+                "max_loss_streak_guardian_median": round(statistics.median([r.max_loss_streak_guardian for r in runs]), 1),
+                "days_consumption_exceeds_income_median": round(statistics.median([r.days_consumption_exceeds_income for r in runs]), 1),
             })
             output["ttk"][f"{key}_{steps}"] = ttk_table(
                 median,

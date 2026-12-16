@@ -598,6 +598,60 @@ object GameEngine {
         power = s.power
     )
 
+    private fun dayKeyFor(state: GameState): String = state.day.ifBlank { "inconnu" }
+
+    private fun dayTelemetryFor(state: GameState): DayTelemetry {
+        val dayKey = dayKeyFor(state)
+        return state.telemetry.days[dayKey]
+            ?: DayTelemetry(day = dayKey, levelStart = state.level, levelEnd = state.level)
+    }
+
+    private fun storeDayTelemetry(state: GameState, dayStat: DayTelemetry) {
+        state.telemetry.days =
+            (state.telemetry.days + (dayStat.day to dayStat))
+                .entries
+                .sortedBy { it.key }
+                .takeLast(TELEMETRY_DAYS)
+                .associate { it.toPair() }
+    }
+
+    private fun recordConsumableGained(state: GameState, id: String, quantity: Int) {
+        if (quantity <= 0) return
+        val dayStat = dayTelemetryFor(state)
+        dayStat.consumablesAcquired =
+            dayStat.consumablesAcquired + (id to ((dayStat.consumablesAcquired[id] ?: 0) + quantity))
+        storeDayTelemetry(state, dayStat)
+    }
+
+    private fun recordConsumableUsed(state: GameState, id: String, inCombat: Boolean) {
+        val dayStat = dayTelemetryFor(state)
+        if (inCombat) {
+            dayStat.consumablesUsedCombat = dayStat.consumablesUsedCombat +
+                (id to ((dayStat.consumablesUsedCombat[id] ?: 0) + 1))
+        } else {
+            dayStat.consumablesUsedOther = dayStat.consumablesUsedOther +
+                (id to ((dayStat.consumablesUsedOther[id] ?: 0) + 1))
+        }
+        storeDayTelemetry(state, dayStat)
+    }
+
+    private fun recordSpellCastDay(state: GameState, kind: String) {
+        val dayStat = dayTelemetryFor(state)
+        dayStat.spellsCast =
+            dayStat.spellsCast + (kind to ((dayStat.spellsCast[kind] ?: 0) + 1))
+        storeDayTelemetry(state, dayStat)
+    }
+
+    private fun consecutiveBossLossesBefore(state: GameState, floor: Int): Int {
+        var count = 0
+        for (sample in state.telemetry.recentFights.asReversed()) {
+            if (sample.floor != floor || sample.kind != "boss") continue
+            if (sample.win) break
+            count++
+        }
+        return count
+    }
+
     private fun recordCombat(state: GameState, f: FightData, win: Boolean) {
         if (f.hunt) return
         if (f.elapsedMs <= 0.0) return
@@ -617,6 +671,14 @@ object GameEngine {
             f.pressureTriggered -> telemetryPressureAtk1
             else -> 1.0
         }
+        val uses = if (f.consumableUses.isNotEmpty()) {
+            f.consumableUses
+        } else {
+            f.potionsUsed.groupingBy { it }.eachCount()
+        }
+        val consumableTotal = uses.values.sum()
+        val healCount = uses.filterKeys { isHealingConsumable(it) }.values.sum()
+        val buffCount = consumableTotal - healCount
         val sample = FightSample(
             at = System.currentTimeMillis(),
             floor = state.floor,
@@ -638,6 +700,12 @@ object GameEngine {
             healPotion = f.healPotion.roundToInt(),
             rations = if (f.usedRation) 1 else 0,
             potions = f.potionsUsed,
+            consumableUses = uses,
+            consumableTotal = consumableTotal,
+            consumableHealCount = healCount,
+            consumableBuffCount = buffCount,
+            spellsUsed = f.spellsUsed,
+            consecutiveLossesOnFloor = if (f.isBoss) consecutiveBossLossesBefore(state, state.floor) else 0,
             buffs = f.buffsAtStart,
             ferveur = f.startFerveur,
             tenacityStacks = f.tenacityStacks,
@@ -696,7 +764,7 @@ object GameEngine {
         floorStat.totalMs += duration
         floorStat.totalDamageTaken += f.damageTaken.roundToLong()
         floorStat.rations += if (f.usedRation) 1 else 0
-        floorStat.potions += f.potionsUsed.size
+        floorStat.potions += consumableTotal
         state.telemetry.floorStats =
             (state.telemetry.floorStats + (sample.floor to floorStat))
                 .entries
@@ -704,9 +772,7 @@ object GameEngine {
                 .takeLast(TELEMETRY_FLOORS)
                 .associate { it.toPair() }
 
-        val dayKey = state.day.ifBlank { "inconnu" }
-        val dayStat = state.telemetry.days[dayKey]
-            ?: DayTelemetry(day = dayKey, levelStart = state.level, levelEnd = state.level)
+        val dayStat = dayTelemetryFor(state)
         dayStat.fights++
         if (win) dayStat.wins++ else dayStat.losses++
         if (f.isBoss) {
@@ -716,14 +782,9 @@ object GameEngine {
         dayStat.totalMs += duration
         dayStat.damageTaken += f.damageTaken.roundToLong()
         dayStat.rations += if (f.usedRation) 1 else 0
-        dayStat.potions += f.potionsUsed.size
+        dayStat.potions += consumableTotal
         dayStat.levelEnd = state.level
-        state.telemetry.days =
-            (state.telemetry.days + (dayKey to dayStat))
-                .entries
-                .sortedBy { it.key }
-                .takeLast(TELEMETRY_DAYS)
-                .associate { it.toPair() }
+        storeDayTelemetry(state, dayStat)
     }
 
     private fun recordLevel(state: GameState, s: Stats) {
@@ -1256,7 +1317,9 @@ object GameEngine {
     fun addConsumable(state: GameState, id: String, quantity: Int = 1) {
         if (quantity <= 0) return
         val current = state.consumables[id] ?: 0
-        state.consumables = state.consumables + (id to min(99, current + quantity))
+        val after = min(99, current + quantity)
+        state.consumables = state.consumables + (id to after)
+        recordConsumableGained(state, id, after - current)
     }
 
     private fun addBuff(
@@ -1403,8 +1466,13 @@ object GameEngine {
             }
             else -> return SpecialOutcome("Effet inconnu.", false)
         }
+        val inCombat = fight != null && (state.mode == "fight" || state.mode == "boss")
         fight?.let { current ->
             current.potionsUsed = (current.potionsUsed + id).takeLast(6)
+            if (inCombat) {
+                current.consumableUses = current.consumableUses +
+                    (id to ((current.consumableUses[id] ?: 0) + 1))
+            }
             current.healPotion += (state.hp - hpBefore).coerceAtLeast(0.0)
             if (healing) {
                 current.healCooldownUntil =
@@ -1419,6 +1487,7 @@ object GameEngine {
         val next = state.consumables.toMutableMap()
         if (count <= 1) next.remove(id) else next[id] = count - 1
         state.consumables = next
+        recordConsumableUsed(state, id, inCombat)
         state.journal = addJournal(state, "Consommé · ${template.name} · $message", "good")
         return SpecialOutcome("${template.name} · $message", true)
     }
@@ -1839,8 +1908,11 @@ object GameEngine {
     fun castSpell(state: GameState, kind: String): Boolean {
         if (!spellAvailable(state, kind)) return false
         val fight = state.fight ?: return false
+        if (kind !in setOf("ice", "fire", "smite")) return false
         val cost = spellCost(kind, state.floor)
         state.stepBank = (state.stepBank - cost).coerceAtLeast(0.0)
+        fight.spellsUsed = fight.spellsUsed + kind
+        recordSpellCastDay(state, kind)
         when (kind) {
             "ice" -> {
                 fight.iceUsed = true
@@ -3480,6 +3552,9 @@ object GameEngine {
         if (price <= 0 || state.gold < price) return false
         state.gold -= price
         state.goldSpentToday += price
+        val dayStat = dayTelemetryFor(state)
+        dayStat.goldSpentConsumables += price
+        storeDayTelemetry(state, dayStat)
         addConsumable(state, id)
         state.journal = addJournal(
             state,
