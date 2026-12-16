@@ -3,7 +3,7 @@
 Usage :
     python tools/equilibrage/report_progression_025.py \
         --data progression_025_full.json \
-        --out docs/analyse-progression-025.md
+        --out tmp/analyse-progression-025.md
 """
 
 from __future__ import annotations
@@ -546,7 +546,7 @@ def main() -> None:
     out.append("")
     out.append("python tools/equilibrage/report_progression_025.py \\")
     out.append("  --data progression_025_econ_full.json \\")
-    out.append("  --out docs/analyse-progression-025.md")
+    out.append("  --out tmp/analyse-progression-025.md")
     out.append("```")
     out.append("")
 

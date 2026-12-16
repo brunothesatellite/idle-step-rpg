@@ -4,7 +4,7 @@ Usage :
     python tools/equilibrage/report_progression.py \
         --main C:/chemin/progression_023_full.json \
         --assisted C:/chemin/prog_passif_plus_full.json \
-        --out docs/analyse-progression-023.md
+        --out tmp/analyse-progression-023.md
 """
 
 from __future__ import annotations
@@ -313,7 +313,7 @@ def main():
     out.append("")
     out.append("python tools/equilibrage/report_progression.py \\")
     out.append("  --main progression_023_full.json --assisted prog_passif_plus_full.json \\")
-    out.append("  --out docs/analyse-progression-023.md")
+    out.append("  --out tmp/analyse-progression-023.md")
     out.append("```")
     out.append("")
     out.append("> Les chiffres sont des médianes sur 5 graines. Le simulateur ne remplace pas un playtest : il sert à identifier les murs et les tendances, pas à prédire un joueur réel au jour près.")

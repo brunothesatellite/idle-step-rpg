@@ -1223,7 +1223,7 @@ Analyse complète **5 profils × 3 rythmes × 5 graines**, paliers 1 → 101, av
 - Le **passif optimisé** et le **normal** terminent 5/5 ; seul le profil **vraiment passif** (auto off et aucune action) bloque, au palier 30.
 - Le gardien final du normal reste **au-dessus de la cible** (31–38 s) ; le plancher de PV final à 0,55 reste à l'étude.
 
-Rapport complet : [`docs/analyse-progression-025.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/main/docs/analyse-progression-025.md).
+Rapport complet : [`docs/analyse-progression-025.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/15e99b9/docs/analyse-progression-025.md).
 
 ## Tests et compatibilité
 
@@ -1298,7 +1298,7 @@ Journal complet : [`CHANGELOG.md`](https://github.com/brunothesatellite/idle-ste
 - Le **passif minimal** (auto-optimisation off) ne termine pas : mur aux paliers 31ÔÇô34.
 - Le **passif optimis├®** termine 5/5, mais son gardien final monte ├á **35 s** ├á 8 000/15 000 pas/j.
 - Les sinks ├®conomiques sont **mod├®lis├®s mais marginaux** : 0ÔÇô2 relances, 0 potion achet├®e, 1 respec par run.
-- Rapport complet : [`docs/analyse-progression-025.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/main/docs/analyse-progression-025.md).
+- Rapport complet : [`docs/analyse-progression-025.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/15e99b9/docs/analyse-progression-025.md).
 
 ## Installation
 
@@ -1467,7 +1467,7 @@ Journal complet : [`CHANGELOG.md`](https://github.com/brunothesatellite/idle-ste
 
 ## Playtest
 
-La fiche de suivi est dans [`docs/playtest-0.21.2.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/main/docs/playtest-0.21.2.md) : journal quotidien, points à noter et exports à J+3/J+7/J+14.
+La fiche de suivi est dans [`docs/playtest-0.21.2.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/15e99b9/docs/playtest-0.21.2.md) : journal quotidien, points à noter et exports à J+3/J+7/J+14.
 
 Points connus à surveiller : `under` à 0–37 % selon le palier, sur-stuff à 100 %, et le ressenti des potions à risque.
 

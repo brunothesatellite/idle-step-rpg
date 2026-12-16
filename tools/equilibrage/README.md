@@ -6,7 +6,7 @@ Outil autonome pour rejouer les combats de **La Marche des Âmes** avec les cour
 - Python 3.10+, **aucune dépendance externe**.
 - Les formules sont recopiées depuis `GameEngine.kt` / `Model.kt` ; elles doivent rester synchronisées avec le code.
 
-> **Référence de courbe** : `docs/equilibrage.md` (version 0.20.9) et `docs/plan-equilibrage.md`. Les résultats chiffrés de la section « Premiers résultats » sont **historiques (0.19.1)** et ne servent plus de cible.
+> **Référence de courbe** : `docs/règles.md` et `docs/forensic-simulations-2026-12-16.md`. Les résultats chiffrés des sections historiques ci-dessous ne servent plus de cible.
 
 ## Source de vérité
 
@@ -46,10 +46,10 @@ python tools/equilibrage/earlygame_experiment.py \
 # Écrit aussi la matrice complète :
 python tools/equilibrage/earlygame_experiment.py \
   --save C:/chemin/lowlevel.json --runs 800 \
-  --out docs/analyse-earlygame-data.md
+  --out tmp/analyse-earlygame-data.md
 ```
 
-Les sauvegardes ne sont pas versionnées dans le dépôt. Le rapport inclut le stuff figé, le stuff nivelé et le stuff attendu (rareté +1, +5 niveaux de forge). Rapport d’analyse : [`docs/analyse-earlygame.md`](../../docs/analyse-earlygame.md).
+Les sauvegardes ne sont pas versionnées dans le dépôt. Le rapport inclut le stuff figé, le stuff nivelé et le stuff attendu (rareté +1, +5 niveaux de forge) ; il est écrit dans le fichier `--out` (par défaut dans `tmp/`).
 
 Sur Windows, avec le venv du projet :
 
@@ -170,7 +170,7 @@ final 500. La pitié par défaut est de **7 % par défaite** (cap 25 %).
 `balance_sim.py` reste le modèle historique pour la CLI de calibration et les
 comparaisons individuelles ; il ne reçoit la pression que via
 `progression_sim_500.py`. Résultats détaillés :
-[`docs/analyse-progression-500-faithful.md`](../../docs/analyse-progression-500-faithful.md).
+[`docs/forensic-simulations-2026-12-16.md`](../../docs/forensic-simulations-2026-12-16.md).
 
 ## Ce qu’il ne modélise pas encore
 
@@ -227,4 +227,4 @@ Aucun gardien ne tombe en 2-3 coups : le combat dure 17-23 s et demande 55-75 co
 
 1. Calibrer les profils `reference_*` sur une sauvegarde réelle et sur le barème de butin proposé.
 2. Ajouter les sets, les capacités de boss et les consommables au simulateur.
-3. Utiliser `docs/validation-equilibrage.md` pour les critères et le protocole.
+3. Utiliser `docs/plan-equilibrage-consommables.md` et `docs/forensic-simulations-2026-12-16.md` pour les critères et le protocole.

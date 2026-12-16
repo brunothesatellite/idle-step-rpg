@@ -37,7 +37,7 @@
 - Le **passif minimal** (auto-optimisation off) ne termine pas : mur aux paliers 31–34.
 - Le **passif optimisé** termine 5/5, mais son gardien final monte à **35 s** à 8 000/15 000 pas/j.
 - Les sinks économiques sont **modélisés mais marginaux** : 0–2 relances, 0 potion achetée, 1 respec par run.
-- Rapport complet : [`docs/analyse-progression-025.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/main/docs/analyse-progression-025.md).
+- Rapport complet : [`docs/analyse-progression-025.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/15e99b9/docs/analyse-progression-025.md).
 
 ## Installation
 

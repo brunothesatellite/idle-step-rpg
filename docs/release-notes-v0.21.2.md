@@ -38,7 +38,7 @@
 
 ## Playtest
 
-La fiche de suivi est dans [`docs/playtest-0.21.2.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/main/docs/playtest-0.21.2.md) : journal quotidien, points à noter et exports à J+3/J+7/J+14.
+La fiche de suivi est dans [`docs/playtest-0.21.2.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/15e99b9/docs/playtest-0.21.2.md) : journal quotidien, points à noter et exports à J+3/J+7/J+14.
 
 Points connus à surveiller : `under` à 0–37 % selon le palier, sur-stuff à 100 %, et le ressenti des potions à risque.
 
