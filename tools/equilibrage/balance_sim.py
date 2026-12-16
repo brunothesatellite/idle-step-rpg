@@ -417,7 +417,9 @@ def modifier_pool(ability: str) -> list[str]:
     }
     pool = ["", "", "blinde", "regenerant", "voleur"]
     if not heavy:
-        pool += ["rapide", "berserk"]
+        pool += ["rapide"]
+        if ability != "roots":
+            pool += ["berserk"]
     return pool
 
 

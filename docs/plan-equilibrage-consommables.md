@@ -46,7 +46,7 @@ Le score d'objet actuel évalue chaque pièce isolément (`atk×2 + hp×0,6 + vi
 - [x] Rapport d'équilibrage : ajouter stock et revenus de consommables, dépenses sur 7 jours, sorts lancés (`Givre`, `Brasier`, `Châtiment`), détail par tentative de gardien (soins vs buffs, ration, PV finaux, rang de défaite).
 - [x] Alertes : « pression consommables élevée : X/tentative », « dérive stock 7 jours », « auto-optimisation : stats gaspillées », requalification de « gardiens trop faciles » (alerter surtout au-delà de ~95–100 % sans coût en consommables).
 - [x] Simulateur : plafonner les consommables embarqués des profils cibles à 2 par tentative (au lieu de 2+1 à 6+3) et ajouter le contrôle revenus/stock/consommation.
-- [ ] Baseline complète avant tout réglage : lancer `passif_plus`, `passif_auto_game`, `normal`, `optimise`, `hyper` × 5k/8k/15k × ≥8 graines (outils et sorties prêts).
+- [x] Baseline complète avant tout réglage : `passif_plus`, `passif_auto_game`, `normal`, `optimise`, `hyper` × 5k/8k/15k × 8 graines (16/12/2026, voir §3 bis).
 
 ### Lot 1 — Auto-optimisation par build et réserves (statut : à faire)
 
@@ -89,6 +89,26 @@ C'est le levier principal pour la debug, sans impact sur la release (auto désac
 | 5 | Économie sur rapport réel | consommation ≤ revenus sur 7 jours, pas d'alerte de dérive |
 | 6 | Non-régression | `normal`/`optimise`/`hyper` sans nouveau mur ; aucun gardien trivialisé sous 12 s ; normaux/élites inchangés |
 
+### 3 bis. Baseline Lot 0 (16/12/2026, 0.37.11, 8 graines)
+
+Sorties : `tmp/baseline_lot0_<profil>.json` (dossier ignoré). **120/120 runs finis**, 8/8 partout, aucune erreur.
+
+| Profil | Jours méd. 5k / 8k / 15k | Replis méd. | Conso/tentative | Série max défaites | Jours dépenses > revenus |
+|---|---|---:|---:|---:|---:|
+| `passif_plus` | 152,2 / 94,6 / 50,9 | 118,5 / 116,0 / 140,0 | 1,59–1,64 | 4,0 | 23,0 / 14,5 / 10,0 |
+| `passif_auto_game` | 157,9 / 98,5 / 52,9 | 242,0 / 217,5 / 265,0 | 1,58–1,70 | 5,0 | 26,5 / 16,5 / 11,0 |
+| `normal` | 163,9 / 102,4 / 54,6 | 343,0 / 354,5 / 352,0 | 1,80–1,82 | 6,5 | 45,0 / 30,0 / 15,5 |
+| `optimise` | 179,5 / 112,0 / 59,3 | 261,0 / 237,5 / 246,5 | 1,70–1,74 | 5,0 | 41,0 / 26,5 / 13,0 |
+| `hyper` | 203,8 / 128,6 / 68,5 | 240,0 / 320,0 / 255,5 | 1,95–1,97 | 5,0–6,0 | 43,5 / 33,5 / 17,5 |
+
+Lecture :
+
+- Complétion 500 acquise pour tous les profils garantis ; le problème est le **coût** et les **chaînes de défaites**, pas le blocage final.
+- Moyenne de consommables par tentative **au-dessus de la cible ≤1,3** partout (1,58–1,97).
+- Séries maximales médianes de défaites **au-dessus de la cible ≤3** partout (4–6,5).
+- `attempts_over_2_consumables = 0` par construction (plafond de 2 dans le simulateur) ; le stock final médian est saturé (~95–98) mais 10–45 jours par run ont des dépenses de combat supérieures aux gains du jour.
+- Limites de lecture : stock simulé agrégé plafonné à 99, stock initial de 3 non compté comme gain, modèle de gains/consommation simplifié.
+
 ## 4. Ce qu'on ne fait pas
 
 - Pas de changement des combats normaux, des élites, de l'XP ni des rations de base.
@@ -109,8 +129,10 @@ C'est le levier principal pour la debug, sans impact sur la release (auto désac
 |---|---|---|---|
 | 16/12/2026 | 0.37.11 | Cadrage | Besoin validé par le joueur ; ADR 0001 et glossaire créés ; plan rédigé ; specs Lot 0 et Lot 1 rédigées |
 | 16/12/2026 | 0.37.11 | Lot 0 | Télémétrie consommables/sorts/stats gaspillées, alertes et modèle de stock du simulateur implémentés ; tests unitaires ciblés Android et smoke test simulateur OK |
-| | | Lot 1 | |
-| | | Rapport debug | |
+| 16/12/2026 | 0.37.11 | Baseline | 120/120 runs finis (8/8 partout) ; conso/tentative 1,58–1,97 et séries de défaites 4–6,5 hors cible ; base de comparaison Lot 1 enregistrée |
+| 16/12/2026 | 0.37.11 | Lot 1 | Implémenté test-first : score de build, paires de set, protections de fusion, achat auto de soins sous réserve, alignement simulateur `smart`/`build` ; tests unitaires complets OK ; campagne : 8/8 partout, conso 1,51–1,70, pas encore la cible |
+| 16/12/2026 | 0.37.11 | Lot 2 | `RÉGÉNÉRANT` adouci, `BERSERK` exclu sur `RACINES`, auto-ration sous pression 33,75 %, reroll auto des mauvais modificateurs ; campagne : 8/8 partout, conso 1,38–1,96, séries 3–6,5, cible non atteinte en simulateur |
+| 16/12/2026 | 0.37.11 | Rapport debug | En attente : installer les APK Lot 1+2 et exporter un rapport debug réel sur la même save |
 | | | Lot 2 | |
 | | | Lot 3 | |
 | | | Validation finale | |

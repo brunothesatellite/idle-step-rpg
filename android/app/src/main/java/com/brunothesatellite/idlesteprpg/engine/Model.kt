@@ -119,10 +119,12 @@ data class AutoOptimizeResult(
     val campBuys: Int = 0,
     val equips: Int = 0,
     val chests: Int = 0,
-    val heals: Int = 0
+    val heals: Int = 0,
+    val consumableBuys: Int = 0
 ) {
     val total: Int
-        get() = identifications + fusions + upgrades + campBuys + equips + chests + heals
+        get() = identifications + fusions + upgrades + campBuys + equips + chests +
+            heals + consumableBuys
 }
 
 @Serializable
@@ -3273,6 +3275,49 @@ fun statCapsOverflow(state: GameState): Map<String, Double> {
         "lifesteal" to positive(raw.lifesteal - Balance.Target.LIFESTEAL_CAP),
         "bossDamage" to positive(raw.bossDamage - Balance.Target.BOSS_DAMAGE_CAP),
         "critDamage" to positive(raw.critDamage - Balance.Target.CRIT_DAMAGE_CAP)
+    )
+}
+
+/** Résultat chiffré de l'évaluation d'un build d'équipement (score de build de l'auto-optimisation). */
+data class BuildScore(
+    val normalDps: Double,
+    val bossDps: Double,
+    val ehp: Double,
+    val sustain: Double,
+    val survival: Double,
+    val utility: Double,
+    val maxHp: Int
+)
+
+/**
+ * Évalue un ensemble d'équipement dans un état normalisé : sans buffs temporaires,
+ * ferveur supposée à 100 pour l'intervalle, ténacité/biome/arc/upgrades courants.
+ */
+fun evaluateBuild(state: GameState, equipment: List<Item> = state.equipment): BuildScore {
+    val normalized = state.copy(equipment = equipment, buffs = emptyList())
+    val s = statsOf(normalized)
+    val interval = maxOf(
+        Balance.Target.HERO_MIN_INTERVAL_MS / 1000.0,
+        1.0 / (s.vit * 1.4)
+    )
+    val normalDps = s.atk *
+        (1.0 + (s.crit / 100.0) * (0.6 + s.critDamage)) / interval
+    val bossDps = normalDps * (1.0 + s.bossDamage)
+    val ehp = s.maxHp / (1.0 - s.damageReduction)
+    val sustain = min(
+        s.maxHp * Balance.Target.LIFESTEAL_PER_SECOND_CAP,
+        bossDps * s.lifesteal
+    ) + s.maxHp * 0.002 + maxOf(0.0, s.regen - 0.6) / 3.0
+    val survival = ehp + 18.0 * sustain
+    val utility = kotlin.math.sqrt(bossDps.coerceAtLeast(0.0) * survival.coerceAtLeast(0.0))
+    return BuildScore(
+        normalDps = normalDps,
+        bossDps = bossDps,
+        ehp = ehp,
+        sustain = sustain,
+        survival = survival,
+        utility = utility,
+        maxHp = s.maxHp
     )
 }
 

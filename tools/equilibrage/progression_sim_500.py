@@ -560,7 +560,7 @@ PROFILES = {
         heal_potions=1, elixirs=1,
     ),
     "passif_auto_game": Profile(
-        "passif_auto_game", "Passif + auto-optimisation du jeu", "greedy", "normal", "max", "max",
+        "passif_auto_game", "Passif + auto-optimisation du jeu", "build", "normal", "max", "max",
         chests=True, specials="safe", boss_threshold=0.0, farm_mobs=0,
         farm_boss=0, preheal=True, potions="none", protect_sets=True,
         heal_potions=1, elixirs=1,
@@ -1094,6 +1094,38 @@ def candidates_by_slot(hero: Hero) -> dict[str, list[Item]]:
     return out
 
 
+def loadout_build_score(hero: Hero, floor: int, items: list[Item]) -> tuple[float, float, int, float, int]:
+    """Score de build du Lot 1 (modèle Kotlin), approximation sans buffs temporaires.
+
+    Retourne (utilité, survie, PV max, DPS gardien, niveau total des objets).
+    L'intervalle suppose une ferveur de 100, comme `evaluateBuild` dans le jeu.
+    """
+    tmp = Hero(level=hero.level, upgrades=dict(hero.upgrades), tenacity=hero.tenacity)
+    tmp.equipment = {item.slot: item for item in items}
+    s = tmp._stats(floor)
+    rule = rule_for(floor, "auto")
+    atk = s.atk * (1.0 + rule.hero_atk)
+    max_hp = s.max_hp * (1.0 + rule.hero_hp)
+    vit = min(s.vit * (1.0 + rule.hero_vit), TARGET["VIT_CAP"])
+    crit = min(s.crit + rule.hero_crit, TARGET["CRIT_CAP"])
+    regen = s.regen + rule.hero_regen
+    dr = min(s.damage_reduction + rule.hero_dr, TARGET["DAMAGE_REDUCTION_CAP"])
+    boss_damage = min(s.boss_damage + rule.boss_damage, TARGET["BOSS_DAMAGE_CAP"])
+    interval = max(0.18, 1.0 / (vit * 1.4))
+    dps = atk * (1.0 + (crit / 100.0) * (0.6 + s.crit_damage)) / interval
+    boss_dps = dps * (1.0 + boss_damage)
+    ehp = max_hp / (1.0 - dr)
+    sustain = min(max_hp * 0.03, boss_dps * s.lifesteal) + max_hp * 0.002 + max(0.0, regen - 0.6) / 3.0
+    survival = ehp + 18.0 * sustain
+    utility = math.sqrt(max(0.0, boss_dps * survival))
+    item_level = sum(item.level for item in items)
+    return (utility, survival, int(max_hp), boss_dps, item_level)
+
+
+def loadout_build_utility(hero: Hero, floor: int, items: list[Item]) -> float:
+    return loadout_build_score(hero, floor, items)[0]
+
+
 def equip_greedy(hero: Hero, floor: int) -> None:
     by_slot = candidates_by_slot(hero)
     for slot in SLOTS:
@@ -1124,7 +1156,7 @@ def equip_smart(hero: Hero, floor: int) -> None:
                 trial = [chosen.get(s, hero.equipment.get(s)) for s in SLOTS]
                 trial = [x for x in trial if x is not None]
                 trial = [x for x in trial if x.slot != slot] + [item]
-                score = loadout_combat_score(hero, floor, trial)
+                score = loadout_build_utility(hero, floor, trial)
                 if score > best_score:
                     best_score = score
                     best = item
@@ -1134,6 +1166,57 @@ def equip_smart(hero: Hero, floor: int) -> None:
         hero.equipment[slot] = item
     equipped_ids = {id(item) for item in hero.equipment.values()}
     hero.pool = [item for item in hero.pool if id(item) not in equipped_ids]
+
+
+def equip_build(hero: Hero, floor: int) -> None:
+    """Auto-optimisation par build : remplacements simples et paires de set."""
+    moves = 0
+    swaps = 0
+    while moves < 12 and swaps < 12:
+        current_items = [hero.equipment[slot] for slot in SLOTS if slot in hero.equipment]
+        current_score = loadout_build_score(hero, floor, current_items)
+        candidates = [item for item in hero.pool if item.identified]
+        best_move: list[Item] | None = None
+        best_key: tuple[float, float, int, float, int] = current_score
+        for slot in SLOTS:
+            for item in candidates:
+                if item.slot != slot:
+                    continue
+                trial = [x for x in current_items if x.slot != slot] + [item]
+                key = loadout_build_score(hero, floor, trial)
+                if key > best_key:
+                    best_key = key
+                    best_move = [item]
+        set_groups: dict[str, list[Item]] = {}
+        for item in candidates:
+            if item.set_name:
+                set_groups.setdefault(item.set_name, []).append(item)
+        for group in set_groups.values():
+            if len(group) < 2:
+                continue
+            for i in range(len(group) - 1):
+                for j in range(i + 1, len(group)):
+                    a, b = group[i], group[j]
+                    if a.slot == b.slot:
+                        continue
+                    trial = [
+                        x for x in current_items if x.slot not in (a.slot, b.slot)
+                    ] + [a, b]
+                    key = loadout_build_score(hero, floor, trial)
+                    if key > best_key:
+                        best_key = key
+                        best_move = [a, b]
+        if best_move is None or best_key[0] <= current_score[0] * 1.001 + 1e-12:
+            break
+        for item in best_move:
+            old = hero.equipment.get(item.slot)
+            hero.equipment[item.slot] = item
+            if item in hero.pool:
+                hero.pool.remove(item)
+            if old is not None and old not in hero.equipment.values():
+                hero.pool.append(old)
+        moves += 1
+        swaps += len(best_move)
 
 
 def equip_oracle(hero: Hero, floor: int) -> None:
@@ -1317,6 +1400,8 @@ def manage_gear(hero: Hero, profile: Profile, floor: int, rng: random.Random) ->
         equip_greedy(hero, floor)
     elif profile.equip == "smart":
         equip_smart(hero, floor)
+    elif profile.equip == "build":
+        equip_build(hero, floor)
     elif profile.equip == "oracle":
         equip_oracle(hero, floor)
     fuse_items(hero, profile, rng, floor)
@@ -1326,6 +1411,8 @@ def manage_gear(hero: Hero, profile: Profile, floor: int, rng: random.Random) ->
             equip_greedy(hero, floor)
         elif profile.equip == "smart":
             equip_smart(hero, floor)
+        elif profile.equip == "build":
+            equip_build(hero, floor)
         else:
             equip_oracle(hero, floor)
     upgrade_equipment(hero, profile, floor)
@@ -1690,9 +1777,17 @@ class Progression:
         fs["attempts"] += 1
         ability = ability_for(self.floor, "auto")
         mod = self.rng.choice(modifier_pool(ability))
-        if (mod and self.profile.reroll > 0
-                and boss_estimate(self.hero, self.floor) < 0.85
-                and self.rng.random() < self.profile.reroll):
+        auto_profile = self.profile.key in (
+            "passif_auto", "passif_auto_heal", "passif_plus", "passif_auto_game"
+        )
+        auto_bad_modifier = auto_profile and mod in ("regenerant", "berserk")
+        regular_reroll = (
+            mod
+            and self.profile.reroll > 0
+            and boss_estimate(self.hero, self.floor) < 0.85
+            and self.rng.random() < self.profile.reroll
+        )
+        if auto_bad_modifier or regular_reroll:
             cost = 200 + 30 * self.floor
             if self.hero.gold >= cost + 200:
                 self.hero.gold -= cost

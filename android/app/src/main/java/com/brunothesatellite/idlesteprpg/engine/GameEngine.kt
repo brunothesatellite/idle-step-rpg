@@ -2384,7 +2384,9 @@ object GameEngine {
             add("voleur")
             if (!heavy) {
                 add("rapide")
-                add("berserk")
+                // BERSERK est exclu de RACINES : la baisse de VIT allonge le
+                // combat et rend la combinaison trop punitive.
+                if (abilityId != "roots") add("berserk")
             }
         }
     }
@@ -3547,9 +3549,10 @@ object GameEngine {
         return (ceil(raw / 5.0) * 5).toInt()
     }
 
-    fun buyCampConsumable(state: GameState, id: String): Boolean {
+    fun buyCampConsumable(state: GameState, id: String, auto: Boolean = false): Boolean {
         val price = campConsumablePrice(state, id)
         if (price <= 0 || state.gold < price) return false
+        val name = consumableById(id)?.name ?: id
         state.gold -= price
         state.goldSpentToday += price
         val dayStat = dayTelemetryFor(state)
@@ -3558,7 +3561,8 @@ object GameEngine {
         addConsumable(state, id)
         state.journal = addJournal(
             state,
-            "${consumableById(id)?.name ?: id} acheté au camp (+$price or)",
+            if (auto) "Achat auto · $name ×1 · −$price or"
+            else "$name acheté au camp (+$price or)",
             "neutral"
         )
         return true
@@ -3600,37 +3604,167 @@ object GameEngine {
         return true
     }
 
+    private data class EquipMove(
+        val replacements: List<Item>,
+        val score: BuildScore,
+        val itemLevel: Int,
+        val idKey: String
+    )
+
+    private fun isBetterEquipMove(a: EquipMove, b: EquipMove): Boolean {
+        val eps = 1e-12
+        if (a.score.utility > b.score.utility + eps) return true
+        if (a.score.utility < b.score.utility - eps) return false
+        if (a.score.survival > b.score.survival + eps) return true
+        if (a.score.survival < b.score.survival - eps) return false
+        if (a.score.maxHp != b.score.maxHp) return a.score.maxHp > b.score.maxHp
+        if (a.score.bossDps > b.score.bossDps + eps) return true
+        if (a.score.bossDps < b.score.bossDps - eps) return false
+        if (a.itemLevel != b.itemLevel) return a.itemLevel > b.itemLevel
+        return a.idKey < b.idKey
+    }
+
+    private fun equipmentWithReplacements(
+        equipment: List<Item>,
+        replacements: List<Item>
+    ): List<Item> = equipment.filter { current ->
+        replacements.none { it.slot == current.slot }
+    } + replacements
+
+    private fun slotLockedForAuto(state: GameState, slot: String, skipSlots: Set<String>): Boolean {
+        if (slot in skipSlots) return true
+        if (slot == "hands") {
+            val current = state.equipment.firstOrNull { it.slot == "hands" }
+            if (current != null && isShield(current)) return true
+        }
+        return false
+    }
+
+    private fun autoItemEligible(item: Item, slot: String): Boolean =
+        item.slot == slot && item.identified && !item.locked &&
+            !(slot == "hands" && isShield(item))
+
+    private fun formatDelta(old: Double, new: Double): String {
+        if (old <= 0.0) return "0,0"
+        val pct = (new / old - 1.0) * 100.0
+        val sign = if (pct >= 0.0) "+" else "−"
+        val abs = kotlin.math.abs(pct)
+        return "$sign${"%.1f".format(abs).replace('.', ',')}"
+    }
+
+    private fun candidateBuildUtility(state: GameState, item: Item): Double {
+        val equipment = equipmentWithReplacements(state.equipment, listOf(item))
+        return evaluateBuild(state, equipment).utility
+    }
+
+    private fun bestPieceByUtility(state: GameState, items: List<Item>): Item {
+        var best = items.first()
+        var bestUtility = candidateBuildUtility(state, best)
+        for (item in items.drop(1)) {
+            val utility = candidateBuildUtility(state, item)
+            if (utility > bestUtility + 1e-12 ||
+                (kotlin.math.abs(utility - bestUtility) <= 1e-12 && item.id < best.id)
+            ) {
+                best = item
+                bestUtility = utility
+            }
+        }
+        return best
+    }
+
     /**
-     * Compares every slot with the backpack and equips each strict improvement.
-     * Returns the number of pieces swapped.
+     * Compare le build complet (stats résultantes, caps, sets, valeur marginale)
+     * et applique les meilleurs remplacements, y compris les paires de set.
+     * Retourne le nombre de pièces remplacées.
      */
     fun equipBest(state: GameState, skipSlots: Set<String> = emptySet()): Int {
         val oldMax = statsOf(state).maxHp
         var changes = 0
-        listOf("weapon", "head", "body", "hands", "feet", "talisman").forEach { slot ->
-            if (slot in skipSlots) return@forEach
-            val current = state.equipment.firstOrNull { it.slot == slot }
-            // Les boucliers sont un choix manuel : l'auto-optimisation ne les
-            // équipe pas et ne remplace pas un bouclier déjà porté.
-            if (slot == "hands" && current != null && isShield(current)) return@forEach
-            val best = state.inventory
-                .filter {
-                    it.slot == slot && it.identified && !it.locked &&
-                        (slot != "hands" || !isShield(it))
+        var movesApplied = 0
+        val slots = listOf("weapon", "head", "body", "hands", "feet", "talisman")
+        while (movesApplied < 12) {
+            val currentScore = evaluateBuild(state, state.equipment)
+            var bestMove: EquipMove? = null
+            fun consider(move: EquipMove) {
+                if (bestMove == null || isBetterEquipMove(move, bestMove!!)) {
+                    bestMove = move
                 }
-                .maxByOrNull { itemScore(it) }
-                ?: return@forEach
-            if (current == null || itemScore(best) > itemScore(current)) {
-                state.equipment = state.equipment.filter { it.slot != slot } + best
-                state.inventory = state.inventory.filter { it.id != best.id } +
-                    listOfNotNull(current)
-                changes++
             }
+
+            // Remplacements simples.
+            for (slot in slots) {
+                if (slotLockedForAuto(state, slot, skipSlots)) continue
+                val candidates = state.inventory
+                    .filter { autoItemEligible(it, slot) }
+                for (candidate in candidates) {
+                    val equipment = equipmentWithReplacements(state.equipment, listOf(candidate))
+                    consider(
+                        EquipMove(
+                            replacements = listOf(candidate),
+                            score = evaluateBuild(state, equipment),
+                            itemLevel = candidate.level,
+                            idKey = candidate.id
+                        )
+                    )
+                }
+            }
+
+            // Paires de pièces d'un même set dans l'inventaire (aucune des deux
+            // n'est encore équipée) : le bonus de set dès 2 pièces doit pouvoir
+            // rendre la paire gagnante.
+            val setGroups = state.inventory
+                .filter { it.identified && !it.locked && it.setName.isNotBlank() }
+                .filter { item -> !slotLockedForAuto(state, item.slot, skipSlots) && autoItemEligible(item, item.slot) }
+                .groupBy { it.setName }
+            for ((_, group) in setGroups) {
+                if (group.size < 2) continue
+                for (i in 0 until group.size - 1) {
+                    for (j in i + 1 until group.size) {
+                        val first = group[i]
+                        val second = group[j]
+                        if (first.slot == second.slot) continue
+                        val equipment = equipmentWithReplacements(
+                            state.equipment,
+                            listOf(first, second)
+                        )
+                        val ids = listOf(first.id, second.id).sorted().joinToString("+")
+                        consider(
+                            EquipMove(
+                                replacements = listOf(first, second),
+                                score = evaluateBuild(state, equipment),
+                                itemLevel = first.level + second.level,
+                                idKey = ids
+                            )
+                        )
+                    }
+                }
+            }
+
+            val move = bestMove ?: break
+            if (move.score.utility <= currentScore.utility * 1.001 + 1e-12) break
+
+            val oldEquipment = state.equipment
+            val oldBySlot = move.replacements.mapNotNull { replacement ->
+                oldEquipment.firstOrNull { it.slot == replacement.slot }
+            }
+            val replacedSlots = move.replacements.map { it.slot }.toSet()
+            val replacedIds = move.replacements.map { it.id }.toSet()
+            state.equipment = oldEquipment.filter { it.slot !in replacedSlots } + move.replacements
+            state.inventory = state.inventory.filter { it.id !in replacedIds } + oldBySlot
+            changes += move.replacements.size
+            movesApplied++
+
+            val oldNames = oldBySlot.joinToString(" + ") { it.name }.ifBlank { "vide" }
+            val newNames = move.replacements.joinToString(" + ") { it.name }
+            val slotsLabel = move.replacements.joinToString(" + ") { it.slot }
+            val message = "Équipement optimisé · $slotsLabel : $oldNames → $newNames · " +
+                "DPS gardien ${formatDelta(currentScore.bossDps, move.score.bossDps)} %, " +
+                "survie ${formatDelta(currentScore.survival, move.score.survival)} %"
+            state.journal = addJournal(state, message, "good")
         }
         if (changes > 0) {
             val newMax = statsOf(state).maxHp
             state.hp = (state.hp * newMax / oldMax).coerceIn(1.0, newMax.toDouble())
-            state.journal = addJournal(state, "Équipement optimisé · $changes pièce(s)", "good")
         }
         return changes
     }
@@ -3652,6 +3786,7 @@ object GameEngine {
         var equips = 0
         var chests = 0
         var heals = 0
+        var consumableBuys = 0
 
         if (state.stash.isNotEmpty() && state.stash.size <= freeInventorySlots(state)) {
             withdrawStash(state)
@@ -3673,7 +3808,7 @@ object GameEngine {
                     it.identified && !it.locked && it.setName.isBlank() &&
                         it.rarity in setOf("common", "uncommon", "rare", "epic")
                 }
-            val group = fusable
+            val groups = fusable
                 .groupBy {
                     Triple(
                         it.slot,
@@ -3682,14 +3817,30 @@ object GameEngine {
                     )
                 }
                 .entries
-                .firstOrNull { (_, items) -> items.size >= 3 }
-                ?: break
-            val chosen = group.value.maxByOrNull { itemScore(it) } ?: break
-            val before = state.inventory.size
-            if (fuseItem(state, chosen.id) == null) break
-            fusions++
-            if (state.inventory.size >= before) break
-            guard++
+                .filter { (_, items) -> items.size >= 3 }
+            if (groups.isEmpty()) break
+            var acted = false
+            for (entry in groups) {
+                val group = entry.value
+                val protectedIds = if (group.size > 3) {
+                    setOf(bestPieceByUtility(state, group).id)
+                } else {
+                    emptySet()
+                }
+                val eligible = group.filter { it.id !in protectedIds }
+                val chosen = eligible.maxByOrNull { itemScore(it) } ?: continue
+                val before = state.inventory.size
+                val fused = fuseItem(state, chosen.id, protectedIds) ?: continue
+                fusions++
+                guard++
+                if (state.inventory.size >= before) {
+                    acted = true
+                    break
+                }
+                acted = true
+                break
+            }
+            if (!acted) break
         }
 
         guard = 0
@@ -3729,6 +3880,29 @@ object GameEngine {
             guard++
         }
 
+        if (policy.autoHeal) {
+            val reserve = autoConsumableReserve(state, policy)
+            val buys = listOf("potion_soin" to 5, "elixir_veilleur" to 2)
+            for ((id, target) in buys) {
+                val stock = state.consumables[id] ?: 0
+                if (stock >= target) continue
+                val price = campConsumablePrice(state, id)
+                if (price <= 0 || state.gold - price < reserve) continue
+                if (buyCampConsumable(state, id, auto = true)) consumableBuys++
+            }
+        }
+
+        if (state.mode == "gate" && !state.bossRerolled) {
+            val badModifier = state.pendingBoss?.modifier in setOf("RÉGÉNÉRANT", "BERSERK")
+            if (badModifier) {
+                val cost = bossRerollCost(state)
+                val reserve = autoConsumableReserve(state, policy)
+                if (state.gold - cost >= reserve) {
+                    rerollBossModifier(state)
+                }
+            }
+        }
+
         equips = equipBest(state, policy.skipEquipSlots)
 
         if (policy.autoHeal) {
@@ -3761,6 +3935,7 @@ object GameEngine {
         state.telemetry.autoCampBuys += campBuys
         state.telemetry.autoChests += chests
         state.telemetry.autoHeals += heals
+        state.telemetry.autoConsumableBuys += consumableBuys
 
         return AutoOptimizeResult(
             identifications = identifications,
@@ -3769,8 +3944,22 @@ object GameEngine {
             campBuys = campBuys,
             equips = equips,
             chests = chests,
-            heals = heals
+            heals = heals,
+            consumableBuys = consumableBuys
         )
+    }
+
+    private fun autoConsumableReserve(state: GameState, policy: AutoOptimizePolicy): Int {
+        val nextCosts = listOf("blade", "breath", "swift").mapNotNull { key ->
+            val level = upgradeLevel(state, key)
+            if (level < campUpgradeMaxLevel(state, key)) {
+                upgradeCost(key, level, state.floor)
+            } else {
+                null
+            }
+        }
+        val campReserve = nextCosts.minOrNull()?.let { it * 3 } ?: 0
+        return maxOf(policy.reserveGold, campReserve)
     }
 
 
@@ -4014,16 +4203,24 @@ object GameEngine {
             state.equipment.none { it.id == item.id } &&
             fusionGroup(state, item).size >= 3
 
-    fun fuseItem(state: GameState, itemId: String): Item? {
+    fun fuseItem(
+        state: GameState,
+        itemId: String,
+        protectedIds: Set<String> = emptySet()
+    ): Item? {
         val item = state.inventory.firstOrNull { it.id == itemId } ?: return null
         if (!canFuse(state, item)) return null
+        if (item.id in protectedIds) return null
+        val group = fusionGroup(state, item).filter { it.id !in protectedIds }
+        if (group.size < 3) return null
         // L'objet ouvert fait toujours partie du trio, complété par les 2 meilleurs autres.
-        val chosen = listOf(item) + fusionGroup(state, item)
+        val chosen = listOf(item) + group
             .asSequence()
             .filter { it.id != item.id }
             .sortedByDescending { itemScore(it) }
             .take(2)
             .toList()
+        if (chosen.size < 3) return null
         val next = nextRarity(item.rarity)
         val effect = when {
             next == "legendary" -> ITEM_EFFECTS.random(rnd)

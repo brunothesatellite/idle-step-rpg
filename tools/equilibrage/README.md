@@ -132,6 +132,10 @@ de 3 (équivalent 2 potions de soin + 1 herbe de lune), gains sur les gardiens
 gardien consomme au plus **2 consommables** prélevés sur le stock réel. Le JSON
 de sortie expose consommation, gains, stock final, moyenne par tentative et
 par victoire, et suite maximale de défaites contre un même gardien.
+Depuis le lot 1, les modes d'équipement `smart` et `build` (`passif_auto`,
+`passif_auto_heal`, `passif_plus`, `passif_auto_game`, `optimise`) utilisent
+le score de build du jeu (DPS gardien, EHP, soutien sur 18 s, moyenne
+géométrique) ; `greedy` et `oracle` restent les heuristiques historiques.
 
 Pour produire une référence **avant Pack A+B** avec les mêmes systèmes
 d'extension, lancer `progression_sim_500.py --legacy-boss` : pression, ondes,

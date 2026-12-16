@@ -83,11 +83,11 @@ object Balance {
     const val SHIELD_DURATION_MS = 3_000.0
     const val BOSS_ABILITY_FIRST_MS = 6_500.0
     const val BOSS_ABILITY_INTERVAL_MS = 7_000.0
-    const val BOSS_REGEN_RATE = 0.008
+    const val BOSS_REGEN_RATE = 0.005
 
     const val BOSS_MOD_BLINDED_HP = 1.30
     const val BOSS_MOD_BERSERK_ATK = 1.30
-    const val BOSS_MOD_REGEN_HP = 1.15
+    const val BOSS_MOD_REGEN_HP = 1.12
     const val BOSS_MOD_THIEF_ATK = 1.10
     const val BOSS_MOD_FAST_INTERVAL_MS = 900.0
 
@@ -193,8 +193,8 @@ object Balance {
         const val FARM_BOSS_REWARD_CAP = 5
         const val AUTO_RATION_THRESHOLD = 0.40
         const val AUTO_RATION_HEAL = 0.45
-        /** Auto-ration sous pression : 2/3 du soin normal (30 % PV). */
-        const val AUTO_RATION_PRESSURE_MULT = 0.6666666667
+        /** Auto-ration sous pression : 3/4 du soin normal (33,75 % PV). */
+        const val AUTO_RATION_PRESSURE_MULT = 0.75
         const val VIT_CAP = 4.0
         const val HERO_MIN_INTERVAL_MS = 180.0
         const val BOSS_LEVEL_OFFSET = 1
