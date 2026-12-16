@@ -111,7 +111,7 @@ Lecture :
 
 ### 3 ter. Validation locale simulée 0.37.12 (16/12/2026, 8 graines)
 
-Sorties : `tmp/sim-final-0.37.12/results/*.json`. Réglages testés : rampe pression/puissance **81/81**, pitié **7 %/défaite** (cap 25 %), buff offensif conditionnel (`hyper` sur gardien à modificateur hors farm ; `normal`/`optimise` sur `RÉGÉNÉRANT`/`BERSERK` seulement), aucun buff/élixir sur farm optionnel, reroll des mauvais modificateurs sous réserve d'or, revenu brut et solde glissant 7 j.
+Sorties : `tmp/sim-final-0.37.12/results/*.json`. Détail complet des lots 0–2 et de la validation finale (tableaux par profil/cadence, bandes de défaites, TTK, ventilation, manifeste SHA-256 et archive) : [`docs/forensic-simulations-2026-12-16.md`](forensic-simulations-2026-12-16.md). Réglages testés : rampe pression/puissance **81/81**, pitié **7 %/défaite** (cap 25 %), buff offensif conditionnel (`hyper` sur gardien à modificateur hors farm ; `normal`/`optimise` sur `RÉGÉNÉRANT`/`BERSERK` seulement), aucun buff/élixir sur farm optionnel, reroll des mauvais modificateurs sous réserve d'or, revenu brut et solde glissant 7 j.
 
 **120/120 runs finis**, 8/8 partout, 378/378 tests unitaires et lint OK.
 
