@@ -328,7 +328,7 @@ class BalanceTest {
         assertEquals(0.18, Balance.Target.BOSS_PRESSURE_BURST_2, 0.0001)
         assertEquals(0.40, Balance.Target.POTION_HEAL_CUT_CAP, 0.0001)
         assertEquals(1.25, Balance.BOSS_MOD_BLINDED_HP, 0.0001)
-        assertEquals(0.006, Balance.BOSS_REGEN_RATE, 0.0001)
+        assertEquals(0.005, Balance.BOSS_REGEN_RATE, 0.0001)
     }
 
     @Test
