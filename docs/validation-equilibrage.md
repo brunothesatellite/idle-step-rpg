@@ -1,7 +1,7 @@
 # Plan de validation de l'équilibrage
 
 > **Mise à jour 0.34** : les cibles de ce plan datent de la 0.21.1. Le
-> réglage actuel des gardiens (pression, rampe 1 → 51, ondes, heal cut,
+> réglage actuel des gardiens (pression, rampe 1 → 81, ondes, heal cut,
 > cooldowns) est validé par
 > [`analyse-progression-500-faithful.md`](analyse-progression-500-faithful.md)
 > et décrit dans [`règles.md`](règles.md).

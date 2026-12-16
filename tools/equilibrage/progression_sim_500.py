@@ -1492,6 +1492,7 @@ class RunResult:
     camp_refunded: int = 0
     consumables_used_total: int = 0
     consumables_gained_total: int = 0
+    consumables_income_total: int = 0
     consumables_stock_end: int = 0
     consumables_per_attempt: float = 0.0
     consumables_per_win: float = 0.0
@@ -1501,6 +1502,21 @@ class RunResult:
     win_consumables: int = 0
     max_loss_streak_guardian: int = 0
     days_consumption_exceeds_income: int = 0
+    attempts_0_consumables: int = 0
+    attempts_1_consumables: int = 0
+    attempts_2_consumables: int = 0
+    progress_attempts: int = 0
+    progress_wins: int = 0
+    progress_consumables: int = 0
+    farm_attempts: int = 0
+    farm_wins: int = 0
+    farm_consumables: int = 0
+    heal_consumables_used: int = 0
+    elixir_consumables_used: int = 0
+    buff_consumables_used: int = 0
+    modifier_counts: dict[str, int] = field(default_factory=dict)
+    seven_day_deficit_windows: int = 0
+    max_seven_day_deficit: int = 0
     snapshots: dict[int, Snapshot] = field(default_factory=dict)
     floor_stats: dict[int, dict] = field(default_factory=dict)
     wall_floor: int | None = None
@@ -1533,7 +1549,9 @@ class Progression:
         self.boss_loss_streak = 0
         self.boss_loss_floor = 0
         self.daily_consumables_gained = 0
+        self.daily_consumables_income = 0
         self.daily_consumables_used = 0
+        self.consumable_day_history: list[tuple[int, int]] = []
         self.day_flow_closed = False
         self.hero.tenacity = 0
         self.floor_start_steps = 0
@@ -1557,6 +1575,9 @@ class Progression:
     def gain_consumables(self, quantity: int) -> int:
         if quantity <= 0:
             return 0
+        # Revenu brut indépendant du plafond de stock : sert au solde 7 jours.
+        self.result.consumables_income_total += quantity
+        self.daily_consumables_income += quantity
         before = self.hero.potions
         self.hero.potions = min(99, before + quantity)
         gained = self.hero.potions - before
@@ -1576,7 +1597,21 @@ class Progression:
     def close_day_flow(self) -> None:
         if self.daily_consumables_used > self.daily_consumables_gained:
             self.result.days_consumption_exceeds_income += 1
+        self.consumable_day_history.append(
+            (self.daily_consumables_used, self.daily_consumables_income)
+        )
+        recent = self.consumable_day_history[-7:]
+        if len(recent) >= 7:
+            used = sum(used for used, _ in recent)
+            income = sum(income for _, income in recent)
+            deficit = used - income
+            self.result.max_seven_day_deficit = max(
+                self.result.max_seven_day_deficit, deficit
+            )
+            if deficit > 0:
+                self.result.seven_day_deficit_windows += 1
         self.daily_consumables_gained = 0
+        self.daily_consumables_income = 0
         self.daily_consumables_used = 0
 
     def day_advance(self) -> None:
@@ -1757,13 +1792,21 @@ class Progression:
             s = self.hero.stats(self.floor)
             self.hero.hp = min(s.max_hp, self.hero.hp + FARM_HEAL_RATIO * s.max_hp)
 
-    def default_potion(self) -> str:
-        if self.profile.potions == "none":
+    def default_potion(self, is_farm: bool = False, modifier: str = "") -> str:
+        if is_farm or self.profile.potions == "none":
             return ""
         if self.hero.potions <= 0:
             return ""
         if self.profile.potions == "aggressive":
+            # Politique conditionnelle : garde le buff offensif pour les gardiens
+            # à modificateur, jamais sur les tentatives de farm optionnelles.
+            if not modifier:
+                return ""
             return "rage" if self.rng.random() < 0.5 else "atk"
+        # Situationnel : le buff n'est envisagé que sur un modificateur difficile
+        # (RÉGÉNÉRANT / BERSERK), jamais de manière systématique.
+        if modifier not in ("regenerant", "berserk"):
+            return ""
         return "atk" if self.rng.random() < 0.35 else ""
 
     def potion_price(self, floor: int) -> int:
@@ -1783,7 +1826,7 @@ class Progression:
             self.result.potions_bought += 1
             self.result.gold_spent += price
 
-    def attempt_boss(self) -> bool:
+    def attempt_boss(self, is_farm: bool = False) -> bool:
         self.buy_potions_before_boss()
         self.heal_before_boss()
         s_max = self.hero.stats(self.floor)
@@ -1793,17 +1836,24 @@ class Progression:
         fs["attempts"] += 1
         ability = ability_for(self.floor, "auto")
         mod = self.rng.choice(modifier_pool(ability))
+        bad_modifier = mod in ("regenerant", "berserk")
         auto_profile = self.profile.key in (
             "passif_auto", "passif_auto_heal", "passif_plus", "passif_auto_game"
         )
-        auto_bad_modifier = auto_profile and mod in ("regenerant", "berserk")
+        auto_bad_modifier = auto_profile and bad_modifier
+        profile_bad_reroll = (
+            bad_modifier
+            and self.profile.reroll > 0
+            and self.rng.random() < self.profile.reroll
+        )
         regular_reroll = (
             mod
+            and not bad_modifier
             and self.profile.reroll > 0
             and boss_estimate(self.hero, self.floor) < 0.85
             and self.rng.random() < self.profile.reroll
         )
-        if auto_bad_modifier or regular_reroll:
+        if auto_bad_modifier or profile_bad_reroll or regular_reroll:
             cost = 200 + 30 * self.floor
             if self.hero.gold >= cost + 200:
                 self.hero.gold -= cost
@@ -1811,6 +1861,10 @@ class Progression:
                 self.result.rerolls += 1
                 self.result.gold_spent += cost
                 mod = self.rng.choice(modifier_pool(ability))
+        modifier_key = mod or "aucun"
+        self.result.modifier_counts[modifier_key] = (
+            self.result.modifier_counts.get(modifier_key, 0) + 1
+        )
         enemy = make_boss(self.floor, "code", "auto", ability, mod, self.boss_pity, Tuning())
         gap = gap_mult(self.hero.level, self.floor)
         arc = arc_mult(self.floor)
@@ -1844,8 +1898,8 @@ class Progression:
         max_per_attempt = 0 if self.profile.key in ("passif", "passif_strict") else 2
         buff_used = 0
         potion = ""
-        if max_per_attempt > 0 and self.hero.potions > 0:
-            potion = self.default_potion()
+        if max_per_attempt > 0 and self.hero.potions > 0 and not is_farm:
+            potion = self.default_potion(modifier=mod)
             if potion:
                 buff_used = self.use_consumables(1)
                 if buff_used <= 0:
@@ -1857,6 +1911,9 @@ class Progression:
             budget_left - heal_available,
             max(0, self.hero.potions - heal_available),
         )
+        if is_farm:
+            # Les tentatives de farm optionnelles ne brûlent ni buff ni élixir.
+            elixir_available = 0
         start_hp = None if self.profile.preheal else self.hero.hp
         res = simulate(
             build,
@@ -1879,10 +1936,29 @@ class Progression:
         attempt_used = buff_used + heal_used + elixir_used
         if attempt_used > 2:
             self.result.attempts_over_2_consumables += 1
+        if attempt_used == 0:
+            self.result.attempts_0_consumables += 1
+        elif attempt_used == 1:
+            self.result.attempts_1_consumables += 1
+        else:
+            self.result.attempts_2_consumables += 1
+        self.result.buff_consumables_used += buff_used
+        self.result.heal_consumables_used += heal_used
+        self.result.elixir_consumables_used += elixir_used
+        if is_farm:
+            self.result.farm_attempts += 1
+            self.result.farm_consumables += attempt_used
+        else:
+            self.result.progress_attempts += 1
+            self.result.progress_consumables += attempt_used
         win = res.wins > 0
         self.hero.rations = max(0, self.hero.rations - int(res.avg_rations))
         self.result.rations_used += int(res.avg_rations)
         if win:
+            if is_farm:
+                self.result.farm_wins += 1
+            else:
+                self.result.progress_wins += 1
             self.hero.hp = min(build.hp, res.avg_hp_left)
             self.xp_gain(enemy.xp)
             gold = enemy.gold
@@ -2072,7 +2148,7 @@ class Progression:
                         if boss_estimate(self.hero, self.floor) < 0.80:
                             break
                         self.farm_floor_walk()
-                        if not self.attempt_boss():
+                        if not self.attempt_boss(is_farm=True):
                             break
                         manage_gear(self.hero, self.profile, self.floor, self.rng)
                 if self.attempt_boss():
@@ -2319,6 +2395,7 @@ def main() -> None:
                     "gold_earned": res.gold_earned,
                     "consumables_used_total": res.consumables_used_total,
                     "consumables_gained_total": res.consumables_gained_total,
+                    "consumables_income_total": res.consumables_income_total,
                     "consumables_stock_end": res.consumables_stock_end,
                     "consumables_per_attempt": round(res.consumables_per_attempt, 3),
                     "consumables_per_win": round(res.consumables_per_win, 3),
@@ -2328,6 +2405,21 @@ def main() -> None:
                     "win_consumables": res.win_consumables,
                     "max_loss_streak_guardian": res.max_loss_streak_guardian,
                     "days_consumption_exceeds_income": res.days_consumption_exceeds_income,
+                    "attempts_0_consumables": res.attempts_0_consumables,
+                    "attempts_1_consumables": res.attempts_1_consumables,
+                    "attempts_2_consumables": res.attempts_2_consumables,
+                    "progress_attempts": res.progress_attempts,
+                    "progress_wins": res.progress_wins,
+                    "progress_consumables": res.progress_consumables,
+                    "farm_attempts": res.farm_attempts,
+                    "farm_wins": res.farm_wins,
+                    "farm_consumables": res.farm_consumables,
+                    "heal_consumables_used": res.heal_consumables_used,
+                    "elixir_consumables_used": res.elixir_consumables_used,
+                    "buff_consumables_used": res.buff_consumables_used,
+                    "modifier_counts": res.modifier_counts,
+                    "seven_day_deficit_windows": res.seven_day_deficit_windows,
+                    "max_seven_day_deficit": res.max_seven_day_deficit,
                     "floor_stats": res.floor_stats,
                 })
             finished = [r for r in runs if r.finished]
@@ -2361,6 +2453,7 @@ def main() -> None:
                 "level_100_floor_median": round(statistics.median([r.level_100_floor or 101 for r in runs]), 0),
                 "consumables_used_median": round(statistics.median([r.consumables_used_total for r in runs]), 1),
                 "consumables_gained_median": round(statistics.median([r.consumables_gained_total for r in runs]), 1),
+                "consumables_income_median": round(statistics.median([r.consumables_income_total for r in runs]), 1),
                 "consumables_stock_end_median": round(statistics.median([r.consumables_stock_end for r in runs]), 1),
                 "consumables_per_attempt_median": round(statistics.median([r.consumables_per_attempt for r in runs]), 3),
                 "consumables_per_win_median": round(statistics.median([r.consumables_per_win for r in runs]), 3),
@@ -2369,6 +2462,18 @@ def main() -> None:
                 "defeat_consumables_median": round(statistics.median([r.defeat_consumables for r in runs]), 1),
                 "max_loss_streak_guardian_median": round(statistics.median([r.max_loss_streak_guardian for r in runs]), 1),
                 "days_consumption_exceeds_income_median": round(statistics.median([r.days_consumption_exceeds_income for r in runs]), 1),
+                "attempts_0_consumables_median": round(statistics.median([r.attempts_0_consumables for r in runs]), 1),
+                "attempts_1_consumables_median": round(statistics.median([r.attempts_1_consumables for r in runs]), 1),
+                "attempts_2_consumables_median": round(statistics.median([r.attempts_2_consumables for r in runs]), 1),
+                "progress_attempts_median": round(statistics.median([r.progress_attempts for r in runs]), 1),
+                "progress_consumables_median": round(statistics.median([r.progress_consumables for r in runs]), 1),
+                "farm_attempts_median": round(statistics.median([r.farm_attempts for r in runs]), 1),
+                "farm_consumables_median": round(statistics.median([r.farm_consumables for r in runs]), 1),
+                "heal_consumables_used_median": round(statistics.median([r.heal_consumables_used for r in runs]), 1),
+                "elixir_consumables_used_median": round(statistics.median([r.elixir_consumables_used for r in runs]), 1),
+                "buff_consumables_used_median": round(statistics.median([r.buff_consumables_used for r in runs]), 1),
+                "seven_day_deficit_windows_median": round(statistics.median([r.seven_day_deficit_windows for r in runs]), 1),
+                "max_seven_day_deficit_median": round(statistics.median([r.max_seven_day_deficit for r in runs]), 1),
             })
             output["ttk"][f"{key}_{steps}"] = ttk_table(
                 median,

@@ -295,7 +295,7 @@ class BalanceTest {
         assertEquals(3, Balance.Target.FREE_REST_PER_DAY)
         assertEquals(0.55, Balance.Target.ATTRITION_RELIEF_ATK_MULT, 0.0001)
         assertEquals(0.60, Balance.Target.ATTRITION_RELIEF_HP_MULT, 0.0001)
-        assertEquals(0.05, Balance.Target.PITY_HP_STEP, 0.0001)
+        assertEquals(0.07, Balance.Target.PITY_HP_STEP, 0.0001)
         assertEquals(0.25, Balance.Target.PITY_CAP, 0.0001)
         assertEquals(6, Balance.Target.EARLY_CURVE_PEAK_START)
         assertEquals(8, Balance.Target.EARLY_CURVE_PEAK_END)

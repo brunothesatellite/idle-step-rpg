@@ -1,7 +1,7 @@
 # Plan d'implémentation — équilibrage 1 → 100
 
 > **Mise à jour 0.34** : ce plan 1 → 100 est historique. Le réglage actuel
-> des gardiens (pression, rampe 1 → 51, ondes, cooldowns, extension 101-500)
+> des gardiens (pression, rampe 1 → 81, ondes, cooldowns, extension 101-500)
 > est décrit dans [`plan-equilibrage-gardiens.md`](plan-equilibrage-gardiens.md)
 > et [`règles.md`](règles.md).
 >

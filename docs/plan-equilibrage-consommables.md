@@ -1,6 +1,6 @@
 # Plan d'équilibrage — pression des consommables et auto-optimisation
 
-> **Statut** : proposé, validé sur le besoin le 16 décembre 2026 (version 0.37.11). Aucun code modifié.
+> **Statut** : Lots 0–2 et validation locale simulée implémentés (version 0.37.12, 16 décembre 2026) ; validation réelle sur téléphone à faire.
 > **Vocabulaire** : voir `GLOSSARY.md` (tentative de gardien, pression de consommables, budget de consommables, mur bloquant, stat gaspillée, stuff équilibré).
 > **Décision structurante** : `docs/adr/0001-cible-ressenti-gardiens-et-budget-consommables.md`.
 > **Specs d'implémentation** : `docs/spec-telemetrie-consommables.md` (Lot 0) et `docs/spec-auto-optimisation.md` (Lot 1).
@@ -48,7 +48,7 @@ Le score d'objet actuel évalue chaque pièce isolément (`atk×2 + hp×0,6 + vi
 - [x] Simulateur : plafonner les consommables embarqués des profils cibles à 2 par tentative (au lieu de 2+1 à 6+3) et ajouter le contrôle revenus/stock/consommation.
 - [x] Baseline complète avant tout réglage : `passif_plus`, `passif_auto_game`, `normal`, `optimise`, `hyper` × 5k/8k/15k × 8 graines (16/12/2026, voir §3 bis).
 
-### Lot 1 — Auto-optimisation par build et réserves (statut : à faire)
+### Lot 1 — Auto-optimisation par build et réserves (statut : implémenté en 0.37.11)
 
 C'est le levier principal pour la debug, sans impact sur la release (auto désactivée).
 
@@ -60,7 +60,7 @@ C'est le levier principal pour la debug, sans impact sur la release (auto désac
 
 **Attendu** : réduire la pression debug de 1,64 à ≤1,3 consommable par tentative, sans toucher aux gardiens ; build avec vol de vie/DR/PV au lieu de stats gaspillées ; zéro effet sur la release.
 
-### Lot 2 — Pression des gardiens, ciblée et conditionnelle (statut : après nouveau rapport debug)
+### Lot 2 — Pression des gardiens, ciblée et conditionnelle (statut : implémenté en 0.37.11, complété en 0.37.12)
 
 À n'activer que si le Lot 1 ne suffit pas.
 
@@ -71,14 +71,14 @@ C'est le levier principal pour la debug, sans impact sur la release (auto désac
 - [ ] Ne pas toucher aux PV des gardiens, au TTK 15–20 s, à `atkPower` global, aux dégâts des capacités ni aux rations de base.
 - [ ] Pitié/ténacité inchangées par défaut ; n'accélérer la pitié (5 % → 6–7 %/défaite, cap 25 %) que si les simulations montrent des chaînes >3 défaites.
 
-### Lot 3 — Économie des consommables et sorts (statut : à faire)
+### Lot 3 — Économie des consommables et sorts (statut : partiel — revenu brut et solde 7 jours simulés en 0.37.12 ; validation réelle à faire)
 
 - [ ] Vérifier par simulation et en jeu réel que les revenus couvrent la consommation avec marge ; consommables = confort, pas pénurie.
 - [ ] Camp : achat de potions de soin facilité (achat groupé ou couvert par l'auto-buy) sans changer les prix.
 - [ ] Défaites : pas de remboursement générique ; si les pertes restent coûteuses après Lot 1+2, envisager un geste de consolation (ration automatique non consommée lors de la première défaite, ou 1 potion de soin rendue).
 - [ ] Sorts : ne pas augmenter les coûts en pas ; `Givre`/`Brasier` doivent pouvoir remplacer 1–2 consommables, `Châtiment` reste la soupape quotidienne ; améliorer la visibilité si les données montrent qu'ils sont inutilisés.
 
-### Lot 4 — Validation et suivi (statut : à faire)
+### Lot 4 — Validation et suivi (statut : validation simulée 0.37.12 OK ; validation téléphone à faire)
 
 | Étape | Vérification | Critère go |
 |---|---|---|
@@ -109,6 +109,26 @@ Lecture :
 - `attempts_over_2_consumables = 0` par construction (plafond de 2 dans le simulateur) ; le stock final médian est saturé (~95–98) mais 10–45 jours par run ont des dépenses de combat supérieures aux gains du jour.
 - Limites de lecture : stock simulé agrégé plafonné à 99, stock initial de 3 non compté comme gain, modèle de gains/consommation simplifié.
 
+### 3 ter. Validation locale simulée 0.37.12 (16/12/2026, 8 graines)
+
+Sorties : `tmp/sim-final-0.37.12/results/*.json`. Réglages testés : rampe pression/puissance **81/81**, pitié **7 %/défaite** (cap 25 %), buff offensif conditionnel (`hyper` sur gardien à modificateur hors farm ; `normal`/`optimise` sur `RÉGÉNÉRANT`/`BERSERK` seulement), aucun buff/élixir sur farm optionnel, reroll des mauvais modificateurs sous réserve d'or, revenu brut et solde glissant 7 j.
+
+**120/120 runs finis**, 8/8 partout, 378/378 tests unitaires et lint OK.
+
+| Profil | Conso méd. 5k / 8k / 15k | Victoires | 0–1 conso | Série méd. / pire | Runs ≤3 | Jours | Déficit 7 j |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `passif_plus` | 0,754 / 0,657 / 0,810 | 97,4–97,6 % | 80,7–86,2 % | 2,0 / 2,0 / 1,5 / 3 | 24/24 | 48,9–145,5 | 0 |
+| `passif_auto_game` | 1,183 / 0,786 / 0,856 | 95,3–97,6 % | 70,7–81,4 % | 1,0 / 1,0 / 2,0 / 3 | 24/24 | 49,3–147,7 | 0 |
+| `normal` | 1,232 / 1,156 / 1,160 | 93,3–95,4 % | 62,7–67,8 % | 2,0 / 2,0 / 2,5 / 3 | 24/24 | 49,2–147,6 | 0 |
+| `optimise` | 0,615 / 0,500 / 0,781 | 98,4–99,1 % | 84,7–91,2 % | 1,0 / 1,0 / 1,0 / 3 | 24/24 | 53,5–162,8 | 0 |
+| `hyper` | 0,843 / 0,843 / 0,768 | 98,5–98,6 % | 67,8–69,9 % | 1,5 / 1,5 / 2,0 / 3 | 24/24 | 63,5–192,4 | 0 |
+
+Lecture :
+
+- Tous les profils garantis passent sous **≤1,30 consommable par tentative**, avec au moins un tiers des victoires à 0–1 consommable, séries ≤3 sur les 24 runs et aucune fenêtre de déficit 7 jours.
+- Les taux de victoire simulés des profils auto montent à 95–99 % : la rampe 81 n'adoucit que les paliers 1–80, sans changer le palier 100 ni le boss 500 ; les rapports réels (sauvegarde avancée) restent la référence de ressenti à valider.
+- Le stock reste agrégé (soins + buffs) et plafonné à 99 dans le simulateur ; l'achat automatique et le solde réel par type restent à vérifier sur téléphone.
+
 ## 4. Ce qu'on ne fait pas
 
 - Pas de changement des combats normaux, des élites, de l'XP ni des rations de base.
@@ -132,7 +152,8 @@ Lecture :
 | 16/12/2026 | 0.37.11 | Baseline | 120/120 runs finis (8/8 partout) ; conso/tentative 1,58–1,97 et séries de défaites 4–6,5 hors cible ; base de comparaison Lot 1 enregistrée |
 | 16/12/2026 | 0.37.11 | Lot 1 | Implémenté test-first : score de build, paires de set, protections de fusion, achat auto de soins sous réserve, alignement simulateur `smart`/`build` ; tests unitaires complets OK ; campagne : 8/8 partout, conso 1,51–1,70, pas encore la cible |
 | 16/12/2026 | 0.37.11 | Lot 2 | `RÉGÉNÉRANT` adouci, `BERSERK` exclu sur `RACINES`, auto-ration sous pression 33,75 %, reroll auto des mauvais modificateurs ; campagne : 8/8 partout, conso 1,38–1,96, séries 3–6,5, cible non atteinte en simulateur |
-| 16/12/2026 | 0.37.11 | Rapport debug | En attente : installer les APK Lot 1+2 et exporter un rapport debug réel sur la même save |
-| | | Lot 2 | |
-| | | Lot 3 | |
-| | | Validation finale | |
+| 16/12/2026 | 0.37.12 | Ajustements | Rampe pression/puissance 81/81, pitié 7 %/défaite, politiques de consommation conditionnelles et reroll des mauvais modificateurs alignés dans le simulateur ; sorties 0/1/2, ventilation, progression/farm et solde 7 j |
+| 16/12/2026 | 0.37.12 | Validation simulée | 120/120 runs finis (8/8 partout), conso médiane 0,50–1,23, victoires 0–1 ≥62 %, séries ≤3 (24/24 par profil) et 0 déficit 7 j ; 378/378 tests et lint OK |
+| 16/12/2026 | 0.37.12 | Rapport réel | En attente du test téléphone du 17/12 (APK release et debug installés ; publication différée) |
+| | | Lot 3 | Validation réelle de l'économie et des sorts à faire |
+| | | Validation finale | Après rapports réels et validation du ressenti |

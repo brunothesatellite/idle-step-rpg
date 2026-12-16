@@ -93,8 +93,8 @@ class GuardianPressureTest {
     }
 
     @Test
-    fun pressureRampIsFullAtFloor51() {
-        val state = bossState(100.0, floor = 51)
+    fun pressureRampIsFullAtFloor81() {
+        val state = bossState(100.0, floor = 81)
         GameEngine.tick(state, 16.0)
         val fight = state.fight!!
         assertTrue(fight.pressureTriggered)
@@ -104,11 +104,26 @@ class GuardianPressureTest {
     }
 
     @Test
+    fun pressureRampIsOnlyPartialAtFloor51() {
+        val state = bossState(100.0, floor = 51)
+        GameEngine.tick(state, 16.0)
+        val fight = state.fight!!
+        val ramp = 50.0 / (Balance.Target.BOSS_PRESSURE_RAMP_END - 1)
+        assertEquals(
+            100.0 * (1.0 + (Balance.Target.BOSS_PRESSURE_ATK_MULT - 1.0) * ramp),
+            fight.enemyAtk,
+            0.001
+        )
+        assertEquals(Balance.Target.BOSS_PRESSURE_HEAL_CUT * ramp, fight.healCut, 0.001)
+    }
+
+    @Test
     fun powerRampFollowsTheSameFloors() {
         val end = Balance.Target.BOSS_POWER_RAMP_END
         assertEquals(0.0, GameEngine.powerRampFor(1), 1e-9)
         assertEquals(24.0 / (end - 1), GameEngine.powerRampFor(25), 1e-9)
-        assertEquals(1.0, GameEngine.powerRampFor(51), 1e-9)
+        assertEquals(50.0 / (end - 1), GameEngine.powerRampFor(51), 1e-9)
+        assertEquals(1.0, GameEngine.powerRampFor(81), 1e-9)
         assertEquals(0.0, GameEngine.powerRampFor(500), 1e-9)
     }
 

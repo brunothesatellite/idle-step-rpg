@@ -3,7 +3,7 @@
 **Spécifications fonctionnelles - Idle Step RPG mobile en pixel art**
 
 > **Mise à jour 0.34 (Gardiens 2.0)** : les règles de combat actuelles
-> (pression à deux paliers, rampe 1 → 51, ondes, heal cut, cooldowns de
+> (pression à deux paliers, rampe 1 → 81, ondes, heal cut, cooldowns de
 > potions, phases du 100) font foi dans
 > [`règles.md`](règles.md) et [`plan-equilibrage-gardiens.md`](plan-equilibrage-gardiens.md).
 > Certaines formules historiques de cette spécification (notamment les

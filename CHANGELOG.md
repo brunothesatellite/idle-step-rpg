@@ -1,5 +1,12 @@
 # Journal des versions
 
+## v0.37.12 - 16 décembre 2026
+- **Chaînes de défaites et pression précoce** : rampe de pression et de puissance des gardiens **51 → 81** (paliers 1–80 plus progressifs, pleine pression au palier 81 ; palier 100 et boss final 500 inchangés) ; pitié **5 % → 7 % par défaite** (cap -25 % inchangé).
+- **Consommation encadrée** : politiques du simulateur alignées (buff offensif conditionnel : `hyper` sur gardien à modificateur hors farm, `normal`/`optimise` sur `RÉGÉNÉRANT`/`BERSERK` seulement ; aucun buff ni élixir sur farm optionnel ; reroll des mauvais modificateurs sous réserve d'or). Sorties enrichies : histogramme 0/1/2, ventilation soin/élixir/buff, modificateurs, progression/farm, revenu brut et solde glissant 7 jours.
+- **Validation simulée** : 120/120 runs finis, 8/8 partout, consommation médiane 0,50–1,23 par tentative, au moins un tiers des victoires à 0–1 consommable, séries de défaites ≤3 et aucune fenêtre de déficit 7 jours.
+- **Inchangés** : PV/TTK/plancher 12 s, pression/ATQ/bursts/modificateurs, monstres normaux/élites, rations de base, bombe de feu, sauvegarde v15, télémétrie 7.
+- **Tests** : 378 / 378, lint Android OK, encodage propre, constantes et documents alignés.
+
 ## v0.37.11 - 15 décembre 2026
 - **Gardiens — plus de marge pour finir sans potion** : `BOSS_POWER_ATK_MAX` **1,50 → 1,40**, soit environ **−6,7 % d'ATQ de gardien** pour les builds au plafond (toutes les attaques et capacités), sans changer les PV, le TTK, la pression ni les modificateurs.
 - Objectif : permettre occasionnellement des victoires **sans aucun consommable** sur les gardiens à modificateur favorable, tout en gardant les combats `RÉGÉNÉRANT` / `BLINDÉ` à potion.

@@ -11,7 +11,7 @@ package com.brunothesatellite.idlesteprpg.engine
  * et vérifiée par `tools/equilibrage/check_constants.py`.
  */
 object Balance {
-    const val VERSION = "0.37.11"
+    const val VERSION = "0.37.12"
 
     // --- Comportement courant (0.20.0) ---
     const val XP_BASE = 120.0
@@ -225,8 +225,7 @@ object Balance {
         /** Pression : déclenchement quand le gardien a perdu 1/3 de ses PV. */
         const val BOSS_PRESSURE_THRESHOLD = 0.6666666667
         /** La pression monte de 0 à 100 % entre le palier 1 et ce palier. */
-        const val BOSS_PRESSURE_RAMP_END = 51
-        // Variante de confort documentée pour plus tard : 81/81.
+        const val BOSS_PRESSURE_RAMP_END = 81
         const val BOSS_PRESSURE_ATK_MULT = 1.40
         const val BOSS_PRESSURE_HEAL_CUT = 0.50
         /** Second palier de pression : à 50 % PV, soins -75 %, ATQ +18 %. */
@@ -259,7 +258,7 @@ object Balance {
         const val BOSS_POWER_HP_LIMIT = 10.0
         const val BOSS_POWER_ATK_MAX = 1.40
         /** Les caps de puissance montent de 1,0 à leur maximum jusqu'à ce palier. */
-        const val BOSS_POWER_RAMP_END = 51
+        const val BOSS_POWER_RAMP_END = 81
         /** Attrition des monstres normaux : scaling borné sur la puissance réelle. */
         const val ADAPTIVE_MOB_START_FLOOR = 50
         const val ADAPTIVE_MOB_FULL_FLOOR = 70
@@ -281,7 +280,6 @@ object Balance {
         const val ATTRITION_RELIEF_END_FLOOR = 70
         const val ATTRITION_RELIEF_ATK_MULT = 0.55
         const val ATTRITION_RELIEF_HP_MULT = 0.60
-        // Variante de confort documentée pour plus tard : 81/81.
         const val ENDGAME_RAMP_START = 81
         const val ENDGAME_FINAL_FLOOR = 500
         const val ENDGAME_ENEMY_MULT_START = 1.15
@@ -305,7 +303,7 @@ object Balance {
         const val EARLY_ATK_MAX = 2.5
         const val DEFEAT_XP_RATIO = 0.25
         const val LIFESTEAL_PER_SECOND_CAP = 0.03
-        const val PITY_HP_STEP = 0.05
+        const val PITY_HP_STEP = 0.07
         const val PITY_CAP = 0.25
         const val FUSION_RATIO = 0.90
         const val LOOT_PITY_RARE_KILLS = 5
