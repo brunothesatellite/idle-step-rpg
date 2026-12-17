@@ -1,5 +1,13 @@
 # Journal des versions
 
+## v0.37.13 - 17 décembre 2026
+- **Auto-ration au palier 81+** : le seuil passe de **40 % à 30 %** sous pression pleine (soin inchangé à 45 %, réduit à 33,75 % sous pression) ; la barre descend dans la zone critique avant de remonter vers ~64 % au lieu de ~74 %. Le soin sous pression à 27 % a été testé en simulation puis écarté (consommation en hausse).
+- **Affixes critique / VIT bornés** : `0` reste `0`, courbes dédiées critique/VIT, plafond par pièce **23 critique / 100 % VIT** au butin, à la fusion et à la forge. Les objets existants sont nettoyés des affixes impossibles pour leur emplacement et plafonnés en migration idempotente (23 critique / 120 % VIT legacy), en conservant les caps effectifs des builds actuels.
+- **Télémétrie schéma 8** : `autoHeal`, `autoRerolls`, `autoReserveGold`, blocages d'achat/reroll par réserve, et `consumablesDaysCovered` limité aux jours réellement suivis (`consumablesTracked`).
+- **Validation simulée** : 120/120 runs finis, 24/24 séries ≤3 par profil, 0 déficit 7 j ; `optimise` 1,15-1,17 et `passif_auto_game` 1,26-1,36 consommables/tentative. Le profil manuel `normal` monte à 1,45-1,48 (report sur les potions manuelles), `hyper` à 1,28-1,31.
+- **Inchangés** : bombe de feu, sauvegarde v15, gardiens (PV/TTK/pression/modificateurs), monstres normaux/élites, rations de base.
+- **Tests** : 387 / 387, lint Android OK, encodage propre, constantes (110 / 138) et documents alignés.
+
 ## v0.37.12 - 16 décembre 2026
 - **Chaînes de défaites et pression précoce** : rampe de pression et de puissance des gardiens **51 → 81** (paliers 1–80 plus progressifs, pleine pression au palier 81 ; palier 100 et boss final 500 inchangés) ; pitié **5 % → 7 % par défaite** (cap -25 % inchangé).
 - **Consommation encadrée** : politiques du simulateur alignées (buff offensif conditionnel : `hyper` sur gardien à modificateur hors farm, `normal`/`optimise` sur `RÉGÉNÉRANT`/`BERSERK` seulement ; aucun buff ni élixir sur farm optionnel ; reroll des mauvais modificateurs sous réserve d'or). Sorties enrichies : histogramme 0/1/2, ventilation soin/élixir/buff, modificateurs, progression/farm, revenu brut et solde glissant 7 jours.

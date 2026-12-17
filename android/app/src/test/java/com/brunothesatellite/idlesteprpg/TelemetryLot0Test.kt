@@ -1,6 +1,7 @@
 package com.brunothesatellite.idlesteprpg
 
 import com.brunothesatellite.idlesteprpg.engine.Balance
+import com.brunothesatellite.idlesteprpg.engine.DayTelemetry
 import com.brunothesatellite.idlesteprpg.engine.FightData
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
 import com.brunothesatellite.idlesteprpg.engine.GameState
@@ -106,6 +107,24 @@ class TelemetryLot0Test {
         assertEquals(listOf("ice"), fight.spellsUsed)
         assertEquals(1, state.telemetry.days[state.day]!!.spellsCast["ice"])
         assertEquals(0, state.telemetry.days[state.day]!!.consumablesUsedCombat.values.sum())
+    }
+
+    @Test
+    fun newTelemetryMarksDaysTrackedWithoutRelabelingLegacyDays() {
+        val legacyDay = DayTelemetry(day = "2026-12-15", fights = 10, potions = 2)
+        val state = freshState().copy(
+            telemetry = com.brunothesatellite.idlesteprpg.engine.BalanceTelemetry(
+                days = mapOf("2026-12-15" to legacyDay)
+            )
+        )
+        GameEngine.addConsumable(state, "potion_soin", 1)
+        val today = state.telemetry.days[state.day]!!
+        assertTrue(today.consumablesTracked)
+        assertTrue(!state.telemetry.days["2026-12-15"]!!.consumablesTracked)
+
+        state.day = "2026-12-15"
+        GameEngine.addConsumable(state, "potion_soin", 1)
+        assertTrue(state.telemetry.days["2026-12-15"]!!.consumablesTracked)
     }
 
     @Test

@@ -4,6 +4,7 @@ import com.brunothesatellite.idlesteprpg.engine.Balance
 import com.brunothesatellite.idlesteprpg.engine.FightData
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
 import com.brunothesatellite.idlesteprpg.engine.GameState
+import com.brunothesatellite.idlesteprpg.engine.autoRationThresholdFor
 import com.brunothesatellite.idlesteprpg.engine.maxItemLevelFor
 import com.brunothesatellite.idlesteprpg.engine.statsOf
 import org.junit.Assert.assertEquals
@@ -190,7 +191,7 @@ class GuardianPressureTest {
     fun pressureReducesAutoRationByThird() {
         val state = bossState(100.0, pressure = true, healCut = 0.5)
         val fight = state.fight!!
-        state.hp = statsOf(state).maxHp * 0.30
+        state.hp = statsOf(state).maxHp * 0.25
         state.rations = 1
         fight.enemyAtk = 0.0
         fight.enemyTimerMs = 0.0
@@ -202,6 +203,30 @@ class GuardianPressureTest {
         assertEquals(expected, fight.healRation, 1.0)
         assertEquals(0, state.rations)
         assertTrue(fight.usedRation)
+    }
+
+    @Test
+    fun autoRationWaitsForThirtyPercentOnlyAtFullPressure() {
+        assertEquals(0.40, autoRationThresholdFor(80), 1e-9)
+        assertEquals(0.30, autoRationThresholdFor(81), 1e-9)
+        assertEquals(0.30, autoRationThresholdFor(500), 1e-9)
+
+        fun triggeredAt(floor: Int, fraction: Double): Boolean {
+            val state = bossState(100.0, pressure = true, healCut = 0.5, floor = floor)
+            val fight = state.fight!!
+            state.hp = statsOf(state).maxHp * fraction
+            state.rations = 1
+            fight.enemyAtk = 0.0
+            fight.enemyTimerMs = 0.0
+            fight.heroTimerMs = 1_000_000.0
+            fight.specialMs = 1_000_000.0
+            GameEngine.tick(state, 16.0)
+            return fight.usedRation
+        }
+
+        assertTrue(triggeredAt(80, 0.35))
+        assertFalse(triggeredAt(81, 0.35))
+        assertTrue(triggeredAt(81, 0.25))
     }
 
     @Test

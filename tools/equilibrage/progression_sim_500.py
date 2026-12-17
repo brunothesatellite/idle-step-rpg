@@ -81,6 +81,8 @@ LEVEL_UP_HEAL = CURRENT["LEVEL_UP_HEAL"]
 BOSS_VICTORY_HP_CAP = TARGET["BOSS_VICTORY_HP_CAP"]
 DEFEAT_XP_RATIO = TARGET["DEFEAT_XP_RATIO"]
 AUTO_RATION_THRESHOLD = TARGET["AUTO_RATION_THRESHOLD"]
+AUTO_RATION_THRESHOLD_FULL = TARGET["AUTO_RATION_THRESHOLD_FULL"]
+AUTO_RATION_FULL_FLOOR = int(TARGET["BOSS_PRESSURE_RAMP_END"])
 AUTO_RATION_HEAL = TARGET["AUTO_RATION_HEAL"]
 FARM_HEAL_RATIO = TARGET["FARM_HEAL_RATIO"]
 FARM_HP_MULT = CURRENT["FARM_HP_MULT"]
@@ -99,6 +101,12 @@ RARITY_MULT = {
     "legendary": TARGET["RARITY_LEGENDARY"],
 }
 RARITY_RANK = {"common": 1, "uncommon": 2, "rare": 3, "epic": 4, "legendary": 5}
+LOOT_CRIT_FLOOR_SCALE = TARGET["LOOT_CRIT_FLOOR_SCALE"]
+LOOT_CRIT_SCALE_CAP = TARGET["LOOT_CRIT_SCALE_CAP"]
+LOOT_VIT_FLOOR_SCALE = TARGET["LOOT_VIT_FLOOR_SCALE"]
+LOOT_VIT_SCALE_CAP = TARGET["LOOT_VIT_SCALE_CAP"]
+ITEM_CRIT_PCT_CAP = TARGET["ITEM_CRIT_PCT_CAP"]
+ITEM_VIT_PCT_CAP = TARGET["ITEM_VIT_PCT_CAP"]
 RARITY_NEXT = {
     "common": "uncommon",
     "uncommon": "rare",
@@ -275,6 +283,45 @@ def templates_for(floor: int) -> list[LootTemplate]:
     return GENERIC + BIOME_LOOT[biome_key(floor)]
 
 
+def rarity_multiplier(rarity: str) -> float:
+    return RARITY_MULT.get(rarity, 1.0)
+
+
+def round_half_up(value: float) -> int:
+    return int(math.floor(value + 0.5))
+
+
+def crit_pct_cap_for(rarity: str) -> int:
+    return int(ITEM_CRIT_PCT_CAP)
+
+
+def vit_pct_cap_for(rarity: str) -> int:
+    return int(ITEM_VIT_PCT_CAP)
+
+
+def scaled_loot_percent_affix(
+    base_value: int, rarity: str, loot_floor: int, crit: bool
+) -> int:
+    if base_value <= 0:
+        return 0
+    if crit:
+        scale = min(
+            LOOT_CRIT_SCALE_CAP,
+            1.0 + LOOT_CRIT_FLOOR_SCALE * max(0, loot_floor - 1),
+        )
+        cap = crit_pct_cap_for(rarity)
+    else:
+        scale = min(
+            LOOT_VIT_SCALE_CAP,
+            1.0 + LOOT_VIT_FLOOR_SCALE * max(0, loot_floor - 1),
+        )
+        cap = vit_pct_cap_for(rarity)
+    return min(
+        cap,
+        max(1, round_half_up(base_value * rarity_multiplier(rarity) * scale)),
+    )
+
+
 def loot_item(floor: int, rarity: str, rng: random.Random, hero_level: int, force_set: bool = False) -> Item:
     final = rarity
     if rarity == "epic" and rng.random() < CURRENT["LOOT_EPIC_LEGENDARY_CHANCE"]:
@@ -308,8 +355,8 @@ def loot_item(floor: int, rarity: str, rng: random.Random, hero_level: int, forc
         level=max(1, loot_floor),
         atk=scaled(tpl.atk),
         hp=scaled(tpl.hp),
-        vit=scaled(tpl.vit),
-        crit=scaled(tpl.crit),
+        vit=scaled_loot_percent_affix(tpl.vit, final, loot_floor, crit=False),
+        crit=scaled_loot_percent_affix(tpl.crit, final, loot_floor, crit=True),
         regen=round(tpl.regen * mult * scale * 10) / 10.0,
         value=scaled(tpl.value),
         effect=effect,
@@ -842,7 +889,12 @@ def fight_normal(hero: Hero, floor: int, tier: str, rng: random.Random) -> dict:
     ttk *= rng.uniform(0.95, 1.05)
     used_ration = False
     heal = 0.0
-    if hero.hp - dmg <= AUTO_RATION_THRESHOLD * s.max_hp and hero.rations > 0:
+    ration_threshold = (
+        AUTO_RATION_THRESHOLD_FULL
+        if floor >= AUTO_RATION_FULL_FLOOR
+        else AUTO_RATION_THRESHOLD
+    )
+    if hero.hp - dmg <= ration_threshold * s.max_hp and hero.rations > 0:
         used_ration = True
         hero.rations -= 1
         heal = AUTO_RATION_HEAL * s.max_hp
@@ -1295,8 +1347,14 @@ def fuse_items(hero: Hero, profile: Profile, rng: random.Random, floor: int) -> 
             next_rarity = RARITY_NEXT[rarity]
             atk = round(sum(i.atk for i in chosen) * FUSION_RATIO)
             hp = round(sum(i.hp for i in chosen) * FUSION_RATIO)
-            vit = round(sum(i.vit for i in chosen) * FUSION_RATIO)
-            crit = round(sum(i.crit for i in chosen) * FUSION_RATIO)
+            vit = min(
+                vit_pct_cap_for(next_rarity),
+                round(sum(i.vit for i in chosen) * FUSION_RATIO),
+            )
+            crit = min(
+                crit_pct_cap_for(next_rarity),
+                round(sum(i.crit for i in chosen) * FUSION_RATIO),
+            )
             regen = round(sum(i.regen for i in chosen) * FUSION_RATIO * 10) / 10.0
             effect = ""
             if next_rarity == "legendary":
@@ -1355,8 +1413,16 @@ def upgrade_equipment(hero: Hero, profile: Profile, floor: int) -> None:
             hero.shards -= 1
             item.atk += max(1, round(item.base_atk * ITEM_GROWTH)) if item.atk > 0 else 0
             item.hp += max(1, round(item.base_hp * ITEM_GROWTH)) if item.hp > 0 else 0
-            item.vit += max(1, round(item.base_vit * ITEM_GROWTH)) if item.vit > 0 else 0
-            item.crit += max(1, round(item.base_crit * ITEM_GROWTH)) if item.crit > 0 else 0
+            if item.vit > 0:
+                item.vit = min(
+                    vit_pct_cap_for(item.rarity),
+                    item.vit + max(1, round(item.base_vit * ITEM_GROWTH)),
+                )
+            if item.crit > 0:
+                item.crit = min(
+                    crit_pct_cap_for(item.rarity),
+                    item.crit + max(1, round(item.base_crit * ITEM_GROWTH)),
+                )
             if item.regen > 0:
                 item.regen = round((item.regen + 0.1) * 10) / 10.0
             item.level += 1

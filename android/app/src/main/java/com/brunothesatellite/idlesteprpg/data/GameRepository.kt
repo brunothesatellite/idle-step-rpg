@@ -389,6 +389,9 @@ class GameRepository(
             .sortedBy { it.key }
             .takeLast(7)
             .map { it.value }
+        // Les jours antérieurs à l'instrumentation enrichie n'ont pas de suivi
+        // consommables fiable : ne pas les compter comme couverts.
+        val trackedDays = recentDays.filter { it.consumablesTracked }
         val rationsPerDay = if (recentDays.isEmpty()) {
             0.0
         } else {
@@ -397,7 +400,7 @@ class GameRepository(
         val acquired7d = mutableMapOf<String, Int>()
         val usedCombat7d = mutableMapOf<String, Int>()
         val usedOther7d = mutableMapOf<String, Int>()
-        recentDays.forEach { day ->
+        trackedDays.forEach { day ->
             mergeCounts(acquired7d, day.consumablesAcquired)
             mergeCounts(usedCombat7d, day.consumablesUsedCombat)
             mergeCounts(usedOther7d, day.consumablesUsedOther)
@@ -505,7 +508,7 @@ class GameRepository(
             if (bossRecentCount >= 5 && guardianDefeatConsumables > guardianWinConsumables) {
                 add("défaites coûteuses : $guardianDefeatConsumables consommables")
             }
-            if (recentDays.size >= 3 &&
+            if (trackedDays.size >= 3 &&
                 usedCombat7d.values.sum() > acquired7d.values.sum()
             ) {
                 add("dérive consommables : dépenses > revenus (7 j)")
@@ -540,6 +543,18 @@ class GameRepository(
             }
         }
         val challengeAlerts = alerts
+        val autoHeal = settings.autoHeal
+        val autoReserve = GameEngine.autoConsumableReserve(state, 200)
+        val autoBuyBlockedByReserve = settings.autoOptimize && autoHeal &&
+            GameEngine.AUTO_HEAL_TARGETS.any { (id, target) ->
+                (state.consumables[id] ?: 0) < target &&
+                    state.gold - GameEngine.campConsumablePrice(state, id) < autoReserve
+            }
+        val autoRerollBlockedByReserve = settings.autoOptimize &&
+            state.mode == "gate" &&
+            !state.bossRerolled &&
+            state.pendingBoss?.modifier in setOf("RÉGÉNÉRANT", "BERSERK") &&
+            state.gold - GameEngine.bossRerollCost(state) < autoReserve
         val report = BalanceReport(
             generatedAt = System.currentTimeMillis(),
             appVersion = appVersion,
@@ -583,7 +598,7 @@ class GameRepository(
             consumablesAcquired7d = acquired7d,
             consumablesUsedCombat7d = usedCombat7d,
             consumablesUsedOther7d = usedOther7d,
-            consumablesDaysCovered = recentDays.size,
+            consumablesDaysCovered = trackedDays.size,
             guardianAttemptsRecent = guardianAttemptsRecent,
             guardianConsumablesPerAttemptRecent = guardianConsumablesPerAttemptRecent,
             guardianConsumablesPerWinRecent = guardianConsumablesPerWinRecent,
@@ -593,7 +608,12 @@ class GameRepository(
             guardianWinConsumablesRecent = guardianWinConsumables,
             spellsCastRecent = spellsCastRecent,
             statCapsOverflow = overflow,
+            autoHeal = autoHeal,
             autoConsumableBuys = state.telemetry.autoConsumableBuys,
+            autoRerolls = state.telemetry.autoRerolls,
+            autoReserveGold = autoReserve,
+            autoConsumableBuyBlockedByReserve = autoBuyBlockedByReserve,
+            autoRerollBlockedByReserve = autoRerollBlockedByReserve,
             stats = ReportStats(
                 atk = s.atk,
                 maxHp = s.maxHp,

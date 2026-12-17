@@ -2449,13 +2449,17 @@ class GameEngineTest {
             )
         )
         assertTrue(reportJson.contains("telemetry"))
-        assertTrue(reportJson.contains("\"schema\":7"))
+        assertTrue(reportJson.contains("\"schema\":8"))
         assertTrue(reportJson.contains("normalTtkAvg"))
         assertTrue(reportJson.contains("challengeAlerts"))
         assertTrue(reportJson.contains("consumableStock"))
         assertTrue(reportJson.contains("statCapsOverflow"))
         assertTrue(reportJson.contains("baseStats"))
         assertTrue(reportJson.contains("guardianHpPowerAvg"))
+        assertTrue(reportJson.contains("autoHeal"))
+        assertTrue(reportJson.contains("autoRerolls"))
+        assertTrue(reportJson.contains("autoConsumableBuyBlockedByReserve"))
+        assertTrue(reportJson.contains("consumablesTracked"))
     }
 
     @Test

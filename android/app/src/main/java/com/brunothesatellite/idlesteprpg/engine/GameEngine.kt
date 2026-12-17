@@ -70,6 +70,10 @@ object GameEngine {
 
     private val rnd = Random.Default
 
+    /** Stocks cibles achetés automatiquement quand l'auto-soin est actif. */
+    val AUTO_HEAL_TARGETS: List<Pair<String, Int>> =
+        listOf("potion_soin" to 5, "elixir_veilleur" to 2)
+
     /** Horloge de jeu : temps qui n'avance que pendant les ticks. */
     fun gameNow(state: GameState): Long =
         if (state.gameClockMs > 0L) state.gameClockMs else System.currentTimeMillis()
@@ -206,8 +210,63 @@ object GameEngine {
             }
         }
         normalizeFusedItems(state)
+        normalizePercentCaps(state)
         normalizeEquipmentSlots(state)
         return state
+    }
+
+    /**
+     * Plafonne les affixes en pourcentage des objets existants (sauvegardes
+     * d'avant 0.37.13, imports) par rareté et nettoie ceux qui sont
+     * impossibles pour l'emplacement (crit sur torse/pieds, VIT sur arme/tête,
+     * gants non-bouclier). Idempotent : les objets déjà conformes ne bougent pas.
+     * Évite de conserver des critiques/VIT absurdes issus de l'ancien « max(1) »
+     * sur les stats à zéro, de l'échelle plate et de la fusion exponentielle.
+     */
+    private fun normalizePercentCaps(state: GameState) {
+        fun normalize(item: Item): Item {
+            val critCap = critPctCapFor(item.rarity)
+            val vitCap = Balance.Target.LEGACY_ITEM_VIT_PCT_CAP
+            // Aucun modèle de butin ne donne ces affixes à ces emplacements :
+            // les valeurs positives viennent de l'ancien « max(1) » sur les
+            // stats à zéro, amplifié par la fusion.
+            val allowCrit = when (item.slot) {
+                "weapon", "head", "talisman" -> true
+                "hands" -> isShield(item)
+                else -> false
+            }
+            val allowVit = when (item.slot) {
+                "body", "feet", "talisman" -> true
+                "hands" -> isShield(item)
+                else -> false
+            }
+            val crit = if (allowCrit) item.critPct.coerceAtMost(critCap) else 0
+            val vit = if (allowVit) item.vitPct.coerceAtMost(vitCap) else 0
+            val baseCrit = if (!allowCrit || item.baseCritPct <= 0) {
+                0
+            } else {
+                item.baseCritPct.coerceAtMost(critCap)
+            }
+            val baseVit = if (!allowVit || item.baseVitPct <= 0) {
+                0
+            } else {
+                item.baseVitPct.coerceAtMost(vitCap)
+            }
+            if (crit == item.critPct && vit == item.vitPct &&
+                baseCrit == item.baseCritPct && baseVit == item.baseVitPct
+            ) {
+                return item
+            }
+            return item.copy(
+                critPct = crit,
+                vitPct = vit,
+                baseCritPct = baseCrit,
+                baseVitPct = baseVit
+            )
+        }
+        state.inventory = state.inventory.map(::normalize)
+        state.stash = state.stash.map(::normalize)
+        state.equipment = state.equipment.map(::normalize)
     }
 
     /**
@@ -602,8 +661,20 @@ object GameEngine {
 
     private fun dayTelemetryFor(state: GameState): DayTelemetry {
         val dayKey = dayKeyFor(state)
-        return state.telemetry.days[dayKey]
-            ?: DayTelemetry(day = dayKey, levelStart = state.level, levelEnd = state.level)
+        val existing = state.telemetry.days[dayKey]
+        if (existing != null) {
+            if (!existing.consumablesTracked) {
+                existing.consumablesTracked = true
+                storeDayTelemetry(state, existing)
+            }
+            return existing
+        }
+        return DayTelemetry(
+            day = dayKey,
+            consumablesTracked = true,
+            levelStart = state.level,
+            levelEnd = state.level
+        )
     }
 
     private fun storeDayTelemetry(state: GameState, dayStat: DayTelemetry) {
@@ -3165,9 +3236,10 @@ object GameEngine {
                 return
             }
         }
+        val rationThreshold = autoRationThresholdFor(state.floor)
         if (!f.usedRation &&
             !f.farm &&
-            state.hp < s.maxHp * Balance.Target.AUTO_RATION_THRESHOLD &&
+            state.hp < s.maxHp * rationThreshold &&
             state.rations > 0
         ) {
             f.usedRation = true
@@ -3949,6 +4021,7 @@ object GameEngine {
         var chests = 0
         var heals = 0
         var consumableBuys = 0
+        var rerolls = 0
 
         if (state.stash.isNotEmpty() && state.stash.size <= freeInventorySlots(state)) {
             withdrawStash(state)
@@ -4043,9 +4116,8 @@ object GameEngine {
         }
 
         if (policy.autoHeal) {
-            val reserve = autoConsumableReserve(state, policy)
-            val buys = listOf("potion_soin" to 5, "elixir_veilleur" to 2)
-            for ((id, target) in buys) {
+            val reserve = autoConsumableReserve(state, policy.reserveGold)
+            for ((id, target) in AUTO_HEAL_TARGETS) {
                 val stock = state.consumables[id] ?: 0
                 if (stock >= target) continue
                 val price = campConsumablePrice(state, id)
@@ -4058,9 +4130,9 @@ object GameEngine {
             val badModifier = state.pendingBoss?.modifier in setOf("RÉGÉNÉRANT", "BERSERK")
             if (badModifier) {
                 val cost = bossRerollCost(state)
-                val reserve = autoConsumableReserve(state, policy)
-                if (state.gold - cost >= reserve) {
-                    rerollBossModifier(state)
+                val reserve = autoConsumableReserve(state, policy.reserveGold)
+                if (state.gold - cost >= reserve && rerollBossModifier(state)) {
+                    rerolls++
                 }
             }
         }
@@ -4098,6 +4170,7 @@ object GameEngine {
         state.telemetry.autoChests += chests
         state.telemetry.autoHeals += heals
         state.telemetry.autoConsumableBuys += consumableBuys
+        state.telemetry.autoRerolls += rerolls
 
         return AutoOptimizeResult(
             identifications = identifications,
@@ -4111,7 +4184,7 @@ object GameEngine {
         )
     }
 
-    private fun autoConsumableReserve(state: GameState, policy: AutoOptimizePolicy): Int {
+    fun autoConsumableReserve(state: GameState, reserveGold: Int = 200): Int {
         val nextCosts = listOf("blade", "breath", "swift").mapNotNull { key ->
             val level = upgradeLevel(state, key)
             if (level < campUpgradeMaxLevel(state, key)) {
@@ -4121,7 +4194,7 @@ object GameEngine {
             }
         }
         val campReserve = nextCosts.minOrNull()?.let { it * 3 } ?: 0
-        return maxOf(policy.reserveGold, campReserve)
+        return maxOf(reserveGold, campReserve)
     }
 
 
@@ -4236,16 +4309,20 @@ object GameEngine {
      * La croissance est additive et plafonnée par [maxUpgradeLevel].
      */
     fun upgradedItem(item: Item): Item {
+        val capVit = vitPctCapFor(item.rarity)
+        val capCrit = critPctCapFor(item.rarity)
         val baseAtk = if (item.baseAtk > 0) item.baseAtk else item.atk
         val baseHp = if (item.baseHp > 0) item.baseHp else item.hp
-        val baseVit = if (item.baseVitPct > 0) item.baseVitPct else item.vitPct
-        val baseCrit = if (item.baseCritPct > 0) item.baseCritPct else item.critPct
+        val baseVit = (if (item.baseVitPct > 0) item.baseVitPct else item.vitPct)
+            .coerceAtMost(capVit)
+        val baseCrit = (if (item.baseCritPct > 0) item.baseCritPct else item.critPct)
+            .coerceAtMost(capCrit)
         return item.copy(
             level = item.level + 1,
             atk = growStat(item.atk, baseAtk),
             hp = growStat(item.hp, baseHp),
-            vitPct = growStat(item.vitPct, baseVit),
-            critPct = growStat(item.critPct, baseCrit),
+            vitPct = growStat(item.vitPct, baseVit).coerceAtMost(capVit),
+            critPct = growStat(item.critPct, baseCrit).coerceAtMost(capCrit),
             regen = if (item.regen > 0) ((item.regen + 0.1) * 10).roundToInt() / 10.0 else item.regen,
             value = (item.value * 1.2).roundToInt(),
             maxLevel = maxUpgradeLevel(item),
@@ -4390,8 +4467,12 @@ object GameEngine {
         }
         val atk = (chosen.sumOf { it.atk } * Balance.Target.FUSION_RATIO).roundToInt()
         val hp = (chosen.sumOf { it.hp } * Balance.Target.FUSION_RATIO).roundToInt()
-        val vit = (chosen.sumOf { it.vitPct } * Balance.Target.FUSION_RATIO).roundToInt()
-        val crit = (chosen.sumOf { it.critPct } * Balance.Target.FUSION_RATIO).roundToInt()
+        val vit = (chosen.sumOf { it.vitPct } * Balance.Target.FUSION_RATIO)
+            .roundToInt()
+            .coerceAtMost(vitPctCapFor(next))
+        val crit = (chosen.sumOf { it.critPct } * Balance.Target.FUSION_RATIO)
+            .roundToInt()
+            .coerceAtMost(critPctCapFor(next))
         val level = chosen.maxOf { it.level }
         val baseName = itemBaseName(item.name)
         val nextFusionLevel = chosen.maxOf { fusionLevelOf(it) } + 1
@@ -4558,7 +4639,7 @@ object GameEngine {
         return true
     }
 
-    private fun lootItem(
+    internal fun lootItem(
         state: GameState,
         floor: Int,
         rarity: String,
@@ -4612,8 +4693,8 @@ object GameEngine {
         fun scaled(v: Int): Int = max(1, (v * mult * floorScale).roundToInt())
         val atk = scaled(base.atk)
         val hp = scaled(base.hp)
-        val vit = scaled(base.vitPct)
-        val crit = scaled(base.critPct)
+        val vit = scaledLootPercentAffix(base.vitPct, finalRarity, lootFloor, crit = false)
+        val crit = scaledLootPercentAffix(base.critPct, finalRarity, lootFloor, crit = true)
         val level = max(1, lootFloor)
         return base.copy(
             id = "loot_${System.nanoTime()}",

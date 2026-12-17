@@ -11,7 +11,7 @@ package com.brunothesatellite.idlesteprpg.engine
  * et vérifiée par `tools/equilibrage/check_constants.py`.
  */
 object Balance {
-    const val VERSION = "0.37.12"
+    const val VERSION = "0.37.13"
 
     // --- Comportement courant (0.20.0) ---
     const val XP_BASE = 120.0
@@ -161,6 +161,18 @@ object Balance {
         const val XP_CATCHUP_LEVEL_GAP = 4
         const val XP_CATCHUP_MULT = 1.25
         const val LOOT_FLOOR_SCALE = 0.055
+        /**
+         * Affixes en pourcentage (critique, VIT) : courbes dédiées, douces et
+         * plafonnées par rareté, au lieu de subir l'échelle des stats plates.
+         */
+        const val LOOT_CRIT_FLOOR_SCALE = 0.006
+        const val LOOT_CRIT_SCALE_CAP = 1.6
+        const val LOOT_VIT_FLOOR_SCALE = 0.06
+        const val LOOT_VIT_SCALE_CAP = 5.0
+        const val ITEM_CRIT_PCT_CAP = 23
+        const val ITEM_VIT_PCT_CAP = 100
+        /** Plafond de VIT appliqué aux objets legacy lors de la migration. */
+        const val LEGACY_ITEM_VIT_PCT_CAP = 120
         const val ITEM_MAX_LEVELS = 20
         const val ITEM_GROWTH = 0.04
         /** Plafond global d'un nouvel objet ou d'une fusion, au-dessus du palier. */
@@ -192,6 +204,8 @@ object Balance {
         const val HOLD_FLOOR_RATIONS = 1
         const val FARM_BOSS_REWARD_CAP = 5
         const val AUTO_RATION_THRESHOLD = 0.40
+        /** À pression pleine (palier 81 et plus), l'auto-ration attend 30 % de PV. */
+        const val AUTO_RATION_THRESHOLD_FULL = 0.30
         const val AUTO_RATION_HEAL = 0.45
         /** Auto-ration sous pression : 3/4 du soin normal (33,75 % PV). */
         const val AUTO_RATION_PRESSURE_MULT = 0.75

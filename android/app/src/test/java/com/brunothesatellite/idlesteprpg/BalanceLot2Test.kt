@@ -75,6 +75,7 @@ class BalanceLot2Test {
         )
         assertTrue(state.bossRerolled)
         assertEquals(50_000 - cost, state.gold)
+        assertEquals(1, state.telemetry.autoRerolls)
     }
 
     @Test
@@ -104,5 +105,6 @@ class BalanceLot2Test {
         )
         assertFalse(state.bossRerolled)
         assertEquals(50_000, state.gold)
+        assertEquals(0, state.telemetry.autoRerolls)
     }
 }

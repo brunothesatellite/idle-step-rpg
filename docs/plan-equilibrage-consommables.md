@@ -1,6 +1,6 @@
 # Plan d'équilibrage — pression des consommables et auto-optimisation
 
-> **Statut** : Lots 0–2 et validation locale simulée implémentés (version 0.37.12, 16 décembre 2026) ; validation réelle sur téléphone à faire.
+> **Statut** : Lots 0–2, correctifs 0.37.13 et validation locale simulée implémentés (version 0.37.13, 17 décembre 2026) ; validation réelle sur téléphone à faire.
 > **Vocabulaire** : voir `GLOSSARY.md` (tentative de gardien, pression de consommables, budget de consommables, mur bloquant, stat gaspillée, stuff équilibré).
 > **Décision structurante** : `docs/adr/0001-cible-ressenti-gardiens-et-budget-consommables.md`.
 > **Specs d'implémentation** : `docs/spec-telemetrie-consommables.md` (Lot 0) et `docs/spec-auto-optimisation.md` (Lot 1).
@@ -67,7 +67,7 @@ C'est le levier principal pour la debug, sans impact sur la release (auto désac
 - [ ] `RÉGÉNÉRANT` : réduire légèrement le gain (PV ×1,15 → ×1,12 et/ou régénération 0,8 %/s → 0,5 %/s).
 - [ ] `BERSERK` + `RACINES` : exclure `BERSERK` des capacités `RACINES` (comme les capacités lourdes), sinon passer `BERSERK` de ×1,30 à ×1,25.
 - [ ] Conserver `BLINDÉ`, `VOLEUR`, `RAPIDE` et les autres combinaisons.
-- [ ] Si et seulement si la moyenne reste >1,3 : auto-ration sous pression de 30 % à ~33–34 % des PV max ; puis reroll de modificateur par l'auto sur `RÉGÉNÉRANT`/`BERSERK` sous réserve d'or.
+- [x] Si et seulement si la moyenne reste >1,3 : auto-ration sous pression de 30 % à ~33–34 % des PV max ; puis reroll de modificateur par l'auto sur `RÉGÉNÉRANT`/`BERSERK` sous réserve d'or. (0.37.13 : seuil abaissé à 30 % au palier 81+ ; soin sous pression à 27 % testé puis écarté car il augmente la consommation.)
 - [ ] Ne pas toucher aux PV des gardiens, au TTK 15–20 s, à `atkPower` global, aux dégâts des capacités ni aux rations de base.
 - [ ] Pitié/ténacité inchangées par défaut ; n'accélérer la pitié (5 % → 6–7 %/défaite, cap 25 %) que si les simulations montrent des chaînes >3 défaites.
 
@@ -129,6 +129,27 @@ Lecture :
 - Les taux de victoire simulés des profils auto montent à 95–99 % : la rampe 81 n'adoucit que les paliers 1–80, sans changer le palier 100 ni le boss 500 ; les rapports réels (sauvegarde avancée) restent la référence de ressenti à valider.
 - Le stock reste agrégé (soins + buffs) et plafonné à 99 dans le simulateur ; l'achat automatique et le solde réel par type restent à vérifier sur téléphone.
 
+### 3 quater. Validation locale simulée 0.37.13 (17/12/2026, 8 graines)
+
+Sorties : `tmp/sim-final-0.37.13/results/*.json`. Réglages : seuil d'auto-ration **30 %** au palier 81+ (40 % avant), soin sous pression 33,75 %, affixes critique/VIT en courbes dédiées plafonnées par pièce (23 critique / 100 % VIT), migration legacy v15 (23 critique / 120 % VIT). Le soin sous pression à 27 % (`0.60`) a été testé en balayage et écarté : il augmente la consommation (`normal` 1,33-1,39 ; palier 5k) par report sur les potions manuelles.
+
+**120/120 runs finis**, 8/8 partout, 387/387 tests unitaires et lint OK.
+
+| Profil | Conso méd. 5k / 8k / 15k | Victoires | 0-1 conso | Série méd. / pire | Runs ≤3 | Jours | Déficit 7 j |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `passif_plus` | 1,196 / 1,269 / 1,204 | 97,3-98,0 % | 70,8-78,0 % | 1,5 / 3 | 24/24 | 48,5-148,2 | 0 |
+| `passif_auto_game` | 1,267 / 1,359 / 1,264 | 96,3-97,0 % | 62,7-68,2 % | 1,5 / 3 | 24/24 | 48,8-146,8 | 0 |
+| `normal` | 1,462 / 1,446 / 1,475 | 93,3-94,0 % | 49,4-52,6 % | 2,0 / 3 | 24/24 | 49,6-149,9 | 0 |
+| `optimise` | 1,172 / 1,146 / 1,148 | 98,4-98,8 % | 79,9-82,7 % | 1,0 / 3 | 24/24 | 53,4-161,6 | 0 |
+| `hyper` | 1,313 / 1,276 / 1,293 | 97,4-98,0 % | 61,9-62,9 % | 2,0 / 3 | 24/24 | 63,5-192,1 | 0 |
+
+Lecture :
+
+- **120/120 runs finis**, séries ≤3 sur 24/24 runs par profil, aucune fenêtre de déficit 7 jours, aucun dépassement >2 consommables par construction.
+- Profils cibles : `optimise` (release) 1,15-1,17 et `passif_auto_game` (debug auto) 1,26-1,36 ; `passif_plus` sous 1,30. Le profil manuel `normal` monte à 1,45-1,48 et `hyper` à 1,28-1,31 : la baisse du seuil d'auto-ration reporte les soins sur les potions manuelles (effet voulu pour redonner du poids aux consommables, à surveiller sur les rapports réels).
+- Caps atteints en simulation : critique 75 % et VIT 4,0 dès le palier 100 sur les profils cibles (snapshots TTK) ; les valeurs par pièce restent bornées.
+- Migration : sur les équipements réels des rapports 23/24, les caps effectifs restent atteints et le débordement debug passe sous les seuils d'alerte (`crit ≤ 5`, `vit ≤ 0,25`).
+
 ## 4. Ce qu'on ne fait pas
 
 - Pas de changement des combats normaux, des élites, de l'XP ni des rations de base.
@@ -155,5 +176,8 @@ Lecture :
 | 16/12/2026 | 0.37.12 | Ajustements | Rampe pression/puissance 81/81, pitié 7 %/défaite, politiques de consommation conditionnelles et reroll des mauvais modificateurs alignés dans le simulateur ; sorties 0/1/2, ventilation, progression/farm et solde 7 j |
 | 16/12/2026 | 0.37.12 | Validation simulée | 120/120 runs finis (8/8 partout), conso médiane 0,50–1,23, victoires 0–1 ≥62 %, séries ≤3 (24/24 par profil) et 0 déficit 7 j ; 378/378 tests et lint OK |
 | 16/12/2026 | 0.37.12 | Rapport réel | En attente du test téléphone du 17/12 (APK release et debug installés ; publication différée) |
+| 17/12/2026 | 0.37.13 | Ajustements | Auto-ration 30 % au palier 81+ ; affixes critique/VIT en courbes dédiées plafonnées (23 / 100 %), migration legacy idempotente (v15) ; télémétrie schéma 8 (autoHeal, autoRerolls, réserves, jours suivis) |
+| 17/12/2026 | 0.37.13 | Validation simulée | 120/120 runs finis, 24/24 séries ≤3 par profil, 0 déficit 7 j ; `optimise` 1,15-1,17 et `passif_auto_game` 1,26-1,36 ; `normal` 1,45-1,48 et `hyper` 1,28-1,31 ; 387/387 tests et lint OK |
+| 17/12/2026 | 0.37.13 | Téléphone | APK release/debug installés sur Pixel 7a (versionCode 111, données conservées) ; lancement sans crash ; rapports réels à exporter |
 | | | Lot 3 | Validation réelle de l'économie et des sorts à faire |
 | | | Validation finale | Après rapports réels et validation du ressenti |

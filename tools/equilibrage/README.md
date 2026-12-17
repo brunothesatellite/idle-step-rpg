@@ -113,8 +113,9 @@ ajoute au modèle historique :
   heal cut 50 % puis 75 % sur le vol de vie et la régénération ;
 - ondes de choc télégraphiées (13 % puis 18 % des PV max, DR appliquée à
   moitié) et heal lock de 3 s après capacité/onde ;
-- auto-ration à 40 % / 45 % des PV, réduite sous pression jusqu'à ×0,75 à
-  pleine pression (33,75 % PV), une fois par combat ;
+- auto-ration à 40 % / 45 % des PV (seuil **30 %** au palier 81 et plus),
+  réduite sous pression jusqu'à ×0,75 à pleine pression (33,75 % PV), une
+  fois par combat ;
 - potions de soin avec cooldown global de 3 s, élixir à 15 s, heal cut des
   soins manuels plafonné à 40 % ;
 - phases du gardien 100 (+15 % ATQ à 66 % et 33 %) et du boss final 500
@@ -177,7 +178,10 @@ comparaisons individuelles ; il ne reçoit la pression que via
 - La ferveur qui décroît après 2 h.
 - Les buffs de consommables autres que les potions d'ATQ/crit, les bénédictions.
 - La simulation hors ligne, les coffres, les serments, l'économie réelle de farm.
-- Le hasard de génération des objets (les presets sont des profils moyens). L'import de sauvegarde reconstruit les statistiques réelles de l'équipement, mais pas les buffs temporaires ni les potions consommées.
+- Les profils de progression utilisent le modèle d'objet du jeu : les affixes
+  en pourcentage (critique, VIT) suivent leurs courbes dédiées et sont
+  plafonnés par rareté au butin, à la fusion et à la forge, au lieu de subir
+  l'échelle des stats plates.
 - Le vol d'or du VOLEUR (sans effet sur le combat).
 
 ## Calibration 0.21.1 — courbe `code`

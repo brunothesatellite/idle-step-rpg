@@ -27,7 +27,9 @@ Index des documents de référence conservés au HEAD. Les anciens plans, analys
 
 - [`historique-releases.md`](historique-releases.md) — archive des releases GitHub retirées.
 - `release-notes-v*.md` — notes de version (toutes conservées).
-- [`release-runbook-v0.37.12.md`](release-runbook-v0.37.12.md) — runbook de test courant.
+- [`release-notes-v0.37.13.md`](release-notes-v0.37.13.md) — notes de version 0.37.13 (auto-ration palier 81, affixes bornés, télémétrie 8).
+- [`release-runbook-v0.37.13.md`](release-runbook-v0.37.13.md) — runbook de test courant.
+- [`release-runbook-v0.37.12.md`](release-runbook-v0.37.12.md) — runbook précédent (archivé).
 
 ## Agents
 

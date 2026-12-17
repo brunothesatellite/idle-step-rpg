@@ -199,7 +199,7 @@ data class JournalEntry(
     val type: String = "neutral"
 )
 
-const val TELEMETRY_SCHEMA = 7
+const val TELEMETRY_SCHEMA = 8
 const val TELEMETRY_FIGHTS = 100
 const val TELEMETRY_DAYS = 60
 const val TELEMETRY_LEVELS = 200
@@ -319,6 +319,8 @@ data class DayTelemetry(
     var consumablesUsedOther: Map<String, Int> = emptyMap(),
     var goldSpentConsumables: Int = 0,
     var spellsCast: Map<String, Int> = emptyMap(),
+    /** Vrai si ce jour a été enregistré par la télémétrie enrichie (schéma 7+). */
+    var consumablesTracked: Boolean = false,
     var levelStart: Int = 1,
     var levelEnd: Int = 1
 )
@@ -338,6 +340,7 @@ data class BalanceTelemetry(
     var autoChests: Int = 0,
     var autoHeals: Int = 0,
     var autoConsumableBuys: Int = 0,
+    var autoRerolls: Int = 0,
     var tenacityMax: Int = 0,
     var bossAttempts: Map<Int, Int> = emptyMap(),
     var bossWinsByFloor: Map<Int, Int> = emptyMap(),
@@ -416,7 +419,12 @@ data class BalanceReport(
     var guardianWinConsumablesRecent: Int = 0,
     var spellsCastRecent: Map<String, Int> = emptyMap(),
     var statCapsOverflow: Map<String, Double> = emptyMap(),
+    var autoHeal: Boolean = false,
     var autoConsumableBuys: Int = 0,
+    var autoRerolls: Int = 0,
+    var autoReserveGold: Int = 0,
+    var autoConsumableBuyBlockedByReserve: Boolean = false,
+    var autoRerollBlockedByReserve: Boolean = false,
     var stats: ReportStats = ReportStats(),
     var baseStats: ReportStats = ReportStats(),
     var equipment: List<Item> = emptyList(),
@@ -3415,6 +3423,50 @@ fun rarityMultiplier(rarity: String): Double = when (rarity) {
     "legendary" -> Balance.Target.RARITY_LEGENDARY
     else -> 1.0
 }
+
+/** Plafond de critique d'une pièce, toutes raretés (23 points). */
+fun critPctCapFor(rarity: String): Int = Balance.Target.ITEM_CRIT_PCT_CAP
+
+/** Plafond de VIT d'une pièce, toutes raretés (100 %). */
+fun vitPctCapFor(rarity: String): Int = Balance.Target.ITEM_VIT_PCT_CAP
+
+internal fun lootCritScale(lootFloor: Int): Double = min(
+    Balance.Target.LOOT_CRIT_SCALE_CAP,
+    1.0 + Balance.Target.LOOT_CRIT_FLOOR_SCALE *
+        (lootFloor - 1).coerceAtLeast(0)
+)
+
+internal fun lootVitScale(lootFloor: Int): Double = min(
+    Balance.Target.LOOT_VIT_SCALE_CAP,
+    1.0 + Balance.Target.LOOT_VIT_FLOOR_SCALE *
+        (lootFloor - 1).coerceAtLeast(0)
+)
+
+/**
+ * Affixe en pourcentage d'un butin : 0 reste 0, sinon courbe douce dédiée
+ * (critique ou VIT) multipliée par la rareté et bornée par le plafond de la
+ * rareté. Évite les valeurs absurdes qui finissaient par saturer les caps.
+ */
+internal fun scaledLootPercentAffix(
+    baseValue: Int,
+    rarity: String,
+    lootFloor: Int,
+    crit: Boolean
+): Int {
+    if (baseValue <= 0) return 0
+    val scale = if (crit) lootCritScale(lootFloor) else lootVitScale(lootFloor)
+    val cap = if (crit) critPctCapFor(rarity) else vitPctCapFor(rarity)
+    return max(1, (baseValue * rarityMultiplier(rarity) * scale).roundToInt())
+        .coerceAtMost(cap)
+}
+
+/** Seuil d'auto-ration : 40 % avant la pression pleine, 30 % au palier 81 et plus. */
+fun autoRationThresholdFor(floor: Int): Double =
+    if (floor >= Balance.Target.BOSS_PRESSURE_RAMP_END) {
+        Balance.Target.AUTO_RATION_THRESHOLD_FULL
+    } else {
+        Balance.Target.AUTO_RATION_THRESHOLD
+    }
 
 fun maxUpgradeLevel(item: Item): Int =
     if (item.maxLevel > 0) item.maxLevel else item.level + Balance.Target.ITEM_MAX_LEVELS

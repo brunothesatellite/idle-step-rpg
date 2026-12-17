@@ -150,8 +150,8 @@ profit des agrégats par palier et par jour.
   les dégâts des capacités du gardien).
 - **Sustain** : `healLifesteal`, `healRegen`, `healRation`, `healPotion`.
 - **Pression** : `pressureAtMs`, `pressureStage2AtMs`, `healCut`, `burstAtMs`,
-  `burstDamage`. La rampe pression/puissance vaut 0 au palier 1, ~48 % au 25,
-  pleine au 51 ; le 500 est exclu.
+  `burstDamage`. La rampe pression/puissance vaut 0 au palier 1 et devient
+  pleine au palier 81 ; le boss final 500 reçoit la pression pleine.
 - **Build réel au combat** : `atk`, `maxHp`, `vit`, `crit`, `critDamage`,
   `regen`, `lifesteal`, `damageReduction`, `bossDamage`.
 - **Ennemi** : `enemyHp`, `enemyAtk`, `enemyIntervalMs`, `modifier`, `ability`.
@@ -162,8 +162,8 @@ profit des agrégats par palier et par jour.
   (`recentFights[].xpGained` reflète déjà ce montant).
 - **Ténacité** : `recentFights[].tenacityStacks`, et `tenacityMax` à la racine du
   rapport. Chaque pile vaut +5 % ATQ/PV (max 5).
-- **Pitié** : `recentFights[].bossPity` et `bossPity` à la racine ; −3 %/défaite,
-  plafond −15 %.
+- **Pitié** : `recentFights[].bossPity` et `bossPity` à la racine ; −7 %/défaite,
+  plafond −25 %.
 - **Élites** : `floorStats[].eliteAttempts` / `eliteWins`.
 - **Auto-optimisation** : `autoFusions`, `autoUpgrades`, `autoCampBuys`,
   `autoChests`, `autoHeals` dans `telemetry`, et `autoOptimize` à la racine.
@@ -199,6 +199,32 @@ rapports restent lisibles avec des valeurs par défaut.
 - `DayTelemetry` : `consumablesAcquired`, `consumablesUsedCombat`,
   `consumablesUsedOther`, `goldSpentConsumables`, `spellsCast`.
 
+## Schéma 8 — auto-optimisation et jours suivis
+
+Le schéma 8 ajoute le diagnostic de l'auto-optimisation et fiabilise le suivi
+des jours de consommables ; les anciens rapports restent lisibles avec les
+valeurs par défaut (jours legacy non couverts).
+
+### Rapport racine
+
+- `autoHeal` : réglage `autoHeal` actif au moment de l'export.
+- `autoRerolls` : cumul des relances automatiques de modificateur de gardien.
+- `autoReserveGold` : réserve d'or appliquée par l'auto-optimisation (maximum
+  entre `reserveGold` et 3× le coût de la prochaine amélioration de camp).
+- `autoConsumableBuyBlockedByReserve` : vrai si l'auto-soin est actif, qu'un
+  stock cible d'achat n'est pas atteint et que la réserve bloque l'achat.
+- `autoRerollBlockedByReserve` : vrai si l'auto est active au portail, que le
+  modificateur est `RÉGÉNÉRANT`/`BERSERK` non relancé et que la réserve bloque.
+- `consumablesDaysCovered` : ne compte plus que les jours réellement suivis
+  (`DayTelemetry.consumablesTracked = true`), pas les jours legacy migrés.
+  L'alerte de dérive 7 jours exige désormais au moins 3 jours suivis.
+
+### Combats et jours
+
+- `BalanceTelemetry.autoRerolls` : compteur cumulé des relances automatiques.
+- `DayTelemetry.consumablesTracked` : vrai pour les jours créés ou mis à jour
+  par la télémétrie enrichie ; faux pour les jours anciens non retouchés.
+
 ### Nouvelles alertes
 
 - `gardiens trop faciles` seulement au-delà de 95 % de victoires ;
@@ -219,8 +245,9 @@ rapports restent lisibles avec des valeurs par défaut.
 
 ## Compatibilité
 
-- Schéma de télémétrie : **7**.
+- Schéma de télémétrie : **8**.
 - Version de sauvegarde : **15**.
 - Ajouts schéma 7 : `baseStats` vs `stats` (buffs actifs), `bossDpsRatio`, `bossHpPower`, `bossAtkPower`, `bossBaseHp`, `bossEstimatedTtk`, `guardianDpsRatioAvg`, `guardianHpPowerAvg`, `guardianEffectiveDpsGainPct`, `bossRecentCount`.
+- Ajouts schéma 8 : `autoHeal`, `autoRerolls`, `autoReserveGold`, `autoConsumableBuyBlockedByReserve`, `autoRerollBlockedByReserve`, `DayTelemetry.consumablesTracked`.
 - Les anciennes sauvegardes sont complétées avec des champs vides ; les nouvelles
   sauvegardes restent lisibles par les versions qui ignorent les champs inconnus.

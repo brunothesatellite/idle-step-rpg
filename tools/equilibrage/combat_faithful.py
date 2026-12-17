@@ -8,7 +8,7 @@ Gardiens 2.0 :
 - heal cut 50 % puis 75 % sur le vol de vie et la régénération ;
 - ondes de choc télégraphiées (13 % puis 18 % des PV max, DR à moitié) ;
 - heal lock de 3 s après une capacité ou une onde ;
-- auto-ration à 30 % sous pression, une fois par combat ;
+- auto-ration à 40 % des PV (30 % au palier 81 et plus), réduite à 33,75 % PV sous pression pleine, une fois par combat ;
 - potions de soin avec cooldown global de 3 s, élixir à 15 s et heal cut
   plafonné à 40 % pour les soins manuels ;
 - phases du gardien 100 (+15 % ATQ à 66 % et 33 %) ;
@@ -56,6 +56,8 @@ PRESSURE_BURST_2 = TARGET["BOSS_PRESSURE_BURST_2"]
 BURST_DELAY = TARGET["BOSS_BURST_DELAY_MS"] / 1000.0
 HEAL_LOCK = TARGET["BOSS_HEAL_LOCK_MS"] / 1000.0
 AUTO_RATION_THRESHOLD = TARGET["AUTO_RATION_THRESHOLD"]
+AUTO_RATION_THRESHOLD_FULL = TARGET["AUTO_RATION_THRESHOLD_FULL"]
+AUTO_RATION_FULL_FLOOR = int(TARGET["BOSS_PRESSURE_RAMP_END"])
 AUTO_RATION_HEAL = TARGET["AUTO_RATION_HEAL"]
 AUTO_RATION_PRESSURE = TARGET["AUTO_RATION_PRESSURE_MULT"]
 HEAL_COOLDOWN = TARGET["HEAL_COOLDOWN_MS"] / 1000.0
@@ -122,6 +124,11 @@ def simulate(
     p_burst_2 = PRESSURE_BURST_2 * pressure_ramp
     p_lock = HEAL_LOCK * pressure_ramp
     p_ration = 1.0 - (1.0 - AUTO_RATION_PRESSURE) * pressure_ramp
+    ration_threshold = (
+        AUTO_RATION_THRESHOLD_FULL
+        if boss_floor >= AUTO_RATION_FULL_FLOOR
+        else AUTO_RATION_THRESHOLD
+    )
 
     for _ in range(runs):
         hp = build.hp if start_hp is None else min(start_hp, build.hp)
@@ -415,7 +422,7 @@ def simulate(
                 if (
                     not ration_used
                     and build.rations > 0
-                    and hp < build.hp * AUTO_RATION_THRESHOLD
+                    and hp < build.hp * ration_threshold
                 ):
                     ration_used = True
                     ration_heal = build.hp * AUTO_RATION_HEAL
