@@ -127,7 +127,7 @@ import java.time.temporal.ChronoUnit
 
 private enum class ForgeMode { UPGRADE, REFORGE }
 
-private enum class ItemConfirm { SELL, SALVAGE, REFORGE }
+private enum class ItemConfirm { SELL, SALVAGE, REFORGE, EQUIP }
 
 private enum class StashConfirm { SELL, DISMANTLE }
 
@@ -174,6 +174,7 @@ fun ItemDialog(
 ) {
     val equippedItem = equipped(state, item.slot)
     val equippedHere = state.equipment.any { it.id == item.id }
+    val replacesLocked = GameEngine.equipWouldReplaceLocked(state, item)
     val fusionCount = GameEngine.fusionGroup(state, item).size
     val upgradePrice = GameEngine.upgradeCost(item)
     val missingGold = (upgradePrice - state.gold).coerceAtLeast(0)
@@ -494,9 +495,12 @@ fun ItemDialog(
                         OverlayAction(
                             if (equippedHere) stringResource(R.string.overlay_equipped) else stringResource(R.string.overlay_equip),
                             Modifier.weight(1.15f),
-                            onEquip,
+                            {
+                                if (replacesLocked) confirmAction = ItemConfirm.EQUIP
+                                else onEquip()
+                            },
                             primary = true,
-                            enabled = !equippedHere
+                            enabled = !equippedHere && !item.locked
                         )
                     }
                 }
@@ -518,6 +522,7 @@ fun ItemDialog(
                                 ItemConfirm.SELL -> R.string.overlay_confirm_sell_title
                                 ItemConfirm.SALVAGE -> R.string.overlay_confirm_salvage_title
                                 ItemConfirm.REFORGE -> R.string.overlay_confirm_reforge_title
+                                ItemConfirm.EQUIP -> R.string.overlay_confirm_equip_locked_title
                             }
                         ),
                         fontSize = 15.sp
@@ -551,6 +556,11 @@ fun ItemDialog(
                                 R.string.overlay_confirm_reforge_text,
                                 itemName
                             )
+                            ItemConfirm.EQUIP -> stringResource(
+                                R.string.overlay_confirm_equip_locked_text,
+                                itemName,
+                                equippedItem?.let { localizedItem(it) } ?: itemName
+                            )
                         },
                         fontSize = 9.sp
                     )
@@ -567,6 +577,7 @@ fun ItemDialog(
                                 lastReforgeOld = currentEffectLabel
                                 onReroll()
                             }
+                            ItemConfirm.EQUIP -> onEquip()
                         }
                     }) {
                         Text(
@@ -575,9 +586,13 @@ fun ItemDialog(
                                     ItemConfirm.SELL -> R.string.overlay_confirm_sell
                                     ItemConfirm.SALVAGE -> R.string.overlay_salvage
                                     ItemConfirm.REFORGE -> R.string.overlay_reforge
+                                    ItemConfirm.EQUIP -> R.string.overlay_confirm_equip_locked
                                 }
                             ),
-                            color = if (pending == ItemConfirm.REFORGE) Gold else Blood
+                            color = when (pending) {
+                                ItemConfirm.REFORGE, ItemConfirm.EQUIP -> Gold
+                                else -> Blood
+                            }
                         )
                     }
                 }

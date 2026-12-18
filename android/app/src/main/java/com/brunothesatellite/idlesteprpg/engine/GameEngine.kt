@@ -3829,6 +3829,18 @@ object GameEngine {
         return refund
     }
 
+    /**
+     * Vrai si équiper [item] remplacerait un objet actuellement équipé et
+     * verrouillé dans le même emplacement. L'interface s'en sert pour demander
+     * une confirmation manuelle ; l'auto-optimisation, elle, ne remplace jamais
+     * un emplacement verrouillé.
+     */
+    fun equipWouldReplaceLocked(state: GameState, item: Item): Boolean {
+        if (item.slot.isBlank()) return false
+        val current = state.equipment.firstOrNull { it.slot == item.slot } ?: return false
+        return current.id != item.id && current.locked
+    }
+
     fun equipItem(state: GameState, itemId: String): Boolean {
         val item = state.inventory.firstOrNull { it.id == itemId } ?: return false
         if (!item.identified || item.locked) return false
@@ -3867,10 +3879,11 @@ object GameEngine {
 
     private fun slotLockedForAuto(state: GameState, slot: String, skipSlots: Set<String>): Boolean {
         if (slot in skipSlots) return true
-        if (slot == "hands") {
-            val current = state.equipment.firstOrNull { it.slot == "hands" }
-            if (current != null && isShield(current)) return true
-        }
+        val current = state.equipment.firstOrNull { it.slot == slot }
+        // Un objet équipé verrouillé protège tout l'emplacement, que ce soit
+        // pour « Équiper le meilleur » ou pour l'auto-optimisation.
+        if (current?.locked == true) return true
+        if (slot == "hands" && current != null && isShield(current)) return true
         return false
     }
 

@@ -1,5 +1,11 @@
 # Journal des versions
 
+## v0.37.14 - 18 décembre 2026
+- **Verrouillage des équipements** : un objet équipé verrouillé protège désormais son emplacement. « Équiper le meilleur » et l'auto-optimisation ne le remplacent plus ; ils continuent d'optimiser les autres emplacements.
+- **Remplacement manuel** : choisir un autre objet pour un emplacement verrouillé demande une confirmation explicite (« Équiper quand même ») ; l'ancien objet retourne dans l'inventaire, toujours verrouillé. Le bouton « Équiper » d'un objet verrouillé dans l'inventaire est désactivé (il faut le déverrouiller).
+- **Inchangés** : équilibrage des gardiens, butin, consommables, sauvegarde v15, télémétrie 8.
+- **Tests** : 391 / 391, lint Android OK, encodage propre, constantes et documents alignés.
+
 ## v0.37.13 - 17 décembre 2026
 - **Auto-ration au palier 81+** : le seuil passe de **40 % à 30 %** sous pression pleine (soin inchangé à 45 %, réduit à 33,75 % sous pression) ; la barre descend dans la zone critique avant de remonter vers ~64 % au lieu de ~74 %. Le soin sous pression à 27 % a été testé en simulation puis écarté (consommation en hausse).
 - **Affixes critique / VIT bornés** : `0` reste `0`, courbes dédiées critique/VIT, plafond par pièce **23 critique / 100 % VIT** au butin, à la fusion et à la forge. Les objets existants sont nettoyés des affixes impossibles pour leur emplacement et plafonnés en migration idempotente (23 critique / 120 % VIT legacy), en conservant les caps effectifs des builds actuels.

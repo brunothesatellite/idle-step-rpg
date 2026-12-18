@@ -179,5 +179,6 @@ Lecture :
 | 17/12/2026 | 0.37.13 | Ajustements | Auto-ration 30 % au palier 81+ ; affixes critique/VIT en courbes dédiées plafonnées (23 / 100 %), migration legacy idempotente (v15) ; télémétrie schéma 8 (autoHeal, autoRerolls, réserves, jours suivis) |
 | 17/12/2026 | 0.37.13 | Validation simulée | 120/120 runs finis, 24/24 séries ≤3 par profil, 0 déficit 7 j ; `optimise` 1,15-1,17 et `passif_auto_game` 1,26-1,36 ; `normal` 1,45-1,48 et `hyper` 1,28-1,31 ; 387/387 tests et lint OK |
 | 17/12/2026 | 0.37.13 | Téléphone | APK release/debug installés sur Pixel 7a (versionCode 111, données conservées) ; lancement sans crash ; rapports réels à exporter |
+| 18/12/2026 | 0.37.14 | Verrouillage | Objet équipé verrouillé protégé d'« Équiper le meilleur » et de l'auto-optimisation ; remplacement manuel sous confirmation, ancien objet verrouillé conservé ; objet verrouillé non équipable depuis l'inventaire |
 | | | Lot 3 | Validation réelle de l'économie et des sorts à faire |
 | | | Validation finale | Après rapports réels et validation du ressenti |

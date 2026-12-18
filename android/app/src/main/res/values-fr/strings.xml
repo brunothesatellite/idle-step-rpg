@@ -921,6 +921,9 @@
     <string name="overlay_confirm_salvage_text">Démonter %1$s ? Vous gagnerez %2$d éclat(s). L’objet sera définitivement perdu.</string>
     <string name="overlay_confirm_reforge_title">Reforger cet objet ?</string>
     <string name="overlay_confirm_reforge_text">Reforger %1$s ? Coût : 2 éclats. Le niveau, les statistiques et l’ensemble ne changent pas ; seul l’effet peut changer.</string>
+    <string name="overlay_confirm_equip_locked_title">Remplacer un équipement verrouillé ?</string>
+    <string name="overlay_confirm_equip_locked_text">%2$s est verrouillé. Équiper %1$s va le remplacer ; il retournera dans l’inventaire, toujours verrouillé.</string>
+    <string name="overlay_confirm_equip_locked">ÉQUIPER QUAND MÊME</string>
     <string name="overlay_confirm_respec_title">Respec du camp ?</string>
     <string name="overlay_confirm_respec_text">Rembourser 70 % de l’or investi et remettre les trois améliorations à zéro ?</string>
     <string name="overlay_confirm_respec">RESPEC</string>

@@ -922,6 +922,9 @@
     <string name="overlay_confirm_salvage_text">Salvage %1$s? You will gain %2$d shard(s). The item will be permanently lost.</string>
     <string name="overlay_confirm_reforge_title">Reforge this item?</string>
     <string name="overlay_confirm_reforge_text">Reforge %1$s? Cost: 2 shards. Level, stats and set do not change; only the effect can change.</string>
+    <string name="overlay_confirm_equip_locked_title">Replace a locked item?</string>
+    <string name="overlay_confirm_equip_locked_text">%2$s is locked. Equipping %1$s will replace it; it will return to your inventory, still locked.</string>
+    <string name="overlay_confirm_equip_locked">EQUIP ANYWAY</string>
     <string name="overlay_confirm_respec_title">Respec the camp?</string>
     <string name="overlay_confirm_respec_text">Refund 70% of invested gold and reset all three upgrades?</string>
     <string name="overlay_confirm_respec">RESPEC</string>

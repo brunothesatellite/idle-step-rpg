@@ -462,7 +462,7 @@ Le Châtiment conserve la progression, l'or et l'XP, mais ne donne ni objet, ni 
 - Vente : valeur de l'objet en or.
 - Démontage : 1 éclat (commun), 2 (inhabituel), 3 (rare), 6 (épique), 10 (légendaire), plafonné par le stock.
 - Inventaire : **24 objets**. En cas de dépassement, le pire objet non verrouillé part au coffre de camp ; s'il est verrouillé, l'objet reste dans l'inventaire.
-- Objets verrouillés : jamais vendus, fusionnés ou démontés.
+- Objets verrouillés : jamais vendus, fusionnés ou démontés. Un objet équipé verrouillé protège son emplacement : il n'est jamais remplacé par l'optimisation automatique ni par « Équiper le meilleur ». Le remplacer manuellement par un autre objet demande une confirmation ; l'ancien objet retourne dans l'inventaire, toujours verrouillé.
 
 ## 8. Coffres et rencontres
 
