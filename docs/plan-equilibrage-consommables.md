@@ -1,6 +1,6 @@
 # Plan d'équilibrage — pression des consommables et auto-optimisation
 
-> **Statut** : Lots 0–2, correctifs 0.37.13 et validation locale simulée implémentés (version 0.37.13, 17 décembre 2026) ; validation réelle sur téléphone à faire.
+> **Statut** : Lots 0–2, correctifs 0.37.13-0.37.15 (affixes bornés, verrouillage, garde-fou haut EHP) implémentés ; validation réelle release à faire.
 > **Vocabulaire** : voir `GLOSSARY.md` (tentative de gardien, pression de consommables, budget de consommables, mur bloquant, stat gaspillée, stuff équilibré).
 > **Décision structurante** : `docs/adr/0001-cible-ressenti-gardiens-et-budget-consommables.md`.
 > **Specs d'implémentation** : `docs/spec-telemetrie-consommables.md` (Lot 0) et `docs/spec-auto-optimisation.md` (Lot 1).
@@ -150,6 +150,23 @@ Lecture :
 - Caps atteints en simulation : critique 75 % et VIT 4,0 dès le palier 100 sur les profils cibles (snapshots TTK) ; les valeurs par pièce restent bornées.
 - Migration : sur les équipements réels des rapports 23/24, les caps effectifs restent atteints et le débordement debug passe sous les seuils d'alerte (`crit ≤ 5`, `vit ≤ 0,25`).
 
+### 3 quinquies. Cadre 0.37.15 — zone normale et garde-fou haut EHP (18/12/2026)
+
+Mesures (8 graines × 5 000 pas, appels gardiens paliers 81-499) :
+
+| Profil | p50 | p90 | p95 | p99 | Max |
+|---|---:|---:|---:|---:|---:|
+| `passif_auto_game` | 1,80 | 2,78 | 3,07 | 3,35 | 3,47 |
+| `optimise` | 2,08 | 2,81 | 3,07 | 3,41 | 3,84 |
+| `hyper` (fusion 5) | 2,35 | 3,24 | 3,47 | 4,69 | 4,98 |
+| `hyper` fusion 8 | 3,84 | 5,47 | 6,16 | 7,22 | 7,69 |
+| Debug réel (palier 72) | — | — | — | — | 1,815 |
+| Release réel (palier 222) | — | — | — | — | 3,809 |
+
+Garde-fou : genou **3,5**, pente douce ×1,40 → ×2,0 à ratio 4,0, paliers 81-499 uniquement ; le boss final 500 garde ×2,50. Le ratio release 3,809 passe de ×1,40 à ×1,77 (+26,6 % d'ATQ gardien). `passif_auto_game` 100 % inchangé, `optimise` 0,85 % des appels touchés, `hyper` 4,7 %.
+
+Validation : 120/120 runs finis, séries ≤3 (24/24 par profil), 0 déficit 7 j ; `passif_plus`/`normal`/`optimise` identiques, `passif_auto_game` inchangé sauf 15k conso 1,264 → 1,282 ; `hyper` 8k 1,276 → 1,282 et 15k 1,293 → 1,307. `hyper` fusion 8 reste à 99,1 % / 1,107 : l'étape 2 (budget stats plates/régén/fusion) reste à faire.
+
 ## 4. Ce qu'on ne fait pas
 
 - Pas de changement des combats normaux, des élites, de l'XP ni des rations de base.
@@ -180,5 +197,6 @@ Lecture :
 | 17/12/2026 | 0.37.13 | Validation simulée | 120/120 runs finis, 24/24 séries ≤3 par profil, 0 déficit 7 j ; `optimise` 1,15-1,17 et `passif_auto_game` 1,26-1,36 ; `normal` 1,45-1,48 et `hyper` 1,28-1,31 ; 387/387 tests et lint OK |
 | 17/12/2026 | 0.37.13 | Téléphone | APK release/debug installés sur Pixel 7a (versionCode 111, données conservées) ; lancement sans crash ; rapports réels à exporter |
 | 18/12/2026 | 0.37.14 | Verrouillage | Objet équipé verrouillé protégé d'« Équiper le meilleur » et de l'auto-optimisation ; remplacement manuel sous confirmation, ancien objet verrouillé conservé ; objet verrouillé non équipable depuis l'inventaire |
+| 18/12/2026 | 0.37.15 | Cadre haute puissance | Zone normale mesurée (ratios EHP p99 : `optimise` 3,41, `passif_auto_game` 3,35, `hyper` 4,69 ; debug 1,81 ; release 3,81) ; garde-fou ATQ au-delà du genou 3,5 (pente douce ×1,40 → ×2,0 à ratio 4,0), paliers 81-499 uniquement ; `--max-fusion-level` ajouté |
 | | | Lot 3 | Validation réelle de l'économie et des sorts à faire |
 | | | Validation finale | Après rapports réels et validation du ressenti |

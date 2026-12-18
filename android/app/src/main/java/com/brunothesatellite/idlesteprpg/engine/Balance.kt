@@ -11,7 +11,7 @@ package com.brunothesatellite.idlesteprpg.engine
  * et vérifiée par `tools/equilibrage/check_constants.py`.
  */
 object Balance {
-    const val VERSION = "0.37.14"
+    const val VERSION = "0.37.15"
 
     // --- Comportement courant (0.20.0) ---
     const val XP_BASE = 120.0
@@ -271,6 +271,14 @@ object Balance {
         const val BOSS_POWER_HP_EXPONENT = 0.60
         const val BOSS_POWER_HP_LIMIT = 10.0
         const val BOSS_POWER_ATK_MAX = 1.40
+        /**
+         * Au-delà du genou normal (ratio EHP 3,5), l'ATQ gardien reprend une
+         * pente douce jusqu'à ×2,0 à ratio 4,0, uniquement aux paliers 81-499.
+         * Les builds dans la zone normale (debug incluse) restent inchangés.
+         */
+        const val BOSS_POWER_ATK_HIGH_KNEE = 3.5
+        const val BOSS_POWER_ATK_HIGH_REF = 4.0
+        const val BOSS_POWER_ATK_HIGH_MAX = 2.0
         /** Les caps de puissance montent de 1,0 à leur maximum jusqu'à ce palier. */
         const val BOSS_POWER_RAMP_END = 81
         /** Attrition des monstres normaux : scaling borné sur la puissance réelle. */

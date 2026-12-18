@@ -1,5 +1,12 @@
 # Journal des versions
 
+## v0.37.15 - 18 décembre 2026
+- **Garde-fou scaling haut EHP (release)** : aux paliers 81-499, l'ATQ gardien reste plafonnée à ×1,40 jusqu'à un ratio d'EHP de **3,5**, puis reprend une pente douce jusqu'à ×2,0 à ratio 4,0. Paliers ≤80, zone normale (debug à ratio 1,81), boss final 500 et modificateurs inchangés.
+- **Zone normale mesurée** : sur 8 graines × 5 000 pas, `optimise` garde 99,1 % de ses appels inchangés (max 3,84), `passif_auto_game` 100 % (max 3,47), `hyper` 95,3 % (max 4,98) ; la release réelle (ratio 3,81) passe de ×1,40 à ×1,77 d'ATQ gardien.
+- **Simulateur** : option `--max-fusion-level` pour tester les fusions au-delà du niveau 5 (profil `hyper` fusion 8 : 99,1 % de victoires encore, à traiter par l'étape 2).
+- **Inchangés** : verrouillage 0.37.14, auto-ration, butin/consommables, sauvegarde v15, télémétrie 8.
+- **Tests** : 393 / 393, lint Android OK, encodage propre, constantes (110 / 141) et documents alignés.
+
 ## v0.37.14 - 18 décembre 2026
 - **Verrouillage des équipements** : un objet équipé verrouillé protège désormais son emplacement. « Équiper le meilleur » et l'auto-optimisation ne le remplacent plus ; ils continuent d'optimiser les autres emplacements.
 - **Remplacement manuel** : choisir un autre objet pour un emplacement verrouillé demande une confirmation explicite (« Équiper quand même ») ; l'ancien objet retourne dans l'inventaire, toujours verrouillé. Le bouton « Équiper » d'un objet verrouillé dans l'inventaire est désactivé (il faut le déverrouiller).

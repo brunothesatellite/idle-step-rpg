@@ -2623,6 +2623,37 @@ object GameEngine {
         return min(Balance.Target.BOSS_POWER_HP_LIMIT, max(1.0, power))
     }
 
+    /**
+     * ATQ effective du gardien selon le ratio d'EHP du héros.
+     *
+     * - paliers ≤ 80 et boss final 500 : formule historique inchangée ;
+     * - paliers 81-499 : plafond normal ×1,40 jusqu'à un ratio EHP de 3,0
+     *   (zone normale / debug), puis pente douce jusqu'à ×2,0 à ratio 5,0.
+     */
+    internal fun bossAtkPowerFor(floor: Int, ehpRatio: Double): Double {
+        val raw = max(1.0, ehpRatio)
+        val ramp = powerRampFor(floor)
+        val atkCap = if (floor >= Balance.Target.ENDGAME_FINAL_FLOOR) {
+            Balance.Target.FINAL_BOSS_POWER_ATK_MAX
+        } else {
+            1.0 + (Balance.Target.BOSS_POWER_ATK_MAX - 1.0) * ramp
+        }
+        val base = min(atkCap, raw)
+        if (floor < Balance.Target.BOSS_POWER_RAMP_END ||
+            floor >= Balance.Target.ENDGAME_FINAL_FLOOR ||
+            raw <= Balance.Target.BOSS_POWER_ATK_HIGH_KNEE
+        ) {
+            return base
+        }
+        val span = Balance.Target.BOSS_POWER_ATK_HIGH_REF -
+            Balance.Target.BOSS_POWER_ATK_HIGH_KNEE
+        val t = ((raw - Balance.Target.BOSS_POWER_ATK_HIGH_KNEE) / span)
+            .coerceIn(0.0, 1.0)
+        val extended = atkCap +
+            (Balance.Target.BOSS_POWER_ATK_HIGH_MAX - atkCap) * t
+        return max(base, extended)
+    }
+
     private fun bossPowerMetrics(
         state: GameState,
         rule: BiomeRule,
@@ -2630,17 +2661,12 @@ object GameEngine {
     ): BossPowerMetrics {
         val floor = state.floor
         val powerRamp = powerRampFor(floor)
-        val atkCap = if (floor >= Balance.Target.ENDGAME_FINAL_FLOOR) {
-            Balance.Target.FINAL_BOSS_POWER_ATK_MAX
-        } else {
-            1.0 + (Balance.Target.BOSS_POWER_ATK_MAX - 1.0) * powerRamp
-        }
         val dpsRatio = preArcPlayerDps(state, boss = false) *
             (1.0 + s.bossDamage * 0.5) / referenceDps(floor, rule)
         val hpPowerFull = bossHpPowerFor(floor, dpsRatio, s.bossDamage)
         val hpPower = 1.0 + (hpPowerFull - 1.0) * powerRamp
-        val atkPower = (preArcPlayerEhp(state) / referenceEhp(floor, rule))
-            .coerceIn(1.0, atkCap)
+        val ehpRatio = preArcPlayerEhp(state) / referenceEhp(floor, rule)
+        val atkPower = bossAtkPowerFor(floor, ehpRatio)
         return BossPowerMetrics(dpsRatio, hpPower, atkPower)
     }
 

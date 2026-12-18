@@ -983,14 +983,29 @@ def boss_power_multipliers(
         else 1.0
     )
     atk_cap = 1.0 + (TARGET["BOSS_POWER_ATK_MAX"] - 1.0) * ramp
-    atk_power = min(
-        atk_cap,
-        max(1.0, ehp / max(1.0, _ref_ehp(floor, rule))),
-    )
+    ehp_ratio = max(1.0, ehp / max(1.0, _ref_ehp(floor, rule)))
     if floor >= int(TARGET["ENDGAME_FINAL_FLOOR"]):
         return 1.0, min(
             TARGET["FINAL_BOSS_POWER_ATK_MAX"],
-            max(1.0, ehp / max(1.0, _ref_ehp(floor, rule))),
+            ehp_ratio,
+        )
+    atk_power = min(atk_cap, ehp_ratio)
+    if (
+        floor >= int(TARGET["BOSS_POWER_RAMP_END"])
+        and ehp_ratio > TARGET["BOSS_POWER_ATK_HIGH_KNEE"]
+    ):
+        span = (
+            TARGET["BOSS_POWER_ATK_HIGH_REF"]
+            - TARGET["BOSS_POWER_ATK_HIGH_KNEE"]
+        )
+        t = min(
+            1.0,
+            (ehp_ratio - TARGET["BOSS_POWER_ATK_HIGH_KNEE"]) / span,
+        )
+        atk_power = max(
+            atk_power,
+            atk_cap
+            + (TARGET["BOSS_POWER_ATK_HIGH_MAX"] - atk_cap) * t,
         )
     ratio = dps / max(1.0, _ref_dps(floor, rule))
     ratio = max(1.0, ratio)
@@ -2387,10 +2402,13 @@ def main() -> None:
     parser.add_argument("--future-rewards", action="store_true")
     parser.add_argument("--future-items", action="store_true")
     parser.add_argument("--item-power-cap", type=float, default=16.0)
+    parser.add_argument("--max-fusion-level", type=int, default=None)
     args = parser.parse_args()
     global GEAR_SCALING, FUTURE_REWARDS, FUTURE_ITEMS, ITEM_POWER_CAP
     global PRESSURE_MODEL, POTION_COOLDOWNS, BOSS_POWER_SCALING
-    global PRESSURE_RAMP_END, POWER_RAMP_END, GATE_METERS
+    global PRESSURE_RAMP_END, POWER_RAMP_END, GATE_METERS, SIM_MAX_FUSION_LEVEL
+    if args.max_fusion_level is not None:
+        SIM_MAX_FUSION_LEVEL = args.max_fusion_level
     GEAR_SCALING = args.gear_scaling
     if args.gate_meters is not None:
         GATE_METERS = args.gate_meters

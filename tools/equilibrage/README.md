@@ -154,6 +154,11 @@ d'extension, lancer `progression_sim_500.py --legacy-boss` : pression, ondes,
 heal cut, cooldowns, phase du 100 et scaling de puissance du gardien sont
 désactivés.
 
+Le scaling gardien plafonne l'ATQ à ×1,40 jusqu'à un ratio EHP de 3,5, puis
+reprend une pente douce jusqu'à ×2,0 à ratio 4,0 aux paliers 81-499 (le boss
+final 500 garde son plafond ×2,50). Le drapeau `--max-fusion-level` permet de
+tester les fusions au-delà du niveau 5 (par exemple `--max-fusion-level 8`).
+
 Pour tester une montée progressive de la pression et/ou du scaling :
 
 ```bash
