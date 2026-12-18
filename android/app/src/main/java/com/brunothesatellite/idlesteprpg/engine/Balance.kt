@@ -11,7 +11,7 @@ package com.brunothesatellite.idlesteprpg.engine
  * et vérifiée par `tools/equilibrage/check_constants.py`.
  */
 object Balance {
-    const val VERSION = "0.35.0"
+    const val VERSION = "0.37.15"
 
     // --- Comportement courant (0.20.0) ---
     const val XP_BASE = 120.0
@@ -83,11 +83,11 @@ object Balance {
     const val SHIELD_DURATION_MS = 3_000.0
     const val BOSS_ABILITY_FIRST_MS = 6_500.0
     const val BOSS_ABILITY_INTERVAL_MS = 7_000.0
-    const val BOSS_REGEN_RATE = 0.008
+    const val BOSS_REGEN_RATE = 0.005
 
-    const val BOSS_MOD_BLINDED_HP = 1.30
+    const val BOSS_MOD_BLINDED_HP = 1.25
     const val BOSS_MOD_BERSERK_ATK = 1.30
-    const val BOSS_MOD_REGEN_HP = 1.15
+    const val BOSS_MOD_REGEN_HP = 1.12
     const val BOSS_MOD_THIEF_ATK = 1.10
     const val BOSS_MOD_FAST_INTERVAL_MS = 900.0
 
@@ -161,6 +161,18 @@ object Balance {
         const val XP_CATCHUP_LEVEL_GAP = 4
         const val XP_CATCHUP_MULT = 1.25
         const val LOOT_FLOOR_SCALE = 0.055
+        /**
+         * Affixes en pourcentage (critique, VIT) : courbes dédiées, douces et
+         * plafonnées par rareté, au lieu de subir l'échelle des stats plates.
+         */
+        const val LOOT_CRIT_FLOOR_SCALE = 0.006
+        const val LOOT_CRIT_SCALE_CAP = 1.6
+        const val LOOT_VIT_FLOOR_SCALE = 0.06
+        const val LOOT_VIT_SCALE_CAP = 5.0
+        const val ITEM_CRIT_PCT_CAP = 23
+        const val ITEM_VIT_PCT_CAP = 100
+        /** Plafond de VIT appliqué aux objets legacy lors de la migration. */
+        const val LEGACY_ITEM_VIT_PCT_CAP = 120
         const val ITEM_MAX_LEVELS = 20
         const val ITEM_GROWTH = 0.04
         /** Plafond global d'un nouvel objet ou d'une fusion, au-dessus du palier. */
@@ -183,18 +195,20 @@ object Balance {
         const val BOSS_RATIONS = 2
         const val BOSS_VICTORY_HP_CAP = 0.65
         const val CHEST_RATIONS = 3
-        const val MOB_RATION_CHANCE = 0.20
+        const val MOB_RATION_CHANCE = 0.25
         const val ELITE_RATION_GUARANTEED = 1
         const val FARM_HEAL_RATIO = 0.10
-        const val FREE_REST_HEAL = 0.20
-        const val FREE_REST_PER_DAY = 2
+        const val FREE_REST_HEAL = 0.25
+        const val FREE_REST_PER_DAY = 3
         const val HOLD_FLOOR_SHARDS = 1
         const val HOLD_FLOOR_RATIONS = 1
         const val FARM_BOSS_REWARD_CAP = 5
         const val AUTO_RATION_THRESHOLD = 0.40
+        /** À pression pleine (palier 81 et plus), l'auto-ration attend 30 % de PV. */
+        const val AUTO_RATION_THRESHOLD_FULL = 0.30
         const val AUTO_RATION_HEAL = 0.45
-        /** Auto-ration sous pression : 2/3 du soin normal (30 % PV). */
-        const val AUTO_RATION_PRESSURE_MULT = 0.6666666667
+        /** Auto-ration sous pression : 3/4 du soin normal (33,75 % PV). */
+        const val AUTO_RATION_PRESSURE_MULT = 0.75
         const val VIT_CAP = 4.0
         const val HERO_MIN_INTERVAL_MS = 180.0
         const val BOSS_LEVEL_OFFSET = 1
@@ -203,7 +217,9 @@ object Balance {
         const val SHIELD_PERIOD_MS = 8_000.0
         const val BOSS_ABILITY_INTERVAL_MS = 7_000.0
         /** TTK visé pour un gardien avec le stuff de référence. */
-        const val BOSS_TARGET_TTK = 18.0
+        const val BOSS_TARGET_TTK = 19.5
+        /** Plancher dur de TTK gardien pour les builds sur-stuffés. */
+        const val BOSS_TTK_FLOOR = 12.0
         /** Diviseurs d'ATQ par capacité : plus la capacité frappe fort, plus le diviseur est grand. */
         const val BOSS_DIV_SHIELD = 14.5
         const val BOSS_DIV_BREATH = 19.0
@@ -223,31 +239,69 @@ object Balance {
         /** Pression : déclenchement quand le gardien a perdu 1/3 de ses PV. */
         const val BOSS_PRESSURE_THRESHOLD = 0.6666666667
         /** La pression monte de 0 à 100 % entre le palier 1 et ce palier. */
-        const val BOSS_PRESSURE_RAMP_END = 51
-        // Variante de confort documentée pour plus tard : 81/81.
-        const val BOSS_PRESSURE_ATK_MULT = 1.50
+        const val BOSS_PRESSURE_RAMP_END = 81
+        const val BOSS_PRESSURE_ATK_MULT = 1.40
         const val BOSS_PRESSURE_HEAL_CUT = 0.50
-        /** Second palier de pression : à 50 % PV, soins -75 %, ATQ +25 %. */
+        /** Second palier de pression : à 50 % PV, soins -75 %, ATQ +18 %. */
         const val BOSS_PRESSURE_STAGE2_THRESHOLD = 0.50
-        const val BOSS_PRESSURE_STAGE2_ATK_MULT = 1.25
+        const val BOSS_PRESSURE_STAGE2_ATK_MULT = 1.18
         const val BOSS_PRESSURE_STAGE2_HEAL_CUT = 0.75
-        /** Les potions manuelles ne subissent jamais plus de -50 % de soin. */
-        const val POTION_HEAL_CUT_CAP = 0.50
+        /** Les potions manuelles ne subissent jamais plus de -40 % de soin. */
+        const val POTION_HEAL_CUT_CAP = 0.40
         /** Onde de choc télégraphiée, en % des PV max du héros. */
-        const val BOSS_PRESSURE_BURST_1 = 0.15
-        const val BOSS_PRESSURE_BURST_2 = 0.20
+        const val BOSS_PRESSURE_BURST_1 = 0.13
+        const val BOSS_PRESSURE_BURST_2 = 0.18
         const val BOSS_BURST_DELAY_MS = 1_200.0
         /** Les soins passifs sont verrouillés après chaque capacité. */
         const val BOSS_HEAL_LOCK_MS = 3_000.0
         /** Cooldown global des soins manuels, et cooldown long de l'élixir. */
         const val HEAL_COOLDOWN_MS = 3_000.0
         const val ELIXIR_COOLDOWN_MS = 15_000.0
-        /** Bornes du scaling PV/ATQ du gardien sur la puissance effective du héros. */
-        const val BOSS_POWER_HP_MAX = 1.60
-        const val BOSS_POWER_ATK_MAX = 1.80
+        /**
+         * Scaling PV du gardien : courbe à deux pentes pour que l'ATQ reste
+         * rentable au-delà du genou de ratio.
+         * - ratio <= genou : ratio^0.90 (protection du sous-stuff) ;
+         * - ratio > genou : genou^0.90 × (ratio / genou)^0.60 ;
+         * - plancher de TTK à 12 s pour les builds sur-stuffés.
+         * L'ATQ reste plafonnée à 1,40 : à 15-20 s, le gardien porte déjà
+         * 12-16 coups, donc monter l'ATQ rendrait le combat létal.
+         */
+        const val BOSS_POWER_HP_KNEE = 2.0
+        const val BOSS_POWER_HP_LOW_EXPONENT = 0.90
+        const val BOSS_POWER_HP_EXPONENT = 0.60
+        const val BOSS_POWER_HP_LIMIT = 10.0
+        const val BOSS_POWER_ATK_MAX = 1.40
+        /**
+         * Au-delà du genou normal (ratio EHP 3,5), l'ATQ gardien reprend une
+         * pente douce jusqu'à ×2,0 à ratio 4,0, uniquement aux paliers 81-499.
+         * Les builds dans la zone normale (debug incluse) restent inchangés.
+         */
+        const val BOSS_POWER_ATK_HIGH_KNEE = 3.5
+        const val BOSS_POWER_ATK_HIGH_REF = 4.0
+        const val BOSS_POWER_ATK_HIGH_MAX = 2.0
         /** Les caps de puissance montent de 1,0 à leur maximum jusqu'à ce palier. */
-        const val BOSS_POWER_RAMP_END = 51
-        // Variante de confort documentée pour plus tard : 81/81.
+        const val BOSS_POWER_RAMP_END = 81
+        /** Attrition des monstres normaux : scaling borné sur la puissance réelle. */
+        const val ADAPTIVE_MOB_START_FLOOR = 50
+        const val ADAPTIVE_MOB_FULL_FLOOR = 70
+        const val MOB_POWER_HP_EXPONENT = 0.55
+        const val MOB_POWER_HP_MAX = 2.50
+        const val MOB_POWER_ATK_EXPONENT = 0.45
+        const val MOB_POWER_ATK_MAX = 1.50
+        /** Plancher des courbes de monstres : évite les combats à 0,0 s après 300. */
+        const val MOB_HP_TARGET_FLOOR = 6.0
+        const val MOB_ATK_TARGET_FLOOR = 2.5
+        /**
+         * Soulagement d'attrition des monstres normaux sous le palier 50 :
+         * plein de 25 à 50, puis fondu jusqu'à 70. Au-dessus, les courbes
+         * normales et le scaling adaptatif reprennent la main.
+         */
+        const val ATTRITION_RELIEF_START_FLOOR = 20
+        const val ATTRITION_RELIEF_FULL_FLOOR = 25
+        const val ATTRITION_RELIEF_HOLD_FLOOR = 50
+        const val ATTRITION_RELIEF_END_FLOOR = 70
+        const val ATTRITION_RELIEF_ATK_MULT = 0.55
+        const val ATTRITION_RELIEF_HP_MULT = 0.60
         const val ENDGAME_RAMP_START = 81
         const val ENDGAME_FINAL_FLOOR = 500
         const val ENDGAME_ENEMY_MULT_START = 1.15
@@ -255,10 +309,15 @@ object Balance {
         const val ENDGAME_BOSS_HP_MULT = 1.10
         const val ENDGAME_BOSS_ATK_MULT = 1.05
         const val FINAL_BOSS_HP_MULT = 1.35
-        const val FINAL_BOSS_ATK_MULT = 0.80
+        const val FINAL_BOSS_ATK_MULT = 0.70
+        /** Le boss final reçoit le scaling d'ATQ, mais borné plus bas. */
+        const val FINAL_BOSS_POWER_ATK_MAX = 2.50
         const val LEVEL_GAP_FREE = 4
         const val LEVEL_GAP_PCT = 0.02
         const val LEVEL_GAP_CAP = 1.25
+        /** Plafond de gap plus doux sur les premiers paliers, avant le 100. */
+        const val LEVEL_GAP_CAP_EARLY = 1.15
+        const val LEVEL_GAP_CAP_RAMP_END = 100
         const val EARLY_CURVE_PEAK_START = 6
         const val EARLY_CURVE_PEAK_END = 8
         const val EARLY_CURVE_END = 20
@@ -266,8 +325,8 @@ object Balance {
         const val EARLY_ATK_MAX = 2.5
         const val DEFEAT_XP_RATIO = 0.25
         const val LIFESTEAL_PER_SECOND_CAP = 0.03
-        const val PITY_HP_STEP = 0.03
-        const val PITY_CAP = 0.15
+        const val PITY_HP_STEP = 0.07
+        const val PITY_CAP = 0.25
         const val FUSION_RATIO = 0.90
         const val LOOT_PITY_RARE_KILLS = 5
         const val LOOT_PITY_SET_BOSSES = 10

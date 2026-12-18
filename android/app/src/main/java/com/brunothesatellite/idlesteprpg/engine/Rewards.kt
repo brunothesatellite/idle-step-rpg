@@ -22,8 +22,38 @@ fun flatReward(base: Int, floor: Int): Int =
     max(1, (base * rewardScale(floor)).roundToInt())
 
 /**
- * XP de l'offrande de 2 éclats. L'early game reste à 180 XP ; la récompense
- * monte ensuite de 12 % par palier, plafonnée à ×60.
+ * XP de l'Autel de braise : cible 12 % du niveau courant, avec un plancher
+ * de deux monstres normaux et l'ancienne récompense conservée pour le début
+ * de partie.
  */
-fun altarXp(floor: Int): Int =
-    (180 * min(60.0, 1.0 + 0.12 * (floor.coerceAtLeast(1) - 50).coerceAtLeast(0))).roundToInt()
+fun altarXp(floor: Int, playerLevel: Int): Int {
+    val safeFloor = floor.coerceAtLeast(1)
+    val safeLevel = playerLevel.coerceAtLeast(1)
+    val legacy = (180 * min(
+        60.0,
+        1.0 + 0.12 * (safeFloor - 50).coerceAtLeast(0)
+    )).roundToInt()
+    val mobRef = mobXpReward(safeFloor, safeFloor, safeLevel, elite = false)
+    val fromLevel = (xpNext(safeLevel) * 0.12).roundToInt()
+    return max(legacy, max(fromLevel, 2 * mobRef))
+}
+
+/**
+ * XP de la Statue du Serment : cible 6 % du niveau courant, avec un plancher
+ * d'un monstre normal et l'ancienne récompense conservée pour le début de
+ * partie.
+ */
+fun statueXp(floor: Int, playerLevel: Int): Int {
+    val safeFloor = floor.coerceAtLeast(1)
+    val safeLevel = playerLevel.coerceAtLeast(1)
+    val legacy = flatReward(50, safeFloor)
+    val mobRef = mobXpReward(safeFloor, safeFloor, safeLevel, elite = false)
+    val fromLevel = (xpNext(safeLevel) * 0.06).roundToInt()
+    return max(legacy, max(fromLevel, mobRef))
+}
+
+/** Part du niveau courant représentée par une récompense d'XP, en pourcentage arrondi. */
+fun specialXpLevelPercent(xp: Int, playerLevel: Int): Int {
+    val required = xpNext(playerLevel.coerceAtLeast(1))
+    return if (required <= 0) 0 else ((xp.toDouble() / required) * 100.0).roundToInt()
+}

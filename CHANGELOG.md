@@ -1,5 +1,79 @@
 # Journal des versions
 
+## v0.37.15 - 18 décembre 2026
+- **Garde-fou scaling haut EHP (release)** : aux paliers 81-499, l'ATQ gardien reste plafonnée à ×1,40 jusqu'à un ratio d'EHP de **3,5**, puis reprend une pente douce jusqu'à ×2,0 à ratio 4,0. Paliers ≤80, zone normale (debug à ratio 1,81), boss final 500 et modificateurs inchangés.
+- **Zone normale mesurée** : sur 8 graines × 5 000 pas, `optimise` garde 99,1 % de ses appels inchangés (max 3,84), `passif_auto_game` 100 % (max 3,47), `hyper` 95,3 % (max 4,98) ; la release réelle (ratio 3,81) passe de ×1,40 à ×1,77 d'ATQ gardien.
+- **Simulateur** : option `--max-fusion-level` pour tester les fusions au-delà du niveau 5 (profil `hyper` fusion 8 : 99,1 % de victoires encore, à traiter par l'étape 2).
+- **Inchangés** : verrouillage 0.37.14, auto-ration, butin/consommables, sauvegarde v15, télémétrie 8.
+- **Tests** : 393 / 393, lint Android OK, encodage propre, constantes (110 / 141) et documents alignés.
+
+## v0.37.14 - 18 décembre 2026
+- **Verrouillage des équipements** : un objet équipé verrouillé protège désormais son emplacement. « Équiper le meilleur » et l'auto-optimisation ne le remplacent plus ; ils continuent d'optimiser les autres emplacements.
+- **Remplacement manuel** : choisir un autre objet pour un emplacement verrouillé demande une confirmation explicite (« Équiper quand même ») ; l'ancien objet retourne dans l'inventaire, toujours verrouillé. Le bouton « Équiper » d'un objet verrouillé dans l'inventaire est désactivé (il faut le déverrouiller).
+- **Inchangés** : équilibrage des gardiens, butin, consommables, sauvegarde v15, télémétrie 8.
+- **Tests** : 391 / 391, lint Android OK, encodage propre, constantes et documents alignés.
+
+## v0.37.13 - 17 décembre 2026
+- **Auto-ration au palier 81+** : le seuil passe de **40 % à 30 %** sous pression pleine (soin inchangé à 45 %, réduit à 33,75 % sous pression) ; la barre descend dans la zone critique avant de remonter vers ~64 % au lieu de ~74 %. Le soin sous pression à 27 % a été testé en simulation puis écarté (consommation en hausse).
+- **Affixes critique / VIT bornés** : `0` reste `0`, courbes dédiées critique/VIT, plafond par pièce **23 critique / 100 % VIT** au butin, à la fusion et à la forge. Les objets existants sont nettoyés des affixes impossibles pour leur emplacement et plafonnés en migration idempotente (23 critique / 120 % VIT legacy), en conservant les caps effectifs des builds actuels.
+- **Télémétrie schéma 8** : `autoHeal`, `autoRerolls`, `autoReserveGold`, blocages d'achat/reroll par réserve, et `consumablesDaysCovered` limité aux jours réellement suivis (`consumablesTracked`).
+- **Validation simulée** : 120/120 runs finis, 24/24 séries ≤3 par profil, 0 déficit 7 j ; `optimise` 1,15-1,17 et `passif_auto_game` 1,26-1,36 consommables/tentative. Le profil manuel `normal` monte à 1,45-1,48 (report sur les potions manuelles), `hyper` à 1,28-1,31.
+- **Inchangés** : bombe de feu, sauvegarde v15, gardiens (PV/TTK/pression/modificateurs), monstres normaux/élites, rations de base.
+- **Tests** : 387 / 387, lint Android OK, encodage propre, constantes (110 / 138) et documents alignés.
+
+## v0.37.12 - 16 décembre 2026
+- **Chaînes de défaites et pression précoce** : rampe de pression et de puissance des gardiens **51 → 81** (paliers 1–80 plus progressifs, pleine pression au palier 81 ; palier 100 et boss final 500 inchangés) ; pitié **5 % → 7 % par défaite** (cap -25 % inchangé).
+- **Consommation encadrée** : politiques du simulateur alignées (buff offensif conditionnel : `hyper` sur gardien à modificateur hors farm, `normal`/`optimise` sur `RÉGÉNÉRANT`/`BERSERK` seulement ; aucun buff ni élixir sur farm optionnel ; reroll des mauvais modificateurs sous réserve d'or). Sorties enrichies : histogramme 0/1/2, ventilation soin/élixir/buff, modificateurs, progression/farm, revenu brut et solde glissant 7 jours.
+- **Validation simulée** : 120/120 runs finis, 8/8 partout, consommation médiane 0,50–1,23 par tentative, au moins un tiers des victoires à 0–1 consommable, séries de défaites ≤3 et aucune fenêtre de déficit 7 jours.
+- **Inchangés** : PV/TTK/plancher 12 s, pression/ATQ/bursts/modificateurs, monstres normaux/élites, rations de base, bombe de feu, sauvegarde v15, télémétrie 7.
+- **Tests** : 378 / 378, lint Android OK, encodage propre, constantes et documents alignés.
+
+## v0.37.11 - 15 décembre 2026
+- **Gardiens — plus de marge pour finir sans potion** : `BOSS_POWER_ATK_MAX` **1,50 → 1,40**, soit environ **−6,7 % d'ATQ de gardien** pour les builds au plafond (toutes les attaques et capacités), sans changer les PV, le TTK, la pression ni les modificateurs.
+- Objectif : permettre occasionnellement des victoires **sans aucun consommable** sur les gardiens à modificateur favorable, tout en gardant les combats `RÉGÉNÉRANT` / `BLINDÉ` à potion.
+- **Tests** : 358 / 358, lint Android OK, encodage propre, constantes et documents alignés.
+
+## v0.37.10 - 15 décembre 2026
+- **Événements rares — XP utile** :
+  - **Statue du Serment** : XP = `max(ancienne valeur, 6 % de xpNext(niveau), 1 × XP d'un monstre normal au palier)` ;
+  - **Autel de braise** : XP = `max(ancienne valeur, 12 % de xpNext(niveau), 2 × XP d'un monstre normal au palier)` ;
+  - l'ancienne récompense reste un plancher pour préserver le début de partie ;
+  - le texte de récompense du popup affiche désormais l'XP et la part approximative du niveau (`≈6 % du niveau`, `≈12 % du niveau`).
+- **Exemple au palier 189, niveau 126** : statue ~114 700 XP (6 %), autel ~229 400 XP (12 %), contre 258 et 3 182 XP avant.
+- **Tests** : 358 / 358, lint Android OK, encodage propre, constantes et documents alignés.
+
+## v0.37.9 - 15 décembre 2026
+- **Lot 1 — transparence de l'adaptation des gardiens** :
+  - le portail du gardien affiche les **PV sans adaptation**, le **facteur d'adaptation**, le **DPS effectif** et le **TTK estimé** ;
+  - la comparaison d'objets (sac, coffre, atelier) affiche le **TTK gardien estimé avant/après**, le delta d'**EHP**, les **effets réels après caps** et des alertes quand une statistique est déjà au cap (critique, VIT, dégâts gardiens, dégâts critiques, vol de vie, réduction) ;
+  - la télémétrie passe au **schéma 7** : `baseStats` séparé de `stats` (buffs actifs), `bossDpsRatio`, `bossHpPower`, `bossAtkPower`, `bossBaseHp`, `bossEstimatedTtk`, `guardianDpsRatioAvg`, `guardianHpPowerAvg`, `guardianEffectiveDpsGainPct`, `bossRecentCount` ; le libellé des retries utilise le vrai dénominateur de gardiens récents.
+- **Lot 2 — formule d'adaptation des PV gardien** :
+  - courbe à deux pentes : `ratio^0,90` jusqu'au genou **2,0**, puis `2,0^0,90 × (ratio / 2,0)^0,60` au-delà ;
+  - `BOSS_TARGET_TTK` **18 → 19,5 s** et plancher de TTK **12 s** pour les builds sur-stuffés ;
+  - l'ATQ reste plafonnée à **×1,50** et le traitement `bossDamage × 0,5` est conservé ;
+  - la référence des monstres normaux est inchangée ; le miroir simulateur est aligné.
+- **Écran de butin du gardien (PR #11)** : récapitulatif bloquant après victoire (butin, consommables, gains, jalons, file de résumés), fermé par CONTINUER ou Retour.
+- **Inchangés** : bombe de feu, pression 0.37.8, pitié, rations, butin, sauvegarde v15. Les monstres normaux ne sont pas affectés.
+- **Tests** : **357 / 357**, lint Android OK, encodage propre, constantes et documents alignés.
+
+## v0.37.8 - 14 décembre 2026
+- **Équilibrage haut niveau, lot 1** : réduction de la létalité des gardiens pour faire baisser la consommation de potions, sans augmenter leurs PV ni leur durée de combat.
+  - ATQ adaptative des gardiens : `BOSS_POWER_ATK_MAX` **1,65 → 1,50**.
+  - Pression : palier 1 **+50 % → +40 % ATQ** (`1,50 → 1,40`) ; palier 2 **+25 % → +18 % ATQ** (`1,25 → 1,18`) ; ondes de choc **15/20 % → 13/18 %** des PV max ; capacité Pression **×1,8 → ×1,65**.
+  - Potions manuelles sous pression : heal cut plafonné à **−40 %** au lieu de −50 % (potion de soin 18 % PV, élixir du veilleur 60 % au palier 2).
+  - Modificateurs : **Blindé** PV ×1,30 → **×1,25** ; **Régénérant** régénération **0,8 → 0,6 % PV max/s** (PV ×1,15 inchangé).
+- **Inchangés** : bombe de feu, PV et TTK cibles des gardiens, pitié, rations, butin, sauvegarde v15.
+- **Tests** : 348 / 348, lint Android OK, encodage propre, constantes et documents alignés.
+
+## v0.37.7 - 14 décembre 2026
+- **Pause réelle** : horloge de jeu logique (`gameClockMs`) pour les buffs de consommables et les cooldowns de soin (soin et élixir) ; ils gèlent pendant la pause, le camp, l'inventaire, les réglages, les overlays et l'arrière-plan. Les potions restent utilisables pendant la pause et démarrent sur l'horloge figée. La **ferveur** reste en **temps réel** et décroît même en pause ou application fermée, avec rattrapage au premier tick après reprise.
+- **Absence simulée** : l'horloge de jeu avance avec le temps simulé, pas le temps réel. La ferveur, les coffres et le reset quotidien restent en temps réel.
+- **Sauvegarde v15** : migration des timers v13 en conservant le temps restant et conversion des timbres de ferveur v14 (horloge de jeu → temps réel).
+- **Consommables unifiés** : l'onglet Inventaire > Consommables et le SAC partagent le même composant ; le SAC reste un raccourci. Correction des timers et cooldowns qui restaient figés après reprise depuis l'onglet Inventaire (source d'horloge Compose mise à jour à chaque recomposition).
+- **Camp et gardiens** : camp interdit pendant un combat de gardien, bouton grisé et message explicite ; aucun reset de combat, aucune récupération de PV du gardien.
+- **Filtre non identifié** : nouvelle valeur `NON IDENTIFIÉ` dans la rangée de rareté (`NON ID.` dès 1,6 de scale), appliquée à l'inventaire et au coffre de camp. Les filtres emplacement/ensemble/fusion sont ignorés dans ce mode ; « PRENDRE LES OBJETS AFFICHÉS » ne prend que les non identifiés visibles.
+- **Tests** : **348 / 348**, lint Android OK, encodage propre, documents alignés ; validation sur émulateur (pause, cooldowns, camp bloqué, filtre).
+
 ## v0.35.2 - 11 décembre 2026
 - **Bande son en Play Asset Delivery** : les 102 pistes `.ogg` sont livrées par le module `:soundtrack_pack` (`install-time`), hors du module de base. Les APK GitHub restent autonomes via le source set `github`, sans changement de chemin d'asset ni de code Kotlin.
 - **Première mise à jour Play** : le pack est nouveau, les ~97 Mio de musique sont téléchargés **une seule fois** ; les mises à jour suivantes ne prennent que les différences. Prévoir environ 2× la taille du pack d'espace libre pendant l'installation.

@@ -421,7 +421,8 @@
     <string name="dashboard_rarity_rare">RARE</string>
     <string name="dashboard_rarity_epic">EPIC</string>
     <string name="dashboard_rarity_legendary">LEGENDARY</string>
-    <string name="dashboard_set_veilleur">SERVICE OF THE WATCHER</string>
+    <string name="dashboard_rarity_unidentified">UNIDENTIFIED</string>
+    <string name="dashboard_rarity_unidentified_short">UNID.</string>    <string name="dashboard_set_veilleur">SERVICE OF THE WATCHER</string>
     <string name="dashboard_set_braise">ANCIENT EMBER</string>
     <string name="dashboard_set_givre">FROST OATH</string>
     <string name="dashboard_set_os">ANCIENT FRAME</string>
@@ -741,25 +742,25 @@
     <string name="content_consumable_pain_route">Waybread</string>
     <string name="content_consumable_pain_route_desc" formatted="false">Restores 20% HP and 1 ration.</string>
     <string name="content_consumable_fiole_rage">Rage Vial</string>
-    <string name="content_consumable_fiole_rage_desc" formatted="false">ATK +50%, but damage taken +50% for 20 s.</string>
+    <string name="content_consumable_fiole_rage_desc" formatted="false">ATK +50%, but damage taken +30% for 20 s.</string>
     <string name="content_consumable_ecorce_fer">Ironbark</string>
     <string name="content_consumable_ecorce_fer_desc" formatted="false">Damage taken -40% for 20 s.</string>
-    <string name="content_consumable_poudre_eclair">Lightning Powder</string>
-    <string name="content_consumable_poudre_eclair_desc" formatted="false">SPD +60% for 15 s.</string>
+    <string name="content_consumable_poudre_eclair">Assault Powder</string>
+    <string name="content_consumable_poudre_eclair_desc" formatted="false">SPD +60% (or ATK +12% if SPD is maxed) for 15 s.</string>
     <string name="content_consumable_bombe_feu">Fire Bomb</string>
-    <string name="content_consumable_bombe_feu_desc">Deals 2× your ATK immediately.</string>
+    <string name="content_consumable_bombe_feu_desc">Deals 12% of the enemy\'s max HP (minimum 2× your ATK).</string>
     <string name="content_consumable_elixir_vampire">Vampire Elixir</string>
     <string name="content_consumable_elixir_vampire_desc" formatted="false">20% of damage dealt returned as HP for 30 s.</string>
     <string name="content_consumable_parchemin_critique">Crit Scroll</string>
-    <string name="content_consumable_parchemin_critique_desc" formatted="false">Crit +50% for 15 s.</string>
+    <string name="content_consumable_parchemin_critique_desc" formatted="false">Crit damage +30% for 15 s.</string>
     <string name="content_consumable_champignon_berserk">Berserk Mushroom</string>
-    <string name="content_consumable_champignon_berserk_desc" formatted="false">ATK +80%, but damage taken +20% for 15 s.</string>
-    <string name="content_consumable_potion_hate">Haste Potion</string>
-    <string name="content_consumable_potion_hate_desc" formatted="false">SPD +60% for 20 s.</string>
+    <string name="content_consumable_champignon_berserk_desc" formatted="false">ATK +80%, but damage taken +30% for 15 s.</string>
+    <string name="content_consumable_potion_hate">Assault Potion</string>
+    <string name="content_consumable_potion_hate_desc" formatted="false">SPD +60% (or ATK +15% if SPD is maxed) for 20 s.</string>
     <string name="content_consumable_potion_force">Strength Potion</string>
-    <string name="content_consumable_potion_force_desc" formatted="false">ATK +40%, but damage taken +40% for 20 s.</string>
+    <string name="content_consumable_potion_force_desc" formatted="false">ATK +40%, but damage taken +20% for 20 s.</string>
     <string name="content_consumable_potion_regen">Regeneration Potion</string>
-    <string name="content_consumable_potion_regen_desc">Regeneration +2 HP/s for 30 s.</string>
+    <string name="content_consumable_potion_regen_desc">Regeneration 1.5% max HP/s for 20 s.</string>
     <string name="content_consumable_viande_sechee">Dried Meat</string>
     <string name="content_consumable_viande_sechee_desc" formatted="false">Restores 25% HP and 1 ration.</string>
     <string name="content_effect_vampirisme">VAMPIRISM</string>
@@ -780,7 +781,7 @@
     <string name="content_special_autel_title">ALTAR OF EMBERS</string>
     <string name="content_special_autel_text">An ancient flame demands two soul shards.</string>
     <string name="content_special_autel_accept">OFFER 2 SHARDS</string>
-    <string name="content_special_autel_reward">+%1$s XP</string>
+    <string name="content_special_autel_reward">+%1$s XP (≈%2$d%% of level)</string>
     <string name="content_special_source_title">CLEAR SPRING</string>
     <string name="content_special_source_text">Warm water shimmers between the slabs.</string>
     <string name="content_special_source_accept">DRINK · 1 RATION</string>
@@ -791,7 +792,7 @@
     <string name="content_special_statue_title">OATH STATUE</string>
     <string name="content_special_statue_text">The stone keeps the warmth of oaths kept.</string>
     <string name="content_special_statue_accept">PRAY · %1$s GOLD</string>
-    <string name="content_special_statue_reward">+15 fervour, +1 shard, +%1$s XP</string>
+    <string name="content_special_statue_reward">+15 fervour, +1 shard, +%1$s XP (≈%2$d%% of level)</string>
     <string name="content_special_risque_title">SEALED CHEST</string>
     <string name="content_special_risque_text">A lock without a key. The metal trembles faintly.</string>
     <string name="content_special_risque_accept">WAGER %1$s GOLD</string>
@@ -921,6 +922,9 @@
     <string name="overlay_confirm_salvage_text">Salvage %1$s? You will gain %2$d shard(s). The item will be permanently lost.</string>
     <string name="overlay_confirm_reforge_title">Reforge this item?</string>
     <string name="overlay_confirm_reforge_text">Reforge %1$s? Cost: 2 shards. Level, stats and set do not change; only the effect can change.</string>
+    <string name="overlay_confirm_equip_locked_title">Replace a locked item?</string>
+    <string name="overlay_confirm_equip_locked_text">%2$s is locked. Equipping %1$s will replace it; it will return to your inventory, still locked.</string>
+    <string name="overlay_confirm_equip_locked">EQUIP ANYWAY</string>
     <string name="overlay_confirm_respec_title">Respec the camp?</string>
     <string name="overlay_confirm_respec_text">Refund 70% of invested gold and reset all three upgrades?</string>
     <string name="overlay_confirm_respec">RESPEC</string>
@@ -982,7 +986,7 @@
     <string name="overlay_camp_resupply">Resupply</string>
     <string name="overlay_camp_resupply_desc">Full HP · 1 shard</string>
     <string name="overlay_camp_vigil">Free vigil</string>
-    <string name="overlay_camp_vigil_desc" formatted="false">+20% HP · twice a day</string>
+    <string name="overlay_camp_vigil_desc" formatted="false">+25% HP · 3 times a day</string>
     <string name="overlay_used">USED</string>
     <string name="overlay_free">FREE</string>
     <string name="overlay_camp_stash">Camp stash</string>
@@ -1061,6 +1065,31 @@
     <string name="overlay_sim_fights">Your offline fights are being simulated.</string>
     <string name="overlay_sim_steps">Your steps are gathered into a single summary.</string>
     <string name="overlay_continue_no_wait">CONTINUE WITHOUT WAITING</string>
+    <string name="overlay_guardian_victory_title">GUARDIAN DEFEATED</string>
+    <string name="overlay_guardian_victory_smited">GUARDIAN SMITTEN</string>
+    <string name="overlay_guardian_victory_floor_progress">FLOOR %1$d → %2$d</string>
+    <string name="overlay_guardian_victory_floor_kept">FLOOR %1$d KEPT</string>
+    <string name="overlay_guardian_victory_loot">GUARDIAN LOOT</string>
+    <string name="overlay_guardian_victory_gains">REWARDS</string>
+    <string name="overlay_guardian_victory_gold">GOLD</string>
+    <string name="overlay_guardian_victory_xp">XP</string>
+    <string name="overlay_guardian_victory_shards">SHARDS</string>
+    <string name="overlay_guardian_victory_rations">RATIONS</string>
+    <string name="overlay_guardian_victory_level_up">Level %1$d → %2$d</string>
+    <string name="overlay_guardian_victory_no_loot">No loot — the Smiting struck down the guardian.</string>
+    <string name="overlay_guardian_victory_consumables">CONSUMABLES</string>
+    <string name="overlay_guardian_victory_bag">Added to bag</string>
+    <string name="overlay_guardian_victory_stash">Sent to stash (bag full)</string>
+    <string name="overlay_guardian_victory_new">NEW</string>
+    <string name="overlay_guardian_victory_codex">New guardian added to the Codex</string>
+    <string name="overlay_guardian_victory_unidentified_hint">Identify at camp.</string>
+    <string name="overlay_guardian_victory_milestone">MILESTONE · FLOOR %1$d CLEARED</string>
+    <string name="overlay_guardian_victory_milestone_gold">+%1$s gold</string>
+    <string name="overlay_guardian_victory_milestone_shards">+%1$d shards</string>
+    <string name="overlay_guardian_victory_capped">cap reached</string>
+    <string name="overlay_guardian_victory_farm_capped">Daily farm rewards exhausted</string>
+    <string name="overlay_guardian_victory_ending">DISCOVER THE ENDING</string>
+    <string name="overlay_guardian_victory_added">Rewards added to loot.</string>
     <string name="overlay_sync_background">Sync will continue in the background.</string>
     <string name="overlay_import_title">IMPORT THIS SAVE?</string>
     <string name="overlay_import_note">Current progress will be replaced. The Garmin key and settings stay unchanged.</string>
@@ -1100,6 +1129,20 @@
     <string name="overlay_dismantle_gain">DISMANTLE · +%1$d</string>
     <string name="overlay_after_level">After +1 lv.</string>
     <string name="overlay_hero_stats">Hero · ATK %1$s → %2$s · HP %3$s → %4$s</string>
+    <string name="overlay_impact_ttk">Est. guardian TTK: %1$s → %2$s s (%3$s%%)</string>
+    <string name="overlay_impact_ehp">EHP: %1$s → %2$s (%3$s%%)</string>
+    <string name="overlay_impact_stats">Effective gains: %1$s</string>
+    <string name="overlay_impact_no_change">No effective change.</string>
+    <string name="overlay_lifesteal_short">Lifesteal</string>
+    <string name="overlay_damage_reduction_short">Damage red.</string>
+    <string name="overlay_crit_damage_short">Crit dmg</string>
+    <string name="overlay_boss_damage_short">Guardian dmg</string>
+    <string name="overlay_cap_crit">Crit already capped (%1$d%%): this item\'s crit bonuses have no effect.</string>
+    <string name="overlay_cap_vit">SPD already capped (%1$s): this item\'s SPD bonuses have no effect.</string>
+    <string name="overlay_cap_boss_damage">Guardian damage already capped (+%1$d%%): this item\'s guardian damage bonuses have no effect.</string>
+    <string name="overlay_cap_crit_damage">Crit damage already capped (+%1$d%%): this item\'s bonuses have no effect.</string>
+    <string name="overlay_cap_lifesteal">Lifesteal already capped (%1$d%%): this item\'s bonuses have no effect.</string>
+    <string name="overlay_cap_damage_reduction">Damage reduction already capped (%1$d%%): this item\'s bonuses have no effect.</string>
     <string name="overlay_this_item">This item</string>
     <string name="overlay_gold_value">%1$s gold</string>
     <string name="overlay_fuse_count">FUSE %1$d/3</string>
@@ -1236,9 +1279,16 @@
     <string name="gate_tenacity">TENACITY +%1$d%% · +%1$d%% ATK/HP</string>
     <string name="gate_engage">ENGAGE</string>
     <string name="gate_farm">FARM THIS FLOOR</string>
+    <string name="gate_farm_active">FARM ACTIVE</string>
+    <string name="gate_engage_farm">ENGAGE (FARM)</string>
+    <string name="gate_engage_advance">ENGAGE AND ADVANCE</string>
+    <string name="gate_continue_farm">CONTINUE FARMING</string>
+    <string name="gate_farm_hint">ENGAGE AND ADVANCE stops farming and moves to the next floor. ENGAGE (FARM) keeps the floor locked and grants guardian rewards.</string>
     <string name="gate_camp">CAMP</string>
     <string name="gate_reroll">REROLL MODIFIER · %1$d GOLD</string>
     <string name="gate_hero_stats">Hero · HP %1$s / %2$s · ATK %3$s</string>
+    <string name="gate_adaptation">Base HP %1$s · scaling ×%2$s</string>
+    <string name="gate_preview">Effective DPS %1$s · est. TTK %2$s s</string>
     <string name="gate_hint">Your choice: engage, farm or camp before the guardian.</string>
     <string name="gate_no_regen">The guardian is watching: HP does not regenerate here.</string>
     <string name="gate_back_exit_hint">Guardian gate — press Back again to exit.</string>
@@ -1263,6 +1313,7 @@
     <string name="scene_floor_prefix">FLOOR</string>
     <string name="scene_dev_build">Development build</string>
     <string name="scene_camp">Campfire</string>
+    <string name="scene_camp_blocked">Camp unavailable during a guardian fight</string>
     <string name="scene_level">LEVEL %1$d</string>
     <string name="scene_next_fight">next fight in %1$d m</string>
     <string name="scene_away">%1$d m away</string>
@@ -1344,6 +1395,8 @@
     <string name="toast_progress_cleared">Progress erased. Garmin key kept.</string>
     <string name="toast_export_ok">Save exported.</string>
     <string name="toast_export_fail">Export failed.</string>
+    <string name="toast_report_export_ok">Balance report exported.</string>
+    <string name="toast_report_export_fail">Could not export the balance report.</string>
     <string name="toast_import_invalid">Invalid or incompatible save file.</string>
     <string name="toast_import_ok">Save imported.</string>
     <string name="toast_import_fail">Import failed.</string>
@@ -1389,6 +1442,7 @@
     <string name="toast_reroll_fail">Reroll unavailable.</string>
     <string name="toast_camp_buy_ok">Purchase complete.</string>
     <string name="toast_camp_buy_fail">Not enough gold.</string>
+    <string name="toast_camp_boss_blocked">Impossible during a guardian fight.</string>
     <string name="toast_respec_ok">Camp reset · +%1$d gold.</string>
     <string name="toast_respec_fail">No upgrade to refund.</string>
     <string name="toast_hp_restored">HP restored.</string>

@@ -9,7 +9,7 @@ Trois leviers sont comparés sans modifier le jeu :
 
 Usage :
     python tools/equilibrage/earlygame_experiment.py --save C:/chemin/lowlevel.json
-    python tools/equilibrage/earlygame_experiment.py --save ... --out docs/analyse-earlygame.md
+    python tools/equilibrage/earlygame_experiment.py --save ... --out tmp/analyse-earlygame.md
 """
 
 from __future__ import annotations
@@ -266,7 +266,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Expériences début de jeu")
     parser.add_argument("--save", required=True, help="sauvegarde JSON à importer")
     parser.add_argument("--runs", type=int, default=1200)
-    parser.add_argument("--out", default="docs/analyse-earlygame-data.md")
+    parser.add_argument("--out", default="tmp/analyse-earlygame-data.md")
     args = parser.parse_args()
 
     if hasattr(sys.stdout, "reconfigure"):

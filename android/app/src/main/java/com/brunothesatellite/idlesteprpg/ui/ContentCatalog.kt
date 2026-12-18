@@ -6,6 +6,8 @@ import androidx.compose.ui.platform.LocalContext
 import com.brunothesatellite.idlesteprpg.R
 import com.brunothesatellite.idlesteprpg.engine.altarXp
 import com.brunothesatellite.idlesteprpg.engine.flatReward
+import com.brunothesatellite.idlesteprpg.engine.specialXpLevelPercent
+import com.brunothesatellite.idlesteprpg.engine.statueXp
 
 /* Catalogue de contenu généré depuis les modèles du moteur.
  * Les noms restent figés en français dans les sauvegardes ; ces tables
@@ -871,13 +873,30 @@ fun specialAccept(res: Resources, value: String, goldCost: Int = 0): String = wh
 fun specialAcceptRes(value: String, goldCost: Int = 0): String =
     specialAccept(LocalContext.current.resources, value, goldCost)
 
-fun specialReward(res: Resources, value: String, goldCost: Int = 0, floor: Int = 1): String = when (value) {
-    "autel" -> res.getString(R.string.content_special_autel_reward, formatCompact(altarXp(floor)))
+fun specialReward(
+    res: Resources,
+    value: String,
+    goldCost: Int = 0,
+    floor: Int = 1,
+    level: Int = 1
+): String = when (value) {
+    "autel" -> {
+        val xp = altarXp(floor, level)
+        res.getString(
+            R.string.content_special_autel_reward,
+            formatCompact(xp),
+            specialXpLevelPercent(xp, level)
+        )
+    }
     "source" -> res.getString(R.string.content_special_source_reward)
-    "statue" -> res.getString(
-        R.string.content_special_statue_reward,
-        formatCompact(flatReward(50, floor))
-    )
+    "statue" -> {
+        val xp = statueXp(floor, level)
+        res.getString(
+            R.string.content_special_statue_reward,
+            formatCompact(xp),
+            specialXpLevelPercent(xp, level)
+        )
+    }
     "risque" -> res.getString(
         R.string.content_special_risque_reward,
         formatCompact(goldCost * 3)
@@ -886,5 +905,5 @@ fun specialReward(res: Resources, value: String, goldCost: Int = 0, floor: Int =
 }
 
 @Composable
-fun specialRewardRes(value: String, goldCost: Int = 0, floor: Int = 1): String =
-    specialReward(LocalContext.current.resources, value, goldCost, floor)
+fun specialRewardRes(value: String, goldCost: Int = 0, floor: Int = 1, level: Int = 1): String =
+    specialReward(LocalContext.current.resources, value, goldCost, floor, level)

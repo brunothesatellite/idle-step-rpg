@@ -7,6 +7,7 @@ import com.brunothesatellite.idlesteprpg.engine.Achievements
 import com.brunothesatellite.idlesteprpg.engine.AutoOptimizePolicy
 import com.brunothesatellite.idlesteprpg.engine.Balance
 import com.brunothesatellite.idlesteprpg.engine.BalanceReport
+import com.brunothesatellite.idlesteprpg.engine.FightSample
 import com.brunothesatellite.idlesteprpg.engine.OfflineReport
 import com.brunothesatellite.idlesteprpg.engine.OfflineSim
 import com.brunothesatellite.idlesteprpg.engine.ReportStats
@@ -14,6 +15,9 @@ import com.brunothesatellite.idlesteprpg.engine.SAVE_VERSION
 import com.brunothesatellite.idlesteprpg.engine.STEPS_PER_METER
 import com.brunothesatellite.idlesteprpg.engine.TELEMETRY_SCHEMA
 import com.brunothesatellite.idlesteprpg.engine.deepCopy
+import com.brunothesatellite.idlesteprpg.engine.isCombatBuffConsumable
+import com.brunothesatellite.idlesteprpg.engine.isHealingConsumable
+import com.brunothesatellite.idlesteprpg.engine.statCapsOverflow
 import com.brunothesatellite.idlesteprpg.engine.statsOf
 import com.brunothesatellite.idlesteprpg.notify.GameNotifications
 import com.brunothesatellite.idlesteprpg.widget.MarcheWidgetProvider
@@ -35,6 +39,24 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.time.LocalDate
+import kotlin.math.roundToInt
+
+private fun sampleConsumables(fight: FightSample): Int =
+    if (fight.consumableTotal > 0) {
+        fight.consumableTotal
+    } else if (fight.potions.isNotEmpty()) {
+        fight.potions.size
+    } else if (fight.healPotion > 0) {
+        1
+    } else {
+        0
+    }
+
+private fun mergeCounts(target: MutableMap<String, Int>, source: Map<String, Int>) {
+    source.forEach { (key, value) ->
+        target[key] = (target[key] ?: 0) + value
+    }
+}
 
 data class SaveSummary(
     val level: Int,
@@ -117,7 +139,8 @@ class GameRepository(
             warnings = GameEngine.chestWarnings(s)
             _state.value = s
             after = s
-            if (warnings.isNotEmpty()) saveLocked(s)
+            val victoryQueued = s.guardianVictoryQueue.size > before.guardianVictoryQueue.size
+            if (warnings.isNotEmpty() || victoryQueued) saveLocked(s)
         }
         if (unlocked.isNotEmpty()) _achievements.tryEmit(unlocked)
         GameNotifications.diff(context, before, after)
@@ -330,6 +353,7 @@ class GameRepository(
         val state = _state.value.deepCopy()
         state.telemetry.schema = TELEMETRY_SCHEMA
         val s = statsOf(state)
+        val baseS = statsOf(state.copy(buffs = emptyList()))
         val ownedItems = state.equipment + state.inventory + state.stash
         val maxItemLevel = ownedItems.maxOfOrNull { it.level } ?: 0
         val topSlotHp = state.equipment.maxOfOrNull { it.hp } ?: 0
@@ -346,6 +370,191 @@ class GameRepository(
         } else {
             lastBosses.map { it.durationMs }.average() / 1000.0
         }
+        val last100 = state.telemetry.recentFights.takeLast(100)
+        val normalFights = last100.filter { it.kind == "normal" }
+        val normalTtk = if (normalFights.isEmpty()) {
+            0.0
+        } else {
+            normalFights.map { it.durationMs }.average() / 1000.0
+        }
+        val normalHpLoss = if (normalFights.isEmpty()) {
+            0.0
+        } else {
+            normalFights.map { fight ->
+                if (fight.maxHp > 0) fight.damageTaken.toDouble() / fight.maxHp else 0.0
+            }.average()
+        }
+        val potionsPer100 = last100.sumOf { fight -> sampleConsumables(fight) }
+        val recentDays = state.telemetry.days.entries
+            .sortedBy { it.key }
+            .takeLast(7)
+            .map { it.value }
+        // Les jours antérieurs à l'instrumentation enrichie n'ont pas de suivi
+        // consommables fiable : ne pas les compter comme couverts.
+        val trackedDays = recentDays.filter { it.consumablesTracked }
+        val rationsPerDay = if (recentDays.isEmpty()) {
+            0.0
+        } else {
+            recentDays.map { it.rations }.average()
+        }
+        val acquired7d = mutableMapOf<String, Int>()
+        val usedCombat7d = mutableMapOf<String, Int>()
+        val usedOther7d = mutableMapOf<String, Int>()
+        trackedDays.forEach { day ->
+            mergeCounts(acquired7d, day.consumablesAcquired)
+            mergeCounts(usedCombat7d, day.consumablesUsedCombat)
+            mergeCounts(usedOther7d, day.consumablesUsedOther)
+        }
+        val consumableStock = state.consumables.filterValues { it > 0 }.toMap()
+        val healConsumableStock = consumableStock
+            .filterKeys { isHealingConsumable(it) }
+            .values
+            .sum()
+        val combatBuffStock = consumableStock
+            .filterKeys { isCombatBuffConsumable(it) }
+            .values
+            .sum()
+        val healStock = healConsumableStock
+
+        val recentBosses = state.telemetry.recentFights.filter { it.kind == "boss" }
+        val guardianAttemptsRecent = recentBosses.size
+        val guardianConsumablesTotal = recentBosses.sumOf { sampleConsumables(it) }
+        val guardianWins = recentBosses.filter { it.win }
+        val guardianWinConsumables = guardianWins.sumOf { sampleConsumables(it) }
+        val guardianDefeatConsumables = recentBosses
+            .filter { !it.win }
+            .sumOf { sampleConsumables(it) }
+        val guardianConsumablesPerAttemptRecent = if (guardianAttemptsRecent > 0) {
+            guardianConsumablesTotal.toDouble() / guardianAttemptsRecent
+        } else {
+            0.0
+        }
+        val guardianConsumablesPerWinRecent = if (guardianWins.isNotEmpty()) {
+            guardianWinConsumables.toDouble() / guardianWins.size
+        } else {
+            0.0
+        }
+        val guardianAttemptsOver2Recent = recentBosses.count { sampleConsumables(it) > 2 }
+        val guardianWins0to1ConsumablesRecent = guardianWins.count { sampleConsumables(it) <= 1 }
+        val spellsCastRecent = mutableMapOf<String, Int>()
+        state.telemetry.recentFights.forEach { fight ->
+            fight.spellsUsed.forEach { kind ->
+                spellsCastRecent[kind] = (spellsCastRecent[kind] ?: 0) + 1
+            }
+        }
+        val overflow = statCapsOverflow(state)
+        val statsWasted = settings.autoOptimize && (
+            (overflow["crit"] ?: 0.0) > 5.0 ||
+                (overflow["vit"] ?: 0.0) > 0.25 ||
+                (overflow["damageReduction"] ?: 0.0) > 0.05 ||
+                (overflow["lifesteal"] ?: 0.0) > 0.05 ||
+                (overflow["bossDamage"] ?: 0.0) > 0.05 ||
+                (overflow["critDamage"] ?: 0.0) > 0.10
+            )
+
+        val bossRetriesLast20 = lastBosses.count { !it.win }
+        val poweredBosses = lastBosses.filter { it.bossDpsRatio > 0.0 && it.bossHpPower > 0.0 }
+        val guardianDpsRatioAvg = if (poweredBosses.isEmpty()) {
+            0.0
+        } else {
+            poweredBosses.map { it.bossDpsRatio }.average()
+        }
+        val guardianHpPowerAvg = if (poweredBosses.isEmpty()) {
+            0.0
+        } else {
+            poweredBosses.map { it.bossHpPower }.average()
+        }
+        val guardianEffectiveDpsGainPct = if (poweredBosses.isEmpty()) {
+            0.0
+        } else {
+            poweredBosses.map { ((it.bossDpsRatio / it.bossHpPower) - 1.0) * 100.0 }.average()
+        }
+        val bossHpEnd = lastBosses.filter { it.win }.map { fight ->
+            if (fight.maxHp > 0) fight.hpEnd.toDouble() / fight.maxHp else 0.0
+        }
+        val avgHpEndBossPct = if (bossHpEnd.isEmpty()) 0.0 else bossHpEnd.average()
+        val bossRecentCount = recentBosses.size
+        val alerts = buildList {
+            if (lastBosses.size >= 5 && bossTtk > 0.0 && bossTtk < 12.0 &&
+                state.floor >= 100
+            ) {
+                add("gardiens trop courts : ${"%.1f".format(bossTtk).replace('.', ',')} s")
+            }
+            if (lastBosses.size >= 5 && bossWinRate > 0.95) {
+                add("gardiens trop faciles : ${(bossWinRate * 100).roundToInt()} %")
+            }
+            if (lastBosses.size >= 5 && bossWinRate > 0.90 &&
+                guardianConsumablesPerAttemptRecent < 0.8
+            ) {
+                add("gardiens sans pression : ${(bossWinRate * 100).roundToInt()} %")
+            }
+            if (lastBosses.size >= 5 && bossWinRate < 0.50) {
+                add("gardiens trop durs : ${(bossWinRate * 100).roundToInt()} %")
+            }
+            if (bossRetriesLast20 >= 3) {
+                add("retries gardiens élevés : $bossRetriesLast20 / ${lastBosses.size}")
+            }
+            val totalForRatio = guardianConsumablesTotal
+            val highPressure = bossRecentCount >= 5 && (
+                guardianConsumablesPerAttemptRecent > 1.3 ||
+                    guardianAttemptsOver2Recent.toDouble() / bossRecentCount > 0.25 ||
+                    (guardianAttemptsOver2Recent >= 1 && totalForRatio > 0 &&
+                        guardianDefeatConsumables.toDouble() / totalForRatio > 0.40)
+                )
+            if (highPressure) {
+                val avg = "%.2f".format(guardianConsumablesPerAttemptRecent).replace('.', ',')
+                add("pression consommables élevée : $avg/tentative")
+            }
+            if (bossRecentCount >= 5 && guardianDefeatConsumables > guardianWinConsumables) {
+                add("défaites coûteuses : $guardianDefeatConsumables consommables")
+            }
+            if (trackedDays.size >= 3 &&
+                usedCombat7d.values.sum() > acquired7d.values.sum()
+            ) {
+                add("dérive consommables : dépenses > revenus (7 j)")
+            }
+            if (state.bossPity >= Balance.Target.PITY_CAP - 1e-6) {
+                add("pitié gardien saturée")
+            }
+            if (normalFights.size >= 20 && normalTtk > 0.0 && normalTtk < 2.5) {
+                add("monstres trop courts : ${"%.1f".format(normalTtk).replace('.', ',')} s")
+            }
+            if (normalFights.size >= 20 && normalTtk > 4.0) {
+                add("monstres trop longs : ${"%.1f".format(normalTtk).replace('.', ',')} s")
+            }
+            if (normalFights.size >= 20 && normalHpLoss < 0.12) {
+                add("attrition faible : ${(normalHpLoss * 100).roundToInt()} % PV/combat")
+            }
+            if (normalFights.size >= 20 && normalHpLoss > 0.30) {
+                add("attrition trop forte : ${(normalHpLoss * 100).roundToInt()} % PV/combat")
+            }
+            if (state.rations <= 0) {
+                add("rations épuisées")
+            }
+            if (healStock <= 0) {
+                add("consommables de soin épuisés")
+            }
+            if (statsWasted) {
+                add("auto-optimisation : stats gaspillées")
+            }
+            val spellsTotal = spellsCastRecent.values.sum()
+            if (last100.size >= 50 && potionsPer100 == 0 && spellsTotal == 0) {
+                add("consommables inutilisés : 0 potion sur ${last100.size} combats")
+            }
+        }
+        val challengeAlerts = alerts
+        val autoHeal = settings.autoHeal
+        val autoReserve = GameEngine.autoConsumableReserve(state, 200)
+        val autoBuyBlockedByReserve = settings.autoOptimize && autoHeal &&
+            GameEngine.AUTO_HEAL_TARGETS.any { (id, target) ->
+                (state.consumables[id] ?: 0) < target &&
+                    state.gold - GameEngine.campConsumablePrice(state, id) < autoReserve
+            }
+        val autoRerollBlockedByReserve = settings.autoOptimize &&
+            state.mode == "gate" &&
+            !state.bossRerolled &&
+            state.pendingBoss?.modifier in setOf("RÉGÉNÉRANT", "BERSERK") &&
+            state.gold - GameEngine.bossRerollCost(state) < autoReserve
         val report = BalanceReport(
             generatedAt = System.currentTimeMillis(),
             appVersion = appVersion,
@@ -372,6 +581,39 @@ class GameRepository(
             lifestealCapPerSecond = s.maxHp * Balance.Target.LIFESTEAL_PER_SECOND_CAP,
             guardianWinRate20 = bossWinRate,
             guardianTtkAvg = bossTtk,
+            guardianDpsRatioAvg = guardianDpsRatioAvg,
+            guardianHpPowerAvg = guardianHpPowerAvg,
+            guardianEffectiveDpsGainPct = guardianEffectiveDpsGainPct,
+            bossRecentCount = lastBosses.size,
+            normalTtkAvg = normalTtk,
+            normalHpLossPct = normalHpLoss,
+            potionsPer100 = potionsPer100,
+            rationsPerDay = rationsPerDay,
+            bossRetriesLast20 = bossRetriesLast20,
+            avgHpEndBossPct = avgHpEndBossPct,
+            challengeAlerts = challengeAlerts,
+            consumableStock = consumableStock,
+            healConsumableStock = healConsumableStock,
+            combatBuffStock = combatBuffStock,
+            consumablesAcquired7d = acquired7d,
+            consumablesUsedCombat7d = usedCombat7d,
+            consumablesUsedOther7d = usedOther7d,
+            consumablesDaysCovered = trackedDays.size,
+            guardianAttemptsRecent = guardianAttemptsRecent,
+            guardianConsumablesPerAttemptRecent = guardianConsumablesPerAttemptRecent,
+            guardianConsumablesPerWinRecent = guardianConsumablesPerWinRecent,
+            guardianAttemptsOver2Recent = guardianAttemptsOver2Recent,
+            guardianWins0to1ConsumablesRecent = guardianWins0to1ConsumablesRecent,
+            guardianDefeatConsumablesRecent = guardianDefeatConsumables,
+            guardianWinConsumablesRecent = guardianWinConsumables,
+            spellsCastRecent = spellsCastRecent,
+            statCapsOverflow = overflow,
+            autoHeal = autoHeal,
+            autoConsumableBuys = state.telemetry.autoConsumableBuys,
+            autoRerolls = state.telemetry.autoRerolls,
+            autoReserveGold = autoReserve,
+            autoConsumableBuyBlockedByReserve = autoBuyBlockedByReserve,
+            autoRerollBlockedByReserve = autoRerollBlockedByReserve,
             stats = ReportStats(
                 atk = s.atk,
                 maxHp = s.maxHp,
@@ -384,6 +626,19 @@ class GameRepository(
                 bossDamage = s.bossDamage,
                 damageTaken = s.damageTaken,
                 power = s.power
+            ),
+            baseStats = ReportStats(
+                atk = baseS.atk,
+                maxHp = baseS.maxHp,
+                vit = baseS.vit,
+                crit = baseS.crit,
+                regen = baseS.regen,
+                lifesteal = baseS.lifesteal,
+                damageReduction = baseS.damageReduction,
+                critDamage = baseS.critDamage,
+                bossDamage = baseS.bossDamage,
+                damageTaken = baseS.damageTaken,
+                power = baseS.power
             ),
             equipment = state.equipment,
             upgrades = state.upgrades,

@@ -311,7 +311,7 @@
   <h1>THE MARCH OF SOULS</h1>
   <p>Complete Guide (spoilers) - mechanics, biomes, bestiary and the end of the game.</p>
   <p class="lang"><a href="../index.html">Français</a> · <strong>English</strong></p>
-  <span class="badge">Version 0.35.2 · Android 14+ · Garmin or Health Connect</span>
+  <span class="badge">Version 0.37.15 · Android 14+ · Garmin or Health Connect</span>
 </header>
 
 <div class="spoiler-banner"><strong>SPOILERS.</strong> This guide reveals the biomes, rules, bestiary and ending. Read it only if you want to know everything. Detailed formulas, caps and events are in <a href="../../docs/règles.html">the full rules</a>.</div>
@@ -508,7 +508,8 @@
   <p>The square button under sync freezes the walk, fights, chest opening and animations. A second tap resumes at exactly the same point.</p>
   <ul>
     <li>Pause is kept if you switch to the background; closing the app completely ends it.</li>
-    <li>Fervour, timed buffs, chests and the midnight reset keep following the real clock.</li>
+    <li>Consumable buffs and heal cooldowns (heal and elixir) are frozen during pause, camp, inventory, settings, overlays and background; fervour, chests and the midnight reset keep following the real clock. Fervour decays even while paused or with the app closed, catching up on the first tick after resume.</li>
+    <li>Potions remain usable while paused: their effects and cooldowns start on the frozen clock. The absence simulation advances the clock by simulated time, not real time.</li>
     <li>The <strong>PAUSE</strong> badge stays visible as long as the walk is frozen.</li>
   </ul>
   <h3>Scene</h3>
@@ -541,9 +542,9 @@
   <ul>
     <li><strong>Gate at 100 m</strong>: the walk stops and the guardian is revealed with its HP, ATK, ability and modifier.</li>
     <li>The panel also shows the hero's <strong>current / max HP</strong> and <strong>ATK</strong> to help you prepare.</li>
-    <li>Choice: <strong>ENGAGE</strong>, <strong>FARM THIS FLOOR</strong> or <strong>CAMP</strong>. The fight only starts after ENGAGE, at the gate.</li>
+    <li>Outside farm: <strong>ENGAGE</strong>, <strong>FARM THIS FLOOR</strong> or <strong>CAMP</strong>.</li><li>Farm active: the compact gate offers <strong>ENGAGE AND ADVANCE</strong>, <strong>ENGAGE (FARM)</strong> or <strong>CONTINUE FARMING</strong>.</li>
     <li><strong>Phases</strong>: abilities remain telegraphed. The <strong>floor 100</strong> guardian gains <strong>+15% ATK</strong> at 66% and 33%; the final 500 boss has its own phases. The generic phase 2 below 50% remains a warning, with no permanent speed-up.</li>
-    <li><strong>Pity</strong>: each defeat weakens the guardian by <strong>-3% HP/ATK</strong>, up to <strong>-15%</strong>, reset on victory.</li>
+    <li><strong>Pity</strong>: each defeat weakens the guardian by <strong>-5% HP/ATK</strong>, up to <strong>-25%</strong>, reset on victory.</li>
     <li><strong>Reroll</strong>: at the gate, once per guardian, you can reroll its modifier for gold (cost scales with the floor).</li>
     <li><strong>Tenacity</strong>: each defeat on a floor grants <strong>+5% ATK/HP</strong> (max <strong>+25%</strong>), reset on guardian victory or floor change. The gate and HUD show the bonus.</li>
     <li><strong>After victory</strong>, HP is capped at <strong>65% of max HP</strong> (farming included): the hero leaves wounded and must manage rations.</li>
@@ -551,11 +552,11 @@
   </ul>
   <h3>Guardian pressure</h3>
   <ul>
-    <li><strong>Trigger:</strong> below <strong>2/3 HP</strong> of the guardian, then a second stage below <strong>50% HP</strong>. The final boss at 500 is excluded.</li>
+    <li><strong>Trigger:</strong> below <strong>2/3 HP</strong> of the guardian, then a second stage below <strong>50% HP</strong>. The final 500 boss receives pressure, but its stage 2 adds no ATK.</li>
     <li><strong>Stage 1:</strong> ATK ×1.50, 50% heal cut, 15% max-HP shockwave after 1.2 s (damage reduction applied at half).</li>
-    <li><strong>Stage 2:</strong> additional ATK ×1.25 (×1.875 total), 75% heal cut, second 20% shockwave.</li>
+    <li><strong>Stage 2:</strong> additional ATK ×1.25 (×1.875 total), 75% heal cut, second 20% shockwave. The final 500 boss only receives the heal cut.</li>
     <li><strong>Ramp:</strong> these effects rise progressively from <strong>floor 1 to floor 51</strong> (about 48% at floor 25), then stay at full strength. Guardian power caps follow the same ramp.</li>
-    <li><strong>Healing:</strong> the heal cut reduces lifesteal and regeneration; passive heals are locked for <strong>3 s</strong> after an ability or shockwave. Auto-ration remains the safety net and heals <strong>30%</strong> under pressure.</li>
+    <li><strong>Healing:</strong> the heal cut reduces lifesteal and regeneration; passive heals are locked for <strong>3 s</strong> after an ability or shockwave. Auto-ration remains the safety net: it triggers below <strong>40%</strong> HP (<strong>30%</strong> at floor 81+) and restores <strong>45%</strong> of max HP (<strong>33.75%</strong> at full pressure).</li>
     <li><strong>Manual potions:</strong> still usable, but their heal cut is <strong>capped at -50%</strong> (15% HP at stage 2, 50% for the elixir).</li>
   </ul>
   <h3>Guardian gate</h3>
@@ -601,7 +602,7 @@
   </table>
   <ul>
     <li>After <strong>2 hours without new steps</strong>, fervour decays by about 1 point every 3 minutes.</li>
-    <li>Decay is caught up even if the app was closed.</li>
+    <li>Decay is caught up even if the app was closed or paused, on the first tick after resuming.</li>
     <li>Mushrooms, herbs and potions can restore it.</li>
     <li>An ember aura surrounds the hero depending on its tier.</li>
   </ul>
@@ -726,12 +727,12 @@
   <h2>10. Camp</h2>
   <figure class="shot">
     <img src="images/camp.jpg" alt="Camp with tent, fire, hero and rest panel">
-    <figcaption>Camp pauses the walk, resets an ongoing fight and gives access to healing, potions and the inventory.</figcaption>
+    <figcaption>Camp pauses the walk and gives access to healing, potions and the inventory; it resets an ongoing normal fight, but it is impossible during a guardian fight (button greyed out and message “Impossible during a guardian fight.”).</figcaption>
   </figure>
   <ul>
     <li><strong>Rest:</strong> +40% HP for 1 ration.</li>
     <li><strong>Resupply:</strong> full HP for 1 shard.</li>
-    <li><strong>Free vigil:</strong> +20% HP, twice a day.</li>
+    <li><strong>Free vigil:</strong> +25% HP, three times a day.</li>
     <li><strong>POTIONS:</strong> opens the consumable bag.</li>
     <li><strong>INVENTORY / JOURNAL:</strong> management and history.</li>
     <li><strong>Resume expedition:</strong> closes camp and applies waiting steps.</li>
@@ -763,9 +764,9 @@
   <h3>Actions</h3>
   <ul>
     <li><strong>Equip best:</strong> compares the six slots and equips every improvement.</li>
-    <li><strong>Automatic optimization:</strong> disabled by default; enable it in <strong>Settings → Inventory</strong>. It identifies items, fuses non-set duplicates, forges with reserves, buys camp upgrades, equips gear, opens chests and heals automatically. It never touches locked items or set pieces. The chest and healing options are greyed out while optimization is disabled.</li>
+    <li><strong>Automatic optimization:</strong> disabled by default; enable it in <strong>Settings → Inventory</strong>. It identifies items, fuses non-set duplicates, forges with reserves, buys camp upgrades, equips gear, opens chests and heals automatically. It never touches locked items or set pieces: a locked equipped item keeps its slot, including with <strong>Equip best</strong>. The chest and healing options are greyed out while optimization is disabled.</li>
     <li><strong>Sell commons:</strong> converts unlocked common items into gold.</li>
-    <li><strong>Lock:</strong> protects an item from selling and fusion.</li>
+    <li><strong>Lock:</strong> protects an item from selling, fusion and dismantling; a locked equipped item also protects its slot (never replaced by auto-optimization or <strong>Equip best</strong>). Replacing it manually asks for confirmation, and the old item returns to your inventory, still locked.</li>
     <li><strong>Fuse:</strong> the open item and the <strong>two best</strong> identified, unlocked items of the same slot and rarity give an item of higher rarity. Three legendaries give a fused legendary. The result keeps <strong>90%</strong> of the summed stats, along with the effect and set. The button shows <strong>FUSE</strong> when all three are gathered, otherwise <strong>FUSE 2/3</strong> and stays greyed out.</li>
     <li><strong>Identify:</strong> 1 shard reveals the stats of a mysterious item.</li>
     <li><strong>Reforge:</strong> 1 shard remove or replace the effect (random roll).</li>
@@ -773,7 +774,8 @@
     <li><strong>Salvage:</strong> destroys the item for shards. When shards are maxed (24/24), salvaging gives nothing: sell the item instead.</li>
   </ul>
   <h3>Sorting and filtering loot</h3>
-  <p><strong>Score</strong>, <strong>Rarity</strong>, <strong>Level</strong>, <strong>Name</strong> and <strong>Set</strong> change the list order; the choice is kept when you switch tabs. The <strong>Fusion</strong> button is an independent filter: when active, it only shows items whose <strong>FUSE</strong> button is enabled, meaning those with at least two eligible partners. It combines with the <strong>rarity</strong> filters (All, Common, Uncommon, Rare, Epic, Legendary), the <strong>slot</strong> filters (All, Weapon, Head, Body, Hands, Boots, Talisman) and the <strong>set selector</strong>. The selector lists sets present in the bag and stash, with discovered/owned counts; the set name also appears under rarity in the stash. No text field is needed.</p>
+  <p><strong>Score</strong>, <strong>Rarity</strong>, <strong>Level</strong>, <strong>Name</strong> and <strong>Set</strong> change the list order; the choice is kept when you switch tabs. The <strong>Fusion</strong> button is an independent filter: when active, it only shows items whose <strong>FUSE</strong> button is enabled, meaning those with at least two eligible partners. It combines with the <strong>rarity</strong> filters (All, Common, Uncommon, Rare, Epic, Legendary, Unidentified), the <strong>slot</strong> filters (All, Weapon, Head, Body, Hands, Boots, Talisman) and the <strong>set selector</strong>. The selector lists sets present in the bag and stash, with discovered/owned counts; the set name also appears under rarity in the stash. No text field is needed.</p>
+  <p>The <strong>Unidentified</strong> filter only shows unidentified items in the inventory and camp stash; it ignores slot, set and fusion filters. Its label is <code>UNIDENTIFIED</code> (shortened to <code>UNID.</code> in large text), and <strong>TAKE VISIBLE ITEMS</strong> then only takes visible unidentified items.</p>
   <h3>Workshop: compare, upgrade, reforge</h3>
   <p>The item sheet starts with a <strong>Stat / Equipped / This item</strong> table: the item value is green if it beats the equipped gear, red otherwise, with the gain in small text. For an equipped item, the table becomes <strong>Current / After +1 lv.</strong> and a <strong>Hero</strong> line shows the impact on total ATK and HP. The sale value stays under the table.</p>
   <p><strong>UPGRADE</strong> opens the workshop: current level → next, stat table (Equipped, Item, After), gold and shard cost, then a confirm button. After an upgrade the sheet stays open: a banner recalls the gain applied, the preview moves to the next level and <strong>KEEP UPGRADING</strong> chains without returning to the inventory. The ← arrow returns to the item sheet, CLOSE exits.</p>
@@ -823,18 +825,18 @@
   <h3>Combat — during a fight only</h3>
   <table>
     <tr><th>Item</th><th>Rarity</th><th>Effect</th></tr>
-    <tr><td>Rage Vial</td><td>Uncommon</td><td>ATK +50%, damage taken +50% for 20 s.</td></tr>
+    <tr><td>Rage Vial</td><td>Uncommon</td><td>ATK +50%, damage taken +30% for 20 s.</td></tr>
     <tr><td>Ironbark</td><td>Uncommon</td><td>Damage taken −40% for 20 s.</td></tr>
-    <tr><td>Lightning Powder</td><td>Uncommon</td><td>SPD +60% for 15 s.</td></tr>
-    <tr><td>Fire Bomb</td><td>Rare</td><td>Immediately deals 2× your ATK.</td></tr>
+    <tr><td>Assault Powder</td><td>Uncommon</td><td>SPD +60% (or ATK +12% if SPD is maxed) for 15 s.</td></tr>
+    <tr><td>Fire Bomb</td><td>Rare</td><td>Deals 12% of the enemy's max HP (minimum 2× your ATK).</td></tr>
     <tr><td>Vampire Elixir</td><td>Rare</td><td>20% of damage dealt returned as HP for 30 s.</td></tr>
-    <tr><td>Crit Scroll</td><td>Rare</td><td>Crit +50% for 15 s.</td></tr>
-    <tr><td>Berserk Mushroom</td><td>Rare</td><td>ATK +80%, but damage taken +20% for 15 s.</td></tr>
-    <tr><td>Haste Potion</td><td>Rare</td><td>SPD +60% for 20 s.</td></tr>
-    <tr><td>Strength Potion</td><td>Uncommon</td><td>ATK +40%, damage taken +40% for 20 s.</td></tr>
-    <tr><td>Regeneration Potion</td><td>Rare</td><td>Regeneration +2 HP/s for 30 s.</td></tr>
+    <tr><td>Crit Scroll</td><td>Rare</td><td>Critical damage +30% for 15 s.</td></tr>
+    <tr><td>Berserk Mushroom</td><td>Rare</td><td>ATK +80%, but damage taken +30% for 15 s.</td></tr>
+    <tr><td>Assault Potion</td><td>Rare</td><td>SPD +60% (or ATK +15% if SPD is maxed) for 20 s.</td></tr>
+    <tr><td>Strength Potion</td><td>Uncommon</td><td>ATK +40%, damage taken +20% for 20 s.</td></tr>
+    <tr><td>Regeneration Potion</td><td>Rare</td><td>Regeneration 1.5% max HP/s for 20 s.</td></tr>
   </table>
-  <p><strong>Cooldowns:</strong> instant heals share a global <strong>3 s</strong> cooldown; the Watcher's Elixir has a <strong>15 s</strong> cooldown. Buffs have no cooldown. Under pressure, potions remain usable but their healing is capped at <strong>-50%</strong>; passive healing can be locked for 3 s after an ability.</p>
+  <p><strong>Cooldowns:</strong> instant heals share a global <strong>3 s</strong> cooldown; the Watcher's Elixir has a <strong>15 s</strong> cooldown. Buffs have no cooldown. Buff durations and heal cooldowns follow the game clock: they are frozen during pause, camp, inventory, settings, overlays and background, and advance with simulated time during the absence simulation. Potions remain usable while paused: their effects and cooldowns start on the frozen clock. Under pressure, potions remain usable but their healing is capped at <strong>-50%</strong>; passive healing can be locked for 3 s after an ability.</p>
   <h3>Where to find them</h3>
   <ul>
     <li><strong>Normal monsters:</strong> 18% chance, 1 item.</li>
@@ -857,8 +859,8 @@
   <ul>
     <li>Bonuses are coloured by family: attack, defence, speed, crit, lifesteal and regeneration.</li>
     <li>Debuffs (<strong>FRAGILE</strong>, <strong>ROOTS</strong>, <strong>ACID</strong>, <strong>FROST</strong>) appear in red.</li>
-    <li>The countdown refreshes every second, even when the game is paused or the bag is open.</li>
-    <li>Durations are real: a 30 s effect expires after 30 s, even with the app closed. Use them just before playing.</li>
+    <li>The countdown follows the game clock: it freezes during pause, camp, inventory, settings, overlays and background, and advances with simulated time during the absence simulation.</li>
+    <li>A 30 s effect therefore lasts 30 s of game time; use them just before fighting. Potions remain usable while paused: their effects and cooldowns start on the frozen clock.</li>
     <li>The strip disappears when no effect is active and reserves no space.</li>
   </ul>
 </section>
@@ -1055,7 +1057,7 @@
     <li>The setting is kept in the save and survives a restart.</li>
   </ul>
   <h3>Estimated play time</h3>
-  <p>The dungeon now has an <strong>ending</strong>: floor 500 ends with a fight against <strong>The First Soul</strong>, then an ending screen appears once. The figures below are historical (1-100); see <code>docs/analyse-progression-500.md</code> for the 500-floor simulation. The figures below come from the <strong>0.25.1 simulation</strong>: 5 profiles × 3 paces × 5 seeds, from floor 1 to floor 101, including loot, gear, chests, forging, camp, farming, tenacity, pity and the final guardian. Days are <strong>medians</strong> and include farming and retreats.</p>
+  <p>The dungeon now has an <strong>ending</strong>: floor 500 ends with a fight against <strong>The First Soul</strong>, then an ending screen appears once. The figures below are historical (1-100); see <code>docs/forensic-simulations-2026-12-16.md</code> for the 500-floor simulation. The figures below come from the <strong>0.25.1 simulation</strong>: 5 profiles × 3 paces × 5 seeds, from floor 1 to floor 101, including loot, gear, chests, forging, camp, farming, tenacity, pity and the final guardian. Days are <strong>medians</strong> and include farming and retreats.</p>
   <table class="stack">
     <tr><th>Profile</th><th>5,000 steps/day</th><th>8,000 steps/day</th><th>15,000 steps/day</th></tr>
     <tr><td><strong>Minimal passive</strong><br><small>auto-optimization off</small></td><td data-label="5,000 steps/day">Not finished<br><small>wall f.30</small></td><td data-label="8,000 steps/day">Not finished<br><small>wall f.30</small></td><td data-label="15,000 steps/day">Not finished<br><small>wall f.30</small></td></tr>
@@ -1079,7 +1081,7 @@
   <h3>End of the path · floor 500</h3>
   <p>Floors 481-500 use the <strong>Far March</strong> rule: rising enemy HP and ATK with empowered guardians. Floors 81-90 use <strong>Broken Throne — Echoes</strong>; floors 91-100 use <strong>The Threshold</strong>.</p>
   <ul>
-    <li><strong>Floor 500:</strong> <strong>The First Soul</strong> becomes a final boss whose HP adapts to the hero's DPS to target a <strong>20–30 s</strong> fight (base ×1.35, multiplier 0.75–3.5 depending on power), with base ATK ×0.80. Three phases: 100–66%, 66–33%, 33–0%; the ability speeds up and ATK rises by <strong>+8%</strong> then <strong>+12%</strong>. It casts <strong>THRONE RUPTURE</strong>: 230% of its ATK, −20 fervour and 3% HP restored.</li>
+    <li><strong>Floor 500:</strong> <strong>The First Soul</strong> becomes a final boss whose HP adapts to the hero's DPS to target a <strong>20–30 s</strong> fight (base ×1.35, multiplier 0.40–9.00 depending on power), with base ATK ×0.70. Three phases: 100–66%, 66–33%, 33–0%; the ability speeds up and ATK rises by <strong>+8%</strong> then <strong>+12%</strong>. It casts <strong>THRONE RUPTURE</strong>: 230% of its ATK, −20 fervour and 3% HP restored.</li>
     <li><strong>Victory:</strong> an ending screen appears <strong>once</strong>: hero stats, progression, telemetry, guardians 481-500, economy, worn equipment, collections and milestones. A button exports this report as HTML. A legend entry is added to the journal.</li>
     <li><strong>CONTINUE ENDLESS:</strong> play resumes on floor 501. Difficulty stays capped; guardians and milestones continue (125, 150, 200…).</li>
     <li><strong>At camp:</strong> the golden aura and the hero statue remain visible after floor 500.</li>
@@ -1354,7 +1356,7 @@
   <h3>Persistent report</h3>
   <p>The summary stays available until you tap <strong>RESUME THE WALK</strong>. Leaving the app or changing screen does not mark it as read.</p>
   <div class="warn"><strong>Changed clock.</strong> To prevent abuse, absence is bounded between 0 and 7 days. A time change or an advanced clock cannot trigger an excessive gain.</div>
-  <div class="note"><strong>Fervour.</strong> It decays with real time, not simulated time. The summary does not replace an active session to maintain fervour.</div>
+  <div class="note"><strong>Fervour.</strong> It decays in <strong>real time</strong>, including during pause and absence (caught up on resume), not with simulated time. The summary does not replace an active session to maintain fervour.</div>
 </section>
 
 <section id="faq">
@@ -2791,7 +2793,7 @@
 
 
 <footer>
-  The March of Souls · manual v0.35.2 · <a href="#top">Back to contents</a><br>
+  The March of Souls · manual v0.37.15 · <a href="#top">Back to contents</a><br>
   Garmin or Health Connect · no data sent to a publisher server.
 </footer>
 

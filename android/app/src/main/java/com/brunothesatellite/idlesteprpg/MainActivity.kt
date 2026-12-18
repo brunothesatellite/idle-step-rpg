@@ -64,6 +64,7 @@ import com.brunothesatellite.idlesteprpg.ui.GarminScreen
 import com.brunothesatellite.idlesteprpg.ui.GoldButton
 import com.brunothesatellite.idlesteprpg.ui.GoldLight
 import com.brunothesatellite.idlesteprpg.ui.GuardianGateDialog
+import com.brunothesatellite.idlesteprpg.ui.GuardianVictoryOverlay
 import com.brunothesatellite.idlesteprpg.ui.HuntBanner
 import com.brunothesatellite.idlesteprpg.ui.HuntResultDialog
 import com.brunothesatellite.idlesteprpg.ui.ImportPreviewDialog
@@ -198,6 +199,7 @@ private fun GameRoot(vm: GameViewModel) {
             // Une seule source d'ordre : la dernière couche bloquante de la
             // pile. Plus de `when` qui peut diverger de l'ordre d'affichage.
             BackAction.ChapterCard -> vm.dismissChapterCard()
+            BackAction.GuardianVictory -> vm.dismissGuardianVictory()
             BackAction.BiomeSplash -> vm.dismissBiomeSplash()
             BackAction.HuntResult -> vm.dismissHuntResult()
             BackAction.HuntAbandon -> vm.cancelHuntAbandon()
@@ -412,6 +414,7 @@ private fun GameRoot(vm: GameViewModel) {
                             GuardianGateDialog(
                                 state = state,
                                 onEngage = vm::engageBoss,
+                                onEngageAndAdvance = vm::engageBossAndAdvance,
                                 onFarm = vm::farmFromGate,
                                 onCamp = vm::openCamp,
                                 onReroll = vm::rerollBossModifier
@@ -622,6 +625,12 @@ private fun GameRoot(vm: GameViewModel) {
                             card = route.card,
                             reducedMotion = ui.reducedMotion,
                             onDone = vm::dismissChapterCard
+                        )
+
+                        is Route.GuardianVictory -> GuardianVictoryOverlay(
+                            summary = route.summary,
+                            reducedMotion = ui.reducedMotion,
+                            onDismiss = vm::dismissGuardianVictory
                         )
                     }
                 }

@@ -31,7 +31,7 @@ Analyse complète **5 profils × 3 rythmes × 5 graines**, paliers 1 → 101, av
 - Le **passif optimisé** et le **normal** terminent 5/5 ; seul le profil **vraiment passif** (auto off et aucune action) bloque, au palier 30.
 - Le gardien final du normal reste **au-dessus de la cible** (31–38 s) ; le plancher de PV final à 0,55 reste à l'étude.
 
-Rapport complet : [`docs/analyse-progression-025.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/main/docs/analyse-progression-025.md).
+Rapport complet : [`docs/analyse-progression-025.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/15e99b9/docs/analyse-progression-025.md).
 
 ## Tests et compatibilité
 

@@ -21,6 +21,7 @@ import com.brunothesatellite.idlesteprpg.engine.lootFloorScale
 import com.brunothesatellite.idlesteprpg.engine.maxUpgradeLevel
 import com.brunothesatellite.idlesteprpg.engine.mobXpReward
 import com.brunothesatellite.idlesteprpg.engine.rarityMultiplier
+import com.brunothesatellite.idlesteprpg.engine.itemScore
 import com.brunothesatellite.idlesteprpg.engine.statsOf
 import com.brunothesatellite.idlesteprpg.engine.upgradeCost
 import com.brunothesatellite.idlesteprpg.engine.arcAtkMultiplier
@@ -189,11 +190,34 @@ class BalanceTest {
     }
 
     @Test
-    fun freeRestAllowsTwoUsesPerDay() {
+    fun freeRestAllowsThreeUsesPerDay() {
         val state = GameState().copy(level = 1, floor = 1, day = "2026-11-24", hp = 1.0)
         assertTrue(GameEngine.freeRest(state))
         assertTrue(GameEngine.freeRest(state))
+        assertTrue(GameEngine.freeRest(state))
         assertFalse(GameEngine.freeRest(state))
+    }
+
+    @Test
+    fun attritionReliefSoftensEarlyFloors() {
+        assertEquals(1.0, GameEngine.attritionRelief(10).first, 0.0001)
+        assertEquals(1.0, GameEngine.attritionRelief(10).second, 0.0001)
+        assertEquals(0.60, GameEngine.attritionRelief(25).first, 0.0001)
+        assertEquals(0.55, GameEngine.attritionRelief(25).second, 0.0001)
+        assertEquals(0.60, GameEngine.attritionRelief(30).first, 0.0001)
+        assertEquals(0.55, GameEngine.attritionRelief(30).second, 0.0001)
+        assertEquals(0.60, GameEngine.attritionRelief(50).first, 0.0001)
+        assertEquals(0.55, GameEngine.attritionRelief(50).second, 0.0001)
+        assertEquals(1.0, GameEngine.attritionRelief(70).first, 0.0001)
+        assertEquals(1.0, GameEngine.attritionRelief(70).second, 0.0001)
+    }
+
+    @Test
+    fun levelGapCapRampsFromEarlyToLateGame() {
+        val early = GameState().copy(level = 59, floor = 30)
+        assertTrue(GameEngine.levelGapMultiplier(early) <= 1.17)
+        val late = GameState().copy(level = 129, floor = 100)
+        assertEquals(1.25, GameEngine.levelGapMultiplier(late), 0.0001)
     }
 
     @Test
@@ -265,9 +289,21 @@ class BalanceTest {
         assertEquals(0.04, Balance.Target.ITEM_GROWTH, 0.0001)
         assertEquals(20, Balance.Target.ITEM_MAX_LEVELS)
         assertEquals(30, Balance.Target.RATIONS_CAP)
+        assertEquals(3.5, Balance.Target.BOSS_POWER_ATK_HIGH_KNEE, 0.0001)
+        assertEquals(4.0, Balance.Target.BOSS_POWER_ATK_HIGH_REF, 0.0001)
+        assertEquals(2.0, Balance.Target.BOSS_POWER_ATK_HIGH_MAX, 0.0001)
         assertEquals(0.40, Balance.Target.AUTO_RATION_THRESHOLD, 0.0001)
-        assertEquals(0.03, Balance.Target.PITY_HP_STEP, 0.0001)
-        assertEquals(0.15, Balance.Target.PITY_CAP, 0.0001)
+        assertEquals(0.30, Balance.Target.AUTO_RATION_THRESHOLD_FULL, 0.0001)
+        assertEquals(23, Balance.Target.ITEM_CRIT_PCT_CAP)
+        assertEquals(100, Balance.Target.ITEM_VIT_PCT_CAP)
+        assertEquals(120, Balance.Target.LEGACY_ITEM_VIT_PCT_CAP)
+        assertEquals(0.25, Balance.Target.MOB_RATION_CHANCE, 0.0001)
+        assertEquals(0.25, Balance.Target.FREE_REST_HEAL, 0.0001)
+        assertEquals(3, Balance.Target.FREE_REST_PER_DAY)
+        assertEquals(0.55, Balance.Target.ATTRITION_RELIEF_ATK_MULT, 0.0001)
+        assertEquals(0.60, Balance.Target.ATTRITION_RELIEF_HP_MULT, 0.0001)
+        assertEquals(0.07, Balance.Target.PITY_HP_STEP, 0.0001)
+        assertEquals(0.25, Balance.Target.PITY_CAP, 0.0001)
         assertEquals(6, Balance.Target.EARLY_CURVE_PEAK_START)
         assertEquals(8, Balance.Target.EARLY_CURVE_PEAK_END)
         assertEquals(20, Balance.Target.EARLY_CURVE_END)
@@ -280,23 +316,157 @@ class BalanceTest {
 
     @Test
     fun guardianCalibrationIsLocked() {
-        assertEquals(18.0, Balance.Target.BOSS_TARGET_TTK, 0.0001)
+        assertEquals(19.5, Balance.Target.BOSS_TARGET_TTK, 0.0001)
+        assertEquals(12.0, Balance.Target.BOSS_TTK_FLOOR, 0.0001)
         assertEquals(1.35, Balance.Target.FINAL_BOSS_HP_MULT, 0.0001)
-        assertEquals(0.80, Balance.Target.FINAL_BOSS_ATK_MULT, 0.0001)
+        assertEquals(0.70, Balance.Target.FINAL_BOSS_ATK_MULT, 0.0001)
+        assertEquals(2.50, Balance.Target.FINAL_BOSS_POWER_ATK_MAX, 0.0001)
         assertEquals(14.5, Balance.Target.BOSS_DIV_SHIELD, 0.0001)
         assertEquals(19.0, Balance.Target.BOSS_DIV_BREATH, 0.0001)
         assertEquals(16.0, Balance.Target.BOSS_DIV_PRESSURE, 0.0001)
         assertEquals(20.5, Balance.Target.BOSS_DIV_RUPTURE, 0.0001)
+        assertEquals(2.0, Balance.Target.BOSS_POWER_HP_KNEE, 0.0001)
+        assertEquals(0.90, Balance.Target.BOSS_POWER_HP_LOW_EXPONENT, 0.0001)
+        assertEquals(0.60, Balance.Target.BOSS_POWER_HP_EXPONENT, 0.0001)
+        assertEquals(1.40, Balance.Target.BOSS_POWER_ATK_MAX, 0.0001)
+        assertEquals(1.40, Balance.Target.BOSS_PRESSURE_ATK_MULT, 0.0001)
+        assertEquals(1.18, Balance.Target.BOSS_PRESSURE_STAGE2_ATK_MULT, 0.0001)
+        assertEquals(0.13, Balance.Target.BOSS_PRESSURE_BURST_1, 0.0001)
+        assertEquals(0.18, Balance.Target.BOSS_PRESSURE_BURST_2, 0.0001)
+        assertEquals(0.40, Balance.Target.POTION_HEAL_CUT_CAP, 0.0001)
+        assertEquals(1.25, Balance.BOSS_MOD_BLINDED_HP, 0.0001)
+        assertEquals(0.005, Balance.BOSS_REGEN_RATE, 0.0001)
+    }
+
+    @Test
+    fun guardianHpFollowsPlayerPowerBeyondTheLegacyCap() {
+        val base = GameState().copy(level = 116, floor = 154, ferveur = 100)
+        val strong = base.copy(
+            equipment = listOf(
+                Item(
+                    id = "power-test",
+                    name = "Test",
+                    slot = "weapon",
+                    rarity = "legendary",
+                    icon = "item/long_sword3.png",
+                    level = 160,
+                    atk = 40_000
+                )
+            )
+        )
+        GameEngine.prepareGate(base)
+        GameEngine.prepareGate(strong)
+        val baseBoss = base.pendingBoss!!
+        val strongBoss = strong.pendingBoss!!
+        // L'ancien plafond 1,60 aurait limité l'écart de PV à 1,6×.
+        assertTrue(
+            "base=${baseBoss.enemyMaxHp} strong=${strongBoss.enemyMaxHp}",
+            strongBoss.enemyMaxHp > baseBoss.enemyMaxHp * 2.0
+        )
+        // L'ATQ reste bornée à 1,80 : on ne rend pas le gardien létal.
+        assertTrue(strongBoss.enemyAtk <= baseBoss.enemyAtk * 1.81)
     }
 
     @Test
     fun attackPotionsCarryARealRisk() {
         val force = CONSUMABLES.first { it.id == "potion_force" }
         assertEquals("berserk", force.effect)
-        assertEquals(0.40, force.secondary, 0.0001)
+        assertEquals(0.20, force.secondary, 0.0001)
         val rage = CONSUMABLES.first { it.id == "fiole_rage" }
         assertEquals("berserk", rage.effect)
-        assertEquals(0.50, rage.secondary, 0.0001)
+        assertEquals(0.30, rage.secondary, 0.0001)
+        val mushroom = CONSUMABLES.first { it.id == "champignon_berserk" }
+        assertEquals("berserk", mushroom.effect)
+        assertEquals(0.30, mushroom.secondary, 0.0001)
+    }
+
+    @Test
+    fun lateGameConsumablesTargetUncappedStats() {
+        val bomb = CONSUMABLES.first { it.id == "bombe_feu" }
+        assertEquals("damage", bomb.effect)
+        assertEquals(0.12, bomb.secondary, 0.0001)
+        assertEquals(150, bomb.value)
+        val scroll = CONSUMABLES.first { it.id == "parchemin_critique" }
+        assertEquals("buff_crit_damage", scroll.effect)
+        assertEquals(0.30, scroll.magnitude, 0.0001)
+        val hate = CONSUMABLES.first { it.id == "potion_hate" }
+        assertEquals("buff_vit_or_atk", hate.effect)
+        assertEquals(0.60, hate.magnitude, 0.0001)
+        assertEquals(0.15, hate.secondary, 0.0001)
+        val lightning = CONSUMABLES.first { it.id == "poudre_eclair" }
+        assertEquals("buff_vit_or_atk", lightning.effect)
+        assertEquals(0.60, lightning.magnitude, 0.0001)
+        assertEquals(0.12, lightning.secondary, 0.0001)
+        val regen = CONSUMABLES.first { it.id == "potion_regen" }
+        assertEquals("buff_regen_pct", regen.effect)
+        assertEquals(0.015, regen.magnitude, 0.0001)
+    }
+
+    @Test
+    fun guardianPowerCurveRewardsAtkAboveKneeAndKeepsTtkFloor() {
+        val floor = 184
+        val knee = Balance.Target.BOSS_POWER_HP_KNEE
+        assertEquals(
+            Math.pow(knee, Balance.Target.BOSS_POWER_HP_LOW_EXPONENT),
+            GameEngine.bossHpPowerFor(floor, knee, 0.5),
+            0.0001
+        )
+        val baseRatio = 2.8
+        val basePower = GameEngine.bossHpPowerFor(floor, baseRatio, 0.5)
+        val boostedPower = GameEngine.bossHpPowerFor(floor, baseRatio * 1.2, 0.5)
+        val hpGrowth = boostedPower / basePower
+        assertTrue("hpGrowth=$hpGrowth", hpGrowth in 1.10..1.13)
+        val ttkGain = 1.2 / hpGrowth
+        assertTrue("ttkGain=$ttkGain", ttkGain in 1.06..1.08)
+        val floorPower = GameEngine.bossHpPowerFor(floor, 5.0, 0.5)
+        assertEquals(
+            5.0 * Balance.Target.BOSS_TTK_FLOOR / Balance.Target.BOSS_TARGET_TTK * 1.2,
+            floorPower,
+            0.0001
+        )
+    }
+
+    @Test
+    fun guardianPreviewAndItemImpactExposeAdaptationAndCaps() {
+        val state = GameState().copy(
+            floor = 184,
+            level = 124,
+            equipment = listOf(
+                Item(
+                    id = "crit-head", name = "Crit", slot = "head", rarity = "rare",
+                    icon = "item/helmet3.png", level = 180, atk = 5000, hp = 10000,
+                    critPct = 500, baseAtk = 5000, baseHp = 10000, baseCritPct = 500
+                )
+            )
+        )
+        val preview = GameEngine.previewGuardian(state)
+        assertTrue(preview.maxHp > 0.0)
+        assertEquals(preview.maxHp, preview.baseHp * preview.hpPower, 1.0)
+        assertTrue(preview.estimatedTtk > 0.0)
+
+        val candidate = Item(
+            id = "precision-hands", name = "Precision", slot = "hands", rarity = "legendary",
+            icon = "item/large_shield3.png", level = 198, atk = 45, hp = 4443,
+            effect = "precision", baseAtk = 26, baseHp = 2524
+        )
+        val impact = GameEngine.previewItemImpact(state, candidate)
+        assertTrue(impact.capWarnings.contains("crit"))
+        assertTrue(impact.guardianTtkBefore > 0.0)
+        assertTrue(impact.guardianTtkAfter > 0.0)
+        assertEquals(impact.ehpBefore, impact.before.maxHp / (1.0 - impact.before.damageReduction), 0.1)
+    }
+
+    @Test
+    fun itemScoreCapsCritAndRewardsSurvival() {
+        val crit = Item(
+            id = "crit", name = "Crit", slot = "head", rarity = "rare",
+            icon = "item/helmet3.png", level = 1, atk = 10, critPct = 500
+        )
+        val survival = Item(
+            id = "surv", name = "Surv", slot = "body", rarity = "rare",
+            icon = "item/plate1.png", level = 1, atk = 10, hp = 500, effect = "rempart"
+        )
+        assertTrue(itemScore(survival) > itemScore(crit))
     }
 
     @Test

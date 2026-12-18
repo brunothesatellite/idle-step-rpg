@@ -355,7 +355,5 @@ partiel utilisable.
 
 ## 21. Backlog
 
-Cette proposition est **documentée mais non implémentée**. Elle est reprise
-dans [`reste-a-faire.md`](reste-a-faire.md), section 6 « Technique », sous
-« APK GitHub slim + pack musique ». Aucun code, build ou release n'est modifié
-par ce document.
+Cette proposition est **documentée mais non implémentée** ; elle reste un
+backlog indépendant, sans modification du code, du build ni des releases.

@@ -3,8 +3,11 @@ package com.brunothesatellite.idlesteprpg
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
 import com.brunothesatellite.idlesteprpg.engine.GameState
 import com.brunothesatellite.idlesteprpg.engine.BalanceReport
+import com.brunothesatellite.idlesteprpg.engine.Buff
 import com.brunothesatellite.idlesteprpg.engine.AutoOptimizePolicy
+import com.brunothesatellite.idlesteprpg.engine.Balance
 import com.brunothesatellite.idlesteprpg.engine.ChestData
+import com.brunothesatellite.idlesteprpg.engine.FERVEUR_GRACE_MS
 import com.brunothesatellite.idlesteprpg.engine.FightData
 import com.brunothesatellite.idlesteprpg.engine.GATE_METERS
 import com.brunothesatellite.idlesteprpg.engine.FirstSeen
@@ -25,6 +28,8 @@ import com.brunothesatellite.idlesteprpg.engine.TenacityState
 import com.brunothesatellite.idlesteprpg.engine.Upgrades
 import com.brunothesatellite.idlesteprpg.engine.fireTier
 import com.brunothesatellite.idlesteprpg.engine.fusionRankLabel
+import com.brunothesatellite.idlesteprpg.engine.itemBaseName
+import com.brunothesatellite.idlesteprpg.engine.itemNameWithEffect
 import com.brunothesatellite.idlesteprpg.engine.bossFor
 import com.brunothesatellite.idlesteprpg.engine.lootFloorFor
 import com.brunothesatellite.idlesteprpg.engine.oathsFor
@@ -175,6 +180,232 @@ class GameEngineTest {
         GameEngine.victory(state, fight)
         assertEquals(123.0, state.hp, 0.001)
         assertEquals("walk", state.mode)
+    }
+
+    @Test
+    fun guardianVictorySummaryCapturesLootAndCreditedGains() {
+        val state = GameState().apply {
+            floor = 11
+            holdFloor = false
+            shards = 0
+            rations = 0
+            gold = 0
+            xp = 0
+            inventory = emptyList()
+            stash = emptyList()
+            oaths.bossesClaimed = true
+        }
+        val fight = FightData(
+            enemyName = "Roi des Cryptes",
+            enemyIcon = "mon/lich.png",
+            enemyLevel = 13,
+            enemyHp = 1.0,
+            enemyMaxHp = 100.0,
+            enemyAtk = 0.0,
+            enemyIntervalMs = 1250,
+            gold = 100,
+            xp = 80,
+            isBoss = true,
+            modifier = "BERSERK"
+        )
+        val expectedGold = GameEngine.goldGain(state, 100)
+        GameEngine.victory(state, fight)
+
+        val summary = state.guardianVictoryQueue.single()
+        assertEquals(11, summary.clearedFloor)
+        assertEquals(12, summary.resultingFloor)
+        assertEquals(13, summary.bossLevel)
+        assertEquals("BERSERK", summary.modifier)
+        assertEquals(expectedGold, summary.gold)
+        assertEquals(80, summary.xp)
+        assertEquals(3, summary.shards)
+        assertEquals(2, summary.rations)
+        assertFalse(summary.farm)
+        assertFalse(summary.smited)
+        assertFalse(summary.shardsCapped)
+        assertFalse(summary.rationsCapped)
+        assertTrue(summary.firstVictory)
+        assertNotNull(summary.item)
+        assertTrue(state.inventory.any { it.id == summary.item?.id })
+        assertFalse(summary.itemToStash)
+        assertTrue(summary.consumables.isNotEmpty())
+        assertEquals(0, summary.milestoneFloor)
+
+        assertTrue(GameEngine.dismissGuardianVictorySummary(state))
+        assertTrue(state.guardianVictoryQueue.isEmpty())
+        assertFalse(GameEngine.dismissGuardianVictorySummary(state))
+    }
+
+    @Test
+    fun guardianVictorySummaryMarksFarmCapAndKeepsFloor() {
+        val state = GameState().apply {
+            floor = 10
+            holdFloor = true
+            shards = 0
+            rations = 0
+            farmBossesToday = Balance.Target.FARM_BOSS_REWARD_CAP
+            inventory = emptyList()
+            stash = emptyList()
+            oaths.bossesClaimed = true
+        }
+        val fight = FightData(
+            enemyName = "Roi des Cryptes",
+            enemyIcon = "mon/lich.png",
+            enemyLevel = 12,
+            enemyHp = 1.0,
+            enemyMaxHp = 100.0,
+            enemyAtk = 0.0,
+            enemyIntervalMs = 1250,
+            gold = 100,
+            xp = 100,
+            isBoss = true
+        )
+        GameEngine.victory(state, fight)
+
+        val summary = state.guardianVictoryQueue.single()
+        assertTrue(summary.farm)
+        assertTrue(summary.farmRewardCapReached)
+        assertEquals(10, summary.clearedFloor)
+        assertEquals(10, summary.resultingFloor)
+        assertEquals(0, summary.shards)
+        assertEquals(0, summary.rations)
+        assertNotNull(summary.item)
+        assertTrue(summary.consumables.isNotEmpty())
+        assertEquals(0, summary.milestoneFloor)
+    }
+
+    @Test
+    fun smitedGuardianSummaryHasNoLootOrShards() {
+        val state = GameState().apply {
+            floor = 12
+            shards = 0
+            rations = 0
+            inventory = emptyList()
+            stash = emptyList()
+            oaths.bossesClaimed = true
+        }
+        val fight = FightData(
+            enemyName = "Roi des Cryptes",
+            enemyIcon = "mon/lich.png",
+            enemyLevel = 14,
+            enemyHp = 0.0,
+            enemyMaxHp = 100.0,
+            enemyAtk = 0.0,
+            enemyIntervalMs = 1250,
+            gold = 100,
+            xp = 100,
+            isBoss = true,
+            smiteWin = true
+        )
+        GameEngine.victory(state, fight)
+
+        val summary = state.guardianVictoryQueue.single()
+        assertTrue(summary.smited)
+        assertNull(summary.item)
+        assertTrue(summary.consumables.isEmpty())
+        assertEquals(0, summary.shards)
+        assertEquals(0, summary.rations)
+        assertEquals(13, summary.resultingFloor)
+        assertTrue(summary.gold > 0)
+    }
+
+    @Test
+    fun finalBossSummaryCarriesMilestoneAndEndingFlagOnce() {
+        val state = GameState().apply {
+            floor = 500
+            shards = 0
+            rations = 0
+            inventory = emptyList()
+            stash = emptyList()
+            oaths.bossesClaimed = true
+        }
+        val fight = FightData(
+            enemyName = "L'Âme Première",
+            enemyIcon = "mon/cerebov.png",
+            enemyLevel = 501,
+            enemyHp = 0.0,
+            enemyMaxHp = 200_000.0,
+            enemyAtk = 600.0,
+            enemyIntervalMs = 1250,
+            gold = 500,
+            xp = 5_000,
+            isBoss = true,
+            enemyId = "cerebov"
+        )
+        GameEngine.victory(state, fight)
+
+        val first = state.guardianVictoryQueue.single()
+        assertTrue(first.ending)
+        assertEquals(500, first.milestoneFloor)
+        assertTrue(first.milestoneGold > 0)
+        assertTrue(state.endingPending)
+
+        assertTrue(GameEngine.dismissGuardianVictorySummary(state))
+        state.endingPending = false
+        GameEngine.victory(state, fight.copy())
+        val second = state.guardianVictoryQueue.single()
+        assertFalse(second.ending)
+    }
+
+    @Test
+    fun guardianVictoryQueueSurvivesJsonRoundTrip() {
+        val state = GameState().apply {
+            floor = 11
+            inventory = emptyList()
+            stash = emptyList()
+            oaths.bossesClaimed = true
+        }
+        GameEngine.victory(
+            state,
+            FightData(
+                enemyName = "Roi des Cryptes",
+                enemyIcon = "mon/lich.png",
+                enemyLevel = 11,
+                enemyHp = 0.0,
+                enemyMaxHp = 100.0,
+                enemyAtk = 0.0,
+                enemyIntervalMs = 1250,
+                gold = 100,
+                xp = 100,
+                isBoss = true
+            )
+        )
+        val json = Json { encodeDefaults = true; ignoreUnknownKeys = true }
+        val restored = json.decodeFromString<GameState>(json.encodeToString(state))
+        val summary = restored.guardianVictoryQueue.single()
+        assertEquals(state.guardianVictoryQueue.single().bossName, summary.bossName)
+        assertEquals(state.guardianVictoryQueue.single().item?.id, summary.item?.id)
+        assertEquals(state.guardianVictoryQueue.single().consumables, summary.consumables)
+    }
+
+    @Test
+    fun offlineAbsenceDoesNotQueueGuardianSummary() {
+        val state = GameState().apply {
+            floor = 10
+            mode = "boss"
+            stepsToday = 100
+            stepBank = 1.0
+            hp = 10_000.0
+            oaths.bossesClaimed = true
+            fight = FightData(
+                enemyName = "Roi des Cryptes",
+                enemyIcon = "mon/lich.png",
+                enemyLevel = 12,
+                enemyHp = 0.5,
+                enemyMaxHp = 100.0,
+                enemyAtk = 0.0,
+                enemyIntervalMs = 60_000L,
+                gold = 100,
+                xp = 100,
+                isBoss = true,
+                heroTimerMs = 0.0,
+                enemyTimerMs = 60_000.0
+            )
+        }
+        val beforeBosses = state.bosses
+        GameEngine.simulateAbsence(state, elapsedMs = 5_000L)
+        assertTrue(state.bosses > beforeBosses)
+        assertTrue(state.guardianVictoryQueue.isEmpty())
     }
 
     @Test
@@ -986,6 +1217,75 @@ class GameEngineTest {
     }
 
     @Test
+    fun ferveurDecaysOnRealTimeEvenWhenGameClockIsFrozen() {
+        val now = System.currentTimeMillis()
+        val state = GameState().apply {
+            gameClockMs = 10_000L
+            ferveur = 50
+            lastStepAt = now - FERVEUR_GRACE_MS - 10 * 60_000L
+            ferveurDecayAt = lastStepAt
+        }
+        GameEngine.tick(state, 100.0)
+        assertEquals(10_100L, state.gameClockMs)
+        assertTrue(state.ferveur < 50)
+    }
+
+    @Test
+    fun ferveurConsumablesStampRealTimeWhileTimersUseGameClock() {
+        val state = GameState().apply {
+            gameClockMs = 10_000L
+            hp = 1.0
+            ferveur = 0
+            consumables = mapOf("herbe_lune" to 1, "champignon_braise" to 1)
+        }
+        val before = System.currentTimeMillis()
+        assertTrue(GameEngine.useConsumable(state, "herbe_lune").good)
+        val after = System.currentTimeMillis()
+        assertTrue(state.lastStepAt in before..after)
+        assertEquals(state.lastStepAt, state.ferveurDecayAt)
+        assertEquals(10_000L, state.gameClockMs)
+
+        state.hp = 1.0
+        state.lastStepAt = 0L
+        state.ferveurDecayAt = 0L
+        val before2 = System.currentTimeMillis()
+        assertTrue(GameEngine.useConsumable(state, "champignon_braise").good)
+        val after2 = System.currentTimeMillis()
+        assertTrue(state.lastStepAt in before2..after2)
+        assertEquals(state.lastStepAt, state.ferveurDecayAt)
+        assertEquals(10_000L, state.gameClockMs)
+    }
+
+    @Test
+    fun ingestStepsStampsFerveurTimersInRealTime() {
+        val state = GameState().apply {
+            gameClockMs = 10_000L
+            ferveur = 0
+        }
+        val before = System.currentTimeMillis()
+        GameEngine.ingestSteps(state, 500, LocalDate.of(2026, 12, 14))
+        val after = System.currentTimeMillis()
+        assertEquals(10_000L, state.gameClockMs)
+        assertTrue(state.lastStepAt in before..after)
+        assertEquals(state.lastStepAt, state.ferveurDecayAt)
+        assertTrue(state.ferveur > 0)
+    }
+
+    @Test
+    fun debugAddStepsStampsFerveurTimersInRealTime() {
+        val state = GameState().apply {
+            gameClockMs = 10_000L
+            ferveur = 0
+        }
+        val before = System.currentTimeMillis()
+        GameEngine.debugAddSteps(state, 500)
+        val after = System.currentTimeMillis()
+        assertEquals(10_000L, state.gameClockMs)
+        assertTrue(state.lastStepAt in before..after)
+        assertEquals(state.lastStepAt, state.ferveurDecayAt)
+    }
+
+    @Test
     fun equipBestSelectsStrongestPerSlot() {
         val state = GameState()
         val strong = Item(
@@ -1120,7 +1420,8 @@ class GameEngineTest {
         )
         val twice = GameEngine.fuseItem(state, once.id)
         assertNotNull(twice)
-        assertEquals("Lame runique", twice!!.name)
+        assertEquals("Lame runique", itemBaseName(twice!!.name))
+        assertEquals(itemNameWithEffect("Lame runique", twice.effect), twice.name)
         assertEquals(2, twice.fusionLevel)
         assertEquals("II", fusionRankLabel(twice.fusionLevel))
     }
@@ -1321,6 +1622,7 @@ class GameEngineTest {
     @Test
     fun specialEncounterResolvesStatue() {
         val state = GameState()
+        state.gameClockMs = 10_000L
         state.gold = 200
         state.mode = "special"
         state.special = SpecialData(
@@ -1331,12 +1633,18 @@ class GameEngineTest {
             goldCost = 100,
             rewardText = "+15 ferveur"
         )
+        val before = System.currentTimeMillis()
         val outcome = GameEngine.resolveSpecial(state, true)
+        val after = System.currentTimeMillis()
         assertTrue(outcome.good)
         assertEquals(100, state.gold)
         assertEquals(15, state.ferveur)
+        assertTrue(state.lastStepAt in before..after)
+        assertEquals(state.lastStepAt, state.ferveurDecayAt)
+        assertEquals(10_000L, state.gameClockMs)
         assertNull(state.special)
         assertEquals("walk", state.mode)
+        assertEquals(50, state.xp)
     }
 
     @Test
@@ -1366,9 +1674,9 @@ class GameEngineTest {
     }
 
     @Test
-    fun campResetsTheCurrentFight() {
+    fun campResetsTheCurrentNormalFight() {
         val state = GameState()
-        GameEngine.startBoss(state)
+        GameEngine.startFight(state)
         val fight = state.fight!!
         fight.enemyHp = 10.0
         fight.enemyTimerMs = 1.0
@@ -1376,6 +1684,138 @@ class GameEngineTest {
         assertEquals(fight.enemyMaxHp, state.fight!!.enemyHp, 0.001)
         assertEquals(380.0, state.fight!!.heroTimerMs, 0.001)
         assertTrue(state.journal.any { it.text.contains("combat réinitialisé") })
+    }
+
+    @Test
+    fun campDoesNotResetGuardianFight() {
+        val state = GameState()
+        GameEngine.startBoss(state)
+        val fight = state.fight!!
+        fight.enemyHp = 10.0
+        assertFalse(GameEngine.canOpenCamp(state))
+        GameEngine.prepareCamp(state)
+        assertEquals(10.0, state.fight!!.enemyHp, 0.001)
+        assertFalse(state.journal.any { it.text.contains("combat réinitialisé") })
+    }
+
+    @Test
+    fun gameClockOnlyAdvancesWithTicks() {
+        val state = GameState().apply { gameClockMs = 10_000L }
+        assertEquals(10_000L, GameEngine.gameNow(state))
+        GameEngine.tick(state, 500.0)
+        assertEquals(10_500L, state.gameClockMs)
+    }
+
+    @Test
+    fun gameClockFreezesBuffTimersOutsideTicks() {
+        val state = GameState().apply {
+            gameClockMs = 10_000L
+            buffs = listOf(Buff("atk", 0.10, 12_000L, "RAGE"))
+        }
+        assertEquals(10_000L, GameEngine.gameNow(state))
+        GameEngine.tick(state, 1_000.0)
+        assertEquals(11_000L, state.gameClockMs)
+        assertEquals(1, state.buffs.size)
+        GameEngine.tick(state, 1_500.0)
+        assertTrue(state.buffs.isEmpty())
+    }
+
+    @Test
+    fun healCooldownUsesGameClock() {
+        val state = GameState().apply {
+            gameClockMs = 50_000L
+            hp = 1.0
+            consumables = mapOf("potion_soin" to 2)
+        }
+        GameEngine.startBoss(state)
+        assertTrue(GameEngine.useConsumable(state, "potion_soin").good)
+        assertEquals(53_000L, state.fight!!.healCooldownUntil)
+        assertFalse(GameEngine.useConsumable(state, "potion_soin").good)
+        state.gameClockMs += 3_000L
+        assertTrue(GameEngine.useConsumable(state, "potion_soin").good)
+    }
+
+    @Test
+    fun consumablesUsedDuringPauseResumeTimersAfterUnpause() {
+        val state = GameState().apply {
+            gameClockMs = 50_000L
+            hp = 1.0
+            consumables = mapOf("potion_soin" to 2, "fiole_rage" to 1, "ecorce_fer" to 1)
+        }
+        GameEngine.startBoss(state)
+        val fight = state.fight!!
+        fight.enemyHp = 1_000_000_000.0
+        fight.enemyAtk = 0.0
+        fight.enemyTimerMs = 1_000_000.0
+        fight.specialMs = 1_000_000.0
+        assertTrue(GameEngine.useConsumable(state, "potion_soin").good)
+        assertTrue(GameEngine.useConsumable(state, "fiole_rage").good)
+        assertTrue(GameEngine.useConsumable(state, "ecorce_fer").good)
+        assertEquals(53_000L, fight.healCooldownUntil)
+        assertEquals(70_000L, state.buffs.first { it.type == "atk" }.expiresAt)
+        assertEquals(70_000L, state.buffs.first { it.type == "def" }.expiresAt)
+
+        GameEngine.tick(state, 1_000.0)
+        assertEquals(51_000L, state.gameClockMs)
+        assertEquals(2_000L, fight.healCooldownUntil - state.gameClockMs)
+        assertTrue(state.buffs.any { it.type == "atk" })
+        assertTrue(state.buffs.any { it.type == "def" })
+        assertFalse(GameEngine.useConsumable(state, "potion_soin").good)
+
+        GameEngine.tick(state, 2_000.0)
+        assertEquals(53_000L, state.gameClockMs)
+        state.hp = 1.0
+        val secondUse = GameEngine.useConsumable(state, "potion_soin")
+        assertTrue(secondUse.text, secondUse.good)
+        GameEngine.tick(state, 20_000.0)
+        assertTrue(state.buffs.isEmpty())
+    }
+
+    @Test
+    fun migrationInitializesGameClockWithoutRebasingFerveurTimers() {
+        val now = System.currentTimeMillis()
+        val state = GameState().apply {
+            version = 13
+            gameClockMs = 0L
+            buffs = listOf(Buff("atk", 0.10, now + 60_000L, "RAGE"))
+            lastStepAt = now - 60_000L
+            ferveurDecayAt = now - 30_000L
+        }
+        GameEngine.migrate(state)
+        assertTrue(state.gameClockMs > 0L)
+        assertTrue(state.buffs.single().expiresAt > state.gameClockMs)
+        assertEquals(now - 60_000L, state.lastStepAt)
+        assertEquals(now - 30_000L, state.ferveurDecayAt)
+        assertEquals(SAVE_VERSION, state.version)
+    }
+
+    @Test
+    fun migrationV14ConvertsFerveurTimersFromGameClockToRealTime() {
+        val now = System.currentTimeMillis()
+        val gameClock = now - 30 * 60_000L
+        val state = GameState().apply {
+            version = 14
+            gameClockMs = gameClock
+            ferveur = 40
+            buffs = listOf(Buff("atk", 0.10, gameClock + 20_000L, "RAGE"))
+            lastStepAt = gameClock - 60_000L
+            ferveurDecayAt = gameClock - 30_000L
+        }
+        GameEngine.migrate(state)
+        assertEquals(15, SAVE_VERSION)
+        assertEquals(SAVE_VERSION, state.version)
+        assertEquals(gameClock, state.gameClockMs)
+        assertEquals(gameClock + 20_000L, state.buffs.single().expiresAt)
+        val before = System.currentTimeMillis()
+        assertTrue(state.lastStepAt in (now - 60_000L - 2_000L)..before)
+        assertTrue(state.ferveurDecayAt in (now - 30_000L - 2_000L)..before)
+
+        // Une seconde migration ne doit pas décaler une deuxième fois.
+        val lastStep = state.lastStepAt
+        val decay = state.ferveurDecayAt
+        GameEngine.migrate(state)
+        assertEquals(lastStep, state.lastStepAt)
+        assertEquals(decay, state.ferveurDecayAt)
     }
 
     @Test
@@ -1616,6 +2056,42 @@ class GameEngineTest {
     }
 
     @Test
+    fun engagingFromFarmKeepsFloorLocked() {
+        val state = GameState().apply {
+            floor = 5
+            level = 10
+            distance = 99.0
+            nextFight = GATE_METERS.toInt()
+            stepBank = 500.0
+            mode = "walk"
+            holdFloor = true
+        }
+        GameEngine.tick(state, 1_000.0)
+        assertEquals("gate", state.mode)
+        assertTrue(GameEngine.engageBoss(state))
+        assertEquals("boss", state.mode)
+        assertTrue(state.holdFloor)
+    }
+
+    @Test
+    fun engagingAndAdvancingDisablesFarm() {
+        val state = GameState().apply {
+            floor = 5
+            level = 10
+            distance = 99.0
+            nextFight = GATE_METERS.toInt()
+            stepBank = 500.0
+            mode = "walk"
+            holdFloor = true
+        }
+        GameEngine.tick(state, 1_000.0)
+        assertEquals("gate", state.mode)
+        assertTrue(GameEngine.engageBoss(state, advance = true))
+        assertEquals("boss", state.mode)
+        assertFalse(state.holdFloor)
+    }
+
+    @Test
     fun guardianGateDoesNotRegenerateHp() {
         val state = GameState().apply {
             floor = 5
@@ -1679,6 +2155,28 @@ class GameEngineTest {
         assertTrue(state.buffs.any { it.type == "atk" })
         state.buffs = state.buffs.map { it.copy(expiresAt = 0L) }
         assertEquals(before, statsOf(state).atk)
+    }
+
+    @Test
+    fun assaultPotionPicksVitOrAtkAtCap() {
+        val low = GameState()
+        GameEngine.startBoss(low)
+        low.consumables = mapOf("potion_hate" to 1)
+        GameEngine.useConsumable(low, "potion_hate")
+        assertTrue(low.buffs.any { it.type == "vit" })
+
+        val gear = List(6) { index ->
+            Item(
+                "vit-$index", "Vit", "weapon", "rare",
+                "item/long_sword3.png", 1, vitPct = 100
+            )
+        }
+        val high = GameState().copy(equipment = gear)
+        assertEquals(4.0, statsOf(high).vit, 0.0001)
+        GameEngine.startBoss(high)
+        high.consumables = mapOf("potion_hate" to 1)
+        GameEngine.useConsumable(high, "potion_hate")
+        assertTrue(high.buffs.any { it.type == "atk" })
     }
 
     @Test
@@ -1951,7 +2449,17 @@ class GameEngineTest {
             )
         )
         assertTrue(reportJson.contains("telemetry"))
-        assertTrue(reportJson.contains("\"schema\":5"))
+        assertTrue(reportJson.contains("\"schema\":8"))
+        assertTrue(reportJson.contains("normalTtkAvg"))
+        assertTrue(reportJson.contains("challengeAlerts"))
+        assertTrue(reportJson.contains("consumableStock"))
+        assertTrue(reportJson.contains("statCapsOverflow"))
+        assertTrue(reportJson.contains("baseStats"))
+        assertTrue(reportJson.contains("guardianHpPowerAvg"))
+        assertTrue(reportJson.contains("autoHeal"))
+        assertTrue(reportJson.contains("autoRerolls"))
+        assertTrue(reportJson.contains("autoConsumableBuyBlockedByReserve"))
+        assertTrue(reportJson.contains("consumablesTracked"))
     }
 
     @Test
@@ -2126,7 +2634,7 @@ class GameEngineTest {
             inventory = emptyList()
             day = LocalDate.now().toString()
             freeRestDay = day
-            freeRestUses = 2
+            freeRestUses = 3
         }
         val result = GameEngine.autoOptimize(
             state,
@@ -2340,9 +2848,12 @@ class GameEngineTest {
         assertEquals(1.0, GameEngine.levelGapMultiplier(state), 0.0001)
         state.floor = 9
         state.level = 24
-        assertEquals(1.22, GameEngine.levelGapMultiplier(state), 0.0001)
+        assertEquals(1.15, GameEngine.levelGapMultiplier(state), 0.0001)
         state.floor = 1
         state.level = 100
+        assertEquals(1.15, GameEngine.levelGapMultiplier(state), 0.0001)
+        state.floor = 100
+        state.level = 200
         assertEquals(1.25, GameEngine.levelGapMultiplier(state), 0.0001)
     }
 
