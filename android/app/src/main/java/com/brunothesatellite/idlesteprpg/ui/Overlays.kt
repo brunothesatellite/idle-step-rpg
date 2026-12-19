@@ -141,23 +141,6 @@ private data class UpgradeSnapshot(
 )
 
 @Composable
-private fun StashIconButton(enabled: Boolean, onClick: () -> Unit) {
-    val description = stringResource(R.string.overlay_send_to_stash)
-    Box(
-        Modifier
-            .size(28.dp)
-            .clip(RoundedCornerShape(4.dp))
-            .background(if (enabled) Panel2 else Panel2.copy(alpha = 0.35f))
-            .border(1.dp, if (enabled) Gold.copy(alpha = 0.5f) else Line, RoundedCornerShape(4.dp))
-            .clickable(enabled = enabled, onClick = onClick)
-            .semantics { contentDescription = description },
-        contentAlignment = Alignment.Center
-    ) {
-        AssetIcon("item/misc_box.png", 18.dp)
-    }
-}
-
-@Composable
 fun ItemDialog(
     item: Item,
     state: GameState,
@@ -197,6 +180,8 @@ fun ItemDialog(
     val collectionSetCount = discoveredSetSlots(state, item.setName).size
     val noEffectLabel = stringResource(R.string.journal_no_effect)
     val currentEffectLabel = if (item.effect.isBlank()) noEffectLabel else effectLabelRes(item.effect)
+    val stashLabel = stringResource(R.string.overlay_send_to_stash_short)
+    val stashDescription = stringResource(R.string.overlay_send_to_stash)
     var forgeMode by remember(item.id) { mutableStateOf<ForgeMode?>(null) }
     var lastUpgrade by remember(item.id) { mutableStateOf<UpgradeSnapshot?>(null) }
     var lastReforgeOld by remember(item.id) { mutableStateOf<String?>(null) }
@@ -264,13 +249,6 @@ fun ItemDialog(
                             )
                         }
                     }
-                    if (!equippedHere) {
-                        StashIconButton(
-                            enabled = !item.locked,
-                            onClick = onSendToStash
-                        )
-                        Spacer(Modifier.width(4.dp))
-                    }
                     CloseButton(onDismiss, size = 28.dp, bordered = false)
                 }
                 Spacer(Modifier.height(8.dp))
@@ -318,12 +296,34 @@ fun ItemDialog(
                     Spacer(Modifier.height(8.dp))
                     OverlayAction(stringResource(R.string.overlay_identify_button), Modifier.fillMaxWidth(), onIdentify, primary = true)
                     Spacer(Modifier.height(5.dp))
-                    OverlayAction(
-                        if (item.locked) stringResource(R.string.overlay_locked) else stringResource(R.string.overlay_sell, formatCompact(GameEngine.itemSaleValue(item, state.floor))),
-                        Modifier.fillMaxWidth(),
-                        { confirmAction = ItemConfirm.SELL },
-                        enabled = !item.locked
-                    )
+                    val sellLabel = if (item.locked) {
+                        stringResource(R.string.overlay_locked)
+                    } else {
+                        stringResource(R.string.overlay_sell, formatCompact(GameEngine.itemSaleValue(item, state.floor)))
+                    }
+                    if (!equippedHere) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            OverlayAction(
+                                sellLabel,
+                                Modifier.weight(1f),
+                                { confirmAction = ItemConfirm.SELL },
+                                enabled = !item.locked
+                            )
+                            OverlayAction(
+                                stashLabel,
+                                Modifier.weight(1f).semantics { contentDescription = stashDescription },
+                                onSendToStash,
+                                enabled = !item.locked
+                            )
+                        }
+                    } else {
+                        OverlayAction(
+                            sellLabel,
+                            Modifier.fillMaxWidth(),
+                            { confirmAction = ItemConfirm.SELL },
+                            enabled = !item.locked
+                        )
+                    }
                 } else {
                     if (equippedHere) {
                         val nextLevel = GameEngine.upgradedItem(item)
@@ -488,13 +488,21 @@ fun ItemDialog(
                         OverlayAction(
                             if (item.locked) stringResource(R.string.overlay_locked)
                             else stringResource(R.string.overlay_sell, formatCompact(GameEngine.itemSaleValue(item, state.floor))),
-                            Modifier.weight(0.85f),
+                            Modifier.weight(if (equippedHere) 0.85f else 0.9f),
                             { confirmAction = ItemConfirm.SELL },
                             enabled = !item.locked && !equippedHere
                         )
+                        if (!equippedHere) {
+                            OverlayAction(
+                                stashLabel,
+                                Modifier.weight(1f).semantics { contentDescription = stashDescription },
+                                onSendToStash,
+                                enabled = !item.locked
+                            )
+                        }
                         OverlayAction(
                             if (equippedHere) stringResource(R.string.overlay_equipped) else stringResource(R.string.overlay_equip),
-                            Modifier.weight(1.15f),
+                            Modifier.weight(if (equippedHere) 1.15f else 1.1f),
                             {
                                 if (replacesLocked) confirmAction = ItemConfirm.EQUIP
                                 else onEquip()
@@ -1946,6 +1954,7 @@ fun CampOverlay(
     onOpenJournal: () -> Unit,
     onOpenInventory: () -> Unit,
     onOpenConsumables: () -> Unit,
+    onOpenUpgrades: () -> Unit,
     onBuyConsumable: (String) -> Unit,
     onRespec: () -> Unit,
     onStartAnnex: (String) -> Unit,
@@ -2033,8 +2042,8 @@ fun CampOverlay(
             val ground = h - panel - CampGroundClearance.toPx()
             val sceneH = (ground - sceneBaseTop.toPx()).coerceAtLeast(100.dp.toPx())
 
-            drawCircle(Color(0xFFF4E6C8), radius = 17.dp.toPx(), center = Offset(w * 0.86f, h * 0.08f))
-            drawCircle(Color(0x22F4E6C8), radius = 55.dp.toPx(), center = Offset(w * 0.86f, h * 0.08f))
+            drawCircle(Color(0xFFF4E6C8), radius = 17.dp.toPx(), center = Offset(w * 0.14f, h * 0.08f))
+            drawCircle(Color(0x22F4E6C8), radius = 55.dp.toPx(), center = Offset(w * 0.14f, h * 0.08f))
             val random = java.util.Random(7)
             repeat(40) {
                 drawCircle(
@@ -2187,8 +2196,8 @@ fun CampOverlay(
         CloseButton(
             onResume,
             Modifier
-                .align(Alignment.TopStart)
-                .padding(top = 40.dp, start = 14.dp),
+                .align(Alignment.TopEnd)
+                .padding(top = 40.dp, end = 14.dp),
             background = Ink.copy(alpha = 0.85f)
         )
 
@@ -2395,6 +2404,7 @@ fun CampOverlay(
                 OverlayAction(stringResource(R.string.overlay_journal), Modifier.weight(1f), onOpenJournal)
                 OverlayAction(stringResource(R.string.overlay_inventory), Modifier.weight(1f), onOpenInventory)
                 OverlayAction(stringResource(R.string.overlay_potions), Modifier.weight(1f), onOpenConsumables)
+                OverlayAction(stringResource(R.string.overlay_upgrades), Modifier.weight(1f), onOpenUpgrades)
             }
             Spacer(Modifier.height(7.dp))
             GoldButton(stringResource(R.string.overlay_resume_expedition), onClick = onResume)
@@ -3791,6 +3801,47 @@ fun InventoryOverlay(
                 } else {
                     ConsumablesContent(state, onUseConsumable, overlay = true, clock = clock)
                 }
+            }
+        }
+    }
+}
+
+@Composable
+fun UpgradesOverlay(
+    state: GameState,
+    ui: UiState,
+    onBuyUpgrade: (String) -> Unit,
+    onClose: () -> Unit
+) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(Color(0xFF0B0810), Color(0xFF171121), Color(0xFF0B0810))))
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .clickable { }
+    ) {
+        Column(Modifier.fillMaxSize()) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.overlay_upgrades), fontFamily = Press, fontSize = 9.sp, color = GoldLight)
+                    Text(stringResource(R.string.dashboard_forge_walk), fontSize = 7.sp, color = Muted)
+                }
+                CurrencyChip("item/01.png", formatCompact(state.gold))
+                Spacer(Modifier.width(8.dp))
+                CloseButton(onClose)
+            }
+            DividerLine()
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(14.dp)
+            ) {
+                UpgradesContent(state = state, ui = ui, onBuy = onBuyUpgrade)
             }
         }
     }

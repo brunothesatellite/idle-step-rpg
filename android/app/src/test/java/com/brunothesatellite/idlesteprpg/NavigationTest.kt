@@ -67,6 +67,9 @@ class NavigationTest {
         ui = ui.withInventoryOpen()
         assertEquals(listOf(RouteKind.Inventory), ui.navigationLayers(GameState()).map { it.kind })
 
+        ui = ui.withUpgradesOpen()
+        assertEquals(listOf(RouteKind.Upgrades), ui.navigationLayers(GameState()).map { it.kind })
+
         ui = ui.withChestOpen()
         assertEquals(listOf(RouteKind.Chest), ui.navigationLayers(GameState()).map { it.kind })
 
@@ -236,6 +239,7 @@ class NavigationTest {
         assertTrue(UiState().withPreferencesOpen().nav.hasGameScreens())
         assertTrue(UiState().withCampOpen().nav.hasGameScreens())
         assertTrue(UiState().withInventoryOpen().nav.hasGameScreens())
+        assertTrue(UiState().withUpgradesOpen().nav.hasGameScreens())
         assertFalse(UiState().withSelectedItem(item).nav.hasGameScreens())
     }
 
@@ -250,6 +254,42 @@ class NavigationTest {
         assertEquals(BackAction.Inventory, ui.backAction(GameState()))
 
         val closed = ui.copy(nav = ui.nav.remove(RouteKind.Inventory))
+        assertEquals(
+            listOf(RouteKind.Camp),
+            closed.navigationLayers(GameState()).map { it.kind }
+        )
+        assertEquals(BackAction.Camp, closed.backAction(GameState()))
+    }
+
+    @Test
+    fun journalOpenedFromCampKeepsCampUnderneath() {
+        val ui = UiState().withCampOpen().withJournalOpen(keepCamp = true)
+
+        assertEquals(
+            listOf(RouteKind.Camp, RouteKind.Journal),
+            ui.navigationLayers(GameState()).map { it.kind }
+        )
+        assertEquals(BackAction.Journal, ui.backAction(GameState()))
+
+        val closed = ui.copy(nav = ui.nav.remove(RouteKind.Journal))
+        assertEquals(
+            listOf(RouteKind.Camp),
+            closed.navigationLayers(GameState()).map { it.kind }
+        )
+        assertEquals(BackAction.Camp, closed.backAction(GameState()))
+    }
+
+    @Test
+    fun upgradesOpenedFromCampKeepsCampUnderneath() {
+        val ui = UiState().withCampOpen().withUpgradesOpen(keepCamp = true)
+
+        assertEquals(
+            listOf(RouteKind.Camp, RouteKind.Upgrades),
+            ui.navigationLayers(GameState()).map { it.kind }
+        )
+        assertEquals(BackAction.Upgrades, ui.backAction(GameState()))
+
+        val closed = ui.copy(nav = ui.nav.remove(RouteKind.Upgrades))
         assertEquals(
             listOf(RouteKind.Camp),
             closed.navigationLayers(GameState()).map { it.kind }
@@ -310,6 +350,7 @@ class NavigationTest {
                 "EndingPreview",
                 "Chest",
                 "Inventory",
+                "Upgrades",
                 "ItemDetail",
                 "StashItemDetail",
                 "Journal",

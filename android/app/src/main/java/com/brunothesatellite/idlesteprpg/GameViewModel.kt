@@ -786,8 +786,8 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     fun closeSettings() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Garmin)) } }
     /** Retour système : ferme Garmin et l'écran de réglages qui le porte. */
     fun backFromSettings() { _ui.update { it.closeGarminAndPreferences() } }
-    fun openJournal() {
-        _ui.update { it.withJournalOpen() }
+    fun openJournal(keepCamp: Boolean = false) {
+        _ui.update { it.withJournalOpen(keepCamp) }
     }
     fun closeJournal() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Journal)) } }
 
@@ -796,6 +796,12 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun closeInventory() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Inventory)) } }
+
+    fun openUpgrades(keepCamp: Boolean = false) {
+        _ui.update { it.withUpgradesOpen(keepCamp) }
+    }
+
+    fun closeUpgrades() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Upgrades)) } }
 
     fun useConsumable(id: String) {
         viewModelScope.launch {

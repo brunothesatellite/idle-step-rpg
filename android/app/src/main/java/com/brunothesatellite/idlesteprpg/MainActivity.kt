@@ -84,6 +84,7 @@ import com.brunothesatellite.idlesteprpg.ui.SettingsOverlay
 import com.brunothesatellite.idlesteprpg.ui.SpecialDialog
 import com.brunothesatellite.idlesteprpg.ui.SpecialResultDialog
 import com.brunothesatellite.idlesteprpg.ui.UpdateDialog
+import com.brunothesatellite.idlesteprpg.ui.UpgradesOverlay
 
 class MainActivity : ComponentActivity() {
 
@@ -218,6 +219,7 @@ private fun GameRoot(vm: GameViewModel) {
             BackAction.SpecialOutcome -> vm.dismissSpecialOutcome()
             BackAction.Special -> vm.resolveSpecial(false)
             BackAction.Inventory -> vm.closeInventory()
+            BackAction.Upgrades -> vm.closeUpgrades()
             BackAction.Journal -> vm.closeJournal()
             BackAction.StashItemDetail -> vm.dismissStashItem()
             BackAction.ItemDetail -> vm.dismissItem()
@@ -406,13 +408,14 @@ private fun GameRoot(vm: GameViewModel) {
                             onShard = vm::shardHeal,
                             onFreeRest = vm::freeRest,
                             onWithdrawStash = { vm.withdrawStash() },
-                            onOpenJournal = vm::openJournal,
+                            onOpenJournal = { vm.openJournal(keepCamp = true) },
                             onOpenInventory = {
                                 openInventory(InventorySection.Equipment, keepCamp = true)
                             },
                             onOpenConsumables = {
                                 openInventory(InventorySection.Consumables, keepCamp = true)
                             },
+                            onOpenUpgrades = { vm.openUpgrades(keepCamp = true) },
                             onBuyConsumable = vm::buyCampConsumable,
                             onRespec = vm::respecCamp,
                             onStartAnnex = vm::startAnnex,
@@ -498,6 +501,13 @@ private fun GameRoot(vm: GameViewModel) {
                             onWithdrawStashItem = vm::withdrawStashItem,
                             onSelectStashItem = vm::selectStashItem,
                             onClose = vm::closeInventory
+                        )
+
+                        Route.Upgrades -> UpgradesOverlay(
+                            state = state,
+                            ui = ui,
+                            onBuyUpgrade = vm::buyUpgrade,
+                            onClose = vm::closeUpgrades
                         )
 
                         Route.Special -> state.special?.let { special ->
