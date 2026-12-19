@@ -552,9 +552,9 @@
   </ul>
   <h3>Pression des gardiens</h3>
   <ul>
-    <li><strong>Déclenchement :</strong> sous <strong>2/3 PV</strong> du gardien, puis second palier sous <strong>50 % PV</strong>. Le boss final 500 reçoit la pression, mais son palier 2 n'ajoute pas d'ATQ.</li>
+    <li><strong>Déclenchement :</strong> sous <strong>2/3 PV</strong> du gardien, puis second palier sous <strong>50 % PV</strong>. Le boss final 500 reçoit la pression aux deux paliers, mais son palier 2 n'ajoute pas les +18 % d'ATQ.</li>
     <li><strong>Palier 1 :</strong> ATQ ×1,40 (+40 %), heal cut 50 %, onde de choc de 13 % des PV max après 1,2 s (réduction de dégâts appliquée à moitié).</li>
-    <li><strong>Palier 2 :</strong> ATQ ×1,18 supplémentaire (soit ×1,652 au total), heal cut 75 %, seconde onde de 18 %. Le boss final 500 reçoit le heal cut du palier 2, mais pas son bonus d'ATQ.</li>
+    <li><strong>Palier 2 :</strong> ATQ ×1,18 supplémentaire (soit ×1,652 au total), heal cut 75 %, seconde onde de 18 % des PV max. Le boss final 500 reçoit le heal cut, l'auto-ration et la seconde onde de 18 % des PV max du palier 2, mais pas son bonus d'ATQ (+18 %).</li>
     <li><strong>Rampe :</strong> ces effets montent progressivement du <strong>palier 1 au palier 81</strong> (environ 30 % au palier 25), puis restent pleins. Les caps de puissance du gardien suivent la même rampe.</li>
     <li><strong>Puissance :</strong> ATQ adaptative plafonnée à <strong>×1,40</strong> ; PV : courbe à deux pentes <code>ratio^0,90</code> jusqu'à un ratio de 2,0, puis <code>2,0^0,90 × (ratio / 2,0)^0,60</code>, plafonnée à <strong>×10</strong>, cible de TTK 19,5 s et plancher de TTK <strong>12 s</strong>. Garde-fou 0.37.15 : au-delà d'un ratio EHP de <strong>3,5</strong>, sur les paliers <strong>81-499</strong> uniquement, l'ATQ gardien reprend une pente douce jusqu'à <strong>×2,0</strong> à ratio 4,0.</li>
     <li><strong>Soins :</strong> le heal cut réduit le vol de vie et la régénération ; les soins passifs sont verrouillés <strong>3 s</strong> après une capacité ou une onde. L'auto-ration reste le filet de sécurité : elle se déclenche sous <strong>40 %</strong> des PV (<strong>30 %</strong> au palier 81+) et rend <strong>45 %</strong> des PV max (<strong>33,75 %</strong> à pleine pression).</li>
@@ -881,7 +881,7 @@
     <tr><td>Source claire</td><td>Boire 1 ration</td><td>PV complets</td></tr>
     <tr><td>Marchand errant</td><td>Acheter avec de l'or</td><td>Objet rare ou épique (30 % épique)</td></tr>
     <tr><td>Statue du serment</td><td>Prier 100 or (indexé sur le palier)</td><td>+15 ferveur, +1 éclat, XP = <code>max(ancienne valeur ; 6 % de xpNext(niveau) ; 1 × XP d'un monstre normal)</code> ; la popup affiche l'XP et la part du niveau (≈6 %)</td></tr>
-    <tr><td>Coffre scellé</td><td>Parier une mise en or indexée sur le palier (minimum 100 or)</td><td>45 % : gain de 3 × la mise · 55 % : mise perdue</td></tr>
+    <tr><td>Coffre scellé</td><td>Parier une mise = 0,5 × or d'un monstre normal du palier (minimum 100 or)</td><td>45 % : gain de 3 × la mise · 55 % : mise perdue</td></tr>
   </table>
   <p>Après chaque choix, une fenêtre <strong>RÉSULTAT</strong> affiche clairement le gain ou la perte. Pour le pari : <em>« Pari gagné · +300 or »</em> ou <em>« Pari perdu · −100 or »</em> pour une mise de 100 or.</p>
 </section>
