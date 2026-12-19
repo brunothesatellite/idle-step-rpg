@@ -83,7 +83,7 @@
 
 ## v0.35.2 - 11 décembre 2026
 - **Bande son en Play Asset Delivery** : les 102 pistes `.ogg` sont livrées par le module `:soundtrack_pack` (`install-time`), hors du module de base. Les APK GitHub restent autonomes via le source set `github`, sans changement de chemin d'asset ni de code Kotlin.
-- **Première mise à jour Play** : le pack est nouveau, les ~97 Mio de musique sont téléchargés **une seule fois** ; les mises à jour suivantes ne prennent que les différences. Prévoir environ 2× la taille du pack d'espace libre pendant l'installation.
+- **Mise à jour Play** : le pack est livré par Play ; constat réel (0.37.15 à 0.37.17) : chaque mise à jour réinvalide et relivre le pack, ~113 à 132 Mo téléchargés à chaque release même avec des pistes identiques ; le delta patching n'est pas garanti. Prévoir environ 2× la taille du pack d'espace libre pendant l'installation.
 - **Aucun changement de gameplay**, de règle, d'équilibrage, d'interface ni de sauvegarde.
 - **Interne** : `versionCode` 96 / `versionName` 0.35.2 (le code 95, testé en interne, est consommé) ; documentation PAD, garde-fou CI et statistiques alignés.
 - **Tests** : **326 / 326**, lint Android OK, encodage propre.
