@@ -27,6 +27,7 @@ Index des documents de référence conservés au HEAD. Les anciens plans, analys
 
 - [`historique-releases.md`](historique-releases.md) — archive des releases GitHub retirées.
 - `release-notes-v*.md` — notes de version (toutes conservées).
+- [`release-notes-v0.37.16.md`](release-notes-v0.37.16.md) — notes de version 0.37.16 (inventaire plein écran à deux onglets).
 - [`release-notes-v0.37.15.md`](release-notes-v0.37.15.md) — notes de version 0.37.15 (garde-fou scaling haut EHP).
 - [`release-runbook-v0.37.15.md`](release-runbook-v0.37.15.md) — runbook de test courant.
 - [`release-notes-v0.37.14.md`](release-notes-v0.37.14.md) — notes de version 0.37.14 (verrouillage des équipements).

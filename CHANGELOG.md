@@ -1,5 +1,12 @@
 # Journal des versions
 
+## v0.37.16 - 19 décembre 2026
+- **Inventaire plein écran à deux onglets** : l'onglet **Inventaire** du tableau de bord réunit **Équipement** et **Consommables** ; le bouton **Ouvrir en plein écran** (icône d'agrandissement) ouvre l'écran **INVENTAIRE** sur la section active. Le plein écran et l'onglet du tableau de bord partagent la section, le tri, les filtres et l'ouverture du coffre ; la position de défilement reste propre à chaque surface. L'onglet Équipement reprend les six emplacements, le butin, les filtres et le coffre de camp ; l'onglet Consommables reprend les soins, les buffs et les effets actifs.
+- **Accès rapides** : le bouton **SAC** du HUD ouvre l'inventaire sur **Consommables** ; au camp, **INVENTAIRE** ouvre **Équipement** et **POTIONS** ouvre **Consommables**, par-dessus le camp jusqu'au retour.
+- **Documentation et captures** : vocabulaire **Inventaire / Équipement / Sac** harmonisé FR/EN (`GLOSSARY.md`, guide complet, manuel, `docs/consommables.md`) ; captures FR/EN de l'inventaire et du plein écran Équipement/Consommables actualisées.
+- **Inchangés** : règles et équilibrage (gardiens, butin, consommables, auto-ration, modificateurs), sauvegarde v15, télémétrie 8.
+- **Tests** : **397 / 397**, lint Android OK, encodage propre, constantes (110 / 141) et documents alignés.
+
 ## v0.37.15 - 18 décembre 2026
 - **Garde-fou scaling haut EHP (release)** : aux paliers 81-499, l'ATQ gardien reste plafonnée à ×1,40 jusqu'à un ratio d'EHP de **3,5**, puis reprend une pente douce jusqu'à ×2,0 à ratio 4,0. Paliers ≤80, zone normale (debug à ratio 1,81), boss final 500 et modificateurs inchangés.
 - **Zone normale mesurée** : sur 8 graines × 5 000 pas, `optimise` garde 99,1 % de ses appels inchangés (max 3,84), `passif_auto_game` 100 % (max 3,47), `hyper` 95,3 % (max 4,98) ; la release réelle (ratio 3,81) passe de ×1,40 à ×1,77 d'ATQ gardien.
