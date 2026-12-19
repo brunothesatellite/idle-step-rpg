@@ -830,7 +830,7 @@
     <string name="journal_tenacity">Tenacity +%1$d%% (%2$d/5)</string>
     <string name="journal_kill_farm_floor">%1$s defeated — floor %2$d kept (farm)</string>
     <string name="journal_kill_floor">%1$s defeated — floor %2$d</string>
-    <string name="journal_milestone_floor">Milestone · floor %1$d cleared — %2$s · +5 shards</string>
+    <string name="journal_milestone_floor">Milestone · floor %1$d cleared — %2$s · +%3$d shards</string>
     <string name="journal_chapter_two">The Threshold is crossed — Chapter II</string>
     <string name="journal_farm_heal">Farm · %1$s defeated · +%2$d HP</string>
     <string name="journal_retreat_end">Retreat over — the path resumes</string>
@@ -1110,8 +1110,8 @@
     <string name="overlay_bag_heal_ready">HEALS READY</string>
     <string name="overlay_bag_heal_tag">HEAL</string>
     <string name="overlay_bag_buff_tag">BUFF</string>
-    <string name="overlay_bag_pressure" formatted="false">PRESSURE · HEALING -%1$d%% · POTIONS -50%%</string>
-    <string name="overlay_bag_auto_ration_off" formatted="false">Auto-ration reduced by a third under pressure (30% HP).</string>
+    <string name="overlay_bag_pressure" formatted="false">PRESSURE · HEALING -%1$d%% · POTIONS -40%%</string>
+    <string name="overlay_bag_auto_ration_off" formatted="false">Auto-ration reduced by a quarter under pressure (33.75% HP).</string>
     <string name="overlay_bag_heal_effective" formatted="false">HEAL %1$d%% → %2$d%%</string>
     <string name="overlay_forge_hint">Forge · %1$s gold + 1 shard</string>
     <string name="overlay_upgrade_max">Maximum level reached.</string>
@@ -1221,18 +1221,18 @@
     <string name="codex_ability_verdict" formatted="false">Throne verdict: 2.0× blow, then 1.5× pressure (−8 fervour), then 1.8× rupture (−12 fervour, 1.5% heal).</string>
     <string name="codex_ability_drain" formatted="false">Soul drain: deals 150% of ATK and heals the guardian for 80% of the damage.</string>
     <string name="codex_ability_regen" formatted="false">Regeneration: recovers 7% of maximum HP.</string>
-    <string name="codex_ability_shield" formatted="false">Armor: reduces damage taken by 65% for 4.5 s.</string>
+    <string name="codex_ability_shield" formatted="false">Armor: reduces damage taken by 35% for 3 s.</string>
     <string name="codex_ability_breath" formatted="false">Breath: deals 200% of ATK and applies FROST (+15% damage taken, 6 s).</string>
     <string name="codex_ability_roots" formatted="false">Roots: deals 120% of ATK and applies ROOTS (-25% SPD, 5 s).</string>
     <string name="codex_ability_acid" formatted="false">Acid: deals 140% of ATK and applies ACID (+15% damage taken, 6 s).</string>
-    <string name="codex_ability_pressure" formatted="false">Pressure: deals 180% of ATK and removes 10 fervour.</string>
+    <string name="codex_ability_pressure" formatted="false">Pressure: deals 165% of ATK and removes 10 fervour.</string>
     <string name="codex_ability_rupture" formatted="false">Throne rupture: deals 230% of ATK, removes 20 fervour and heals the guardian for 3% HP.</string>
     <string name="codex_ability_hit" formatted="false">Strike: deals 180% of ATK.</string>
     <string name="codex_set_note1">The collection is permanent: a discovered piece stays owned even if you sell it. </string>
     <string name="codex_set_note2">Bonuses activate at 2, 4 and 6 equipped pieces.</string>
     <string name="codex_boss_stats2">biome rule included, excluding modifier. Random modifier: </string>
-    <string name="codex_boss_stats3" formatted="false">FAST (0.90 s rate), ARMORED (HP +30%), BERSERK (ATK +30%), </string>
-    <string name="codex_boss_stats4" formatted="false">REGENERATING (HP +15%, regeneration), THIEF (ATK +10%, steals gold).</string>
+    <string name="codex_boss_stats3" formatted="false">FAST (0.90 s rate), ARMORED (HP +25%), BERSERK (ATK +30%), </string>
+    <string name="codex_boss_stats4" formatted="false">REGENERATING (HP +12%, regeneration), THIEF (ATK +10%, steals gold).</string>
     <string name="codex_intro1">Unknown silhouettes are revealed by your first victory. Undiscovered biomes </string>
     <string name="codex_intro2">stay shown as silhouettes. Tap a creature to open its entry.</string>
     <string name="codex_mob_unknown1">This creature has not been defeated yet. Its entry and stats </string>
@@ -1243,8 +1243,8 @@
     <string name="codex_kills">%1$d defeat(s)</string>
     <string name="codex_not_met">Not encountered</string>
     <string name="codex_preview_line">%1$s · %2$s · Floor %3$d · Lv. %4$d</string>
-    <string name="codex_stats_seen">Stats as of the first encounter (floor %1$d), biome rule included. 10%% elite chance: Lv. +2, HP ×2.2, ATK ×1.3.</string>
-    <string name="codex_stats_base">Base stats at floor %1$d, biome rule included. 10%% elite chance: Lv. +2, HP ×2.2, ATK ×1.3.</string>
+    <string name="codex_stats_seen">Stats as of the first encounter (floor %1$d), biome rule included. 6%% elite chance: Lv. +1, HP ×1.45, ATK ×1.05.</string>
+    <string name="codex_stats_base">Base stats at floor %1$d, biome rule included. 6%% elite chance: Lv. +1, HP ×1.45, ATK ×1.05.</string>
     <string name="codex_guardian_header">GUARDIAN · FLOOR %1$d · LV. %2$d</string>
     <string name="codex_guardian_header_recurring">GUARDIAN · LV. %1$d</string>
     <string name="codex_boss_recurring">Returns at floors %1$d, %2$d, %3$d…</string>

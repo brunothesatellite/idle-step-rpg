@@ -188,7 +188,21 @@ class GuardianPressureTest {
     }
 
     @Test
-    fun pressureReducesAutoRationByThird() {
+    fun finalBossStage2BurstsWithoutAtkBonus() {
+        val state = bossState(140.0, pressure = true, healCut = 0.5, floor = 500)
+        val fight = state.fight!!
+        fight.enemyAtk = 150.0
+        fight.finalPhase = 1
+        GameEngine.tick(state, 16.0)
+        assertTrue(fight.pressureStage2)
+        assertEquals(Balance.Target.BOSS_PRESSURE_STAGE2_HEAL_CUT, fight.healCut, 0.001)
+        assertEquals(150.0, fight.enemyAtk, 0.001)
+        assertTrue(fight.burstPending)
+        assertEquals(Balance.Target.BOSS_PRESSURE_BURST_2, fight.burstPct, 0.001)
+    }
+
+    @Test
+    fun pressureReducesAutoRationByAQuarter() {
         val state = bossState(100.0, pressure = true, healCut = 0.5)
         val fight = state.fight!!
         state.hp = statsOf(state).maxHp * 0.25

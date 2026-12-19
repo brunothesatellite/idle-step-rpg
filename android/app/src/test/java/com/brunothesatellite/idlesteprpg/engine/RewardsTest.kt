@@ -69,6 +69,13 @@ class RewardsTest {
     }
 
     @Test
+    fun sealedChestStakeUsesHalfNormalMobGoldWithMinimum() {
+        assertEquals(100, GameEngine.sealedChestStake(1))
+        assertEquals(100, GameEngine.sealedChestStake(20))
+        assertEquals(15_813, GameEngine.sealedChestStake(500))
+    }
+
+    @Test
     fun oathGoldUsesTheSameScaleButShardsStayFixed() {
         val walk = OathEngine.rewardFor(OathFamily.WALK, 500)
         assertEquals(1_440, walk.gold)

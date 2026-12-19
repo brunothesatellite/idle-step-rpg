@@ -620,6 +620,10 @@ object GameEngine {
             (1.0 + Balance.GOLD_MILESTONE_BONUS * milestoneBonus(floor))).roundToInt()
     }
 
+    /** Mise du coffre scellé : au moins 100 or, sinon la moitié de l'or d'un monstre normal. */
+    internal fun sealedChestStake(floor: Int): Int =
+        max(100, (0.5 * normalMobGold(floor)).roundToInt())
+
     /** Prix marchand indexé sur la puissance de l'objet et l'or des monstres. */
     fun itemMerchantPrice(item: Item, floor: Int): Int {
         val reference = 90.0 * 1.5 * lootFloorScale(floor)
@@ -1291,7 +1295,7 @@ object GameEngine {
                 )
             }
             "risque" -> {
-                val stake = max(100, (0.5 * normalMobGold(state.floor)).roundToInt())
+                val stake = sealedChestStake(state.floor)
                 SpecialData(
                     type = type,
                     title = "COFFRE SCELLÉ",

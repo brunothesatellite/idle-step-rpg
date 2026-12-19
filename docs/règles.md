@@ -76,7 +76,7 @@ La ferveur décroît en **temps réel** (y compris pendant la pause, les overlay
 
 - Or de monstre : `(6 + 3 × niveau) × (1,6 si élite) × min(6, √profondeur)`.
 - Gain final : `or × (1 + 0,05 × floor(palier / 10))`.
-- Les récompenses plates (coffres, serments, événements) utilisent :
+- Les récompenses plates (coffres, serments, événements, hors pari du coffre scellé indexé sur l'or d'un monstre normal) utilisent :
 
 `rewardScale(palier) = min(12, max(1 + 0,05 × floor(palier/10), 1 + 0,03 × max(0, palier − 50)))`
 
@@ -215,7 +215,7 @@ Le respec rembourse **70 %** de l'or investi et remet les trois améliorations �
 - Dégâts critiques : `× (1,6 + dégâts critiques)`.
 - Bouclier du gardien : dégâts × `(1 − 0,35)` pendant 3 s.
 - Vol de vie : soin = `min(dégâts × vol de vie, budget)` ; le budget se recharge à **3 % des PV max par seconde**.
-- Pression du gardien (sous **2/3 PV**) : les soins de vol de vie et de régénération sont **réduits de 50 %** (puis **75 %** à 50 % PV) ; l'auto-ration est **réduite d'un quart** (33,75 % PV) et son seuil passe de **40 % à 30 %** à partir du palier 81, et les soins passifs sont **verrouillés 3 s** après chaque capacité. Une onde de choc de **13 %** (puis **18 %**) des PV max frappe après **1,2 s**, avec la réduction de dégâts appliquée à moitié. Les potions manuelles restent utilisables : leur heal cut est **plafonné à 40 %** (18 % PV au palier 2, 60 % pour l'élixir). Ces valeurs sont **pleines à partir du palier 81** : pression et caps de puissance montent progressivement depuis le palier 1 (environ 30 % au palier 25). Le boss final 500 reçoit la pression pleine (palier 2 sans bonus d'ATQ).
+- Pression du gardien (sous **2/3 PV**) : les soins de vol de vie et de régénération sont **réduits de 50 %** (puis **75 %** à 50 % PV) ; l'auto-ration est **réduite d'un quart** (33,75 % PV) et son seuil passe de **40 % à 30 %** à partir du palier 81, et les soins passifs sont **verrouillés 3 s** après chaque capacité. Une onde de choc de **13 %** (puis **18 %**) des PV max frappe après **1,2 s**, avec la réduction de dégâts appliquée à moitié. Les potions manuelles restent utilisables : leur heal cut est **plafonné à 40 %** (18 % PV au palier 2, 60 % pour l'élixir). Ces valeurs sont **pleines à partir du palier 81** : pression et caps de puissance montent progressivement depuis le palier 1 (environ 30 % au palier 25). Le boss final 500 reçoit la pression pleine : palier 2 avec heal cut, auto-ration et onde de 18 % des PV max, mais sans le bonus d'ATQ +18 %.
 
 ### 4.2 Attaques ennemies
 
@@ -381,9 +381,9 @@ Le tirage contient deux entrées vides et les cinq modificateurs. Rapide et Bers
 ### 5.7 Phases, enrage, pitié et relance
 
 - Enrage après **25 s** : +15 % ATQ toutes les 5 s, plafond **+60 %**.
-- Pression (gardiens **y compris le 100 et le boss final 500**) : palier 1 à **2/3 PV** (+40 % ATQ, soins -50 %, auto-ration 33,75 % PV, onde 13 %, soins passifs verrouillés 3 s) ; palier 2 à **50 % PV** (soins -75 %, auto-ration 33,75 % PV, onde 18 %). L'ATQ +18 % du palier 2 s'applique aux gardiens sauf au boss final 500, qui ne reçoit que le heal cut. Tags `PRESSION` / `ONDE DE CHOC`. Les potions manuelles sont plafonnées à -40 % de heal cut. Pression et caps de puissance montent de 0 à 100 % entre le palier 1 et le **81** ; ils sont pleins ensuite. L'auto-ration attend **30 %** de PV à partir du palier 81 (40 % avant).
+- Pression (gardiens **y compris le 100 et le boss final 500**) : palier 1 à **2/3 PV** (+40 % ATQ, soins -50 %, auto-ration 33,75 % PV, onde 13 %, soins passifs verrouillés 3 s) ; palier 2 à **50 % PV** (soins -75 %, auto-ration 33,75 % PV, onde 18 %). L'ATQ +18 % du palier 2 s'applique aux gardiens sauf au boss final 500, qui reçoit le heal cut et l'onde de 18 % mais pas ce bonus d'ATQ. Tags `PRESSION` / `ONDE DE CHOC`. Les potions manuelles sont plafonnées à -40 % de heal cut. Pression et caps de puissance montent de 0 à 100 % entre le palier 1 et le **81** ; ils sont pleins ensuite. L'auto-ration attend **30 %** de PV à partir du palier 81 (40 % avant).
 - Puissance : les PV et l'ATQ du gardien sont multipliés par la puissance effective du héros par rapport au build de référence. PV : jusqu'à un ratio de **2,0**, `ratio^0,90` ; au-delà, `2,0^0,90 × (ratio / 2,0)^0,60` ; plafonné à **×10** et plancher de TTK **12 s** (le facteur de PV ne peut pas descendre sous `ratio × 12 / 19,5 × (1 + dégâts gardiens) / (1 + 0,5 × dégâts gardiens)`). ATQ : `EHP / EHP réf`, plafonné à **×1,40**. Les caps montent de 1,0 à leur maximum entre le palier 1 et le **81**, puis restent pleins. Au-delà d'un ratio EHP de **3,5** (paliers 81-499 uniquement), l'ATQ gardien reprend une pente douce jusqu'à **×2,0** à ratio 4,0 ; les paliers ≤80, la zone normale (debug incluse) et le boss final 500 ne changent pas. L'arc +35 % du palier 101 est absorbé.
-- Boss 100 : phases à 66 % et 33 % avec **+15 % ATQ** à chaque palier, en plus de la pression. Boss final 500 : PV `ratio DPS ×0,90` borné 0,40-9,00 ; ATQ **×0,70 × ratio EHP** plafonné à **×2,50** ; phases à 66 % et 33 % (+8 % puis +12 % ATQ), pression paliers 1 et 2, le palier 2 sans ATQ supplémentaire.
+- Boss 100 : phases à 66 % et 33 % avec **+15 % ATQ** à chaque palier, en plus de la pression. Boss final 500 : PV `ratio DPS ×0,90` borné 0,40-9,00 ; ATQ **×0,70 × ratio EHP** plafonné à **×2,50** ; phases à 66 % et 33 % (+8 % puis +12 % ATQ), pression paliers 1 et 2 (palier 2 avec onde de 18 %, sans ATQ supplémentaire).
 - Pitié : **7 % par défaite** contre un gardien, cumulable jusqu'à **-25 %** ; réduit PV et ATQ du gardien et se remet à zéro à la victoire.
 - Relance du modificateur : **200 + 30 × palier or**, une fois par portail.
 
@@ -490,11 +490,11 @@ Une rencontre spéciale peut remplacer le combat normal à chaque point de comba
 | **Source claire** | **1 ration** | PV complets |
 | **Marchand errant** | `max(60 + 2 × palier ; 1,5 × valeur)` or | 1 objet rare ou épique (30 % épique) |
 | **Statue du serment** (offrande) | `flatReward(100)` or | +15 ferveur, +1 éclat, XP = `max(ancienne valeur ; 6 % de xpNext(niveau) ; 1 × XP d'un monstre normal)` |
-| **Coffre scellé** (pari) | `flatReward(100)` or | 45 % : gain de **3 × la mise** ; sinon mise perdue |
+| **Coffre scellé** (pari) | `max(100 ; 0,5 × or d'un monstre normal)` or | 45 % : gain de **3 × la mise** ; sinon mise perdue |
 
 - `flatReward(base)` applique le facteur de palier : `round(base × P(palier))`. `P` vaut le facteur milestone actuel jusqu'au palier 50, puis augmente de 3 % par palier, plafonné à ×12.
 - L'**Autel de braise** et la **Statue du serment** affichent leur récompense d'XP avec la part approximative du niveau courant (`≈12 % du niveau`, `≈6 % du niveau`). L'ancienne récompense reste un plancher pour préserver le début de partie.
-- Pour le pari, la mise et le gain affichés dans la popup utilisent `flatReward(100)` : à un palier donné, mise = `flatReward(100)`, gain = `3 × mise`.
+- Pour le pari, la mise vaut `max(100 ; round(0,5 × or d'un monstre normal au palier))` (l'or d'un monstre normal est celui du palier courant, hors élite) et le gain affiché vaut `3 × mise`.
 - Refuser ne coûte rien. Accepter sans la ressource requise est impossible.
 - Une rencontre en attente met la marche en pause (`mode special`).
 

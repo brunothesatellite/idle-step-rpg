@@ -829,7 +829,7 @@
     <string name="journal_tenacity">Ténacité +%1$d %% (%2$d/5)</string>
     <string name="journal_kill_farm_floor">%1$s vaincu — palier %2$d conservé (farm)</string>
     <string name="journal_kill_floor">%1$s vaincu — palier %2$d</string>
-    <string name="journal_milestone_floor">Jalon · palier %1$d franchi — %2$s · +5 éclats</string>
+    <string name="journal_milestone_floor">Jalon · palier %1$d franchi — %2$s · +%3$d éclats</string>
     <string name="journal_chapter_two">Le Seuil est franchi — Chapitre II</string>
     <string name="journal_farm_heal">Farm · %1$s vaincu · +%2$d PV</string>
     <string name="journal_retreat_end">Fin du repli — le sentier reprend</string>
@@ -1109,8 +1109,8 @@
     <string name="overlay_bag_heal_ready">SOINS PRÊTS</string>
     <string name="overlay_bag_heal_tag">SOIN</string>
     <string name="overlay_bag_buff_tag">BUFF</string>
-    <string name="overlay_bag_pressure" formatted="false">PRESSION · SOINS -%1$d %% · POTIONS -50 %%</string>
-    <string name="overlay_bag_auto_ration_off" formatted="false">Auto-ration réduite d\'un tiers sous pression (30 % PV).</string>
+    <string name="overlay_bag_pressure" formatted="false">PRESSION · SOINS -%1$d %% · POTIONS -40 %%</string>
+    <string name="overlay_bag_auto_ration_off" formatted="false">Auto-ration réduite d\'un quart sous pression (33,75 % PV).</string>
     <string name="overlay_bag_heal_effective" formatted="false">SOIN %1$d %% → %2$d %%</string>
     <string name="overlay_forge_hint">Forge · %1$s or + 1 éclat</string>
     <string name="overlay_upgrade_max">Niveau maximum atteint.</string>
@@ -1220,18 +1220,18 @@
     <string name="codex_ability_verdict" formatted="false">Verdict du Trône : frappe ×2,0, puis pression ×1,5 (−8 ferveur), puis rupture ×1,8 (−12 ferveur, soin 1,5 %).</string>
     <string name="codex_ability_drain" formatted="false">Drain d\'âme : inflige 150 % de l\'ATQ et soigne le gardien de 80 % des dégâts.</string>
     <string name="codex_ability_regen" formatted="false">Régénération : récupère 7 % de ses PV maximum.</string>
-    <string name="codex_ability_shield" formatted="false">Blindage : réduit les dégâts subis de 65 % pendant 4,5 s.</string>
+    <string name="codex_ability_shield" formatted="false">Blindage : réduit les dégâts subis de 35 % pendant 3 s.</string>
     <string name="codex_ability_breath" formatted="false">Souffle : inflige 200 % de l\'ATQ et applique GIVRE (+15 % de dégâts subis, 6 s).</string>
     <string name="codex_ability_roots" formatted="false">Racines : inflige 120 % de l\'ATQ et applique RACINES (-25 % VIT, 5 s).</string>
     <string name="codex_ability_acid" formatted="false">Acide : inflige 140 % de l\'ATQ et applique ACIDE (+15 % de dégâts subis, 6 s).</string>
-    <string name="codex_ability_pressure" formatted="false">Pression : inflige 180 % de l\'ATQ et retire 10 points de ferveur.</string>
+    <string name="codex_ability_pressure" formatted="false">Pression : inflige 165 % de l\'ATQ et retire 10 points de ferveur.</string>
     <string name="codex_ability_rupture" formatted="false">Rupture du Trône : inflige 230 % de l\'ATQ, retire 20 points de ferveur et rend 3 % de PV au gardien.</string>
     <string name="codex_ability_hit" formatted="false">Frappe : inflige 180 % de l\'ATQ.</string>
     <string name="codex_set_note1">La collection est permanente : une pièce découverte reste acquise même si vous la vendez. </string>
     <string name="codex_set_note2">Les bonus s\'activent à 2, 4 et 6 pièces équipées.</string>
     <string name="codex_boss_stats2">règle de biome incluse, hors modificateur. Modificateur aléatoire : </string>
-    <string name="codex_boss_stats3" formatted="false">RAPIDE (cadence 0,90 s), BLINDÉ (PV +30 %), BERSERK (ATQ +30 %), </string>
-    <string name="codex_boss_stats4" formatted="false">RÉGÉNÉRANT (PV +15 %, régénération), VOLEUR (ATQ +10 %, vole de l\'or).</string>
+    <string name="codex_boss_stats3" formatted="false">RAPIDE (cadence 0,90 s), BLINDÉ (PV +25 %), BERSERK (ATQ +30 %), </string>
+    <string name="codex_boss_stats4" formatted="false">RÉGÉNÉRANT (PV +12 %, régénération), VOLEUR (ATQ +10 %, vole de l\'or).</string>
     <string name="codex_intro1">Les silhouettes inconnues se révèlent à la première victoire. Les biomes non </string>
     <string name="codex_intro2">découverts restent affichés en silhouettes. Appuyez sur une créature pour ouvrir sa fiche.</string>
     <string name="codex_mob_unknown1">Cette créature n\'a pas encore été vaincue. Sa fiche et ses statistiques </string>
@@ -1242,8 +1242,8 @@
     <string name="codex_kills">%1$d victime(s)</string>
     <string name="codex_not_met">Non rencontré</string>
     <string name="codex_preview_line">%1$s · %2$s · Palier %3$d · Niv. %4$d</string>
-    <string name="codex_stats_seen">Statistiques telles qu\'à la première rencontre (palier %1$d), règle de biome incluse. 10 %% de chance d\'élite : Niv. +2, PV ×2,2, ATQ ×1,3.</string>
-    <string name="codex_stats_base">Statistiques de base au palier %1$d, règle de biome incluse. 10 %% de chance d\'élite : Niv. +2, PV ×2,2, ATQ ×1,3.</string>
+    <string name="codex_stats_seen">Statistiques telles qu\'à la première rencontre (palier %1$d), règle de biome incluse. 6 %% de chance d\'élite : Niv. +1, PV ×1,45, ATQ ×1,05.</string>
+    <string name="codex_stats_base">Statistiques de base au palier %1$d, règle de biome incluse. 6 %% de chance d\'élite : Niv. +1, PV ×1,45, ATQ ×1,05.</string>
     <string name="codex_guardian_header">GARDIEN · PALIER %1$d · NIV. %2$d</string>
     <string name="codex_guardian_header_recurring">GARDIEN · NIV. %1$d</string>
     <string name="codex_boss_recurring">Réapparaît aux paliers %1$d, %2$d, %3$d…</string>
