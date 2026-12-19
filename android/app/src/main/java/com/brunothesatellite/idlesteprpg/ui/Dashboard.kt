@@ -1,6 +1,7 @@
 package com.brunothesatellite.idlesteprpg.ui
 
 import android.content.res.Resources
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,13 +28,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -49,6 +51,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.brunothesatellite.idlesteprpg.GameViewModel
+import com.brunothesatellite.idlesteprpg.InventorySection
 import com.brunothesatellite.idlesteprpg.UiState
 import com.brunothesatellite.idlesteprpg.R
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
@@ -110,6 +113,8 @@ fun Dashboard(
     onOpenCodex: () -> Unit,
     onOpenAchievements: () -> Unit,
     onSelectTab: (String) -> Unit,
+    inventoryState: InventoryUiState = rememberInventoryUiState(),
+    onOpenInventoryFullscreen: (InventorySection) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -134,13 +139,15 @@ fun Dashboard(
             when (activeTab) {
                 "inventory" -> InventoryTab(
                     state,
+                    inventoryState,
                     onSelectItem,
                     onSellCommons,
                     onEquipBest,
                     onWithdrawStash,
                     onWithdrawStashItem,
                     onSelectStashItem,
-                    onUseConsumable
+                    onUseConsumable,
+                    onOpenInventoryFullscreen
                 )
                 "upgrades" -> UpgradesTab(state, ui, onBuyUpgrade, onOpenSettings)
                 else -> StatsTab(state, ui, onOpenJournal, onToggleFarm, onOpenCodex, onOpenAchievements)
@@ -925,24 +932,96 @@ internal fun SmallAction(
 @Composable
 private fun InventoryTab(
     state: GameState,
+    inventoryState: InventoryUiState,
     onSelectItem: (Item) -> Unit,
     onSellCommons: () -> Unit,
     onEquipBest: () -> Unit,
     onWithdrawStash: (Set<String>?) -> Unit,
     onWithdrawStashItem: (Item) -> Unit,
     onSelectStashItem: (Item) -> Unit,
-    onUseConsumable: (String) -> Unit
+    onUseConsumable: (String) -> Unit,
+    onOpenInventoryFullscreen: (InventorySection) -> Unit
 ) {
-    var sort by rememberSaveable { mutableStateOf("score") }
-    var slotFilter by rememberSaveable { mutableStateOf("all") }
-    var rarityFilter by rememberSaveable { mutableStateOf("all") }
-    val unidentifiedOnly = rarityFilter == "unidentified"
-    var setFilter by rememberSaveable { mutableStateOf("all") }
-    var setPickerOpen by remember { mutableStateOf(false) }
-    var fusionOnly by rememberSaveable { mutableStateOf(false) }
-    var stashOpen by remember { mutableStateOf(false) }
-    var invSection by rememberSaveable { mutableStateOf("gear") }
     val consumableCount = state.consumables.values.sum()
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.dashboard_equipment), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Parchment)
+        Spacer(Modifier.weight(1f))
+        Text(
+            stringResource(R.string.dashboard_inventory_power, powerOf(state)),
+            fontSize = 6.5.sp,
+            color = Muted
+        )
+        Spacer(Modifier.width(4.dp))
+        FullscreenButton { onOpenInventoryFullscreen(inventoryState.section) }
+    }
+    Spacer(Modifier.height(5.dp))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        MiniChip(
+            stringResource(R.string.dashboard_equipment_tab),
+            inventoryState.section == InventorySection.Equipment
+        ) { inventoryState.section = InventorySection.Equipment }
+        MiniChip(
+            stringResource(R.string.dashboard_consumables_tab, consumableCount),
+            inventoryState.section == InventorySection.Consumables
+        ) { inventoryState.section = InventorySection.Consumables }
+    }
+    if (inventoryState.section == InventorySection.Consumables) {
+        ConsumablesSection(state, onUseConsumable)
+        return
+    }
+    EquipmentSection(
+        state = state,
+        inventoryState = inventoryState,
+        onSelectItem = onSelectItem,
+        onSellCommons = onSellCommons,
+        onEquipBest = onEquipBest,
+        onWithdrawStash = onWithdrawStash,
+        onWithdrawStashItem = onWithdrawStashItem,
+        onSelectStashItem = onSelectStashItem
+    )
+}
+
+@Composable
+private fun FullscreenButton(onClick: () -> Unit) {
+    val description = stringResource(R.string.dashboard_open_fullscreen)
+    Box(
+        Modifier
+            .size(20.dp)
+            .clip(RoundedCornerShape(3.dp))
+            .background(Panel2)
+            .border(1.dp, Line, RoundedCornerShape(3.dp))
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(Modifier.size(10.dp)) {
+            val w = size.width
+            val h = size.height
+            val stroke = 1.1.dp.toPx()
+            val start = Offset(w * 0.16f, h * 0.84f)
+            val end = Offset(w * 0.84f, h * 0.16f)
+            drawLine(GoldLight, start, end, stroke, cap = StrokeCap.Round)
+            drawLine(GoldLight, end, Offset(w * 0.50f, h * 0.16f), stroke, cap = StrokeCap.Round)
+            drawLine(GoldLight, end, Offset(w * 0.84f, h * 0.50f), stroke, cap = StrokeCap.Round)
+            drawLine(GoldLight, start, Offset(w * 0.50f, h * 0.84f), stroke, cap = StrokeCap.Round)
+            drawLine(GoldLight, start, Offset(w * 0.16f, h * 0.50f), stroke, cap = StrokeCap.Round)
+        }
+    }
+}
+
+@Composable
+internal fun EquipmentSection(
+    state: GameState,
+    inventoryState: InventoryUiState,
+    onSelectItem: (Item) -> Unit,
+    onSellCommons: () -> Unit,
+    onEquipBest: () -> Unit,
+    onWithdrawStash: (Set<String>?) -> Unit,
+    onWithdrawStashItem: (Item) -> Unit,
+    onSelectStashItem: (Item) -> Unit
+) {
+    var setPickerOpen by remember { mutableStateOf(false) }
+    val unidentifiedOnly = inventoryState.rarityFilter == "unidentified"
     val freeSlots = GameEngine.freeInventorySlots(state)
     val emptySlot = stringResource(R.string.dashboard_empty_slot)
     val res = LocalContext.current.resources
@@ -952,17 +1031,17 @@ private fun InventoryTab(
 
     fun matchesFilters(item: Item): Boolean {
         if (unidentifiedOnly) return !item.identified
-        if (slotFilter != "all" && item.slot != slotFilter) return false
-        if (rarityFilter != "all" && item.rarity != rarityFilter) return false
-        if (setFilter != "all" && (!item.identified || item.setName != setFilter)) return false
+        if (inventoryState.slotFilter != "all" && item.slot != inventoryState.slotFilter) return false
+        if (inventoryState.rarityFilter != "all" && item.rarity != inventoryState.rarityFilter) return false
+        if (inventoryState.setFilter != "all" && (!item.identified || item.setName != inventoryState.setFilter)) return false
         return true
     }
 
     val filtered = state.inventory
         .filter(::matchesFilters)
-        .filter { unidentifiedOnly || !fusionOnly || GameEngine.canFuse(state, it) }
+        .filter { unidentifiedOnly || !inventoryState.fusionOnly || GameEngine.canFuse(state, it) }
         .sortedWith(
-            when (sort) {
+            when (inventoryState.sort) {
                 "rarity" -> compareByDescending<Item> { rarityRank(it.rarity) }
                     .thenByDescending { itemScore(it) }
                 "level" -> compareByDescending<Item> { it.level }
@@ -975,7 +1054,8 @@ private fun InventoryTab(
             }
         )
     val visibleStash = state.stash.filter(::matchesFilters)
-    val stashFiltered = unidentifiedOnly || slotFilter != "all" || rarityFilter != "all" || setFilter != "all"
+    val stashFiltered = unidentifiedOnly || inventoryState.slotFilter != "all" ||
+        inventoryState.rarityFilter != "all" || inventoryState.setFilter != "all"
     val availableSets = (state.inventory + state.stash)
         .asSequence()
         .filter { it.identified && it.setName.isNotBlank() }
@@ -983,45 +1063,19 @@ private fun InventoryTab(
         .distinct()
         .sortedBy { setLabelRes(res, it) }
         .toList()
-    val selectedSetLabel = if (setFilter == "all") {
+    val selectedSetLabel = if (inventoryState.setFilter == "all") {
         stringResource(R.string.dashboard_all_sets)
     } else {
-        setLabelRes(setFilter)
+        setLabelRes(inventoryState.setFilter)
     }
     val setCounts = availableSets.associateWith { key ->
         discoveredSetSlots(state, key).size to ownedSetSlots(state, key).size
     }
 
     fun resetFilters() {
-        slotFilter = "all"
-        rarityFilter = "all"
-        setFilter = "all"
-        fusionOnly = false
+        inventoryState.resetFilters()
     }
 
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.dashboard_equipment), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Parchment)
-        Spacer(Modifier.weight(1f))
-        Text(
-            stringResource(R.string.dashboard_inventory_power, powerOf(state)),
-            fontSize = 6.5.sp,
-            color = Muted
-        )
-    }
-    Spacer(Modifier.height(5.dp))
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        MiniChip(stringResource(R.string.dashboard_equipment_tab), invSection == "gear") { invSection = "gear" }
-        MiniChip(
-            stringResource(R.string.dashboard_consumables_tab, consumableCount),
-            invSection == "consumables"
-        ) {
-            invSection = "consumables"
-        }
-    }
-    if (invSection == "consumables") {
-        ConsumablesSection(state, onUseConsumable)
-        return
-    }
     Spacer(Modifier.height(5.dp))
     val abbreviateTalisman = LocalDensity.current.fontScale >= 1.95f
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1048,19 +1102,19 @@ private fun InventoryTab(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        MiniChip(stringResource(R.string.dashboard_sort_score), sort == "score") { sort = "score" }
-        MiniChip(stringResource(R.string.dashboard_sort_rarity), sort == "rarity") { sort = "rarity" }
-        MiniChip(stringResource(R.string.dashboard_sort_level), sort == "level") { sort = "level" }
-        MiniChip(stringResource(R.string.dashboard_sort_name), sort == "name") { sort = "name" }
-        MiniChip(stringResource(R.string.dashboard_sort_set), sort == "set") { sort = "set" }
-        MiniChip(stringResource(R.string.dashboard_fusion), fusionOnly, enabled = !unidentifiedOnly) { fusionOnly = !fusionOnly }
+        MiniChip(stringResource(R.string.dashboard_sort_score), inventoryState.sort == "score") { inventoryState.sort = "score" }
+        MiniChip(stringResource(R.string.dashboard_sort_rarity), inventoryState.sort == "rarity") { inventoryState.sort = "rarity" }
+        MiniChip(stringResource(R.string.dashboard_sort_level), inventoryState.sort == "level") { inventoryState.sort = "level" }
+        MiniChip(stringResource(R.string.dashboard_sort_name), inventoryState.sort == "name") { inventoryState.sort = "name" }
+        MiniChip(stringResource(R.string.dashboard_sort_set), inventoryState.sort == "set") { inventoryState.sort = "set" }
+        MiniChip(stringResource(R.string.dashboard_fusion), inventoryState.fusionOnly, enabled = !unidentifiedOnly) { inventoryState.fusionOnly = !inventoryState.fusionOnly }
     }
     Spacer(Modifier.height(4.dp))
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        MiniChip(stringResource(R.string.dashboard_all), slotFilter == "all", enabled = !unidentifiedOnly) { slotFilter = "all" }
+        MiniChip(stringResource(R.string.dashboard_all), inventoryState.slotFilter == "all", enabled = !unidentifiedOnly) { inventoryState.slotFilter = "all" }
         listOf(
             "weapon" to stringResource(R.string.dashboard_slot_weapon),
             "head" to stringResource(R.string.dashboard_slot_head),
@@ -1069,7 +1123,7 @@ private fun InventoryTab(
             "feet" to stringResource(R.string.dashboard_slot_feet),
             "talisman" to stringResource(R.string.dashboard_slot_talisman)
         ).forEach { (slot, label) ->
-            MiniChip(label, slotFilter == slot, enabled = !unidentifiedOnly) { slotFilter = slot }
+            MiniChip(label, inventoryState.slotFilter == slot, enabled = !unidentifiedOnly) { inventoryState.slotFilter = slot }
         }
     }
     Spacer(Modifier.height(4.dp))
@@ -1077,9 +1131,9 @@ private fun InventoryTab(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        MiniChip(stringResource(R.string.dashboard_all), rarityFilter == "all") { rarityFilter = "all" }
+        MiniChip(stringResource(R.string.dashboard_all), inventoryState.rarityFilter == "all") { inventoryState.rarityFilter = "all" }
         listOf("common", "uncommon", "rare", "epic", "legendary").forEach { rarity ->
-            MiniChip(rarityLabelRes(rarity), rarityFilter == rarity) { rarityFilter = rarity }
+            MiniChip(rarityLabelRes(rarity), inventoryState.rarityFilter == rarity) { inventoryState.rarityFilter = rarity }
         }
         MiniChip(
             stringResource(
@@ -1087,7 +1141,7 @@ private fun InventoryTab(
                 else R.string.dashboard_rarity_unidentified
             ),
             unidentifiedOnly
-        ) { rarityFilter = "unidentified" }
+        ) { inventoryState.rarityFilter = "unidentified" }
     }
     Spacer(Modifier.height(4.dp))
     Row(
@@ -1103,7 +1157,7 @@ private fun InventoryTab(
         Text(
             stringResource(R.string.dashboard_set_filter, selectedSetLabel),
             fontSize = 6.5.sp,
-            color = if (unidentifiedOnly) Muted2 else if (setFilter == "all") Muted else GoldLight,
+            color = if (unidentifiedOnly) Muted2 else if (inventoryState.setFilter == "all") Muted else GoldLight,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
@@ -1114,8 +1168,8 @@ private fun InventoryTab(
         SetFilterDialog(
             sets = availableSets,
             counts = setCounts,
-            selected = setFilter,
-            onSelect = { setFilter = it },
+            selected = inventoryState.setFilter,
+            onSelect = { inventoryState.setFilter = it },
             onDismiss = { setPickerOpen = false }
         )
     }
@@ -1136,7 +1190,7 @@ private fun InventoryTab(
     Spacer(Modifier.height(4.dp))
     if (filtered.isEmpty()) {
         Text(
-            if (fusionOnly && !unidentifiedOnly) stringResource(R.string.dashboard_no_fusable) else stringResource(R.string.dashboard_no_filtered_items),
+            if (inventoryState.fusionOnly && !unidentifiedOnly) stringResource(R.string.dashboard_no_fusable) else stringResource(R.string.dashboard_no_filtered_items),
             modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
             textAlign = TextAlign.Center,
             fontSize = 7.sp,
@@ -1179,12 +1233,12 @@ private fun InventoryTab(
                 }
                 Spacer(Modifier.width(6.dp))
                 SmallAction(
-                    if (stashOpen) stringResource(R.string.dashboard_close) else stringResource(R.string.dashboard_view),
+                    if (inventoryState.stashOpen) stringResource(R.string.dashboard_close) else stringResource(R.string.dashboard_view),
                     Modifier.widthIn(min = 70.dp),
-                    onClick = { stashOpen = !stashOpen }
+                    onClick = { inventoryState.stashOpen = !inventoryState.stashOpen }
                 )
             }
-            if (stashOpen) {
+            if (inventoryState.stashOpen) {
                 if (stashFiltered) {
                     Row(
                         Modifier.fillMaxWidth().padding(top = 3.dp),
@@ -1312,9 +1366,10 @@ private fun rarityRank(rarity: String): Int = when (rarity) {
 }
 
 @Composable
-private fun ConsumablesSection(state: GameState, onUse: (String) -> Unit) {
-    val clock = rememberGameClock(state)
-    val owned = CONSUMABLES.filter { (state.consumables[it.id] ?: 0) > 0 }
+private fun ConsumablesSection(
+    state: GameState,
+    onUse: (String) -> Unit
+) {
     Spacer(Modifier.height(9.dp))
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.dashboard_consumables_heading), fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Parchment)
@@ -1329,6 +1384,19 @@ private fun ConsumablesSection(state: GameState, onUse: (String) -> Unit) {
         )
     }
     Spacer(Modifier.height(4.dp))
+    val clock = rememberGameClock(state)
+    ConsumablesContent(state, onUse, overlay = false, clock = clock)
+}
+
+/** Contenu de l'onglet Consommables, partagé entre le Dashboard et le plein écran. */
+@Composable
+internal fun ConsumablesContent(
+    state: GameState,
+    onUse: (String) -> Unit,
+    overlay: Boolean,
+    clock: Long
+) {
+    val owned = CONSUMABLES.filter { (state.consumables[it.id] ?: 0) > 0 }
     if (owned.isEmpty()) {
         Text(
             stringResource(R.string.dashboard_consumables_empty),
@@ -1337,17 +1405,23 @@ private fun ConsumablesSection(state: GameState, onUse: (String) -> Unit) {
             fontSize = 7.sp,
             color = Muted2
         )
-        return
+        if (!overlay) return
+    } else {
+        ConsumableCards(state, clock, onUse, overlay = overlay)
     }
-    ConsumableCards(state, clock, onUse, overlay = false)
     Text(
-        stringResource(R.string.dashboard_consumables_note),
+        stringResource(
+            if (overlay) R.string.overlay_bag_note else R.string.dashboard_consumables_note
+        ),
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
         textAlign = TextAlign.Center,
         fontSize = 6.sp,
         color = Muted2,
         lineHeight = 8.sp
     )
+    if (overlay) {
+        Spacer(Modifier.height(20.dp))
+    }
 }
 
 @Composable
@@ -1505,7 +1579,7 @@ private val BASE_SET_KEYS = setOf(
 )
 
 @Composable
-private fun MiniChip(
+internal fun MiniChip(
     label: String,
     active: Boolean,
     enabled: Boolean = true,

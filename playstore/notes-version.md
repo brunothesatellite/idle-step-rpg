@@ -2,15 +2,25 @@
 
 Notes courtes « Nouveautés » à coller dans la Play Console. Une entrée par version depuis la **0.29.0**. Limite Google Play : **500 caractères par langue**.
 
-## Résumé depuis la 0.34.3
+## Résumé depuis la 0.35.2
 
 ### FR
 
-Depuis la 0.34.3 : palier de 1 000 pas, portail du gardien à 100 m et neuvième combat. Bandeau de scène à trois slots sans chevauchement. Annexe des 26 ensembles, planche d'équipement sans double scrollbar, 153 noms FR et 59 EN de créatures harmonisés. Correctif : rencontre de minuit qui ne fige plus la marche. Veillée gratuite 2 fois par jour (+20 % PV). Bande son en module Play Asset Delivery : première mise à jour plus lourde, une seule fois. Sauvegarde compatible.
+Depuis la 0.35.2 : gardiens rééquilibrés (TTK 15-20 s, pitié, pression et plafonds d'ATQ adoucis) avec un garde-fou pour le très haut EHP. Écran de butin après un gardien, comparaison d'objets avec TTK et EHP estimés, équipements équipés verrouillables. Pause réelle, ferveur en temps réel, camp bloqué pendant un gardien, filtre NON IDENTIFIÉ et consommables unifiés. Bande son Play en fast-follow. Sauvegarde v15 compatible.
 
 ### EN
 
-Since 0.34.3: 1,000-step floors, guardian gate at 100 m and a ninth fight. Three-slot scene header with no overlap. 26-set annex, equipment board without nested scrollbars, 153 French + 59 English creature names harmonised. Fixed: midnight encounter no longer freezes walking. Free camp vigil twice a day (+20% HP). Soundtrack in a Play Asset Delivery module: one larger first update. Save compatible.
+Since 0.35.2: reworked guardians (15-20 s TTK, pity, softer pressure and ATK caps) with a high-EHP attack guard. Guardian victory loot screen, item comparisons with estimated TTK and EHP, and lockable equipped gear. Real pause, real-time fervour, camp blocked during guardian fights, NON IDENTIFIED filter and unified consumables. Fast-follow Play soundtrack. Save v15 compatible.
+
+## v0.37.15
+
+### FR
+
+Garde-fou de scaling haut EHP : aux paliers 81-499, l'ATQ des gardiens reste plafonnée à ×1,40 jusqu'à un ratio EHP de 3,5, puis remonte doucement jusqu'à ×2,0 à ratio 4,0. Zone normale, debug et boss final 500 inchangés. Simulateur : option --max-fusion-level. Aucun changement de règles, d'interface ni de sauvegarde v15.
+
+### EN
+
+High-EHP scaling guard: on floors 81-499, guardian ATK stays capped at ×1.40 up to an EHP ratio of 3.5, then rises smoothly to ×2.0 at ratio 4.0. Normal range, debug and final boss 500 unchanged. Simulator: --max-fusion-level option. No rule, UI or save v15 change.
 
 ## v0.35.2
 

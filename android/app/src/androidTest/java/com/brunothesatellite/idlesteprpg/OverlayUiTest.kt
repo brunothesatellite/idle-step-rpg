@@ -17,7 +17,8 @@ import com.brunothesatellite.idlesteprpg.engine.Item
 import com.brunothesatellite.idlesteprpg.engine.SpecialOutcome
 import com.brunothesatellite.idlesteprpg.engine.deepCopy
 import com.brunothesatellite.idlesteprpg.ui.ChestDialog
-import com.brunothesatellite.idlesteprpg.ui.ConsumablesOverlay
+import com.brunothesatellite.idlesteprpg.ui.InventoryOverlay
+import com.brunothesatellite.idlesteprpg.ui.InventoryUiState
 import com.brunothesatellite.idlesteprpg.ui.Dashboard
 import com.brunothesatellite.idlesteprpg.ui.GuardianVictoryOverlay
 import com.brunothesatellite.idlesteprpg.ui.ItemDialog
@@ -178,19 +179,53 @@ class OverlayUiTest {
     }
 
     @Test
-    fun consumablesOverlayShowsOwnedItems() {
+    fun inventoryOverlayShowsConsumablesTab() {
         val state = GameState().copy(
             hp = 10.0,
             consumables = mapOf("potion_soin" to 2, "fiole_rage" to 1)
         )
         rule.setContent {
             MarcheTheme {
-                ConsumablesOverlay(state = state, onUse = {}, onClose = {})
+                InventoryOverlay(
+                    state = state,
+                    inventoryState = InventoryUiState(section = InventorySection.Consumables),
+                    onUseConsumable = {},
+                    onSelectItem = {},
+                    onSellCommons = {},
+                    onEquipBest = {},
+                    onWithdrawStash = {},
+                    onWithdrawStashItem = {},
+                    onSelectStashItem = {},
+                    onClose = {}
+                )
             }
         }
-        rule.onNodeWithText("SAC DE CONSOMMABLES").assertExists()
+        rule.onNodeWithText("INVENTAIRE").assertExists()
         rule.onNodeWithText("Potion de soin").assertExists()
         rule.onNodeWithText("Fiole de rage").assertExists()
+    }
+
+    @Test
+    fun inventoryOverlaySwitchesToEquipmentTab() {
+        rule.setContent {
+            MarcheTheme {
+                InventoryOverlay(
+                    state = GameState(),
+                    inventoryState = InventoryUiState(section = InventorySection.Consumables),
+                    onUseConsumable = {},
+                    onSelectItem = {},
+                    onSellCommons = {},
+                    onEquipBest = {},
+                    onWithdrawStash = {},
+                    onWithdrawStashItem = {},
+                    onSelectStashItem = {},
+                    onClose = {}
+                )
+            }
+        }
+        rule.onNodeWithText("Équipement").performClick()
+        rule.onNodeWithText("Équiper le meilleur").assertExists()
+        rule.onNodeWithText("Vendre les communs").assertExists()
     }
 
     @Test
@@ -242,7 +277,7 @@ class OverlayUiTest {
         }
         rule.onNodeWithText("GARDIEN VAINCU").assertExists()
         rule.onNodeWithText("Lame des abysses").assertExists()
-        rule.onNodeWithText("Ajouté au sac").assertExists()
+        rule.onNodeWithText("Ajouté à l'inventaire").assertExists()
         rule.onNodeWithText("NOUVEAU").assertExists()
         rule.onNodeWithText("OR").assertExists()
         rule.onNodeWithText("+456").assertExists()

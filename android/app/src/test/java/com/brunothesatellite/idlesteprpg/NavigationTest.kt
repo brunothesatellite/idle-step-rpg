@@ -64,8 +64,8 @@ class NavigationTest {
         ui = ui.withJournalOpen()
         assertEquals(listOf(RouteKind.Journal), ui.navigationLayers(GameState()).map { it.kind })
 
-        ui = ui.withConsumablesOpen()
-        assertEquals(listOf(RouteKind.Consumables), ui.navigationLayers(GameState()).map { it.kind })
+        ui = ui.withInventoryOpen()
+        assertEquals(listOf(RouteKind.Inventory), ui.navigationLayers(GameState()).map { it.kind })
 
         ui = ui.withChestOpen()
         assertEquals(listOf(RouteKind.Chest), ui.navigationLayers(GameState()).map { it.kind })
@@ -235,7 +235,37 @@ class NavigationTest {
         assertFalse(UiState().nav.hasGameScreens())
         assertTrue(UiState().withPreferencesOpen().nav.hasGameScreens())
         assertTrue(UiState().withCampOpen().nav.hasGameScreens())
+        assertTrue(UiState().withInventoryOpen().nav.hasGameScreens())
         assertFalse(UiState().withSelectedItem(item).nav.hasGameScreens())
+    }
+
+    @Test
+    fun inventoryOpenedFromCampKeepsCampUnderneath() {
+        val ui = UiState().withCampOpen().withInventoryOpen(keepCamp = true)
+
+        assertEquals(
+            listOf(RouteKind.Camp, RouteKind.Inventory),
+            ui.navigationLayers(GameState()).map { it.kind }
+        )
+        assertEquals(BackAction.Inventory, ui.backAction(GameState()))
+
+        val closed = ui.copy(nav = ui.nav.remove(RouteKind.Inventory))
+        assertEquals(
+            listOf(RouteKind.Camp),
+            closed.navigationLayers(GameState()).map { it.kind }
+        )
+        assertEquals(BackAction.Camp, closed.backAction(GameState()))
+    }
+
+    @Test
+    fun itemDetailsSitAboveInventory() {
+        val ui = UiState().withInventoryOpen().withSelectedItem(item)
+
+        assertEquals(
+            listOf(RouteKind.Inventory, RouteKind.ItemDetail),
+            ui.navigationLayers(GameState()).map { it.kind }
+        )
+        assertEquals(BackAction.ItemDetail, ui.backAction(GameState()))
     }
 
     @Test
@@ -279,10 +309,10 @@ class NavigationTest {
                 "Ending",
                 "EndingPreview",
                 "Chest",
+                "Inventory",
                 "ItemDetail",
                 "StashItemDetail",
                 "Journal",
-                "Consumables",
                 "Special",
                 "SpecialResult",
                 "OfflineReport",

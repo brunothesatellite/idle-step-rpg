@@ -335,6 +335,7 @@
     <string name="dashboard_inventory_power">Power %1$d</string>
     <string name="dashboard_equipment_tab">Equipment</string>
     <string name="dashboard_consumables_tab">Consumables (%1$d)</string>
+    <string name="dashboard_open_fullscreen">Open fullscreen</string>
     <string name="dashboard_slot_weapon">Weapon</string>
     <string name="dashboard_slot_head">Head</string>
     <string name="dashboard_slot_body">Body</string>
@@ -941,7 +942,7 @@
     <string name="overlay_close">CLOSE</string>
     <string name="overlay_cancel">CANCEL</string>
     <string name="overlay_continue">CONTINUE</string>
-    <string name="overlay_upgrade_stays">The item stays in your bag; the gain applies once equipped.</string>
+    <string name="overlay_upgrade_stays">The item stays in your inventory; the gain applies once equipped.</string>
     <string name="overlay_regeneration">Regeneration</string>
     <string name="overlay_regen_short">Regen</string>
     <string name="overlay_pct_vit" formatted="false">% SPD</string>
@@ -961,7 +962,7 @@
     <string name="overlay_reforge_again">REFORGE AGAIN</string>
     <string name="overlay_reforge_note1">The effect is random. Level, stats and set do not change. </string>
     <string name="overlay_reforge_note2">The effect may be identical or vanish.</string>
-    <string name="overlay_reforge_note">Stats, level and set unchanged. The item stays in your bag.</string>
+    <string name="overlay_reforge_note">Stats, level and set unchanged. The item stays in your inventory.</string>
     <string name="overlay_shards_left">Shards left</string>
     <string name="overlay_chest_note">Committing steps freezes the walk until the chest opens. Lock progress is kept.</string>
     <string name="overlay_chest_forcing">FORCING…</string>
@@ -1078,8 +1079,8 @@
     <string name="overlay_guardian_victory_level_up">Level %1$d → %2$d</string>
     <string name="overlay_guardian_victory_no_loot">No loot — the Smiting struck down the guardian.</string>
     <string name="overlay_guardian_victory_consumables">CONSUMABLES</string>
-    <string name="overlay_guardian_victory_bag">Added to bag</string>
-    <string name="overlay_guardian_victory_stash">Sent to stash (bag full)</string>
+    <string name="overlay_guardian_victory_bag">Added to inventory</string>
+    <string name="overlay_guardian_victory_stash">Sent to stash (inventory full)</string>
     <string name="overlay_guardian_victory_new">NEW</string>
     <string name="overlay_guardian_victory_codex">New guardian added to the Codex</string>
     <string name="overlay_guardian_victory_unidentified_hint">Identify at camp.</string>
@@ -1252,7 +1253,7 @@
     <string name="codex_sets_count">%1$d / %2$d sets complete · %3$d started</string>
     <string name="codex_set_line">Collection %1$d/6 · Equipped %2$d/6</string>
     <string name="codex_set_line_owned">Collection %1$d/6 · Owned %2$d/6 · Equipped %3$d/6</string>
-    <string name="codex_set_absent_hint">Red slashed badge: piece discovered but no longer in equipment, bag or stash (sold, dismantled or fused).</string>
+    <string name="codex_set_absent_hint">Red slashed badge: piece discovered but no longer in equipment, inventory or stash (sold, dismantled or fused).</string>
     <string name="codex_set_next">Next tier (%1$d equipped): %2$s</string>
     <string name="codex_set_source">Found in: %1$s</string>
     <string name="codex_biomes_count">%1$d / %2$d biomes discovered</string>
