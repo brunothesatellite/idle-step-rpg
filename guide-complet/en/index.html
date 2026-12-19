@@ -552,9 +552,9 @@
   </ul>
   <h3>Guardian pressure</h3>
   <ul>
-    <li><strong>Trigger:</strong> below <strong>2/3 HP</strong> of the guardian, then a second stage below <strong>50% HP</strong>. The final 500 boss receives pressure, but its stage 2 adds no ATK.</li>
+    <li><strong>Trigger:</strong> below <strong>2/3 HP</strong> of the guardian, then a second stage below <strong>50% HP</strong>. The final 500 boss receives pressure at both stages, but its stage 2 adds no +18% ATK bonus.</li>
     <li><strong>Stage 1:</strong> ATK ×1.40 (+40%), 50% heal cut, 13% max-HP shockwave after 1.2 s (damage reduction applied at half).</li>
-    <li><strong>Stage 2:</strong> additional ATK ×1.18 (×1.652 total), 75% heal cut, second 18% shockwave. The final 500 boss receives the stage 2 heal cut, but not its ATK bonus.</li>
+    <li><strong>Stage 2:</strong> additional ATK ×1.18 (×1.652 total), 75% heal cut, second 18% max-HP shockwave. The final 500 boss receives the stage 2 heal cut, auto-ration and second 18% max-HP shockwave, but not its ATK bonus (+18%).</li>
     <li><strong>Ramp:</strong> these effects rise progressively from <strong>floor 1 to floor 81</strong> (about 30% at floor 25), then stay at full strength. Guardian power caps follow the same ramp.</li>
     <li><strong>Power:</strong> adaptive ATK capped at <strong>×1.40</strong>; HP: two-slope curve <code>ratio^0.90</code> up to a ratio of 2.0, then <code>2.0^0.90 × (ratio / 2.0)^0.60</code>, capped at <strong>×10</strong>, 19.5 s target TTK and a <strong>12 s</strong> TTK floor. 0.37.15 safeguard: beyond an EHP ratio of <strong>3.5</strong>, on floors <strong>81-499</strong> only, guardian ATK resumes a gentle slope up to <strong>×2.0</strong> at ratio 4.0.</li>
     <li><strong>Healing:</strong> the heal cut reduces lifesteal and regeneration; passive heals are locked for <strong>3 s</strong> after an ability or shockwave. Auto-ration remains the safety net: it triggers below <strong>40%</strong> HP (<strong>30%</strong> at floor 81+) and restores <strong>45%</strong> of max HP (<strong>33.75%</strong> at full pressure).</li>
@@ -881,7 +881,7 @@
     <tr><td>Clear spring</td><td>Drink 1 ration</td><td>Full HP</td></tr>
     <tr><td>Wandering merchant</td><td>Buy with gold</td><td>Rare or epic item (30% epic)</td></tr>
     <tr><td>Oath statue</td><td>Pray 100 gold (scaled by floor)</td><td>+15 fervour, +1 shard, XP = <code>max(legacy value; 6% of xpNext(level); 1 × normal monster XP)</code>; the popup shows the XP and the share of the level (≈6%)</td></tr>
-    <tr><td>Sealed chest</td><td>Wager gold indexed on the floor (minimum 100 gold)</td><td>45%: gain 3 × the stake · 55%: stake lost</td></tr>
+    <tr><td>Sealed chest</td><td>Wager a stake = 0.5 × gold from a normal monster on the floor (minimum 100 gold)</td><td>45%: gain 3 × the stake · 55%: stake lost</td></tr>
   </table>
   <p>After each choice, a <strong>RESULT</strong> window clearly shows the gain or loss. For the wager: <em>“Bet won · +300 gold”</em> or <em>“Bet lost · −100 gold”</em> for a 100 gold stake.</p>
 </section>
