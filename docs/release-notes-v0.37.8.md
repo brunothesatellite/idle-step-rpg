@@ -13,7 +13,7 @@
 - **Soins manuels sous pression** : le heal cut des potions est plafonné à **−40 %** au lieu de −50 %. Une potion de soin rend **18 %** des PV max au palier 2 (au lieu de 15 %) et l'élixir du veilleur **60 %** (au lieu de 50 %).
 - **Modificateurs** :
   - **Blindé** : PV ×1,25 au lieu de ×1,30 ;
-  - **Régénérant** : régénération **0,6 % PV max/s** au lieu de 0,8 % (PV ×1,15 inchangé).
+  - **Régénérant** : PV ×1,12 au lieu de ×1,15 et régénération **0,5 % PV max/s** au lieu de 0,8 %.
 
 ## Inchangé
 
@@ -40,7 +40,7 @@
 
 ## English summary
 
-v0.37.8 is lot 1 of the high-level guardian tuning: lower adaptive guardian attack (`BOSS_POWER_ATK_MAX` 1.65 → 1.50), softened pressure (+40 % then +18 % ATK, 13 %/18 % shockwaves, Pressure ability ×1.65), manual potion heal cut capped at −40 % instead of −50 %, Blinded HP ×1.25 and Regenerating 0.6 % max HP/s. Guardian HP, target TTK, pity, rations, loot and the fire bomb are unchanged. 348 unit tests, green Android lint, clean encoding and checked docs. Release APK SHA-256: `3F6B481A6455748C2437AB7ECF369454A2984264FFC7EC40F651A3B61B97A4DB`. Debug APK SHA-256: `543DF5C0E91EC9DC2422A7EB7EBE478583BA848235CE45450D73DFACD4B5D4B0`.
+v0.37.8 is lot 1 of the high-level guardian tuning: lower adaptive guardian attack (`BOSS_POWER_ATK_MAX` 1.65 → 1.50), softened pressure (+40 % then +18 % ATK, 13 %/18 % shockwaves, Pressure ability ×1.65), manual potion heal cut capped at −40 % instead of −50 %, Blinded HP ×1.25 and Regenerating HP ×1.12 with 0.5% max HP/s. Guardian HP, target TTK, pity, rations, loot and the fire bomb are unchanged. 348 unit tests, green Android lint, clean encoding and checked docs. Release APK SHA-256: `3F6B481A6455748C2437AB7ECF369454A2984264FFC7EC40F651A3B61B97A4DB`. Debug APK SHA-256: `543DF5C0E91EC9DC2422A7EB7EBE478583BA848235CE45450D73DFACD4B5D4B0`.
 
 ---
 
