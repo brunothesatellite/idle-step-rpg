@@ -164,7 +164,7 @@ data class UiState(
     val codexOpen: Boolean get() = nav.has(RouteKind.Codex)
     val achievementsOpen: Boolean get() = nav.has(RouteKind.Achievements)
     val journalOpen: Boolean get() = nav.has(RouteKind.Journal)
-    val consumablesOpen: Boolean get() = nav.has(RouteKind.Consumables)
+    val inventoryOpen: Boolean get() = nav.has(RouteKind.Inventory)
     val chestOpen: Boolean get() = nav.has(RouteKind.Chest)
     val endingPreview: Boolean get() = nav.has(RouteKind.EndingPreview)
 
@@ -791,11 +791,11 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     }
     fun closeJournal() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Journal)) } }
 
-    fun openConsumables() {
-        _ui.update { it.withConsumablesOpen() }
+    fun openInventory(keepCamp: Boolean = false) {
+        _ui.update { it.withInventoryOpen(keepCamp) }
     }
 
-    fun closeConsumables() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Consumables)) } }
+    fun closeInventory() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Inventory)) } }
 
     fun useConsumable(id: String) {
         viewModelScope.launch {

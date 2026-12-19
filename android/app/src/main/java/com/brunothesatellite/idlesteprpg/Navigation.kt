@@ -25,10 +25,10 @@ enum class RouteKind(val blocking: Boolean = true) {
     Ending,
     EndingPreview,
     Chest,
+    Inventory,
     ItemDetail,
     StashItemDetail,
     Journal,
-    Consumables,
     Special,
     SpecialResult,
     OfflineReport,
@@ -44,6 +44,9 @@ enum class RouteKind(val blocking: Boolean = true) {
     ChapterCard,
     GuardianVictory
 }
+
+/** Section de l'écran Inventaire plein écran. */
+enum class InventorySection { Equipment, Consumables }
 
 /**
  * Couche navigable. Les écrans pilotés par l'UI portent leurs données ; les
@@ -94,6 +97,10 @@ sealed interface Route {
         override val kind = RouteKind.Chest
     }
 
+    data object Inventory : Route {
+        override val kind = RouteKind.Inventory
+    }
+
     data class ItemDetail(val item: Item) : Route {
         override val kind = RouteKind.ItemDetail
     }
@@ -104,10 +111,6 @@ sealed interface Route {
 
     data object Journal : Route {
         override val kind = RouteKind.Journal
-    }
-
-    data object Consumables : Route {
-        override val kind = RouteKind.Consumables
     }
 
     data object Special : Route {
@@ -213,7 +216,7 @@ data class NavState(val routes: List<Route> = emptyList()) {
             RouteKind.Codex,
             RouteKind.Achievements,
             RouteKind.Journal,
-            RouteKind.Consumables,
+            RouteKind.Inventory,
             RouteKind.Chest,
             RouteKind.ItemDetail,
             RouteKind.StashItemDetail,
@@ -227,7 +230,7 @@ data class NavState(val routes: List<Route> = emptyList()) {
             RouteKind.Codex,
             RouteKind.Achievements,
             RouteKind.Journal,
-            RouteKind.Consumables,
+            RouteKind.Inventory,
             RouteKind.EndingPreview
         )
     }
@@ -293,7 +296,7 @@ enum class BackAction {
     OfflineReport,
     SpecialOutcome,
     Special,
-    Consumables,
+    Inventory,
     Journal,
     StashItemDetail,
     ItemDetail,
@@ -326,7 +329,7 @@ fun UiState.backAction(state: GameState): BackAction {
         Route.OfflineReport -> BackAction.OfflineReport
         is Route.SpecialResult -> BackAction.SpecialOutcome
         Route.Special -> BackAction.Special
-        Route.Consumables -> BackAction.Consumables
+        Route.Inventory -> BackAction.Inventory
         Route.Journal -> BackAction.Journal
         is Route.StashItemDetail -> BackAction.StashItemDetail
         is Route.ItemDetail -> BackAction.ItemDetail
@@ -364,8 +367,13 @@ internal fun UiState.withCampOpen(): UiState =
 internal fun UiState.withJournalOpen(): UiState =
     copy(nav = nav.openPrimary(Route.Journal))
 
-internal fun UiState.withConsumablesOpen(): UiState =
-    copy(nav = nav.openPrimary(Route.Consumables))
+internal fun UiState.withInventoryOpen(keepCamp: Boolean = false): UiState =
+    copy(
+        nav = nav.openPrimary(
+            Route.Inventory,
+            keep = if (keepCamp) setOf(RouteKind.Camp) else emptySet()
+        )
+    )
 
 internal fun UiState.withCodexOpen(): UiState =
     copy(nav = nav.openPrimary(Route.Codex))

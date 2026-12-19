@@ -1,8 +1,10 @@
 # Consommables — La Marche des Âmes
 
 Les consommables se ramassent sur les monstres et dans les coffres. Ils s'utilisent
-depuis le **SAC** (bouton en haut à droite de la scène), depuis l'onglet
-**Inventaire → Consommables**, ou depuis le bouton **POTIONS** du camp.
+depuis l'onglet **Consommables** de l'**Inventaire** (tableau de bord ou écran
+plein écran **INVENTAIRE**), ou directement avec le bouton **SAC** du HUD, qui
+ouvre l'inventaire sur l'onglet Consommables. Au camp, le bouton **POTIONS**
+ouvre aussi l'inventaire sur l'onglet Consommables, par-dessus le camp.
 
 ## Soins et ferveur (camp et exploration)
 
@@ -59,7 +61,10 @@ depuis le **SAC** (bouton en haut à droite de la scène), depuis l'onglet
   (`RATIONS 3 / 24`), dans l'en-tête et dans le camp.
 - Les **buffs actifs** apparaissent à droite de la scène avec leur compte à rebours
   (`RAGE 18s`, `ÉCORCE 12s`).
-- Le **SAC** affiche le nombre total de consommables.
+- Le bouton **SAC** du HUD affiche le nombre total de consommables (`×N`, ou
+  « vide » s'il n'y en a pas) ; l'onglet **Consommables** de l'inventaire reprend
+  ce total (`Consommables (N)`) et l'écran plein écran affiche le nombre d'objets
+  et d'effets actifs.
 
 ## Fichiers
 

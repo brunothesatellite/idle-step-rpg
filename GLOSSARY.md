@@ -1,6 +1,6 @@
-# La Marche des Âmes — Équilibrage
+# La Marche des Âmes — Glossaire
 
-Vocabulaire partagé pour l'analyse et le pilotage de l'équilibrage du jeu.
+Vocabulaire partagé pour l'analyse de l'équilibrage et de l'interface du jeu.
 
 ## Langage
 
@@ -47,3 +47,17 @@ _Avoid_: meilleur objet par emplacement (ce n'est qu'un score local)
 **Auto-optimisation** :
 Mode automatique qui gère l'équipement, les fusions, les améliorations, le camp et les réserves du joueur à partir du build résultant.
 _Avoid_: auto-equip (l'auto-optimisation couvre aussi les réserves et les achats)
+
+## Interface
+
+**Inventaire** :
+Écran ou onglet de gestion complet regroupant l'**Équipement** et les **Consommables**, accessible dans le tableau de bord et en plein écran.
+_Avoid_: sac (pour désigner l'inventaire complet)
+
+**Équipement** :
+Section de l'**Inventaire** regroupant les six emplacements équipés, les objets non équipés et le coffre de camp.
+_Avoid_: stuff (pour désigner la section), sac
+
+**Sac** :
+Accès rapide du HUD aux **Consommables**, qui ouvre l'**Inventaire** directement sur l'onglet Consommables.
+_Avoid_: inventaire (pour désigner le bouton SAC)

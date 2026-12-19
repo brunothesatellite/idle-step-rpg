@@ -477,7 +477,7 @@
     <li><strong>Biome</strong> — nom du biome traversé, avec sa règle active plus bas.</li>
     <li><strong>Or</strong> — monnaie du jeu (forge, camp, marchand).</li>
     <li><strong>Distance</strong> — progression dans le palier (0 à 100 m). Le portail du gardien apparaît à 100 m ; il clôt le palier et le combat ne démarre qu'après ENGAGER.</li>
-    <li><strong>SAC</strong> — consommables en réserve ; appuyez pour les ouvrir.</li>
+    <li><strong>SAC</strong> — accès rapide aux consommables ; appuyez pour ouvrir l'inventaire sur l'onglet <strong>Consommables</strong>.</li>
     <li><strong>Scène</strong> — le couloir du biome : arches, torches, props au sol, héros à gauche, ennemi ou silhouette d'attente à droite.</li>
     <li><strong>Ferveur</strong> — 0 à 100, gagnée avec les pas, décroissante après 2 h sans pas ; elle accélère la VIT et la régénération.</li>
     <li><strong>Pas du jour</strong> — total synchronisé (Garmin ou Santé Connect), de minuit à minuit.</li>
@@ -496,7 +496,7 @@
     <li><strong>Palier</strong> et nom du biome.</li>
     <li><strong>Or</strong> et bouton <strong>feu de camp</strong>.</li>
     <li><strong>Jauge de palier</strong> : 0 à 100 m, avec le portail du gardien au terme des 100 m.</li>
-    <li><strong>SAC</strong> : consommables, soins et buffs.</li>
+    <li><strong>SAC</strong> : accès rapide aux consommables (soins et buffs), qui ouvre l'inventaire sur l'onglet <strong>Consommables</strong>.</li>
     <li><strong>COFFRE</strong> : nombre de coffres en attente et temps restant. Un coffre ne bloque jamais la marche.</li>
     <li><strong>Bouton de synchronisation</strong> : petit carré en haut à gauche, aligné avec le SAC. Icône ↻ et point d'état (vert = récent, ambre = ancien, rouge = erreur). Appuyez pour synchroniser ; si la source n'est pas prête (clé Garmin absente, autorisation Santé Connect refusée), il ouvre <strong>Réglages → Source de pas</strong>.</li>
   </ul>
@@ -521,7 +521,7 @@
   <h3>Tableau de bord</h3>
   <ul>
     <li><strong>Stats</strong> : puissance, ATQ, PV, VIT, ressources, ferveur, serments, exploits, journal.</li>
-    <li><strong>Inventaire</strong> : équipement, butin, consommables, coffre de camp.</li>
+    <li><strong>Inventaire</strong> : onglets <strong>Équipement</strong> et <strong>Consommables</strong>, bouton <strong>Ouvrir en plein écran</strong>, coffre de camp.</li>
     <li><strong>Améliorations</strong> : trois améliorations permanentes et prochain gardien.</li>
     <li><strong>Barre de synchronisation</strong> : remplacée par le bouton carré en haut à gauche de la scène. Les détails restent dans <strong>Réglages → Source de pas</strong>.</li>
   </ul>
@@ -568,7 +568,7 @@
   <p>Le portail affiche les <strong>PV sans adaptation</strong>, le <strong>facteur d'adaptation</strong> (par exemple ×2,28), le <strong>DPS effectif retenu</strong> et le <strong>TTK estimé</strong> en secondes, en plus des PV et de l'ATQ du gardien, des PV et de l'ATQ du héros, de la capacité et du modificateur.</p>
   <p>Le portail est un choix, pas un combat forcé. <strong>ENGAGER</strong> lance le gardien, <strong>FARMER CE PALIER</strong> verrouille le palier et renvoie au début pour farmer, <strong>CAMPER</strong> ouvre le camp. En progression hors ligne, la simulation s'arrête au portail et ne choisit jamais à votre place.</p>
   <h3>Écran de butin après un gardien</h3>
-  <p>Après chaque victoire contre un gardien, un <strong>récapitulatif bloquant</strong> s'affiche après un bref fondu (environ 0,5 s) et ne se ferme que par le bouton principal ou le bouton Retour. Le titre est <strong>GARDIEN VAINCU</strong>, ou <strong>GARDIEN FOUDROYÉ</strong> si le Châtiment a tranché le combat. Il affiche le palier gagné (<strong>PALIER n → n+1</strong>) ou conservé en farm (<strong>PALIER n CONSERVÉ</strong>), les gains (<strong>OR</strong>, <strong>XP</strong>, montée de niveau <strong>Niveau x → y</strong>, <strong>ÉCLATS</strong> et <strong>RATIONS</strong>, avec la mention « plafond atteint » si le stock est plein ou « Récompenses de farm du jour épuisées » quand le quota de farm est atteint), puis le <strong>BUTIN DU GARDIEN</strong> (rareté, statistiques, badge <strong>NOUVEAU</strong> éventuel, mention <strong>Ajouté au sac</strong> ou <strong>Envoyé au coffre (sac plein)</strong>, et « À identifier au camp. » pour un objet mystérieux) et les <strong>CONSOMMABLES</strong>. Il signale aussi la mention <strong>Nouveau gardien inscrit au Codex</strong> à la première victoire et un éventuel <strong>JALON · PALIER n FRANCHI</strong> avec son or et ses éclats.</p>
+  <p>Après chaque victoire contre un gardien, un <strong>récapitulatif bloquant</strong> s'affiche après un bref fondu (environ 0,5 s) et ne se ferme que par le bouton principal ou le bouton Retour. Le titre est <strong>GARDIEN VAINCU</strong>, ou <strong>GARDIEN FOUDROYÉ</strong> si le Châtiment a tranché le combat. Il affiche le palier gagné (<strong>PALIER n → n+1</strong>) ou conservé en farm (<strong>PALIER n CONSERVÉ</strong>), les gains (<strong>OR</strong>, <strong>XP</strong>, montée de niveau <strong>Niveau x → y</strong>, <strong>ÉCLATS</strong> et <strong>RATIONS</strong>, avec la mention « plafond atteint » si le stock est plein ou « Récompenses de farm du jour épuisées » quand le quota de farm est atteint), puis le <strong>BUTIN DU GARDIEN</strong> (rareté, statistiques, badge <strong>NOUVEAU</strong> éventuel, mention <strong>Ajouté à l'inventaire</strong> ou <strong>Envoyé au coffre (inventaire plein)</strong>, et « À identifier au camp. » pour un objet mystérieux) et les <strong>CONSOMMABLES</strong>. Il signale aussi la mention <strong>Nouveau gardien inscrit au Codex</strong> à la première victoire et un éventuel <strong>JALON · PALIER n FRANCHI</strong> avec son or et ses éclats.</p>
   <p>En cas de Châtiment, le butin affiche <strong>Aucun butin — le Châtiment a foudroyé le gardien.</strong> et les lignes d'éclats et de rations de gardien ne sont pas affichées ; l'or, l'XP et la progression restent acquis. Au premier palier 500, le bouton principal devient <strong>DÉCOUVRIR LA FIN</strong> (il ouvre l'écran de fin) ; sinon il affiche <strong>CONTINUER</strong>.</p>
   <h3>Capacités de gardien</h3>
   <figure class="shot">
@@ -732,14 +732,14 @@
   <h2>10. Campement</h2>
   <figure class="shot">
     <img src="images/camp.jpg" alt="Campement avec tente, feu, héros et panneau de repos">
-    <figcaption>Le camp met la marche en pause et donne accès aux soins, potions et à l'inventaire ; il réinitialise un combat normal en cours, mais il est impossible pendant un combat de gardien (bouton grisé et message « Impossible pendant un combat de gardien. »).</figcaption>
+    <figcaption>Le camp met la marche en pause et donne accès aux soins, potions et à l'inventaire ; les boutons INVENTAIRE et POTIONS ouvrent l'inventaire par-dessus le camp (onglet Équipement ou Consommables) et le retour ramène au camp. Il réinitialise un combat normal en cours, mais il est impossible pendant un combat de gardien (bouton grisé et message « Impossible pendant un combat de gardien. »).</figcaption>
   </figure>
   <ul>
     <li><strong>Se reposer :</strong> +40 % PV pour 1 ration.</li>
     <li><strong>Se ressourcer :</strong> PV complets pour 1 éclat.</li>
     <li><strong>Veillée gratuite :</strong> +25 % PV, trois fois par jour.</li>
-    <li><strong>POTIONS :</strong> ouvre le sac de consommables.</li>
-    <li><strong>INVENTAIRE / JOURNAL :</strong> gestion et historique.</li>
+    <li><strong>POTIONS :</strong> ouvre l'inventaire sur l'onglet <strong>Consommables</strong>, par-dessus le camp ; fermer l'inventaire ramène au camp.</li>
+    <li><strong>INVENTAIRE :</strong> ouvre l'inventaire sur l'onglet <strong>Équipement</strong>, par-dessus le camp. <strong>JOURNAL :</strong> historique.</li>
     <li><strong>Reprendre l'expédition :</strong> ferme le camp et applique les pas en attente.</li>
   </ul>
   <p>Le panneau affiche palier, distance, ferveur, PV, pas en attente, or, série et total de pas.</p>
@@ -753,6 +753,10 @@
       <figcaption>Équipement, tri, filtres et butin.</figcaption>
     </figure>
     <figure class="shot">
+      <img src="images/inventory_gear_fullscreen.jpg" alt="Écran INVENTAIRE en plein écran sur l'onglet Équipement avec les deux onglets, les six emplacements, les filtres et le butin">
+      <figcaption>Écran INVENTAIRE en plein écran, onglet Équipement : deux onglets, six emplacements, filtres et butin.</figcaption>
+    </figure>
+    <figure class="shot">
       <img src="images/item.jpg" alt="Fiche d'un objet avec tableau de comparaison Équipé et Cet objet, effet, forge, fusion et équiper">
       <figcaption>Comparaison chiffrée, effet, forge, fusion et verrouillage.</figcaption>
     </figure>
@@ -761,8 +765,10 @@
       <figcaption>Atelier : niveau suivant, coût et amélioration enchaînée.</figcaption>
     </figure>
   </div>
+  <h3>Inventaire et plein écran</h3>
+  <p>L'onglet <strong>Inventaire</strong> du tableau de bord a deux onglets : <strong>Équipement</strong> et <strong>Consommables</strong>. Son bouton <strong>Ouvrir en plein écran</strong> (icône d'agrandissement en haut à droite) ouvre l'écran <strong>INVENTAIRE</strong>, qui reprend ces deux onglets. Le plein écran et l'onglet du tableau de bord partagent la section active, le tri, les filtres et l'ouverture du coffre ; la position de défilement reste propre à chaque surface. Le bouton d'agrandissement suit la section active : depuis l'onglet Équipement il ouvre l'onglet Équipement, depuis l'onglet Consommables il ouvre l'onglet Consommables. Le bouton <strong>SAC</strong> du HUD ouvre directement l'inventaire sur l'onglet <strong>Consommables</strong>.</p>
   <h3>Six emplacements</h3>
-  <p>Arme, tête, torse, mains, bottes, talisman. Un objet équipé remplace l'ancien, qui retourne dans le sac.</p>
+  <p>Arme, tête, torse, mains, bottes, talisman. Un objet équipé remplace l'ancien, qui retourne dans l'inventaire.</p>
   <h3>Raretés</h3>
   <p>Commun, inhabituel, rare, épique, légendaire. La couleur de la bordure et du nom l'indique. Les objets rares et plus peuvent avoir un effet, un ensemble ou être non identifiés.</p>
   <p><strong>Butin adapté au niveau :</strong> le niveau effectif du butin suit le héros : <code>min(palier + 10, max(palier, niveau − 10))</code>. Un joueur qui avance plus vite que son palier reçoit donc un stuff utilisable, sans casser l’identité de biome.</p>
@@ -772,7 +778,7 @@
     <li><strong>Équiper le meilleur :</strong> compare les six emplacements et équipe chaque amélioration.</li>
     <li><strong>Optimisation automatique :</strong> désactivée par défaut ; activez-la dans <strong>Réglages → Inventaire</strong>. Le mode identifie, fusionne les doublons non-set, forge avec réserves, achète le camp, équipe, ouvre les coffres et soigne automatiquement. Il ne touche jamais aux objets verrouillés ni aux pièces de set : un objet équipé verrouillé garde son emplacement, y compris avec « Équiper le meilleur ». Les options « coffres » et « soins » sont grisées tant que l'optimisation est désactivée.</li>
     <li><strong>Vendre les communs :</strong> convertit les objets communs non verrouillés en or.</li>
-    <li><strong>Verrouiller :</strong> protège un objet de la vente, de la fusion et du démontage ; un objet équipé verrouillé protège aussi son emplacement (jamais remplacé par l'auto-optimisation ni par « Équiper le meilleur »). Le remplacer manuellement demande une confirmation, et l'ancien objet reste dans l'inventaire, verrouillé. Un objet verrouillé du sac ne peut pas être équipé : déverrouillez-le d'abord.</li>
+    <li><strong>Verrouiller :</strong> protège un objet de la vente, de la fusion et du démontage ; un objet équipé verrouillé protège aussi son emplacement (jamais remplacé par l'auto-optimisation ni par « Équiper le meilleur »). Le remplacer manuellement demande une confirmation, et l'ancien objet reste dans l'inventaire, verrouillé. Un objet verrouillé de l'inventaire ne peut pas être équipé : déverrouillez-le d'abord.</li>
     <li><strong>Fusionner :</strong> l'objet ouvert et les <strong>deux meilleurs</strong> objets identifiés et non verrouillés du même emplacement et de la même rareté donnent un objet de rareté supérieure. Trois légendaires donnent un légendaire fusionné. Le résultat conserve <strong>90 %</strong> de la somme des statistiques, ainsi que l'effet et l'ensemble. Le bouton affiche <strong>FUSIONNER</strong> quand les trois sont réunis, sinon <strong>FUSIONNER 2/3</strong> et reste grisé.</li>
     <li><strong>Identifier :</strong> 1 éclat révèle les statistiques d'un objet mystérieux.</li>
     <li><strong>Reforger :</strong> 1 éclat retire ou remplace l'effet (tirage aléatoire).</li>
@@ -780,11 +786,11 @@
     <li><strong>Démonter :</strong> détruit l'objet contre des éclats. Si les éclats sont au maximum (24/24), le démontage ne rapporte rien : vendez l'objet.</li>
   </ul>
   <h3>Trier et filtrer le butin</h3>
-  <p><strong>Score</strong>, <strong>Rareté</strong>, <strong>Niveau</strong>, <strong>Nom</strong> et <strong>Ensemble</strong> changent l'ordre de la liste ; le choix est conservé quand vous changez d'onglet. Le bouton <strong>Fusion</strong> est un filtre indépendant : activé, il ne montre que les objets dont le bouton <strong>FUSIONNER</strong> est actif, c'est-à-dire ceux qui ont au moins deux partenaires éligibles. Il se combine avec les filtres de <strong>rareté</strong> (Tous, Commun, Inhabituel, Rare, Épique, Légendaire, Non identifié) et d'<strong>emplacement</strong> (Tous, Arme, Tête, Torse, Mains, Bottes, Talisman), ainsi qu'avec le <strong>sélecteur d'ensemble</strong>. Ce dernier liste les sets présents dans le sac et le coffre, avec leurs compteurs découvertes/possédées ; le nom du set apparaît aussi sous la rareté dans le coffre. Aucun champ texte n'est nécessaire.</p>
+  <p><strong>Score</strong>, <strong>Rareté</strong>, <strong>Niveau</strong>, <strong>Nom</strong> et <strong>Ensemble</strong> changent l'ordre de la liste ; le choix est conservé quand vous changez d'onglet. Le bouton <strong>Fusion</strong> est un filtre indépendant : activé, il ne montre que les objets dont le bouton <strong>FUSIONNER</strong> est actif, c'est-à-dire ceux qui ont au moins deux partenaires éligibles. Il se combine avec les filtres de <strong>rareté</strong> (Tous, Commun, Inhabituel, Rare, Épique, Légendaire, Non identifié) et d'<strong>emplacement</strong> (Tous, Arme, Tête, Torse, Mains, Bottes, Talisman), ainsi qu'avec le <strong>sélecteur d'ensemble</strong>. Ce dernier liste les sets présents dans l'inventaire et le coffre, avec leurs compteurs découvertes/possédées ; le nom du set apparaît aussi sous la rareté dans le coffre. Aucun champ texte n'est nécessaire.</p>
   <p>Le filtre <strong>Non identifié</strong> n'affiche que les objets non identifiés dans l'inventaire et le coffre de camp ; il ignore les filtres emplacement, ensemble et fusion. Il s'affiche <code>NON IDENTIFIÉ</code> (abrégé <code>NON ID.</code> en grand texte), et <strong>PRENDRE LES OBJETS AFFICHÉS</strong> ne prend alors que les non identifiés visibles.</p>
   <h3>Atelier : comparer, améliorer, reforger</h3>
   <p>La fiche d'objet commence par un tableau <strong>Statistique / Équipé / Cet objet</strong> : la valeur de l'objet est verte si elle dépasse l'équipement, rouge sinon, avec le gain en petit. Pour un objet équipé, le tableau devient <strong>Actuel / Après +1 niv.</strong> et une ligne <strong>Héros</strong> indique l'impact sur l'ATQ et les PV totaux. La valeur de vente reste sous le tableau.</p>
-  <p><strong>Comparaison chiffrée :</strong> dans le sac, le coffre et l'atelier, la fiche affiche le <strong>TTK gardien estimé</strong> avant et après (<em>TTK gardien estimé : 21,4 → 19,8 s (−7,5 %)</em>), le delta d'<strong>EHP</strong> (<em>EHP : 1 200 → 1 260 (+5,0 %)</em>) et les <strong>effets réels après caps</strong> (ATQ, PV, VIT, critique, régénération, vol de vie, réduction, dégâts critiques, dégâts gardiens). Elle signale aussi une statistique déjà au plafond : critique 75 %, VIT 4,0, dégâts gardiens +50 %, dégâts critiques +100 %, vol de vie 25 %, réduction des dégâts 40 % ; par exemple <strong>PRÉCISION</strong> (+5 % critique) alors que le critique est déjà à 75 % est indiqué comme sans effet.</p>
+  <p><strong>Comparaison chiffrée :</strong> dans l'inventaire, le coffre et l'atelier, la fiche affiche le <strong>TTK gardien estimé</strong> avant et après (<em>TTK gardien estimé : 21,4 → 19,8 s (−7,5 %)</em>), le delta d'<strong>EHP</strong> (<em>EHP : 1 200 → 1 260 (+5,0 %)</em>) et les <strong>effets réels après caps</strong> (ATQ, PV, VIT, critique, régénération, vol de vie, réduction, dégâts critiques, dégâts gardiens). Elle signale aussi une statistique déjà au plafond : critique 75 %, VIT 4,0, dégâts gardiens +50 %, dégâts critiques +100 %, vol de vie 25 %, réduction des dégâts 40 % ; par exemple <strong>PRÉCISION</strong> (+5 % critique) alors que le critique est déjà à 75 % est indiqué comme sans effet.</p>
   <p><strong>AMÉLIORER</strong> ouvre l'atelier : niveau actuel → suivant, tableau des statistiques (Équipé, Objet, Après), coût en or et éclats, puis bouton de validation. Après une amélioration, la feuille reste ouverte : un bandeau rappelle le gain appliqué, l'aperçu passe au niveau suivant et <strong>CONTINUER À AMÉLIORER</strong> enchaîne sans revenir à l'inventaire. La flèche ← revient à la fiche, FERMER quitte.</p>
   <p><strong>REFORGER</strong> ouvre l'atelier des effets pour 1 éclat. Le tirage est aléatoire : <strong>25 %</strong> aucun effet, <strong>12,5 %</strong> pour chacun des six effets. Le niveau, les statistiques et l'ensemble ne changent pas ; l'effet peut rester identique ou disparaître. Le résultat affiche <strong>ancien → nouveau</strong>, puis <strong>REFORGER ENCORE</strong> relance un tirage.</p>
   <h3>Ensembles et forge</h3>
@@ -792,8 +798,8 @@
     <li>Onze ensembles de base : <strong>Veilleur</strong>, <strong>Braise</strong>, <strong>Givre</strong>, <strong>Ossature</strong>, <strong>Toile</strong>, <strong>Cendre</strong>, <strong>Forge</strong>, <strong>Serment</strong>, <strong>Bois</strong>, <strong>Abîme</strong> et <strong>Trône</strong>.</li>
     <li>Quinze ensembles d'extension, dont cinq sets hauts niveaux : <strong>Mangrove</strong> (101–160), <strong>Marée noire</strong> (161–240), <strong>Prisme</strong> (241–320), <strong>Zénith</strong> (321–400) et <strong>Éternité</strong> (401–500).</li>
     <li>Chaque ensemble couvre les <strong>6 emplacements</strong> : arme, tête, torse, mains, bottes, talisman. Il se complète à <strong>6/6</strong>.</li>
-    <li>La <strong>collection est permanente</strong> : une pièce découverte reste acquise même si vous la vendez, la démontez ou la fusionnez. Les pièces du sac, du coffre et de l'équipement comptent, identifiées ou non.</li>
-    <li>Les <strong>bonus</strong> ne s'appliquent qu'aux pièces <strong>équipées</strong> : paliers à <strong>2, 4 et 6</strong> pièces. Avoir 6 pièces au sac ne donne aucun bonus.</li>
+    <li>La <strong>collection est permanente</strong> : une pièce découverte reste acquise même si vous la vendez, la démontez ou la fusionnez. Les pièces de l'inventaire, du coffre et de l'équipement comptent, identifiées ou non.</li>
+    <li>Les <strong>bonus</strong> ne s'appliquent qu'aux pièces <strong>équipées</strong> : paliers à <strong>2, 4 et 6</strong> pièces. Avoir 6 pièces dans l'inventaire ne donne aucun bonus.</li>
     <li>Chaque biome ne fait tomber que ses propres ensembles, sur un butin <strong>rare, épique ou légendaire</strong>, avec <strong>30 %</strong> de chance d'être une pièce d'ensemble. Le slot est tiré au hasard : les doublons sont fréquents.</li>
     <li>La forge se débloque après le premier gardien vaincu.</li>
     <li>Les objets peuvent porter <strong>Vampirisme</strong>, <strong>Rempart</strong>, <strong>Frénésie</strong>, <strong>Chasse</strong>, <strong>Vitalité</strong> ou <strong>Précision</strong>. Le soin de vampire est plafonné à <strong>3 % des PV max par seconde</strong>.</li>
@@ -802,7 +808,7 @@
     <li><strong>Touchez un emplacement équipé</strong> pour ouvrir sa fiche, comparer et voir ses statistiques. Les mains changent le sprite quand un bouclier est équipé ; des gants n'affichent aucun bouclier. Le talisman ne change pas le sprite.</li>
   </ul>
   <h3>Coffre de camp</h3>
-  <p>L'inventaire est limité à 24 objets. Quand il est plein, le jeu compare le nouvel objet au moins bon objet non verrouillé : le meilleur reste dans le sac et l'autre part au coffre. Les objets verrouillés ne sont jamais déplacés automatiquement. Les objets non identifiés utilisent un score provisoire basé sur la rareté et le niveau. Aucun objet n'est détruit : vous pouvez les récupérer un par un, ou en bloc si tout tient dans l'inventaire.</p>
+  <p>L'inventaire est limité à 24 objets. Quand il est plein, le jeu compare le nouvel objet au moins bon objet non verrouillé : le meilleur reste dans l'inventaire et l'autre part au coffre. Les objets verrouillés ne sont jamais déplacés automatiquement. Les objets non identifiés utilisent un score provisoire basé sur la rareté et le niveau. Aucun objet n'est détruit : vous pouvez les récupérer un par un, ou en bloc si tout tient dans l'inventaire.</p>
   <p><strong>Capacité :</strong> quand l'inventaire est plein, les boutons <strong>PRENDRE</strong> sont grisés. <strong>TOUT PRENDRE</strong> n'est actif que si tous les objets du coffre tiennent dans les places libres ; sinon il reste grisé et indique combien de places manquent. Le raccourci <strong>Coffre de camp</strong> du camp suit la même règle.</p>
   <p><strong>Aller-retour :</strong> dans la fiche d'un objet de l'inventaire, l'icône coffre en haut à droite, à côté de la croix, envoie l'objet au coffre. Elle est grisée si l'objet est verrouillé et absente s'il est équipé. Un appui sur un objet du coffre ouvre une fiche réduite : comparaison avec l'équipement porté, <strong>PRENDRE</strong> si une place est libre, <strong>VENDRE</strong> et <strong>DÉMONTER</strong>.</p>
 </section>
@@ -812,13 +818,14 @@
   <div class="grid">
     <figure class="shot">
       <img src="images/inventory_consumables.jpg" alt="Onglet Consommables de l'inventaire avec potions et buffs">
-      <figcaption>Onglet Consommables de l'inventaire.</figcaption>
+      <figcaption>Onglet Consommables de l'inventaire, avec potions et buffs.</figcaption>
     </figure>
     <figure class="shot">
-      <img src="images/consumables_overlay.jpg" alt="Sac de consommables avec potions, herbes, écorce de fer et élixir de vampire">
-      <figcaption>Le SAC, accessible depuis la scène et le camp.</figcaption>
+      <img src="images/consumables_overlay.jpg" alt="Écran INVENTAIRE, onglet Consommables, avec potions, herbes, écorce de fer et élixir de vampire">
+      <figcaption>Le bouton SAC du HUD ouvre l'inventaire sur l'onglet Consommables.</figcaption>
     </figure>
   </div>
+  <p>Les consommables s'utilisent depuis l'onglet <strong>Consommables</strong> de l'inventaire, dans le tableau de bord ou en plein écran. Le bouton <strong>SAC</strong> du HUD mène directement à cet onglet. Au camp, le bouton <strong>POTIONS</strong> ouvre aussi l'inventaire sur l'onglet Consommables, par-dessus le camp.</p>
   <h3>Soins et ferveur — camp et exploration</h3>
   <table>
     <tr><th>Objet</th><th>Rareté</th><th>Effet</th></tr>
@@ -1195,7 +1202,7 @@
   </ul>
   <h3>Compléter une collection</h3>
   <p>Un ensemble se complète à <strong>6/6</strong> : il faut une pièce de chacun des six emplacements (arme, tête, torse, mains, bottes, talisman) portant le même nom d'ensemble.</p>
-  <div class="note"><strong>Deux compteurs à ne pas confondre :</strong> la <strong>collection</strong> (x/6) est permanente et compte tout ce que vous avez découvert, où qu'il soit — équipé, au sac ou au coffre, identifié ou non. L'<strong>équipé</strong> (y/6) ne compte que les pièces portées, et c'est lui qui déclenche le bonus à 2, 4 ou 6 pièces. Vendre ou démonter une pièce ne fait pas reculer la collection.</div>
+  <div class="note"><strong>Deux compteurs à ne pas confondre :</strong> la <strong>collection</strong> (x/6) est permanente et compte tout ce que vous avez découvert, où qu'il soit — équipé, dans l'inventaire ou au coffre, identifié ou non. L'<strong>équipé</strong> (y/6) ne compte que les pièces portées, et c'est lui qui déclenche le bonus à 2, 4 ou 6 pièces. Vendre ou démonter une pièce ne fait pas reculer la collection.</div>
   <ul>
     <li><strong>Où farmer :</strong> chaque ensemble ne tombe que dans un ou deux biomes. Le Codex affiche « Se trouve : … » sur la fiche de l'ensemble.</li>
     <li><strong>Quand :</strong> seuls les butins <strong>rares, épiques ou légendaires</strong> peuvent être des pièces d'ensemble, avec <strong>30 %</strong> de chance. Le slot est tiré au hasard : les doublons sont fréquents et n'aident pas à compléter.</li>
@@ -1398,7 +1405,7 @@
   </details>
   <details>
     <summary>Que se passe-t-il quand l'inventaire est plein ?</summary>
-    <p>Le nouvel objet est comparé au moins bon objet non verrouillé du sac. Si le nouveau est meilleur, l'ancien part au coffre de camp et le nouveau reste dans le sac ; sinon, le nouveau part au coffre. Les objets verrouillés sont protégés. Les non identifiés utilisent un score provisoire rareté + niveau.</p>
+    <p>Le nouvel objet est comparé au moins bon objet non verrouillé de l'inventaire. Si le nouveau est meilleur, l'ancien part au coffre de camp et le nouveau reste dans l'inventaire ; sinon, le nouveau part au coffre. Les objets verrouillés sont protégés. Les non identifiés utilisent un score provisoire rareté + niveau.</p>
   </details>
   <details>
     <summary>Comment sauvegarder ou changer de téléphone ?</summary>

@@ -311,7 +311,7 @@
   <h1>THE MARCH OF SOULS</h1>
   <p>Complete Guide (spoilers) - mechanics, biomes, bestiary and the end of the game.</p>
   <p class="lang"><a href="../index.html">Français</a> · <strong>English</strong></p>
-  <span class="badge">Version 0.37.15 · Android 14+ · Garmin or Health Connect</span>
+  <span class="badge">Version 0.37.16 · Android 14+ · Garmin or Health Connect</span>
 </header>
 
 <div class="spoiler-banner"><strong>SPOILERS.</strong> This guide reveals the biomes, rules, bestiary and ending. Read it only if you want to know everything. Detailed formulas, caps and events are in <a href="../../docs/règles.html">the full rules</a>.</div>
@@ -477,7 +477,7 @@
     <li><strong>Biome</strong> — name of the biome you are crossing, with its active rule below.</li>
     <li><strong>Gold</strong> — game currency (forge, camp, merchant).</li>
     <li><strong>Distance</strong> — progress within the floor (0 to 100 m). The guardian gate appears at 100 m; it closes the floor and the fight only starts after ENGAGE.</li>
-    <li><strong>BAG</strong> — stored consumables; tap to open them.</li>
+    <li><strong>BAG</strong> — quick access to consumables; tap to open the inventory on the <strong>Consumables</strong> tab.</li>
     <li><strong>Scene</strong> — the biome corridor: arches, torches, floor props, hero on the left, enemy or waiting silhouette on the right.</li>
     <li><strong>Fervour</strong> — 0 to 100, gained with steps, decaying after 2 h without steps; it speeds up SPD and regeneration.</li>
     <li><strong>Steps today</strong> — synced total (Garmin or Health Connect), from midnight to midnight.</li>
@@ -496,7 +496,7 @@
     <li><strong>Floor</strong> and biome name.</li>
     <li><strong>Gold</strong> and <strong>campfire</strong> button.</li>
     <li><strong>Floor gauge</strong>: 0 to 100 m, with the guardian gate at the end of the 100 m.</li>
-    <li><strong>BAG</strong>: consumables, healing and buffs.</li>
+    <li><strong>BAG</strong>: quick access to consumables (healing and buffs), which opens the inventory on the <strong>Consumables</strong> tab.</li>
     <li><strong>CHEST</strong>: number of waiting chests and remaining time. A chest never blocks the walk.</li>
     <li><strong>Sync button</strong>: small square top-left, aligned with the BAG. ↻ icon and status dot (green = recent, amber = old, red = error). Tap to sync; if the source is not ready (Garmin key missing, Health Connect permission denied), it opens <strong>Settings → Step source</strong>.</li>
   </ul>
@@ -521,7 +521,7 @@
   <h3>Dashboard</h3>
   <ul>
     <li><strong>Stats</strong>: power, ATK, HP, SPD, resources, fervour, oaths, feats, journal.</li>
-    <li><strong>Inventory</strong>: equipment, loot, consumables, camp stash.</li>
+    <li><strong>Inventory</strong>: <strong>Equipment</strong> and <strong>Consumables</strong> tabs, <strong>Open fullscreen</strong> button, camp stash.</li>
     <li><strong>Upgrades</strong>: three permanent upgrades and the next guardian.</li>
     <li><strong>Sync bar</strong>: replaced by the square button top-left of the scene. Details remain in <strong>Settings → Step source</strong>.</li>
   </ul>
@@ -568,7 +568,7 @@
   <p>The gate shows the <strong>base HP</strong> (without scaling), the <strong>scaling factor</strong> (for example ×2.28), the <strong>effective DPS</strong> and the <strong>estimated TTK</strong> in seconds, in addition to guardian and hero HP and ATK, ability and modifier.</p>
   <p>The gate is a choice, not a forced fight. <strong>ENGAGE</strong> starts the guardian, <strong>FARM THIS FLOOR</strong> locks the floor and returns to the start for farming, <strong>CAMP</strong> opens the camp. During offline progression, the simulation stops at the gate and never chooses for you.</p>
   <h3>Loot screen after a guardian</h3>
-  <p>After every guardian victory, a <strong>blocking summary</strong> appears after a short fade (about 0.5 s) and can only be closed with the main button or the Back button. Its title is <strong>GUARDIAN DEFEATED</strong>, or <strong>GUARDIAN SMITTEN</strong> if Smite ended the fight. It shows the gained floor (<strong>FLOOR n → n+1</strong>) or the kept floor while farming (<strong>FLOOR n KEPT</strong>), the rewards (<strong>GOLD</strong>, <strong>XP</strong>, level up <strong>Level x → y</strong>, <strong>SHARDS</strong> and <strong>RATIONS</strong>, with “cap reached” when the stock is full or “Daily farm rewards exhausted” when the farm quota is reached), then the <strong>GUARDIAN LOOT</strong> (rarity, stats, optional <strong>NEW</strong> badge, <strong>Added to bag</strong> or <strong>Sent to stash (bag full)</strong>, and “Identify at camp.” for a mysterious item) and the <strong>CONSUMABLES</strong>. It also announces the <strong>New guardian added to the Codex</strong> notice on the first victory and any <strong>MILESTONE · FLOOR n CLEARED</strong> with its gold and shards.</p>
+  <p>After every guardian victory, a <strong>blocking summary</strong> appears after a short fade (about 0.5 s) and can only be closed with the main button or the Back button. Its title is <strong>GUARDIAN DEFEATED</strong>, or <strong>GUARDIAN SMITTEN</strong> if Smite ended the fight. It shows the gained floor (<strong>FLOOR n → n+1</strong>) or the kept floor while farming (<strong>FLOOR n KEPT</strong>), the rewards (<strong>GOLD</strong>, <strong>XP</strong>, level up <strong>Level x → y</strong>, <strong>SHARDS</strong> and <strong>RATIONS</strong>, with “cap reached” when the stock is full or “Daily farm rewards exhausted” when the farm quota is reached), then the <strong>GUARDIAN LOOT</strong> (rarity, stats, optional <strong>NEW</strong> badge, <strong>Added to inventory</strong> or <strong>Sent to stash (inventory full)</strong>, and “Identify at camp.” for a mysterious item) and the <strong>CONSUMABLES</strong>. It also announces the <strong>New guardian added to the Codex</strong> notice on the first victory and any <strong>MILESTONE · FLOOR n CLEARED</strong> with its gold and shards.</p>
   <p>On a Smite, the loot section reads <strong>No loot — the Smiting struck down the guardian.</strong> and the guardian shard and ration lines are not shown; gold, XP and progression are still kept. On the first floor 500 clear, the main button becomes <strong>DISCOVER THE ENDING</strong> (it opens the ending screen); otherwise it reads <strong>CONTINUE</strong>.</p>
   <h3>Guardian abilities</h3>
   <figure class="shot">
@@ -732,14 +732,14 @@
   <h2>10. Camp</h2>
   <figure class="shot">
     <img src="images/camp.jpg" alt="Camp with tent, fire, hero and rest panel">
-    <figcaption>Camp pauses the walk and gives access to healing, potions and the inventory; it resets an ongoing normal fight, but it is impossible during a guardian fight (button greyed out and message “Impossible during a guardian fight.”).</figcaption>
+    <figcaption>Camp pauses the walk and gives access to healing, potions and the inventory; the INVENTORY and POTIONS buttons open the inventory over the camp (Equipment or Consumables tab) and closing it returns to camp. It resets an ongoing normal fight, but it is impossible during a guardian fight (button greyed out and message “Impossible during a guardian fight.”).</figcaption>
   </figure>
   <ul>
     <li><strong>Rest:</strong> +40% HP for 1 ration.</li>
     <li><strong>Resupply:</strong> full HP for 1 shard.</li>
     <li><strong>Free vigil:</strong> +25% HP, three times a day.</li>
-    <li><strong>POTIONS:</strong> opens the consumable bag.</li>
-    <li><strong>INVENTORY / JOURNAL:</strong> management and history.</li>
+    <li><strong>POTIONS:</strong> opens the inventory on the <strong>Consumables</strong> tab, over the camp; closing the inventory returns to camp.</li>
+    <li><strong>INVENTORY:</strong> opens the inventory on the <strong>Equipment</strong> tab, over the camp. <strong>JOURNAL:</strong> history.</li>
     <li><strong>Resume expedition:</strong> closes camp and applies waiting steps.</li>
   </ul>
   <p>The panel shows floor, distance, fervour, HP, pending steps, gold, streak and total steps.</p>
@@ -753,6 +753,10 @@
       <figcaption>Equipment, sorting, filters and loot.</figcaption>
     </figure>
     <figure class="shot">
+      <img src="images/inventory_gear_fullscreen.jpg" alt="INVENTORY fullscreen screen on the Equipment tab with both tabs, six slots, filters and loot">
+      <figcaption>INVENTORY screen fullscreen on the Equipment tab: both tabs, six slots, filters and loot.</figcaption>
+    </figure>
+    <figure class="shot">
       <img src="images/item.jpg" alt="Item sheet with Equipped and This item comparison table, effect, forge, fusion and equip">
       <figcaption>Numerical comparison, effect, forge, fusion and locking.</figcaption>
     </figure>
@@ -761,8 +765,10 @@
       <figcaption>Workshop: next level, cost and chained upgrades.</figcaption>
     </figure>
   </div>
+  <h3>Inventory and fullscreen</h3>
+  <p>The dashboard's <strong>Inventory</strong> tab has two tabs: <strong>Equipment</strong> and <strong>Consumables</strong>. Its <strong>Open fullscreen</strong> button (expand icon at the top right) opens the <strong>INVENTORY</strong> screen, which uses the same two tabs. The fullscreen screen and the dashboard tab share the active section, sorting, filters and stash opening; scroll position remains specific to each surface. The expand button follows the active section: from the Equipment tab it opens the Equipment tab, from the Consumables tab it opens the Consumables tab. The HUD's <strong>BAG</strong> button opens the inventory directly on the <strong>Consumables</strong> tab.</p>
   <h3>Six slots</h3>
-  <p>Weapon, head, body, hands, boots, talisman. An equipped item replaces the old one, which returns to the bag.</p>
+  <p>Weapon, head, body, hands, boots, talisman. An equipped item replaces the old one, which returns to the inventory.</p>
   <h3>Rarities</h3>
   <p>Common, uncommon, rare, epic, legendary. The border and name colour show it. Rare and above items may have an effect, a set, or be unidentified.</p>
   <p><strong>Level-scaled loot:</strong> the effective loot level follows the hero: <code>min(floor + 10, max(floor, level − 10))</code>. A player moving faster than their floor still gets usable gear, without changing the biome identity.</p>
@@ -772,7 +778,7 @@
     <li><strong>Equip best:</strong> compares the six slots and equips every improvement.</li>
     <li><strong>Automatic optimization:</strong> disabled by default; enable it in <strong>Settings → Inventory</strong>. It identifies items, fuses non-set duplicates, forges with reserves, buys camp upgrades, equips gear, opens chests and heals automatically. It never touches locked items or set pieces: a locked equipped item keeps its slot, including with <strong>Equip best</strong>. The chest and healing options are greyed out while optimization is disabled.</li>
     <li><strong>Sell commons:</strong> converts unlocked common items into gold.</li>
-    <li><strong>Lock:</strong> protects an item from selling, fusion and dismantling; a locked equipped item also protects its slot (never replaced by auto-optimization or <strong>Equip best</strong>). Replacing it manually asks for confirmation, and the old item returns to your inventory, still locked. A locked item in the bag cannot be equipped until it is unlocked.</li>
+    <li><strong>Lock:</strong> protects an item from selling, fusion and dismantling; a locked equipped item also protects its slot (never replaced by auto-optimization or <strong>Equip best</strong>). Replacing it manually asks for confirmation, and the old item returns to your inventory, still locked. A locked item in the inventory cannot be equipped until it is unlocked.</li>
     <li><strong>Fuse:</strong> the open item and the <strong>two best</strong> identified, unlocked items of the same slot and rarity give an item of higher rarity. Three legendaries give a fused legendary. The result keeps <strong>90%</strong> of the summed stats, along with the effect and set. The button shows <strong>FUSE</strong> when all three are gathered, otherwise <strong>FUSE 2/3</strong> and stays greyed out.</li>
     <li><strong>Identify:</strong> 1 shard reveals the stats of a mysterious item.</li>
     <li><strong>Reforge:</strong> 1 shard remove or replace the effect (random roll).</li>
@@ -780,11 +786,11 @@
     <li><strong>Salvage:</strong> destroys the item for shards. When shards are maxed (24/24), salvaging gives nothing: sell the item instead.</li>
   </ul>
   <h3>Sorting and filtering loot</h3>
-  <p><strong>Score</strong>, <strong>Rarity</strong>, <strong>Level</strong>, <strong>Name</strong> and <strong>Set</strong> change the list order; the choice is kept when you switch tabs. The <strong>Fusion</strong> button is an independent filter: when active, it only shows items whose <strong>FUSE</strong> button is enabled, meaning those with at least two eligible partners. It combines with the <strong>rarity</strong> filters (All, Common, Uncommon, Rare, Epic, Legendary, Unidentified), the <strong>slot</strong> filters (All, Weapon, Head, Body, Hands, Boots, Talisman) and the <strong>set selector</strong>. The selector lists sets present in the bag and stash, with discovered/owned counts; the set name also appears under rarity in the stash. No text field is needed.</p>
+  <p><strong>Score</strong>, <strong>Rarity</strong>, <strong>Level</strong>, <strong>Name</strong> and <strong>Set</strong> change the list order; the choice is kept when you switch tabs. The <strong>Fusion</strong> button is an independent filter: when active, it only shows items whose <strong>FUSE</strong> button is enabled, meaning those with at least two eligible partners. It combines with the <strong>rarity</strong> filters (All, Common, Uncommon, Rare, Epic, Legendary, Unidentified), the <strong>slot</strong> filters (All, Weapon, Head, Body, Hands, Boots, Talisman) and the <strong>set selector</strong>. The selector lists sets present in the inventory and stash, with discovered/owned counts; the set name also appears under rarity in the stash. No text field is needed.</p>
   <p>The <strong>Unidentified</strong> filter only shows unidentified items in the inventory and camp stash; it ignores slot, set and fusion filters. Its label is <code>UNIDENTIFIED</code> (shortened to <code>UNID.</code> in large text), and <strong>TAKE VISIBLE ITEMS</strong> then only takes visible unidentified items.</p>
   <h3>Workshop: compare, upgrade, reforge</h3>
   <p>The item sheet starts with a <strong>Stat / Equipped / This item</strong> table: the item value is green if it beats the equipped gear, red otherwise, with the gain in small text. For an equipped item, the table becomes <strong>Current / After +1 lv.</strong> and a <strong>Hero</strong> line shows the impact on total ATK and HP. The sale value stays under the table.</p>
-  <p><strong>Numerical comparison:</strong> in the bag, stash and workshop, the sheet shows the <strong>estimated guardian TTK</strong> before and after (<em>Est. guardian TTK: 21.4 → 19.8 s (−7.5%)</em>), the <strong>EHP</strong> delta (<em>EHP: 1,200 → 1,260 (+5.0%)</em>) and the <strong>effective gains after caps</strong> (ATK, HP, SPD, crit, regeneration, lifesteal, damage reduction, crit damage, guardian damage). It also warns when a stat is already capped: crit 75%, SPD 4.0, guardian damage +50%, crit damage +100%, lifesteal 25%, damage reduction 40%; for example <strong>PRECISION</strong> (+5% crit) when crit is already at 75% is explicitly flagged as having no effect.</p>
+  <p><strong>Numerical comparison:</strong> in the inventory, stash and workshop, the sheet shows the <strong>estimated guardian TTK</strong> before and after (<em>Est. guardian TTK: 21.4 → 19.8 s (−7.5%)</em>), the <strong>EHP</strong> delta (<em>EHP: 1,200 → 1,260 (+5.0%)</em>) and the <strong>effective gains after caps</strong> (ATK, HP, SPD, crit, regeneration, lifesteal, damage reduction, crit damage, guardian damage). It also warns when a stat is already capped: crit 75%, SPD 4.0, guardian damage +50%, crit damage +100%, lifesteal 25%, damage reduction 40%; for example <strong>PRECISION</strong> (+5% crit) when crit is already at 75% is explicitly flagged as having no effect.</p>
   <p><strong>UPGRADE</strong> opens the workshop: current level → next, stat table (Equipped, Item, After), gold and shard cost, then a confirm button. After an upgrade the sheet stays open: a banner recalls the gain applied, the preview moves to the next level and <strong>KEEP UPGRADING</strong> chains without returning to the inventory. The ← arrow returns to the item sheet, CLOSE exits.</p>
   <p><strong>REFORGE</strong> opens the effect workshop for 1 shard. The roll is random: <strong>25%</strong> no effect, <strong>12.5%</strong> for each of the six effects. Level, stats and set do not change; the effect may stay identical or vanish. The result shows <strong>old → new</strong>, then <strong>REFORGE AGAIN</strong> rolls again.</p>
   <h3>Sets and forge</h3>
@@ -792,8 +798,8 @@
     <li>Eleven base sets: <strong>Watcher</strong>, <strong>Ember</strong>, <strong>Frost</strong>, <strong>Frame</strong>, <strong>Web</strong>, <strong>Ash</strong>, <strong>Forge</strong>, <strong>Oath</strong>, <strong>Wood</strong>, <strong>Abyss</strong> and <strong>Throne</strong>.</li>
     <li>Fifteen extension sets, including five high-level sets: <strong>Mangrove</strong> (101–160), <strong>Black Tide</strong> (161–240), <strong>Prism</strong> (241–320), <strong>Zenith</strong> (321–400) and <strong>Eternity</strong> (401–500).</li>
     <li>Each set covers the <strong>6 slots</strong>: weapon, head, body, hands, boots, talisman. It completes at <strong>6/6</strong>.</li>
-    <li>The <strong>collection is permanent</strong>: a discovered piece stays owned even if you sell, salvage or fuse it. Pieces in the bag, stash and equipment count, identified or not.</li>
-    <li><strong>Bonuses</strong> only apply to <strong>equipped</strong> pieces: tiers at <strong>2, 4 and 6</strong> pieces. Having 6 pieces in the bag gives no bonus.</li>
+    <li>The <strong>collection is permanent</strong>: a discovered piece stays owned even if you sell, salvage or fuse it. Pieces in the inventory, stash and equipment count, identified or not.</li>
+    <li><strong>Bonuses</strong> only apply to <strong>equipped</strong> pieces: tiers at <strong>2, 4 and 6</strong> pieces. Having 6 pieces in the inventory gives no bonus.</li>
     <li>Each biome only drops its own sets, on <strong>rare, epic or legendary</strong> loot, with a <strong>30%</strong> chance of being a set piece. The slot is random: duplicates are frequent.</li>
     <li>The forge unlocks after the first guardian is defeated.</li>
     <li>Items may carry <strong>Vampirism</strong>, <strong>Bulwark</strong>, <strong>Frenzy</strong>, <strong>Hunt</strong>, <strong>Vitality</strong> or <strong>Precision</strong>. Lifesteal healing is capped at <strong>3% of max HP per second</strong>.</li>
@@ -802,7 +808,7 @@
     <li><strong>Tap an equipped slot</strong> to open its sheet, compare and see its stats. Hands change the sprite when a shield is equipped; gloves show no shield. The talisman does not change the sprite.</li>
   </ul>
   <h3>Camp stash</h3>
-  <p>The inventory is limited to 24 items. When it is full, the game compares the new item with the worst unlocked item: the better one stays in the bag and the other goes to the stash. Locked items are never moved automatically. Unidentified items use a temporary score based on rarity and level. No item is destroyed: you can take them back one by one, or all at once if everything fits in the inventory.</p>
+  <p>The inventory is limited to 24 items. When it is full, the game compares the new item with the worst unlocked item: the better one stays in the inventory and the other goes to the stash. Locked items are never moved automatically. Unidentified items use a temporary score based on rarity and level. No item is destroyed: you can take them back one by one, or all at once if everything fits in the inventory.</p>
   <p><strong>Capacity:</strong> when the inventory is full, the <strong>TAKE</strong> buttons are greyed out. <strong>TAKE ALL</strong> is only active when every stashed item fits in the free slots; otherwise it stays greyed out and shows how many slots are missing. The camp's <strong>Camp stash</strong> shortcut follows the same rule.</p>
   <p><strong>Round trip:</strong> in an inventory item's sheet, the chest icon at the top right, next to the close cross, sends the item to the stash. It is greyed out if the item is locked and hidden if it is equipped. Tapping a stashed item opens a reduced sheet: comparison with worn equipment, <strong>TAKE</strong> when a slot is free, <strong>SELL</strong> and <strong>DISMANTLE</strong>.</p>
 </section>
@@ -812,13 +818,14 @@
   <div class="grid">
     <figure class="shot">
       <img src="images/inventory_consumables.jpg" alt="Consumables tab of the inventory with potions and buffs">
-      <figcaption>Consumables tab of the inventory.</figcaption>
+      <figcaption>Consumables tab of the inventory, with potions and buffs.</figcaption>
     </figure>
     <figure class="shot">
-      <img src="images/consumables_overlay.jpg" alt="Consumable bag with potions, herbs, ironbark and vampire elixir">
-      <figcaption>The BAG, accessible from the scene and camp.</figcaption>
+      <img src="images/consumables_overlay.jpg" alt="INVENTORY screen, Consumables tab, with potions, herbs, ironbark and vampire elixir">
+      <figcaption>The HUD's BAG button opens the inventory on the Consumables tab.</figcaption>
     </figure>
   </div>
+  <p>Consumables are used from the <strong>Consumables</strong> tab of the inventory, in the dashboard or fullscreen. The HUD's <strong>BAG</strong> button leads straight to that tab. At camp, the <strong>POTIONS</strong> button also opens the inventory on the Consumables tab, over the camp.</p>
   <h3>Healing and fervour — camp and exploration</h3>
   <table>
     <tr><th>Item</th><th>Rarity</th><th>Effect</th></tr>
@@ -1195,7 +1202,7 @@
   </ul>
   <h3>Completing a collection</h3>
   <p>A set completes at <strong>6/6</strong>: you need one piece from each of the six slots (weapon, head, body, hands, boots, talisman) bearing the same set name.</p>
-  <div class="note"><strong>Two counters not to confuse:</strong> the <strong>collection</strong> (x/6) is permanent and counts everything you have discovered, wherever it is — equipped, in the bag or in the stash, identified or not. <strong>Equipped</strong> (y/6) only counts worn pieces, and it triggers the bonus at 2, 4 or 6 pieces. Selling or salvaging a piece does not reduce the collection.</div>
+  <div class="note"><strong>Two counters not to confuse:</strong> the <strong>collection</strong> (x/6) is permanent and counts everything you have discovered, wherever it is — equipped, in the inventory or in the stash, identified or not. <strong>Equipped</strong> (y/6) only counts worn pieces, and it triggers the bonus at 2, 4 or 6 pieces. Selling or salvaging a piece does not reduce the collection.</div>
   <ul>
     <li><strong>Where to farm:</strong> each set only drops in one or two biomes. The Codex shows “Found in: …” on the set sheet.</li>
     <li><strong>When:</strong> only <strong>rare, epic or legendary</strong> loot can be set pieces, with a <strong>30%</strong> chance. The slot is random: duplicates are frequent and do not help completion.</li>
@@ -1398,7 +1405,7 @@
   </details>
   <details>
     <summary>What happens when the inventory is full?</summary>
-    <p>The new item is compared with the worst unlocked item in the bag. If the new one is better, the old one goes to the camp stash and the new one stays in the bag; otherwise the new one goes to the stash. Locked items are protected. Unidentified items use a temporary rarity + level score.</p>
+    <p>The new item is compared with the worst unlocked item in the inventory. If the new one is better, the old one goes to the camp stash and the new one stays in the inventory; otherwise the new one goes to the stash. Locked items are protected. Unidentified items use a temporary rarity + level score.</p>
   </details>
   <details>
     <summary>How do I back up or change phone?</summary>
@@ -2800,7 +2807,7 @@
 
 
 <footer>
-  The March of Souls · manual v0.37.15 · <a href="#top">Back to contents</a><br>
+  The March of Souls · manual v0.37.16 · <a href="#top">Back to contents</a><br>
   Garmin or Health Connect · no data sent to a publisher server.
 </footer>
 

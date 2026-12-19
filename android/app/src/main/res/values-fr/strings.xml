@@ -334,6 +334,7 @@
     <string name="dashboard_inventory_power">Puissance %1$d</string>
     <string name="dashboard_equipment_tab">Équipement</string>
     <string name="dashboard_consumables_tab">Consommables (%1$d)</string>
+    <string name="dashboard_open_fullscreen">Ouvrir en plein écran</string>
     <string name="dashboard_slot_weapon">Arme</string>
     <string name="dashboard_slot_head">Tête</string>
     <string name="dashboard_slot_body">Torse</string>
@@ -940,7 +941,7 @@
     <string name="overlay_close">FERMER</string>
     <string name="overlay_cancel">ANNULER</string>
     <string name="overlay_continue">CONTINUER</string>
-    <string name="overlay_upgrade_stays">L\'objet reste dans le sac ; le gain n\'est actif qu\'une fois équipé.</string>
+    <string name="overlay_upgrade_stays">L\'objet reste dans l\'inventaire ; le gain n\'est actif qu\'une fois équipé.</string>
     <string name="overlay_regeneration">Régénération</string>
     <string name="overlay_regen_short">Régén.</string>
     <string name="overlay_pct_vit" formatted="false">% VIT</string>
@@ -960,7 +961,7 @@
     <string name="overlay_reforge_again">REFORGER ENCORE</string>
     <string name="overlay_reforge_note1">L\'effet est tiré au hasard. Le niveau, les statistiques et l\'ensemble ne changent pas. </string>
     <string name="overlay_reforge_note2">L\'effet peut être identique ou disparaître.</string>
-    <string name="overlay_reforge_note">Statistiques, niveau et ensemble inchangés. L\'objet reste dans le sac.</string>
+    <string name="overlay_reforge_note">Statistiques, niveau et ensemble inchangés. L\'objet reste dans l\'inventaire.</string>
     <string name="overlay_shards_left">Éclats restants</string>
     <string name="overlay_chest_note">Consacrer vos pas fige la marche jusqu\'à l\'ouverture. La progression de la serrure est conservée.</string>
     <string name="overlay_chest_forcing">FORÇAGE EN COURS…</string>
@@ -1077,8 +1078,8 @@
     <string name="overlay_guardian_victory_level_up">Niveau %1$d → %2$d</string>
     <string name="overlay_guardian_victory_no_loot">Aucun butin — le Châtiment a foudroyé le gardien.</string>
     <string name="overlay_guardian_victory_consumables">CONSOMMABLES</string>
-    <string name="overlay_guardian_victory_bag">Ajouté au sac</string>
-    <string name="overlay_guardian_victory_stash">Envoyé au coffre (sac plein)</string>
+    <string name="overlay_guardian_victory_bag">Ajouté à l\'inventaire</string>
+    <string name="overlay_guardian_victory_stash">Envoyé au coffre (inventaire plein)</string>
     <string name="overlay_guardian_victory_new">NOUVEAU</string>
     <string name="overlay_guardian_victory_codex">Nouveau gardien inscrit au Codex</string>
     <string name="overlay_guardian_victory_unidentified_hint">À identifier au camp.</string>
@@ -1251,7 +1252,7 @@
     <string name="codex_sets_count">%1$d / %2$d collections complètes · %3$d commencées</string>
     <string name="codex_set_line">Collection %1$d/6 · Équipé %2$d/6</string>
     <string name="codex_set_line_owned">Collection %1$d/6 · Possédées %2$d/6 · Équipées %3$d/6</string>
-    <string name="codex_set_absent_hint">Badge rouge barré : pièce découverte mais absente de l\'équipement, du sac et du coffre (vendue, démontée ou fusionnée).</string>
+    <string name="codex_set_absent_hint">Badge rouge barré : pièce découverte mais absente de l\'équipement, de l\'inventaire et du coffre (vendue, démontée ou fusionnée).</string>
     <string name="codex_set_next">Prochain palier (%1$d équipées) : %2$s</string>
     <string name="codex_set_source">Se trouve : %1$s</string>
     <string name="codex_biomes_count">%1$d / %2$d biomes découverts</string>

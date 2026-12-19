@@ -82,6 +82,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.brunothesatellite.idlesteprpg.BuildConfig
 import com.brunothesatellite.idlesteprpg.GameViewModel
+import com.brunothesatellite.idlesteprpg.InventorySection
 import com.brunothesatellite.idlesteprpg.R
 import com.brunothesatellite.idlesteprpg.ResumePhase
 import com.brunothesatellite.idlesteprpg.ResumeUi
@@ -89,7 +90,6 @@ import com.brunothesatellite.idlesteprpg.UiState
 import com.brunothesatellite.idlesteprpg.data.SaveSummary
 import com.brunothesatellite.idlesteprpg.engine.ANNEXES
 import com.brunothesatellite.idlesteprpg.engine.Balance
-import com.brunothesatellite.idlesteprpg.engine.CONSUMABLES
 import com.brunothesatellite.idlesteprpg.engine.ChestData
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
 import com.brunothesatellite.idlesteprpg.engine.GameState
@@ -3684,15 +3684,23 @@ internal fun formatCooldownSeconds(ms: Double): String {
 }
 
 @Composable
-fun ConsumablesOverlay(
+fun InventoryOverlay(
     state: GameState,
-    onUse: (String) -> Unit,
+    inventoryState: InventoryUiState,
+    onUseConsumable: (String) -> Unit,
+    onSelectItem: (Item) -> Unit,
+    onSellCommons: () -> Unit,
+    onEquipBest: () -> Unit,
+    onWithdrawStash: (Set<String>?) -> Unit,
+    onWithdrawStashItem: (Item) -> Unit,
+    onSelectStashItem: (Item) -> Unit,
     onClose: () -> Unit
 ) {
-    val owned = CONSUMABLES.filter { (state.consumables[it.id] ?: 0) > 0 }
     val clock = rememberGameClock(state)
-    val now = clock
-    val activeBuffs = state.buffs.filter { it.expiresAt > now }
+    val activeBuffs = state.buffs.filter { it.expiresAt > clock }
+    val consumableCount = state.consumables.values.sum()
+    val equipmentScroll = rememberScrollState()
+    val consumablesScroll = rememberScrollState()
     Box(
         Modifier
             .fillMaxSize()
@@ -3707,26 +3715,44 @@ fun ConsumablesOverlay(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.overlay_bag_title), fontFamily = Press, fontSize = 9.sp, color = GoldLight)
+                    Text(stringResource(R.string.overlay_inventory), fontFamily = Press, fontSize = 9.sp, color = GoldLight)
                     Text(
-                        stringResource(
-                            R.string.overlay_bag_count,
-                            state.consumables.values.sum(),
-                            activeBuffs.size
-                        ),
+                        if (inventoryState.section == InventorySection.Equipment) {
+                            stringResource(R.string.dashboard_inventory_power, powerOf(state))
+                        } else {
+                            stringResource(
+                                R.string.overlay_bag_count,
+                                consumableCount,
+                                activeBuffs.size
+                            )
+                        },
                         fontSize = 7.sp,
                         color = Muted
                     )
                 }
-                    CloseButton(onClose)
+                CloseButton(onClose)
             }
-            if (activeBuffs.isNotEmpty()) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                MiniChip(
+                    stringResource(R.string.dashboard_equipment_tab),
+                    inventoryState.section == InventorySection.Equipment
+                ) { inventoryState.section = InventorySection.Equipment }
+                MiniChip(
+                    stringResource(R.string.dashboard_consumables_tab, consumableCount),
+                    inventoryState.section == InventorySection.Consumables
+                ) { inventoryState.section = InventorySection.Consumables }
+            }
+            Spacer(Modifier.height(8.dp))
+            if (inventoryState.section == InventorySection.Consumables && activeBuffs.isNotEmpty()) {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 14.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     activeBuffs.take(3).forEach { buff ->
-                        val seconds = ((buff.expiresAt - now) / 1000L).coerceAtLeast(0L)
+                        val seconds = ((buff.expiresAt - clock) / 1000L).coerceAtLeast(0L)
                         OverlayAction(
                             "${buffLabelRes(buff.label)} ${seconds}s",
                             Modifier.weight(1f),
@@ -3742,29 +3768,29 @@ fun ConsumablesOverlay(
             Column(
                 Modifier
                     .weight(1f)
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(
+                        if (inventoryState.section == InventorySection.Equipment) {
+                            equipmentScroll
+                        } else {
+                            consumablesScroll
+                        }
+                    )
                     .padding(14.dp)
             ) {
-                if (owned.isEmpty()) {
-                    Text(
-                        stringResource(R.string.dashboard_consumables_empty),
-                        modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
-                        textAlign = TextAlign.Center,
-                        fontSize = 8.sp,
-                        color = Muted2
+                if (inventoryState.section == InventorySection.Equipment) {
+                    EquipmentSection(
+                        state = state,
+                        inventoryState = inventoryState,
+                        onSelectItem = onSelectItem,
+                        onSellCommons = onSellCommons,
+                        onEquipBest = onEquipBest,
+                        onWithdrawStash = onWithdrawStash,
+                        onWithdrawStashItem = onWithdrawStashItem,
+                        onSelectStashItem = onSelectStashItem
                     )
+                } else {
+                    ConsumablesContent(state, onUseConsumable, overlay = true, clock = clock)
                 }
-                ConsumableCards(state, clock, onUse, overlay = true)
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    stringResource(R.string.overlay_bag_note),
-                    fontSize = 6.3.sp,
-                    color = Muted2,
-                    lineHeight = 9.sp,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(Modifier.height(20.dp))
             }
         }
     }

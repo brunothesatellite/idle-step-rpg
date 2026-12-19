@@ -6,11 +6,21 @@ Notes courtes « Nouveautés » à coller dans la Play Console. Une entrée par 
 
 ### FR
 
-Depuis la 0.35.2 : gardiens rééquilibrés (TTK 15-20 s, pitié, pression et plafonds d'ATQ adoucis) avec un garde-fou pour le très haut EHP. Écran de butin après un gardien, comparaison d'objets avec TTK et EHP estimés, équipements équipés verrouillables. Pause réelle, ferveur en temps réel, camp bloqué pendant un gardien, filtre NON IDENTIFIÉ et consommables unifiés. Bande son Play en fast-follow. Sauvegarde v15 compatible.
+Depuis la 0.35.2 : gardiens rééquilibrés (TTK 15-20 s, pitié, pression et plafonds d'ATQ adoucis) avec un garde-fou pour le très haut EHP. Écran de butin après un gardien, comparaison d'objets avec TTK et EHP estimés, équipements équipés verrouillables. Pause réelle, ferveur en temps réel, camp bloqué pendant un gardien, filtre NON IDENTIFIÉ et consommables unifiés. Inventaire plein écran à deux onglets (Équipement, Consommables). Bande son Play en fast-follow. Sauvegarde v15 compatible.
 
 ### EN
 
-Since 0.35.2: reworked guardians (15-20 s TTK, pity, softer pressure and ATK caps) with a high-EHP attack guard. Guardian victory loot screen, item comparisons with estimated TTK and EHP, and lockable equipped gear. Real pause, real-time fervour, camp blocked during guardian fights, NON IDENTIFIED filter and unified consumables. Fast-follow Play soundtrack. Save v15 compatible.
+Since 0.35.2: reworked guardians (15-20 s TTK, pity, softer pressure and ATK caps) with a high-EHP attack guard. Guardian victory loot screen, item comparisons with estimated TTK and EHP, and lockable equipped gear. Real pause, real-time fervour, camp blocked during guardian fights, NON IDENTIFIED filter and unified consumables. Fullscreen inventory with Equipment and Consumables tabs. Fast-follow Play soundtrack. Save v15 compatible.
+
+## v0.37.16
+
+### FR
+
+Inventaire repensé : l'onglet Inventaire du tableau de bord et l'écran INVENTAIRE plein écran partagent deux onglets, Équipement et Consommables, le tri, les filtres et le coffre de camp. Le bouton SAC ouvre les consommables ; au camp, INVENTAIRE et POTIONS ouvrent l'inventaire par-dessus le camp. Guide, manuel et captures FR/EN actualisés. Aucun changement de règles ni de sauvegarde v15.
+
+### EN
+
+Redesigned inventory: the dashboard Inventory tab and the fullscreen INVENTORY screen share two tabs, Equipment and Consumables, sorting, filters and the camp stash. The BAG button opens consumables; at camp, INVENTORY and POTIONS open the inventory over the camp. Guide, manual and FR/EN screenshots updated. No rule or save v15 change.
 
 ## v0.37.15
 
