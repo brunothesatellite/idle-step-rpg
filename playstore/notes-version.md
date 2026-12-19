@@ -6,11 +6,21 @@ Notes courtes « Nouveautés » à coller dans la Play Console. Une entrée par 
 
 ### FR
 
-Depuis la 0.35.2 : gardiens rééquilibrés (TTK 15-20 s, pitié, pression et plafonds d'ATQ adoucis) avec un garde-fou pour le très haut EHP. Écran de butin après un gardien, comparaison d'objets avec TTK et EHP estimés, équipements équipés verrouillables. Pause réelle, ferveur en temps réel, camp bloqué pendant un gardien, filtre NON IDENTIFIÉ et consommables unifiés. Inventaire plein écran à deux onglets (Équipement, Consommables). Bande son Play en fast-follow. Sauvegarde v15 compatible.
+Depuis la 0.35.2 : gardiens rééquilibrés (TTK 15-20 s, pitié, pression et plafonds d'ATQ adoucis) avec un garde-fou très haut EHP. Écran de butin, comparaison d'objets avec TTK et EHP estimés, équipements équipés verrouillables. Pause réelle, ferveur en temps réel, camp bloqué pendant un gardien, filtre NON IDENTIFIÉ et consommables unifiés. Inventaire plein écran à deux onglets. Ergonomie du camp, des filtres et des fiches. Bande son Play en fast-follow. Sauvegarde v15 compatible.
 
 ### EN
 
-Since 0.35.2: reworked guardians (15-20 s TTK, pity, softer pressure and ATK caps) with a high-EHP attack guard. Guardian victory loot screen, item comparisons with estimated TTK and EHP, and lockable equipped gear. Real pause, real-time fervour, camp blocked during guardian fights, NON IDENTIFIED filter and unified consumables. Fullscreen inventory with Equipment and Consumables tabs. Fast-follow Play soundtrack. Save v15 compatible.
+Since 0.35.2: reworked guardians (15-20 s TTK, pity, softer pressure and ATK caps) with a high-EHP attack guard. Guardian loot screen, item comparisons with estimated TTK and EHP, and lockable equipped gear. Real pause, real-time fervour, camp blocked during guardian fights, NON IDENTIFIED filter and unified consumables. Two-tab fullscreen inventory. Camp, filter and item-sheet ergonomics. Fast-follow Play soundtrack. Save v15 compatible.
+
+## v0.37.17
+
+### FR
+
+Camp, filtres et fiches peaufinés : journal conservé au retour du camp, croix à droite et lune à gauche, icône de feu de camp, accès plein écran à AMÉLIORER. Filtres sans défilement avec ellipse, emplacement et rareté basculables ; emplacement cumulable avec NON IDENTIFIÉ. Fiche objet : AU COFFRE placé dans les actions du bas. Docs et captures FR/EN actualisées. Aucun changement de règles ni de sauvegarde v15.
+
+### EN
+
+Camp, filters and item sheets polished: journal kept when returning from camp, close cross on the right and moon on the left, campfire icon, fullscreen UPGRADE access. Filters fit without scrolling with ellipsis, slot and rarity toggle off on second tap; slot combines with NON IDENTIFIED. Item sheet: TO STASH moved to the bottom actions. FR/EN docs and screenshots updated. No rule or save v15 change.
 
 ## v0.37.16
 

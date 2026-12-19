@@ -1,5 +1,13 @@
 # Journal des versions
 
+## v0.37.17 - 19 décembre 2026
+- **Camp** : le journal ouvert depuis le camp conserve le camp dessous au retour ; croix de fermeture à droite, lune à gauche, icône pixel de feu de camp ; accès plein écran à l'onglet **AMÉLIORER** par-dessus le camp.
+- **Filtres de l'inventaire et du coffre** : puces sans défilement horizontal avec ellipse, emplacement et rareté basculables (second appui = TOUT), emplacement cumulable avec **NON IDENTIFIÉ** ; rareté, ensemble et fusion restent ignorés/désactivés dans ce mode. **PRENDRE LES OBJETS AFFICHÉS** suit les filtres actifs.
+- **Fiche objet** : action **AU COFFRE** (`TO STASH`) déplacée dans les actions du bas, à côté de VENDRE, loin de la croix de fermeture.
+- **Documentation et captures** : règles alignées (la pause cite l'écran **INVENTAIRE** comme overlay bloquant l'horloge de jeu) ; guide complet, manuel et captures FR/EN actualisés (camp, filtres, fiches, inventaire) ; badges de version 0.37.17.
+- **Inchangés** : règles de jeu et équilibrage (gardiens, butin, consommables, auto-ration, modificateurs), sauvegarde v15, télémétrie 8.
+- **Tests** : **399 / 399**, lint Android OK, encodage propre, constantes (110 / 141) et documents alignés.
+
 ## v0.37.16 - 19 décembre 2026
 - **Inventaire plein écran à deux onglets** : l'onglet **Inventaire** du tableau de bord réunit **Équipement** et **Consommables** ; le bouton **Ouvrir en plein écran** (icône d'agrandissement) ouvre l'écran **INVENTAIRE** sur la section active. Le plein écran et l'onglet du tableau de bord partagent la section, le tri, les filtres et l'ouverture du coffre ; la position de défilement reste propre à chaque surface. L'onglet Équipement reprend les six emplacements, le butin, les filtres et le coffre de camp ; l'onglet Consommables reprend les soins, les buffs et les effets actifs.
 - **Accès rapides** : le bouton **SAC** du HUD ouvre l'inventaire sur **Consommables** ; au camp, **INVENTAIRE** ouvre **Équipement** et **POTIONS** ouvre **Consommables**, par-dessus le camp jusqu'au retour.
