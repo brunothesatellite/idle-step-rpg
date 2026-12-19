@@ -1970,7 +1970,7 @@ private fun TopHud(
                 .semantics { contentDescription = campDescription },
             contentAlignment = Alignment.Center
         ) {
-            FlameIcon(Modifier.size(14.dp))
+            AssetIcon("fx/campfire.png", 16.dp)
         }
     }
 }

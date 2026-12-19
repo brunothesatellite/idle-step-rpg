@@ -5,7 +5,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -1030,8 +1029,9 @@ internal fun EquipmentSection(
     val largeText = LocalDensity.current.fontScale > 1.6f
 
     fun matchesFilters(item: Item): Boolean {
-        if (unidentifiedOnly) return !item.identified
+        if (unidentifiedOnly && item.identified) return false
         if (inventoryState.slotFilter != "all" && item.slot != inventoryState.slotFilter) return false
+        if (unidentifiedOnly) return true
         if (inventoryState.rarityFilter != "all" && item.rarity != inventoryState.rarityFilter) return false
         if (inventoryState.setFilter != "all" && (!item.identified || item.setName != inventoryState.setFilter)) return false
         return true
@@ -1099,22 +1099,22 @@ internal fun EquipmentSection(
     }
     Spacer(Modifier.height(7.dp))
     Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        MiniChip(stringResource(R.string.dashboard_sort_score), inventoryState.sort == "score") { inventoryState.sort = "score" }
-        MiniChip(stringResource(R.string.dashboard_sort_rarity), inventoryState.sort == "rarity") { inventoryState.sort = "rarity" }
-        MiniChip(stringResource(R.string.dashboard_sort_level), inventoryState.sort == "level") { inventoryState.sort = "level" }
-        MiniChip(stringResource(R.string.dashboard_sort_name), inventoryState.sort == "name") { inventoryState.sort = "name" }
-        MiniChip(stringResource(R.string.dashboard_sort_set), inventoryState.sort == "set") { inventoryState.sort = "set" }
-        MiniChip(stringResource(R.string.dashboard_fusion), inventoryState.fusionOnly, enabled = !unidentifiedOnly) { inventoryState.fusionOnly = !inventoryState.fusionOnly }
+        MiniChip(stringResource(R.string.dashboard_sort_score), inventoryState.sort == "score", modifier = Modifier.weight(1f)) { inventoryState.sort = "score" }
+        MiniChip(stringResource(R.string.dashboard_sort_rarity), inventoryState.sort == "rarity", modifier = Modifier.weight(1f)) { inventoryState.sort = "rarity" }
+        MiniChip(stringResource(R.string.dashboard_sort_level), inventoryState.sort == "level", modifier = Modifier.weight(1f)) { inventoryState.sort = "level" }
+        MiniChip(stringResource(R.string.dashboard_sort_name), inventoryState.sort == "name", modifier = Modifier.weight(1f)) { inventoryState.sort = "name" }
+        MiniChip(stringResource(R.string.dashboard_sort_set), inventoryState.sort == "set", modifier = Modifier.weight(1f)) { inventoryState.sort = "set" }
+        MiniChip(stringResource(R.string.dashboard_fusion), inventoryState.fusionOnly, enabled = !unidentifiedOnly, modifier = Modifier.weight(1f)) { inventoryState.fusionOnly = !inventoryState.fusionOnly }
     }
     Spacer(Modifier.height(4.dp))
     Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        MiniChip(stringResource(R.string.dashboard_all), inventoryState.slotFilter == "all", enabled = !unidentifiedOnly) { inventoryState.slotFilter = "all" }
+        MiniChip(stringResource(R.string.dashboard_all), inventoryState.slotFilter == "all", modifier = Modifier.weight(1f)) { inventoryState.slotFilter = "all" }
         listOf(
             "weapon" to stringResource(R.string.dashboard_slot_weapon),
             "head" to stringResource(R.string.dashboard_slot_head),
@@ -1123,25 +1123,34 @@ internal fun EquipmentSection(
             "feet" to stringResource(R.string.dashboard_slot_feet),
             "talisman" to stringResource(R.string.dashboard_slot_talisman)
         ).forEach { (slot, label) ->
-            MiniChip(label, inventoryState.slotFilter == slot, enabled = !unidentifiedOnly) { inventoryState.slotFilter = slot }
+            MiniChip(
+                label,
+                inventoryState.slotFilter == slot,
+                modifier = Modifier.weight(1f)
+            ) { inventoryState.slotFilter = if (inventoryState.slotFilter == slot) "all" else slot }
         }
     }
     Spacer(Modifier.height(4.dp))
     Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        MiniChip(stringResource(R.string.dashboard_all), inventoryState.rarityFilter == "all") { inventoryState.rarityFilter = "all" }
+        MiniChip(stringResource(R.string.dashboard_all), inventoryState.rarityFilter == "all", modifier = Modifier.weight(1f)) { inventoryState.rarityFilter = "all" }
         listOf("common", "uncommon", "rare", "epic", "legendary").forEach { rarity ->
-            MiniChip(rarityLabelRes(rarity), inventoryState.rarityFilter == rarity) { inventoryState.rarityFilter = rarity }
+            MiniChip(
+                rarityLabelRes(rarity),
+                inventoryState.rarityFilter == rarity,
+                modifier = Modifier.weight(1f)
+            ) { inventoryState.rarityFilter = if (inventoryState.rarityFilter == rarity) "all" else rarity }
         }
         MiniChip(
             stringResource(
                 if (largeText) R.string.dashboard_rarity_unidentified_short
                 else R.string.dashboard_rarity_unidentified
             ),
-            unidentifiedOnly
-        ) { inventoryState.rarityFilter = "unidentified" }
+            unidentifiedOnly,
+            modifier = Modifier.weight(1f)
+        ) { inventoryState.rarityFilter = if (unidentifiedOnly) "all" else "unidentified" }
     }
     Spacer(Modifier.height(4.dp))
     Row(
@@ -1583,10 +1592,11 @@ internal fun MiniChip(
     label: String,
     active: Boolean,
     enabled: Boolean = true,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
     Box(
-        Modifier
+        modifier
             .clip(RoundedCornerShape(4.dp))
             .background(
                 when {
@@ -1605,7 +1615,8 @@ internal fun MiniChip(
                 RoundedCornerShape(4.dp)
             )
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 7.dp, vertical = 4.dp)
+            .padding(horizontal = 4.dp, vertical = 4.dp),
+        contentAlignment = Alignment.Center
     ) {
         Text(
             label,
@@ -1615,7 +1626,10 @@ internal fun MiniChip(
                 active -> GoldLight
                 else -> Muted
             },
-            maxLines = 1
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center
         )
     }
 }
@@ -1739,53 +1753,65 @@ private fun UpgradesTab(
         CurrencyChip("item/01.png", formatCompact(state.gold))
     }
     Spacer(Modifier.height(6.dp))
-    listOf("blade", "breath", "swift").forEach { key ->
-        UpgradeCard(state, key, onBuy)
-        Spacer(Modifier.height(4.dp))
-    }
-    Spacer(Modifier.height(2.dp))
-    val boss = bossFor(state.floor)
-    PixelCard(
-        Modifier.fillMaxWidth(),
-        borderColor = Blood.copy(alpha = 0.3f),
-        background = Color(0xFF20121B)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            AssetImage(boss.icon, Modifier.size(38.dp))
-            Spacer(Modifier.width(8.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.dashboard_next_guardian), fontSize = 6.sp, letterSpacing = 0.8.sp, color = Blood)
-                Text(creatureNameRes(boss.name), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = GoldLight)
-                Text(
-                    stringResource(
-                        R.string.dashboard_guardian_floor,
-                        state.floor.toString().padStart(2, '0'),
-                        state.floor + 2
-                    ),
-                    fontSize = 6.sp,
-                    color = Muted
-                )
-                Text(
-                    stringResource(
-                        R.string.dashboard_guardian_ability,
-                        abilityLabelRes(bossAbilityFor(boss.name, state.floor).id)
-                    ),
-                    fontSize = 6.sp,
-                    color = Ember,
-                    maxLines = 1
-                )
-            }
-            Text(stringResource(R.string.dashboard_guardian_phase), fontSize = 6.sp, color = Ember, textAlign = TextAlign.End)
+    UpgradesContent(state = state, ui = ui, onBuy = onBuy)
+}
+
+@Composable
+internal fun UpgradesContent(
+    state: GameState,
+    ui: UiState,
+    onBuy: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier) {
+        listOf("blade", "breath", "swift").forEach { key ->
+            UpgradeCard(state, key, onBuy)
+            Spacer(Modifier.height(4.dp))
         }
+        Spacer(Modifier.height(2.dp))
+        val boss = bossFor(state.floor)
+        PixelCard(
+            Modifier.fillMaxWidth(),
+            borderColor = Blood.copy(alpha = 0.3f),
+            background = Color(0xFF20121B)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AssetImage(boss.icon, Modifier.size(38.dp))
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.dashboard_next_guardian), fontSize = 6.sp, letterSpacing = 0.8.sp, color = Blood)
+                    Text(creatureNameRes(boss.name), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = GoldLight)
+                    Text(
+                        stringResource(
+                            R.string.dashboard_guardian_floor,
+                            state.floor.toString().padStart(2, '0'),
+                            state.floor + 2
+                        ),
+                        fontSize = 6.sp,
+                        color = Muted
+                    )
+                    Text(
+                        stringResource(
+                            R.string.dashboard_guardian_ability,
+                            abilityLabelRes(bossAbilityFor(boss.name, state.floor).id)
+                        ),
+                        fontSize = 6.sp,
+                        color = Ember,
+                        maxLines = 1
+                    )
+                }
+                Text(stringResource(R.string.dashboard_guardian_phase), fontSize = 6.sp, color = Ember, textAlign = TextAlign.End)
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(
+            if (ui.lastError.isNotBlank()) localizedText(ui.lastError) else stringResource(R.string.dashboard_camp_bonus_note),
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center,
+            fontSize = 6.sp,
+            color = if (ui.lastError.isNotBlank()) Blood else Muted2
+        )
     }
-    Spacer(Modifier.height(4.dp))
-    Text(
-        if (ui.lastError.isNotBlank()) localizedText(ui.lastError) else stringResource(R.string.dashboard_camp_bonus_note),
-        modifier = Modifier.fillMaxWidth(),
-        textAlign = TextAlign.Center,
-        fontSize = 6.sp,
-        color = if (ui.lastError.isNotBlank()) Blood else Muted2
-    )
 }
 
 @Composable

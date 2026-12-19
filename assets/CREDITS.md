@@ -46,6 +46,8 @@ Les sprites de monstres, de héros, d'environnement et d'objets proviennent de l
 - `effect/cloud_fire0-1`
 
 > Le coffre de la maquette est un **SVG original** dessiné pour ce prototype (pas une tuile DCSS).
+>
+> L'icône pixel-art de feu de camp (`fx/campfire.png`, utilisée par le bouton Camp de l'application Android) est une **création originale** pour ce projet (pas une tuile DCSS).
 
 ---
 

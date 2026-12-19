@@ -26,6 +26,7 @@ enum class RouteKind(val blocking: Boolean = true) {
     EndingPreview,
     Chest,
     Inventory,
+    Upgrades,
     ItemDetail,
     StashItemDetail,
     Journal,
@@ -99,6 +100,10 @@ sealed interface Route {
 
     data object Inventory : Route {
         override val kind = RouteKind.Inventory
+    }
+
+    data object Upgrades : Route {
+        override val kind = RouteKind.Upgrades
     }
 
     data class ItemDetail(val item: Item) : Route {
@@ -217,6 +222,7 @@ data class NavState(val routes: List<Route> = emptyList()) {
             RouteKind.Achievements,
             RouteKind.Journal,
             RouteKind.Inventory,
+            RouteKind.Upgrades,
             RouteKind.Chest,
             RouteKind.ItemDetail,
             RouteKind.StashItemDetail,
@@ -231,6 +237,7 @@ data class NavState(val routes: List<Route> = emptyList()) {
             RouteKind.Achievements,
             RouteKind.Journal,
             RouteKind.Inventory,
+            RouteKind.Upgrades,
             RouteKind.EndingPreview
         )
     }
@@ -297,6 +304,7 @@ enum class BackAction {
     SpecialOutcome,
     Special,
     Inventory,
+    Upgrades,
     Journal,
     StashItemDetail,
     ItemDetail,
@@ -330,6 +338,7 @@ fun UiState.backAction(state: GameState): BackAction {
         is Route.SpecialResult -> BackAction.SpecialOutcome
         Route.Special -> BackAction.Special
         Route.Inventory -> BackAction.Inventory
+        Route.Upgrades -> BackAction.Upgrades
         Route.Journal -> BackAction.Journal
         is Route.StashItemDetail -> BackAction.StashItemDetail
         is Route.ItemDetail -> BackAction.ItemDetail
@@ -364,13 +373,26 @@ internal fun UiState.closeGarminAndPreferences(): UiState =
 internal fun UiState.withCampOpen(): UiState =
     copy(nav = nav.openPrimary(Route.Camp))
 
-internal fun UiState.withJournalOpen(): UiState =
-    copy(nav = nav.openPrimary(Route.Journal))
+internal fun UiState.withJournalOpen(keepCamp: Boolean = false): UiState =
+    copy(
+        nav = nav.openPrimary(
+            Route.Journal,
+            keep = if (keepCamp) setOf(RouteKind.Camp) else emptySet()
+        )
+    )
 
 internal fun UiState.withInventoryOpen(keepCamp: Boolean = false): UiState =
     copy(
         nav = nav.openPrimary(
             Route.Inventory,
+            keep = if (keepCamp) setOf(RouteKind.Camp) else emptySet()
+        )
+    )
+
+internal fun UiState.withUpgradesOpen(keepCamp: Boolean = false): UiState =
+    copy(
+        nav = nav.openPrimary(
+            Route.Upgrades,
             keep = if (keepCamp) setOf(RouteKind.Camp) else emptySet()
         )
     )
