@@ -54,7 +54,7 @@ import com.brunothesatellite.idlesteprpg.ui.AppDialog
 import com.brunothesatellite.idlesteprpg.ui.BiomeSplashOverlay
 import com.brunothesatellite.idlesteprpg.ui.ChapterCardOverlay
 import com.brunothesatellite.idlesteprpg.ui.ChestDialog
-import com.brunothesatellite.idlesteprpg.ui.ConsumablesOverlay
+import com.brunothesatellite.idlesteprpg.ui.InventoryOverlay
 import com.brunothesatellite.idlesteprpg.ui.CodexOverlay
 import com.brunothesatellite.idlesteprpg.ui.Dashboard
 import com.brunothesatellite.idlesteprpg.ui.DayBanner
@@ -78,6 +78,7 @@ import com.brunothesatellite.idlesteprpg.ui.OnboardingOverlay
 import com.brunothesatellite.idlesteprpg.ui.Parchment
 import com.brunothesatellite.idlesteprpg.ui.PostUpdateDialog
 import com.brunothesatellite.idlesteprpg.ui.ResumeOverlay
+import com.brunothesatellite.idlesteprpg.ui.rememberInventoryUiState
 import com.brunothesatellite.idlesteprpg.ui.Scene
 import com.brunothesatellite.idlesteprpg.ui.SettingsOverlay
 import com.brunothesatellite.idlesteprpg.ui.SpecialDialog
@@ -135,6 +136,11 @@ private fun GameRoot(vm: GameViewModel) {
     val context = LocalContext.current
     val activity = context as? Activity
     var activeTab by rememberSaveable { mutableStateOf("stats") }
+    val inventoryState = rememberInventoryUiState()
+    fun openInventory(section: InventorySection, keepCamp: Boolean = false) {
+        inventoryState.section = section
+        vm.openInventory(keepCamp)
+    }
     var gateBackAt by remember { mutableStateOf(0L) }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -211,7 +217,7 @@ private fun GameRoot(vm: GameViewModel) {
             BackAction.OfflineReport -> vm.dismissOfflineReport()
             BackAction.SpecialOutcome -> vm.dismissSpecialOutcome()
             BackAction.Special -> vm.resolveSpecial(false)
-            BackAction.Consumables -> vm.closeConsumables()
+            BackAction.Inventory -> vm.closeInventory()
             BackAction.Journal -> vm.closeJournal()
             BackAction.StashItemDetail -> vm.dismissStashItem()
             BackAction.ItemDetail -> vm.dismissItem()
@@ -259,7 +265,7 @@ private fun GameRoot(vm: GameViewModel) {
                             state = state,
                             onCamp = vm::openCamp,
                             onChest = vm::openChest,
-                            onConsumables = vm::openConsumables,
+                            onConsumables = { openInventory(InventorySection.Consumables) },
                             onCastSpell = vm::castSpell,
                             onSync = vm::syncNow,
                             onTogglePause = vm::togglePause,
@@ -293,6 +299,8 @@ private fun GameRoot(vm: GameViewModel) {
                             onOpenCodex = vm::openCodex,
                             onOpenAchievements = vm::openAchievements,
                             onSelectTab = { activeTab = it },
+                            inventoryState = inventoryState,
+                            onOpenInventoryFullscreen = { section -> openInventory(section) },
                             modifier = Modifier.weight(0.42f).fillMaxHeight()
                         )
                     }
@@ -313,7 +321,7 @@ private fun GameRoot(vm: GameViewModel) {
                             state = state,
                             onCamp = vm::openCamp,
                             onChest = vm::openChest,
-                            onConsumables = vm::openConsumables,
+                            onConsumables = { openInventory(InventorySection.Consumables) },
                             onCastSpell = vm::castSpell,
                             onSync = vm::syncNow,
                             onTogglePause = vm::togglePause,
@@ -347,6 +355,8 @@ private fun GameRoot(vm: GameViewModel) {
                             onOpenCodex = vm::openCodex,
                             onOpenAchievements = vm::openAchievements,
                             onSelectTab = { activeTab = it },
+                            inventoryState = inventoryState,
+                            onOpenInventoryFullscreen = { section -> openInventory(section) },
                             modifier = Modifier.weight(1f - sceneWeight)
                         )
                     }
@@ -398,10 +408,11 @@ private fun GameRoot(vm: GameViewModel) {
                             onWithdrawStash = { vm.withdrawStash() },
                             onOpenJournal = vm::openJournal,
                             onOpenInventory = {
-                                vm.closeCamp()
-                                activeTab = "inventory"
+                                openInventory(InventorySection.Equipment, keepCamp = true)
                             },
-                            onOpenConsumables = vm::openConsumables,
+                            onOpenConsumables = {
+                                openInventory(InventorySection.Consumables, keepCamp = true)
+                            },
                             onBuyConsumable = vm::buyCampConsumable,
                             onRespec = vm::respecCamp,
                             onStartAnnex = vm::startAnnex,
@@ -476,10 +487,17 @@ private fun GameRoot(vm: GameViewModel) {
                             onClose = vm::closeJournal
                         )
 
-                        Route.Consumables -> ConsumablesOverlay(
+                        Route.Inventory -> InventoryOverlay(
                             state = state,
-                            onUse = vm::useConsumable,
-                            onClose = vm::closeConsumables
+                            inventoryState = inventoryState,
+                            onUseConsumable = vm::useConsumable,
+                            onSelectItem = vm::selectItem,
+                            onSellCommons = vm::sellCommons,
+                            onEquipBest = vm::equipBest,
+                            onWithdrawStash = vm::withdrawStash,
+                            onWithdrawStashItem = vm::withdrawStashItem,
+                            onSelectStashItem = vm::selectStashItem,
+                            onClose = vm::closeInventory
                         )
 
                         Route.Special -> state.special?.let { special ->
@@ -610,7 +628,7 @@ private fun GameRoot(vm: GameViewModel) {
                                 },
                                 onHeal = {
                                     vm.dismissHuntResult()
-                                    vm.openConsumables()
+                                    openInventory(InventorySection.Consumables)
                                 }
                             )
                         }
