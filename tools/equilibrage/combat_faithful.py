@@ -4,13 +4,13 @@ Ce module complète `balance_sim.simulate` avec les mécaniques du pack
 Gardiens 2.0 :
 
 - pression à deux paliers (2/3 PV puis 50 % PV) ;
-- ATQ du gardien multipliée par 1,5 puis 1,25 ;
+- ATQ du gardien multipliée par 1,40 puis 1,18 ;
 - heal cut 50 % puis 75 % sur le vol de vie et la régénération ;
-- ondes de choc télégraphiées (15 % puis 20 % des PV max, DR à moitié) ;
+- ondes de choc télégraphiées (13 % puis 18 % des PV max, DR à moitié) ;
 - heal lock de 3 s après une capacité ou une onde ;
-- auto-ration à 30 % sous pression, une fois par combat ;
+- auto-ration à 40 % des PV (30 % au palier 81 et plus), réduite à 33,75 % PV sous pression pleine, une fois par combat ;
 - potions de soin avec cooldown global de 3 s, élixir à 15 s et heal cut
-  plafonné à 50 % pour les soins manuels ;
+  plafonné à 40 % pour les soins manuels ;
 - phases du gardien 100 (+15 % ATQ à 66 % et 33 %) ;
 - phases du boss final 500 (+8 %/+12 % ATQ, capacités plus rapides).
 
@@ -56,6 +56,8 @@ PRESSURE_BURST_2 = TARGET["BOSS_PRESSURE_BURST_2"]
 BURST_DELAY = TARGET["BOSS_BURST_DELAY_MS"] / 1000.0
 HEAL_LOCK = TARGET["BOSS_HEAL_LOCK_MS"] / 1000.0
 AUTO_RATION_THRESHOLD = TARGET["AUTO_RATION_THRESHOLD"]
+AUTO_RATION_THRESHOLD_FULL = TARGET["AUTO_RATION_THRESHOLD_FULL"]
+AUTO_RATION_FULL_FLOOR = int(TARGET["BOSS_PRESSURE_RAMP_END"])
 AUTO_RATION_HEAL = TARGET["AUTO_RATION_HEAL"]
 AUTO_RATION_PRESSURE = TARGET["AUTO_RATION_PRESSURE_MULT"]
 HEAL_COOLDOWN = TARGET["HEAL_COOLDOWN_MS"] / 1000.0
@@ -97,9 +99,11 @@ def simulate(
     enemy_hits: list[int] = []
     win_times: list[float] = []
     loss_times: list[float] = []
+    heal_potions_used: list[int] = []
+    elixirs_used: list[int] = []
 
     pressure_enabled = (
-        pressure_model and enemy.is_boss and 0 < boss_floor < FINAL_FLOOR
+        pressure_model and enemy.is_boss and boss_floor > 0
     )
     chapter_boss = pressure_model and boss_floor == 100
     final_boss = boss_floor >= FINAL_FLOOR
@@ -120,6 +124,11 @@ def simulate(
     p_burst_2 = PRESSURE_BURST_2 * pressure_ramp
     p_lock = HEAL_LOCK * pressure_ramp
     p_ration = 1.0 - (1.0 - AUTO_RATION_PRESSURE) * pressure_ramp
+    ration_threshold = (
+        AUTO_RATION_THRESHOLD_FULL
+        if boss_floor >= AUTO_RATION_FULL_FLOOR
+        else AUTO_RATION_THRESHOLD
+    )
 
     for _ in range(runs):
         hp = build.hp if start_hp is None else min(start_hp, build.hp)
@@ -153,6 +162,8 @@ def simulate(
         elixir_cd = 0.0
         potions_left = max(0, heal_potions)
         elixirs_left = max(0, elixirs)
+        heal_used = 0
+        elixir_used = 0
 
         def crit_chance() -> float:
             return min(CRIT_CAP / 100.0, (build.crit + ferveur * 0.02) / 100.0)
@@ -189,6 +200,8 @@ def simulate(
             damage_taken.append(taken)
             hero_hits.append(hero_swings)
             enemy_hits.append(enemy_swings)
+            heal_potions_used.append(heal_used)
+            elixirs_used.append(elixir_used)
 
         def record_win() -> None:
             nonlocal wins
@@ -200,9 +213,12 @@ def simulate(
             damage_taken.append(taken)
             hero_hits.append(hero_swings)
             enemy_hits.append(enemy_swings)
+            heal_potions_used.append(heal_used)
+            elixirs_used.append(elixir_used)
 
         def use_heals() -> None:
             nonlocal hp, potions_left, elixirs_left, heal_cd, elixir_cd
+            nonlocal heal_used, elixir_used
             if not potion_policy or hp <= 0.0:
                 return
             factor = 1.0 - min(heal_cut, POTION_HEAL_CUT_CAP)
@@ -216,6 +232,7 @@ def simulate(
             ):
                 hp = min(build.hp, hp + build.hp * ELIXIR_HEAL * factor)
                 elixirs_left -= 1
+                elixir_used += 1
                 if potion_cooldowns:
                     elixir_cd = ELIXIR_COOLDOWN
                     heal_cd = max(heal_cd, HEAL_COOLDOWN)
@@ -226,6 +243,7 @@ def simulate(
             ):
                 hp = min(build.hp, hp + build.hp * POTION_HEAL * factor)
                 potions_left -= 1
+                heal_used += 1
                 if potion_cooldowns:
                     heal_cd = HEAL_COOLDOWN
 
@@ -269,7 +287,8 @@ def simulate(
             ):
                 pressure_stage2 = True
                 heal_cut = p_cut_2
-                pressure_atk = p_atk_1 * p_atk_2
+                if not final_boss:
+                    pressure_atk = p_atk_1 * p_atk_2
                 burst_pending = True
                 burst_delay = BURST_DELAY
                 burst_pct = p_burst_2
@@ -403,7 +422,7 @@ def simulate(
                 if (
                     not ration_used
                     and build.rations > 0
-                    and hp < build.hp * AUTO_RATION_THRESHOLD
+                    and hp < build.hp * ration_threshold
                 ):
                     ration_used = True
                     ration_heal = build.hp * AUTO_RATION_HEAL
@@ -427,6 +446,8 @@ def simulate(
             damage_taken.append(taken)
             hero_hits.append(hero_swings)
             enemy_hits.append(enemy_swings)
+            heal_potions_used.append(heal_used)
+            elixirs_used.append(elixir_used)
 
     return Result(
         runs=runs,
@@ -439,6 +460,8 @@ def simulate(
         avg_enemy_hits=sum(enemy_hits) / len(enemy_hits) if enemy_hits else 0.0,
         ttk=sum(win_times) / len(win_times) if win_times else None,
         ttd=sum(loss_times) / len(loss_times) if loss_times else None,
+        avg_heal_potions=sum(heal_potions_used) / len(heal_potions_used) if heal_potions_used else 0.0,
+        avg_elixirs=sum(elixirs_used) / len(elixirs_used) if elixirs_used else 0.0,
     )
 
 

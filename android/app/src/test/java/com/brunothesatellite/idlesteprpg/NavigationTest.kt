@@ -295,9 +295,31 @@ class NavigationTest {
                 "HuntAbandonConfirm",
                 "HuntResult",
                 "BiomeSplash",
-                "ChapterCard"
+                "ChapterCard",
+                "GuardianVictory"
             ),
             RouteKind.entries.map { it.name }
         )
+    }
+
+    @Test
+    fun guardianVictorySitsAboveEndingAndClosesOnBack() {
+        val summary = com.brunothesatellite.idlesteprpg.engine.GuardianVictorySummary(
+            id = 7L,
+            bossName = "Roi des Cryptes",
+            clearedFloor = 10,
+            resultingFloor = 11
+        )
+        val state = GameState().copy(
+            endingPending = true,
+            guardianVictoryQueue = listOf(summary)
+        )
+        val ui = UiState()
+
+        assertEquals(
+            listOf(RouteKind.Ending, RouteKind.GuardianVictory),
+            ui.navigationLayers(state).map { it.kind }
+        )
+        assertEquals(BackAction.GuardianVictory, ui.backAction(state))
     }
 }

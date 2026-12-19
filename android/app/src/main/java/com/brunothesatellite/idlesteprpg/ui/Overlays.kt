@@ -48,6 +48,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -104,7 +105,6 @@ import com.brunothesatellite.idlesteprpg.engine.SpecialData
 import com.brunothesatellite.idlesteprpg.engine.allMobTemplates
 import com.brunothesatellite.idlesteprpg.engine.SpecialOutcome
 import com.brunothesatellite.idlesteprpg.engine.chestRemainingMs
-import com.brunothesatellite.idlesteprpg.engine.consumableContextLabel
 import com.brunothesatellite.idlesteprpg.engine.effectDescription
 import com.brunothesatellite.idlesteprpg.engine.effectLabel
 import com.brunothesatellite.idlesteprpg.engine.formatRemaining
@@ -127,7 +127,7 @@ import java.time.temporal.ChronoUnit
 
 private enum class ForgeMode { UPGRADE, REFORGE }
 
-private enum class ItemConfirm { SELL, SALVAGE, REFORGE }
+private enum class ItemConfirm { SELL, SALVAGE, REFORGE, EQUIP }
 
 private enum class StashConfirm { SELL, DISMANTLE }
 
@@ -174,6 +174,7 @@ fun ItemDialog(
 ) {
     val equippedItem = equipped(state, item.slot)
     val equippedHere = state.equipment.any { it.id == item.id }
+    val replacesLocked = GameEngine.equipWouldReplaceLocked(state, item)
     val fusionCount = GameEngine.fusionGroup(state, item).size
     val upgradePrice = GameEngine.upgradeCost(item)
     val missingGold = (upgradePrice - state.gold).coerceAtLeast(0)
@@ -355,6 +356,7 @@ fun ItemDialog(
                             softWrap = false,
                             overflow = TextOverflow.Ellipsis
                         )
+                        ItemImpactSummary(state, nextLevel)
                     } else {
                         ItemCompareTable(
                             leftTitle = stringResource(R.string.overlay_equipped_lower),
@@ -362,6 +364,7 @@ fun ItemDialog(
                             left = equippedItem,
                             right = item
                         )
+                        ItemImpactSummary(state, item)
                     }
                     Spacer(Modifier.height(4.dp))
                     StatRow(stringResource(R.string.overlay_value), stringResource(R.string.overlay_gold_value, formatCompact(GameEngine.itemSaleValue(item, state.floor))))
@@ -492,9 +495,12 @@ fun ItemDialog(
                         OverlayAction(
                             if (equippedHere) stringResource(R.string.overlay_equipped) else stringResource(R.string.overlay_equip),
                             Modifier.weight(1.15f),
-                            onEquip,
+                            {
+                                if (replacesLocked) confirmAction = ItemConfirm.EQUIP
+                                else onEquip()
+                            },
                             primary = true,
-                            enabled = !equippedHere
+                            enabled = !equippedHere && !item.locked
                         )
                     }
                 }
@@ -516,6 +522,7 @@ fun ItemDialog(
                                 ItemConfirm.SELL -> R.string.overlay_confirm_sell_title
                                 ItemConfirm.SALVAGE -> R.string.overlay_confirm_salvage_title
                                 ItemConfirm.REFORGE -> R.string.overlay_confirm_reforge_title
+                                ItemConfirm.EQUIP -> R.string.overlay_confirm_equip_locked_title
                             }
                         ),
                         fontSize = 15.sp
@@ -549,6 +556,11 @@ fun ItemDialog(
                                 R.string.overlay_confirm_reforge_text,
                                 itemName
                             )
+                            ItemConfirm.EQUIP -> stringResource(
+                                R.string.overlay_confirm_equip_locked_text,
+                                itemName,
+                                equippedItem?.let { localizedItem(it) } ?: itemName
+                            )
                         },
                         fontSize = 9.sp
                     )
@@ -565,6 +577,7 @@ fun ItemDialog(
                                 lastReforgeOld = currentEffectLabel
                                 onReroll()
                             }
+                            ItemConfirm.EQUIP -> onEquip()
                         }
                     }) {
                         Text(
@@ -573,9 +586,13 @@ fun ItemDialog(
                                     ItemConfirm.SELL -> R.string.overlay_confirm_sell
                                     ItemConfirm.SALVAGE -> R.string.overlay_salvage
                                     ItemConfirm.REFORGE -> R.string.overlay_reforge
+                                    ItemConfirm.EQUIP -> R.string.overlay_confirm_equip_locked
                                 }
                             ),
-                            color = if (pending == ItemConfirm.REFORGE) Gold else Blood
+                            color = when (pending) {
+                                ItemConfirm.REFORGE, ItemConfirm.EQUIP -> Gold
+                                else -> Blood
+                            }
                         )
                     }
                 }
@@ -679,6 +696,7 @@ fun StashItemDialog(
                         left = equippedItem,
                         right = item
                     )
+                    ItemImpactSummary(state, item)
                     if (item.effect.isNotBlank()) {
                         Spacer(Modifier.height(5.dp))
                         Text(
@@ -1004,6 +1022,7 @@ private fun UpgradePanel(
             color = Muted2
         )
     }
+    ItemImpactSummary(state, next)
 
     Spacer(Modifier.height(7.dp))
     CostRow(stringResource(R.string.overlay_cost), stringResource(R.string.overlay_cost_one_shard, formatCompact(upgradePrice)))
@@ -1028,6 +1047,143 @@ private fun UpgradePanel(
         color = Muted2,
         modifier = Modifier.padding(top = 5.dp)
     )
+}
+
+@Composable
+private fun ItemImpactSummary(
+    state: GameState,
+    candidate: Item,
+    modifier: Modifier = Modifier
+) {
+    val impact = GameEngine.previewItemImpact(state, candidate)
+    val res = LocalContext.current.resources
+    fun signedNumber(value: Double, digits: Int): String {
+        val text = "%.${digits}f".format(abs(value))
+        return when {
+            value > 0.0001 -> "+$text"
+            value < -0.0001 -> "-$text"
+            else -> text
+        }
+    }
+    fun signedPoints(value: Double): String {
+        val points = (value * 100.0).roundToInt()
+        return when {
+            points > 0 -> "+$points %"
+            points < 0 -> "$points %"
+            else -> "0 %"
+        }
+    }
+    val dAtk = impact.after.atk - impact.before.atk
+    val dHp = impact.after.maxHp - impact.before.maxHp
+    val dVit = impact.after.vit - impact.before.vit
+    val dCrit = impact.after.crit - impact.before.crit
+    val dRegen = impact.after.regen - impact.before.regen
+    val dLifesteal = impact.after.lifesteal - impact.before.lifesteal
+    val dReduction = impact.after.damageReduction - impact.before.damageReduction
+    val dCritDamage = impact.after.critDamage - impact.before.critDamage
+    val dBossDamage = impact.after.bossDamage - impact.before.bossDamage
+    val parts = buildList {
+        if (dAtk != 0) add("${res.getString(R.string.overlay_atk)} ${signedNumber(dAtk.toDouble(), 0)}")
+        if (dHp != 0) add("${res.getString(R.string.overlay_hp)} ${signedNumber(dHp.toDouble(), 0)}")
+        if (abs(dVit) > 0.005) {
+            val vitLabel = res.getString(R.string.overlay_pct_vit).replace("%", "").trim()
+            add("$vitLabel ${signedNumber(dVit, 2)}")
+        }
+        if (dCrit != 0) add("${res.getString(R.string.overlay_crit)} ${signedPoints(dCrit / 100.0)}")
+        if (abs(dRegen) > 0.05) add("${res.getString(R.string.overlay_regen_short)} ${signedNumber(dRegen, 1)}")
+        if (abs(dLifesteal) > 0.0005) add("${res.getString(R.string.overlay_lifesteal_short)} ${signedPoints(dLifesteal)}")
+        if (abs(dReduction) > 0.0005) add("${res.getString(R.string.overlay_damage_reduction_short)} ${signedPoints(dReduction)}")
+        if (abs(dCritDamage) > 0.0005) add("${res.getString(R.string.overlay_crit_damage_short)} ${signedPoints(dCritDamage)}")
+        if (abs(dBossDamage) > 0.0005) add("${res.getString(R.string.overlay_boss_damage_short)} ${signedPoints(dBossDamage)}")
+    }
+    val ttkBefore = impact.guardianTtkBefore
+    val ttkAfter = impact.guardianTtkAfter
+    val ttkDeltaPct = if (ttkBefore > 0.0) (ttkAfter - ttkBefore) / ttkBefore * 100.0 else 0.0
+    val ehpDeltaPct = if (impact.ehpBefore > 0.0) {
+        (impact.ehpAfter - impact.ehpBefore) / impact.ehpBefore * 100.0
+    } else {
+        0.0
+    }
+    val capTexts = impact.capWarnings.map { key ->
+        when (key) {
+            "crit" -> res.getString(R.string.overlay_cap_crit, Balance.Target.CRIT_CAP.roundToInt())
+            "vit" -> res.getString(R.string.overlay_cap_vit, "%.1f".format(Balance.Target.VIT_CAP))
+            "boss_damage" -> res.getString(
+                R.string.overlay_cap_boss_damage,
+                (Balance.Target.BOSS_DAMAGE_CAP * 100).roundToInt()
+            )
+            "crit_damage" -> res.getString(
+                R.string.overlay_cap_crit_damage,
+                (Balance.Target.CRIT_DAMAGE_CAP * 100).roundToInt()
+            )
+            "lifesteal" -> res.getString(
+                R.string.overlay_cap_lifesteal,
+                (Balance.Target.LIFESTEAL_CAP * 100).roundToInt()
+            )
+            "damage_reduction" -> res.getString(
+                R.string.overlay_cap_damage_reduction,
+                (Balance.Target.DAMAGE_REDUCTION_CAP * 100).roundToInt()
+            )
+            else -> key
+        }
+    }
+    Column(
+        modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp)
+            .clip(RoundedCornerShape(4.dp))
+            .background(Blue.copy(alpha = 0.06f))
+            .border(1.dp, Blue.copy(alpha = 0.25f), RoundedCornerShape(4.dp))
+            .padding(horizontal = 6.dp, vertical = 4.dp)
+    ) {
+        if (ttkBefore > 0.0 && ttkAfter > 0.0) {
+            Text(
+                res.getString(
+                    R.string.overlay_impact_ttk,
+                    "%.1f".format(ttkBefore),
+                    "%.1f".format(ttkAfter),
+                    signedNumber(ttkDeltaPct, 1)
+                ),
+                fontSize = 6.1.sp,
+                color = if (ttkDeltaPct < -0.05) Green else if (ttkDeltaPct > 0.05) Blood else Muted,
+                lineHeight = 9.sp
+            )
+            Text(
+                res.getString(
+                    R.string.overlay_impact_ehp,
+                    formatCompact(impact.ehpBefore.roundToInt()),
+                    formatCompact(impact.ehpAfter.roundToInt()),
+                    signedNumber(ehpDeltaPct, 1)
+                ),
+                fontSize = 6.1.sp,
+                color = if (ehpDeltaPct > 0.05) Green else if (ehpDeltaPct < -0.05) Blood else Muted,
+                lineHeight = 9.sp
+            )
+        }
+        if (parts.isNotEmpty()) {
+            Text(
+                res.getString(R.string.overlay_impact_stats, parts.joinToString(" · ")),
+                fontSize = 6.1.sp,
+                color = Blue,
+                lineHeight = 9.sp
+            )
+        } else {
+            Text(
+                res.getString(R.string.overlay_impact_no_change),
+                fontSize = 6.1.sp,
+                color = Muted,
+                lineHeight = 9.sp
+            )
+        }
+        capTexts.forEach { warning ->
+            Text(
+                warning,
+                fontSize = 6.1.sp,
+                color = Ember,
+                lineHeight = 9.sp
+            )
+        }
+    }
 }
 
 @Composable
@@ -1416,11 +1572,17 @@ private fun ReforgePool(currentEffect: String) {
 fun GuardianGateDialog(
     state: GameState,
     onEngage: () -> Unit,
+    onEngageAndAdvance: () -> Unit,
     onFarm: () -> Unit,
     onCamp: () -> Unit,
     onReroll: () -> Unit
 ) {
     val boss = state.pendingBoss ?: return
+    val effectiveDps = if (boss.bossEstimatedTtk > 0.0) {
+        (boss.enemyMaxHp / boss.bossEstimatedTtk).roundToInt()
+    } else {
+        0
+    }
     Box(
         Modifier.fillMaxSize().background(Ink.copy(alpha = 0.88f)),
         contentAlignment = Alignment.Center
@@ -1476,6 +1638,29 @@ fun GuardianGateDialog(
                     Modifier.weight(1f)
                 )
             }
+            if (boss.bossDpsRatio > 0.0) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    stringResource(
+                        R.string.gate_adaptation,
+                        formatCompact(boss.bossBaseHp.roundToInt()),
+                        "%.2f".format(boss.bossHpPower)
+                    ),
+                    fontSize = 6.1.sp,
+                    color = Muted,
+                    lineHeight = 9.sp
+                )
+                Text(
+                    stringResource(
+                        R.string.gate_preview,
+                        formatCompact(effectiveDps),
+                        "%.1f".format(boss.bossEstimatedTtk)
+                    ),
+                    fontSize = 6.1.sp,
+                    color = Blue,
+                    lineHeight = 9.sp
+                )
+            }
             val hero = statsOf(state)
             Spacer(Modifier.height(5.dp))
             Text(
@@ -1520,36 +1705,71 @@ fun GuardianGateDialog(
                     color = Green
                 )
             }
-            val rerollCost = GameEngine.bossRerollCost(state)
-            Spacer(Modifier.height(5.dp))
-            OverlayAction(
-                stringResource(R.string.gate_reroll, rerollCost),
-                Modifier.fillMaxWidth(),
-                onClick = onReroll,
-                enabled = !state.bossRerolled && state.gold >= rerollCost
-            )
-            Spacer(Modifier.height(9.dp))
-            GoldButton(stringResource(R.string.gate_engage), onClick = onEngage)
-            Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OverlayAction(
-                    stringResource(R.string.gate_farm),
-                    Modifier.weight(1f),
-                    onFarm
+            if (state.holdFloor) {
+                Spacer(Modifier.height(5.dp))
+                Text(
+                    stringResource(R.string.gate_farm_active),
+                    fontSize = 6.4.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Ember
                 )
+                Spacer(Modifier.height(9.dp))
+                GoldButton(
+                    stringResource(R.string.gate_engage_advance),
+                    onClick = onEngageAndAdvance
+                )
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OverlayAction(
+                        stringResource(R.string.gate_engage_farm),
+                        Modifier.weight(1f),
+                        onEngage
+                    )
+                    OverlayAction(
+                        stringResource(R.string.gate_continue_farm),
+                        Modifier.weight(1f),
+                        onFarm
+                    )
+                }
+                Spacer(Modifier.height(5.dp))
+                Text(
+                    stringResource(R.string.gate_farm_hint),
+                    fontSize = 6.sp,
+                    color = Muted2,
+                    lineHeight = 9.sp
+                )
+            } else {
+                val rerollCost = GameEngine.bossRerollCost(state)
+                Spacer(Modifier.height(5.dp))
                 OverlayAction(
-                    stringResource(R.string.gate_camp),
-                    Modifier.weight(1f),
-                    onCamp
+                    stringResource(R.string.gate_reroll, rerollCost),
+                    Modifier.fillMaxWidth(),
+                    onClick = onReroll,
+                    enabled = !state.bossRerolled && state.gold >= rerollCost
+                )
+                Spacer(Modifier.height(9.dp))
+                GoldButton(stringResource(R.string.gate_engage), onClick = onEngage)
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OverlayAction(
+                        stringResource(R.string.gate_farm),
+                        Modifier.weight(1f),
+                        onFarm
+                    )
+                    OverlayAction(
+                        stringResource(R.string.gate_camp),
+                        Modifier.weight(1f),
+                        onCamp
+                    )
+                }
+                Spacer(Modifier.height(5.dp))
+                Text(
+                    stringResource(R.string.gate_hint),
+                    fontSize = 6.sp,
+                    color = Muted2,
+                    lineHeight = 9.sp
                 )
             }
-            Spacer(Modifier.height(5.dp))
-            Text(
-                stringResource(R.string.gate_hint),
-                fontSize = 6.sp,
-                color = Muted2,
-                lineHeight = 9.sp
-            )
             Spacer(Modifier.height(3.dp))
             Text(
                 stringResource(R.string.gate_no_regen),
@@ -3168,7 +3388,21 @@ fun SpecialDialog(
         "marchand", "statue", "risque" -> state.gold >= special.goldCost
         else -> false
     }
-    AppDialog(onDismissRequest = onDecline, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    // Anti-fatigue : le popup apparaît parfois sous un doigt déjà en mouvement.
+    // On ignore le clic extérieur et on laisse 350 ms avant d'armer les choix.
+    var inputReady by remember(special) { mutableStateOf(false) }
+    LaunchedEffect(special) {
+        delay(350)
+        inputReady = true
+    }
+    AppDialog(
+        onDismissRequest = {},
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            dismissOnClickOutside = false,
+            dismissOnBackPress = false
+        )
+    ) {
         Box(Modifier.fillMaxWidth().padding(22.dp), contentAlignment = Alignment.Center) {
             DialogFrame(
                 borderColor = Ember.copy(alpha = 0.75f),
@@ -3220,7 +3454,7 @@ fun SpecialDialog(
                     stringResource(R.string.overlay_special_reward) + if (special.type == "marchand") {
                         special.offer?.let { localizedItem(it) } ?: ""
                     } else {
-                        specialRewardRes(special.type, special.goldCost, state.floor)
+                        specialRewardRes(special.type, special.goldCost, state.floor, state.level)
                     },
                     fontSize = 6.8.sp,
                     color = GoldLight,
@@ -3232,10 +3466,15 @@ fun SpecialDialog(
                     Modifier.fillMaxWidth(),
                     onAccept,
                     primary = affordable,
-                    enabled = affordable
+                    enabled = affordable && inputReady
                 )
                 Spacer(Modifier.height(5.dp))
-                OverlayAction(special.refuseLabel, Modifier.fillMaxWidth(), onDecline)
+                OverlayAction(
+                    special.refuseLabel,
+                    Modifier.fillMaxWidth(),
+                    onDecline,
+                    enabled = inputReady
+                )
             }
         }
     }
@@ -3450,19 +3689,8 @@ fun ConsumablesOverlay(
     onUse: (String) -> Unit,
     onClose: () -> Unit
 ) {
-    val stats = statsOf(state)
     val owned = CONSUMABLES.filter { (state.consumables[it.id] ?: 0) > 0 }
-    var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(50)
-            clock = System.currentTimeMillis()
-        }
-    }
-    var pendingHealUntil by remember { mutableLongStateOf(0L) }
-    var pendingElixirUntil by remember { mutableLongStateOf(0L) }
-    val fight = state.fight
-    val healCut = fight?.healCut ?: 0.0
+    val clock = rememberGameClock(state)
     val now = clock
     val activeBuffs = state.buffs.filter { it.expiresAt > now }
     Box(
@@ -3526,162 +3754,7 @@ fun ConsumablesOverlay(
                         color = Muted2
                     )
                 }
-                owned.forEach { template ->
-                    val quantity = state.consumables[template.id] ?: 0
-                    val healing = isHealingEffect(template.effect)
-                    val elixir = template.id == "elixir_veilleur"
-                    val totalCooldown = if (elixir) {
-                        Balance.Target.ELIXIR_COOLDOWN_MS
-                    } else {
-                        Balance.Target.HEAL_COOLDOWN_MS
-                    }
-                    val remaining = if (fight != null && healing) {
-                        maxOf(
-                            (fight.healCooldownUntil - clock).coerceAtLeast(0L),
-                            if (elixir) {
-                                (fight.elixirCooldownUntil - clock).coerceAtLeast(0L)
-                            } else {
-                                0L
-                            },
-                            (pendingHealUntil - clock).coerceAtLeast(0L),
-                            if (elixir) {
-                                (pendingElixirUntil - clock).coerceAtLeast(0L)
-                            } else {
-                                0L
-                            }
-                        ).toDouble()
-                    } else {
-                        0.0
-                    }
-                    val cooling = remaining > 0.0
-                    val usable = !cooling && when {
-                        template.context == "combat" && state.fight == null -> false
-                        template.effect == "heal_pct" || template.effect == "full_heal" -> state.hp < stats.maxHp
-                        template.effect == "heal_ration" -> state.hp < stats.maxHp
-                        template.effect == "ferveur" -> state.ferveur < 100
-                        template.effect == "heal_ferveur" -> state.hp < stats.maxHp || state.ferveur < 100
-                        else -> true
-                    }
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp)
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(Panel)
-                            .border(1.dp, rarityColor(template.rarity).copy(alpha = 0.5f), RoundedCornerShape(6.dp))
-                            .padding(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            Modifier
-                                .size(38.dp)
-                                .clip(RoundedCornerShape(4.dp))
-                                .background(Panel2)
-                                .border(1.dp, rarityColor(template.rarity).copy(alpha = 0.6f), RoundedCornerShape(4.dp)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            AssetIcon(template.icon, 28.dp)
-                            if (cooling) {
-                                CooldownOverlay(remaining, totalCooldown, Modifier.fillMaxSize())
-                            }
-                        }
-                        Spacer(Modifier.width(7.dp))
-                        Column(Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    consumableNameRes(template.id),
-                                    modifier = Modifier.weight(1f),
-                                    fontSize = 8.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Parchment,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Spacer(Modifier.width(4.dp))
-                                Text(
-                                    "×$quantity",
-                                    fontFamily = Press,
-                                    fontSize = 6.sp,
-                                    color = Gold,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                            val base = (template.magnitude * 100).roundToInt()
-                            val effective = (
-                                template.magnitude * consumableHealFactor(healCut) * 100
-                            ).roundToInt()
-                            val pressuredHeal = healing && fight != null && healCut > 0.0
-                            Text(
-                                if (pressuredHeal) {
-                                    stringResource(
-                                        R.string.overlay_bag_heal_effective,
-                                        base,
-                                        effective
-                                    )
-                                } else {
-                                    consumableDescRes(template.id)
-                                },
-                                fontSize = 6.3.sp,
-                                color = if (pressuredHeal) Blood else Muted,
-                                lineHeight = 9.sp,
-                                minLines = if (healing) 2 else 1,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(
-                                    rarityLabelRes(template.rarity),
-                                    fontSize = 6.sp,
-                                    color = rarityColor(template.rarity),
-                                    maxLines = 1
-                                )
-                                Text(
-                                    stringResource(
-                                        if (healing) {
-                                            R.string.overlay_bag_heal_tag
-                                        } else {
-                                            R.string.overlay_bag_buff_tag
-                                        }
-                                    ),
-                                    fontSize = 6.sp,
-                                    color = if (healing) GoldLight else Muted,
-                                    maxLines = 1
-                                )
-                                Text(
-                                    consumableContextLabel(template.context),
-                                    modifier = Modifier.weight(1f),
-                                    fontSize = 6.sp,
-                                    color = if (template.context == "combat") Ember else Green,
-                                    maxLines = 2
-                                )
-                            }
-                        }
-                        Spacer(Modifier.width(6.dp))
-                        OverlayAction(
-                            if (cooling) {
-                                stringResource(R.string.overlay_bag_recharge)
-                            } else {
-                                stringResource(R.string.overlay_bag_use)
-                            },
-                            Modifier.width(92.dp),
-                            {
-                                if (fight != null && healing) {
-                                    val t = System.currentTimeMillis()
-                                    pendingHealUntil =
-                                        t + Balance.Target.HEAL_COOLDOWN_MS.toLong()
-                                    if (elixir) {
-                                        pendingElixirUntil =
-                                            t + Balance.Target.ELIXIR_COOLDOWN_MS.toLong()
-                                    }
-                                }
-                                onUse(template.id)
-                            },
-                            primary = true,
-                            enabled = usable
-                        )
-                    }
-                }
+                ConsumableCards(state, clock, onUse, overlay = true)
                 Spacer(Modifier.height(8.dp))
                 Text(
                     stringResource(R.string.overlay_bag_note),

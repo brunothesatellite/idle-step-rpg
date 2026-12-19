@@ -76,6 +76,12 @@
     <string name="settings_music_desc">Deux pistes par biome, reprise à une position aléatoire.</string>
     <string name="settings_music_volume">Volume musique</string>
     <string name="settings_music_note">Volume indépendant des effets sonores. La musique se met en pause quand l\'application passe en arrière-plan.</string>
+    <string name="settings_music_pack_pending">Téléchargement en attente…</string>
+    <string name="settings_music_pack_downloading">Téléchargement %1$d %%</string>
+    <string name="settings_music_pack_waiting_wifi">En attente du Wi-Fi…</string>
+    <string name="settings_music_pack_unavailable">Musiques indisponibles pour l\'instant.</string>
+    <string name="settings_music_pack_retry">RÉESSAYER</string>
+    <string name="settings_music_pack_note">Play télécharge la bande son en arrière-plan. Le jeu reste jouable sans musique.</string>
     <string name="settings_updates">Mises à jour</string>
     <string name="settings_auto_update">Vérification automatique</string>
     <string name="settings_auto_update_desc">Une fois par jour au lancement. L\'installation reste toujours confirmée par vous.</string>
@@ -414,7 +420,8 @@
     <string name="dashboard_rarity_rare">RARE</string>
     <string name="dashboard_rarity_epic">ÉPIQUE</string>
     <string name="dashboard_rarity_legendary">LÉGENDAIRE</string>
-    <string name="dashboard_set_veilleur">SERVICE DU VEILLEUR</string>
+    <string name="dashboard_rarity_unidentified">NON IDENTIFIÉ</string>
+    <string name="dashboard_rarity_unidentified_short">NON ID.</string>    <string name="dashboard_set_veilleur">SERVICE DU VEILLEUR</string>
     <string name="dashboard_set_braise">BRAISE ANCIENNE</string>
     <string name="dashboard_set_givre">SERMENT DE GIVRE</string>
     <string name="dashboard_set_os">OSSATURE ANCIENNE</string>
@@ -734,25 +741,25 @@
     <string name="content_consumable_pain_route">Pain de route</string>
     <string name="content_consumable_pain_route_desc" formatted="false">Rend 20 % des PV et 1 ration.</string>
     <string name="content_consumable_fiole_rage">Fiole de rage</string>
-    <string name="content_consumable_fiole_rage_desc" formatted="false">ATQ +50 %, mais dégâts subis +50 % pendant 20 s.</string>
+    <string name="content_consumable_fiole_rage_desc" formatted="false">ATQ +50 %, mais dégâts subis +30 % pendant 20 s.</string>
     <string name="content_consumable_ecorce_fer">Écorce de fer</string>
     <string name="content_consumable_ecorce_fer_desc" formatted="false">Dégâts subis −40 % pendant 20 s.</string>
-    <string name="content_consumable_poudre_eclair">Poudre d\'éclair</string>
-    <string name="content_consumable_poudre_eclair_desc" formatted="false">VIT +60 % pendant 15 s.</string>
+    <string name="content_consumable_poudre_eclair">Poudre d\'assaut</string>
+    <string name="content_consumable_poudre_eclair_desc" formatted="false">VIT +60 % (ou ATQ +12 % si VIT au maximum) pendant 15 s.</string>
     <string name="content_consumable_bombe_feu">Bombe de feu</string>
-    <string name="content_consumable_bombe_feu_desc">Inflige immédiatement 2× votre ATQ.</string>
+    <string name="content_consumable_bombe_feu_desc">Inflige 12 % des PV max de l\'ennemi (minimum 2× votre ATQ).</string>
     <string name="content_consumable_elixir_vampire">Élixir de vampire</string>
     <string name="content_consumable_elixir_vampire_desc" formatted="false">20 % des dégâts rendus en PV pendant 30 s.</string>
     <string name="content_consumable_parchemin_critique">Parchemin critique</string>
-    <string name="content_consumable_parchemin_critique_desc" formatted="false">Critique +50 % pendant 15 s.</string>
+    <string name="content_consumable_parchemin_critique_desc" formatted="false">Dégâts critiques +30 % pendant 15 s.</string>
     <string name="content_consumable_champignon_berserk">Champignon berserk</string>
-    <string name="content_consumable_champignon_berserk_desc" formatted="false">ATQ +80 %, mais dégâts subis +20 % pendant 15 s.</string>
-    <string name="content_consumable_potion_hate">Potion de hâte</string>
-    <string name="content_consumable_potion_hate_desc" formatted="false">VIT +60 % pendant 20 s.</string>
+    <string name="content_consumable_champignon_berserk_desc" formatted="false">ATQ +80 %, mais dégâts subis +30 % pendant 15 s.</string>
+    <string name="content_consumable_potion_hate">Potion d\'assaut</string>
+    <string name="content_consumable_potion_hate_desc" formatted="false">VIT +60 % (ou ATQ +15 % si VIT au maximum) pendant 20 s.</string>
     <string name="content_consumable_potion_force">Potion de force</string>
-    <string name="content_consumable_potion_force_desc" formatted="false">ATQ +40 %, mais dégâts subis +40 % pendant 20 s.</string>
+    <string name="content_consumable_potion_force_desc" formatted="false">ATQ +40 %, mais dégâts subis +20 % pendant 20 s.</string>
     <string name="content_consumable_potion_regen">Potion de régénération</string>
-    <string name="content_consumable_potion_regen_desc">Régénération +2 PV/s pendant 30 s.</string>
+    <string name="content_consumable_potion_regen_desc">Régénération 1,5 % PV max/s pendant 20 s.</string>
     <string name="content_consumable_viande_sechee">Viande séchée</string>
     <string name="content_consumable_viande_sechee_desc" formatted="false">Rend 25 % des PV et 1 ration.</string>
     <string name="content_effect_vampirisme">VAMPIRISME</string>
@@ -773,7 +780,7 @@
     <string name="content_special_autel_title">AUTEL DE BRAISE</string>
     <string name="content_special_autel_text">Une flamme ancienne réclame deux éclats d\'âme.</string>
     <string name="content_special_autel_accept">OFFRIR 2 ÉCLATS</string>
-    <string name="content_special_autel_reward">+%1$s XP</string>
+    <string name="content_special_autel_reward">+%1$s XP (≈%2$d %% du niveau)</string>
     <string name="content_special_source_title">SOURCE CLAIRE</string>
     <string name="content_special_source_text">Une eau tiède miroite entre les dalles.</string>
     <string name="content_special_source_accept">BOIRE · 1 RATION</string>
@@ -784,7 +791,7 @@
     <string name="content_special_statue_title">STATUE DU SERMENT</string>
     <string name="content_special_statue_text">La pierre garde la chaleur des serments tenus.</string>
     <string name="content_special_statue_accept">PRIER · %1$s OR</string>
-    <string name="content_special_statue_reward">+15 ferveur, +1 éclat, +%1$s XP</string>
+    <string name="content_special_statue_reward">+15 ferveur, +1 éclat, +%1$s XP (≈%2$d %% du niveau)</string>
     <string name="content_special_risque_title">COFFRE SCELLÉ</string>
     <string name="content_special_risque_text">Une serrure sans clé. Le métal vibre faiblement.</string>
     <string name="content_special_risque_accept">PARIER %1$s OR</string>
@@ -822,7 +829,7 @@
     <string name="journal_tenacity">Ténacité +%1$d %% (%2$d/5)</string>
     <string name="journal_kill_farm_floor">%1$s vaincu — palier %2$d conservé (farm)</string>
     <string name="journal_kill_floor">%1$s vaincu — palier %2$d</string>
-    <string name="journal_milestone_floor">Jalon · palier %1$d franchi — %2$s · +5 éclats</string>
+    <string name="journal_milestone_floor">Jalon · palier %1$d franchi — %2$s · +%3$d éclats</string>
     <string name="journal_chapter_two">Le Seuil est franchi — Chapitre II</string>
     <string name="journal_farm_heal">Farm · %1$s vaincu · +%2$d PV</string>
     <string name="journal_retreat_end">Fin du repli — le sentier reprend</string>
@@ -914,6 +921,9 @@
     <string name="overlay_confirm_salvage_text">Démonter %1$s ? Vous gagnerez %2$d éclat(s). L’objet sera définitivement perdu.</string>
     <string name="overlay_confirm_reforge_title">Reforger cet objet ?</string>
     <string name="overlay_confirm_reforge_text">Reforger %1$s ? Coût : 2 éclats. Le niveau, les statistiques et l’ensemble ne changent pas ; seul l’effet peut changer.</string>
+    <string name="overlay_confirm_equip_locked_title">Remplacer un équipement verrouillé ?</string>
+    <string name="overlay_confirm_equip_locked_text">%2$s est verrouillé. Équiper %1$s va le remplacer ; il retournera dans l’inventaire, toujours verrouillé.</string>
+    <string name="overlay_confirm_equip_locked">ÉQUIPER QUAND MÊME</string>
     <string name="overlay_confirm_respec_title">Respec du camp ?</string>
     <string name="overlay_confirm_respec_text">Rembourser 70 % de l’or investi et remettre les trois améliorations à zéro ?</string>
     <string name="overlay_confirm_respec">RESPEC</string>
@@ -975,7 +985,7 @@
     <string name="overlay_camp_resupply">Se ressourcer</string>
     <string name="overlay_camp_resupply_desc">PV complets · 1 éclat</string>
     <string name="overlay_camp_vigil">Veillée gratuite</string>
-    <string name="overlay_camp_vigil_desc" formatted="false">+20 % PV · 2 fois par jour</string>
+    <string name="overlay_camp_vigil_desc" formatted="false">+25 % PV · 3 fois par jour</string>
     <string name="overlay_used">UTILISÉE</string>
     <string name="overlay_free">GRATUIT</string>
     <string name="overlay_camp_stash">Coffre de camp</string>
@@ -1054,6 +1064,31 @@
     <string name="overlay_sim_fights">Vos combats hors ligne sont simulés.</string>
     <string name="overlay_sim_steps">Vos pas sont récupérés pour un seul résumé.</string>
     <string name="overlay_continue_no_wait">CONTINUER SANS ATTENDRE</string>
+    <string name="overlay_guardian_victory_title">GARDIEN VAINCU</string>
+    <string name="overlay_guardian_victory_smited">GARDIEN FOUDROYÉ</string>
+    <string name="overlay_guardian_victory_floor_progress">PALIER %1$d → %2$d</string>
+    <string name="overlay_guardian_victory_floor_kept">PALIER %1$d CONSERVÉ</string>
+    <string name="overlay_guardian_victory_loot">BUTIN DU GARDIEN</string>
+    <string name="overlay_guardian_victory_gains">GAINS</string>
+    <string name="overlay_guardian_victory_gold">OR</string>
+    <string name="overlay_guardian_victory_xp">XP</string>
+    <string name="overlay_guardian_victory_shards">ÉCLATS</string>
+    <string name="overlay_guardian_victory_rations">RATIONS</string>
+    <string name="overlay_guardian_victory_level_up">Niveau %1$d → %2$d</string>
+    <string name="overlay_guardian_victory_no_loot">Aucun butin — le Châtiment a foudroyé le gardien.</string>
+    <string name="overlay_guardian_victory_consumables">CONSOMMABLES</string>
+    <string name="overlay_guardian_victory_bag">Ajouté au sac</string>
+    <string name="overlay_guardian_victory_stash">Envoyé au coffre (sac plein)</string>
+    <string name="overlay_guardian_victory_new">NOUVEAU</string>
+    <string name="overlay_guardian_victory_codex">Nouveau gardien inscrit au Codex</string>
+    <string name="overlay_guardian_victory_unidentified_hint">À identifier au camp.</string>
+    <string name="overlay_guardian_victory_milestone">JALON · PALIER %1$d FRANCHI</string>
+    <string name="overlay_guardian_victory_milestone_gold">+%1$s or</string>
+    <string name="overlay_guardian_victory_milestone_shards">+%1$d éclats</string>
+    <string name="overlay_guardian_victory_capped">plafond atteint</string>
+    <string name="overlay_guardian_victory_farm_capped">Récompenses de farm du jour épuisées</string>
+    <string name="overlay_guardian_victory_ending">DÉCOUVRIR LA FIN</string>
+    <string name="overlay_guardian_victory_added">Récompenses ajoutées au butin.</string>
     <string name="overlay_sync_background">La synchro continuera en arrière-plan.</string>
     <string name="overlay_import_title">IMPORTER CETTE SAUVEGARDE ?</string>
     <string name="overlay_import_note">La progression actuelle sera remplacée. La clé Garmin et les réglages restent inchangés.</string>
@@ -1074,8 +1109,8 @@
     <string name="overlay_bag_heal_ready">SOINS PRÊTS</string>
     <string name="overlay_bag_heal_tag">SOIN</string>
     <string name="overlay_bag_buff_tag">BUFF</string>
-    <string name="overlay_bag_pressure" formatted="false">PRESSION · SOINS -%1$d %% · POTIONS -50 %%</string>
-    <string name="overlay_bag_auto_ration_off" formatted="false">Auto-ration réduite d\'un tiers sous pression (30 % PV).</string>
+    <string name="overlay_bag_pressure" formatted="false">PRESSION · SOINS -%1$d %% · POTIONS -40 %%</string>
+    <string name="overlay_bag_auto_ration_off" formatted="false">Auto-ration réduite d\'un quart sous pression (33,75 % PV).</string>
     <string name="overlay_bag_heal_effective" formatted="false">SOIN %1$d %% → %2$d %%</string>
     <string name="overlay_forge_hint">Forge · %1$s or + 1 éclat</string>
     <string name="overlay_upgrade_max">Niveau maximum atteint.</string>
@@ -1093,6 +1128,20 @@
     <string name="overlay_dismantle_gain">DÉMONTER · +%1$d</string>
     <string name="overlay_after_level">Après +1 niv.</string>
     <string name="overlay_hero_stats">Héros · ATQ %1$s → %2$s · PV %3$s → %4$s</string>
+    <string name="overlay_impact_ttk">TTK gardien estimé : %1$s → %2$s s (%3$s %%)</string>
+    <string name="overlay_impact_ehp">EHP : %1$s → %2$s (%3$s %%)</string>
+    <string name="overlay_impact_stats">Effets réels : %1$s</string>
+    <string name="overlay_impact_no_change">Aucun changement effectif.</string>
+    <string name="overlay_lifesteal_short">Vol de vie</string>
+    <string name="overlay_damage_reduction_short">Réduction</string>
+    <string name="overlay_crit_damage_short">Dégâts crit.</string>
+    <string name="overlay_boss_damage_short">Dégâts gardiens</string>
+    <string name="overlay_cap_crit">Critique déjà au cap (%1$d %%) : les bonus de critique de cet objet sont sans effet.</string>
+    <string name="overlay_cap_vit">VIT déjà au cap (%1$s) : les bonus de VIT de cet objet sont sans effet.</string>
+    <string name="overlay_cap_boss_damage">Dégâts gardiens déjà au cap (+%1$d %%) : les bonus de dégâts gardiens de cet objet sont sans effet.</string>
+    <string name="overlay_cap_crit_damage">Dégâts critiques déjà au cap (+%1$d %%) : les bonus de cet objet sont sans effet.</string>
+    <string name="overlay_cap_lifesteal">Vol de vie déjà au cap (%1$d %%) : les bonus de cet objet sont sans effet.</string>
+    <string name="overlay_cap_damage_reduction">Réduction des dégâts déjà au cap (%1$d %%) : les bonus de cet objet sont sans effet.</string>
     <string name="overlay_this_item">Cet objet</string>
     <string name="overlay_gold_value">%1$s or</string>
     <string name="overlay_fuse_count">FUSIONNER %1$d/3</string>
@@ -1171,18 +1220,18 @@
     <string name="codex_ability_verdict" formatted="false">Verdict du Trône : frappe ×2,0, puis pression ×1,5 (−8 ferveur), puis rupture ×1,8 (−12 ferveur, soin 1,5 %).</string>
     <string name="codex_ability_drain" formatted="false">Drain d\'âme : inflige 150 % de l\'ATQ et soigne le gardien de 80 % des dégâts.</string>
     <string name="codex_ability_regen" formatted="false">Régénération : récupère 7 % de ses PV maximum.</string>
-    <string name="codex_ability_shield" formatted="false">Blindage : réduit les dégâts subis de 65 % pendant 4,5 s.</string>
+    <string name="codex_ability_shield" formatted="false">Blindage : réduit les dégâts subis de 35 % pendant 3 s.</string>
     <string name="codex_ability_breath" formatted="false">Souffle : inflige 200 % de l\'ATQ et applique GIVRE (+15 % de dégâts subis, 6 s).</string>
     <string name="codex_ability_roots" formatted="false">Racines : inflige 120 % de l\'ATQ et applique RACINES (-25 % VIT, 5 s).</string>
     <string name="codex_ability_acid" formatted="false">Acide : inflige 140 % de l\'ATQ et applique ACIDE (+15 % de dégâts subis, 6 s).</string>
-    <string name="codex_ability_pressure" formatted="false">Pression : inflige 180 % de l\'ATQ et retire 10 points de ferveur.</string>
+    <string name="codex_ability_pressure" formatted="false">Pression : inflige 165 % de l\'ATQ et retire 10 points de ferveur.</string>
     <string name="codex_ability_rupture" formatted="false">Rupture du Trône : inflige 230 % de l\'ATQ, retire 20 points de ferveur et rend 3 % de PV au gardien.</string>
     <string name="codex_ability_hit" formatted="false">Frappe : inflige 180 % de l\'ATQ.</string>
     <string name="codex_set_note1">La collection est permanente : une pièce découverte reste acquise même si vous la vendez. </string>
     <string name="codex_set_note2">Les bonus s\'activent à 2, 4 et 6 pièces équipées.</string>
     <string name="codex_boss_stats2">règle de biome incluse, hors modificateur. Modificateur aléatoire : </string>
-    <string name="codex_boss_stats3" formatted="false">RAPIDE (cadence 0,90 s), BLINDÉ (PV +30 %), BERSERK (ATQ +30 %), </string>
-    <string name="codex_boss_stats4" formatted="false">RÉGÉNÉRANT (PV +15 %, régénération), VOLEUR (ATQ +10 %, vole de l\'or).</string>
+    <string name="codex_boss_stats3" formatted="false">RAPIDE (cadence 0,90 s), BLINDÉ (PV +25 %), BERSERK (ATQ +30 %), </string>
+    <string name="codex_boss_stats4" formatted="false">RÉGÉNÉRANT (PV +12 %, régénération), VOLEUR (ATQ +10 %, vole de l\'or).</string>
     <string name="codex_intro1">Les silhouettes inconnues se révèlent à la première victoire. Les biomes non </string>
     <string name="codex_intro2">découverts restent affichés en silhouettes. Appuyez sur une créature pour ouvrir sa fiche.</string>
     <string name="codex_mob_unknown1">Cette créature n\'a pas encore été vaincue. Sa fiche et ses statistiques </string>
@@ -1193,8 +1242,8 @@
     <string name="codex_kills">%1$d victime(s)</string>
     <string name="codex_not_met">Non rencontré</string>
     <string name="codex_preview_line">%1$s · %2$s · Palier %3$d · Niv. %4$d</string>
-    <string name="codex_stats_seen">Statistiques telles qu\'à la première rencontre (palier %1$d), règle de biome incluse. 10 %% de chance d\'élite : Niv. +2, PV ×2,2, ATQ ×1,3.</string>
-    <string name="codex_stats_base">Statistiques de base au palier %1$d, règle de biome incluse. 10 %% de chance d\'élite : Niv. +2, PV ×2,2, ATQ ×1,3.</string>
+    <string name="codex_stats_seen">Statistiques telles qu\'à la première rencontre (palier %1$d), règle de biome incluse. 6 %% de chance d\'élite : Niv. +1, PV ×1,45, ATQ ×1,05.</string>
+    <string name="codex_stats_base">Statistiques de base au palier %1$d, règle de biome incluse. 6 %% de chance d\'élite : Niv. +1, PV ×1,45, ATQ ×1,05.</string>
     <string name="codex_guardian_header">GARDIEN · PALIER %1$d · NIV. %2$d</string>
     <string name="codex_guardian_header_recurring">GARDIEN · NIV. %1$d</string>
     <string name="codex_boss_recurring">Réapparaît aux paliers %1$d, %2$d, %3$d…</string>
@@ -1229,9 +1278,16 @@
     <string name="gate_tenacity">TÉNACITÉ +%1$d %% · +%1$d %% ATQ/PV</string>
     <string name="gate_engage">ENGAGER</string>
     <string name="gate_farm">FARMER CE PALIER</string>
+    <string name="gate_farm_active">FARM ACTIF</string>
+    <string name="gate_engage_farm">ENGAGER (FARM)</string>
+    <string name="gate_engage_advance">ENGAGER ET AVANCER</string>
+    <string name="gate_continue_farm">CONTINUER LE FARM</string>
+    <string name="gate_farm_hint">ENGAGER ET AVANCER coupe le farm et fait avancer le palier. ENGAGER (FARM) garde le palier verrouillé et donne les récompenses de gardien.</string>
     <string name="gate_camp">CAMPER</string>
     <string name="gate_reroll">RELANCER LE MODIFICATEUR · %1$d OR</string>
     <string name="gate_hero_stats">Héros · PV %1$s / %2$s · ATQ %3$s</string>
+    <string name="gate_adaptation">PV sans adaptation %1$s · adaptation ×%2$s</string>
+    <string name="gate_preview">DPS effectif %1$s · TTK estimé %2$s s</string>
     <string name="gate_hint">Le choix est libre : engagez, farmez ou campez avant le gardien.</string>
     <string name="gate_no_regen">Le gardien veille : les PV ne se régénèrent pas ici.</string>
     <string name="gate_back_exit_hint">Portail du gardien — appuyez à nouveau sur Retour pour quitter.</string>
@@ -1256,6 +1312,7 @@
     <string name="scene_floor_prefix">PALIER</string>
     <string name="scene_dev_build">Build de développement</string>
     <string name="scene_camp">Feu de camp</string>
+    <string name="scene_camp_blocked">Camp indisponible pendant un combat de gardien</string>
     <string name="scene_level">NIVEAU %1$d</string>
     <string name="scene_next_fight">prochain combat dans %1$d m</string>
     <string name="scene_away">À %1$d m</string>
@@ -1337,6 +1394,8 @@
     <string name="toast_progress_cleared">Progression effacée. La clé Garmin est conservée.</string>
     <string name="toast_export_ok">Sauvegarde exportée.</string>
     <string name="toast_export_fail">Export impossible.</string>
+    <string name="toast_report_export_ok">Rapport d\'équilibrage exporté.</string>
+    <string name="toast_report_export_fail">Export du rapport impossible.</string>
     <string name="toast_import_invalid">Fichier de sauvegarde invalide ou incompatible.</string>
     <string name="toast_import_ok">Sauvegarde importée.</string>
     <string name="toast_import_fail">Import impossible.</string>
@@ -1382,6 +1441,7 @@
     <string name="toast_reroll_fail">Relance impossible.</string>
     <string name="toast_camp_buy_ok">Achat effectué.</string>
     <string name="toast_camp_buy_fail">Or insuffisant.</string>
+    <string name="toast_camp_boss_blocked">Impossible pendant un combat de gardien.</string>
     <string name="toast_respec_ok">Camp remis à zéro · +%1$d or.</string>
     <string name="toast_respec_fail">Aucune amélioration à rembourser.</string>
     <string name="toast_hp_restored">PV restaurés.</string>

@@ -81,7 +81,7 @@ const val MAX_RATIONS = Balance.Target.RATIONS_CAP
 const val FERVEUR_GRACE_MS = 2L * 60L * 60L * 1000L
 const val FERVEUR_DECAY_STEP_MS = 180_000.0
 const val MAX_STEPS_PER_MINUTE = 250
-const val SAVE_VERSION = 13
+const val SAVE_VERSION = 15
 
 @Serializable
 data class Upgrades(
@@ -119,10 +119,12 @@ data class AutoOptimizeResult(
     val campBuys: Int = 0,
     val equips: Int = 0,
     val chests: Int = 0,
-    val heals: Int = 0
+    val heals: Int = 0,
+    val consumableBuys: Int = 0
 ) {
     val total: Int
-        get() = identifications + fusions + upgrades + campBuys + equips + chests + heals
+        get() = identifications + fusions + upgrades + campBuys + equips + chests +
+            heals + consumableBuys
 }
 
 @Serializable
@@ -166,6 +168,17 @@ fun splitFusedName(value: String): Pair<String, Int> {
     return base to fused
 }
 
+/** Nom de base sans suffixe de fusion ni suffixe d'effet. */
+fun itemBaseName(value: String): String =
+    splitFusedName(value).first.substringBefore(" · ").trim()
+
+/** Nom canonique : base + libellé de l'effet réel de l'objet. */
+fun itemNameWithEffect(value: String, effect: String): String {
+    val base = itemBaseName(value)
+    val label = effectLabel(effect)
+    return if (label.isBlank()) base else "$base · $label"
+}
+
 /** Niveau de fusion effectif, y compris les anciens noms à suffixes empilés. */
 fun fusionLevelOf(item: Item): Int =
     maxOf(item.fusionLevel, splitFusedName(item.name).second)
@@ -186,7 +199,7 @@ data class JournalEntry(
     val type: String = "neutral"
 )
 
-const val TELEMETRY_SCHEMA = 5
+const val TELEMETRY_SCHEMA = 8
 const val TELEMETRY_FIGHTS = 100
 const val TELEMETRY_DAYS = 60
 const val TELEMETRY_LEVELS = 200
@@ -214,6 +227,14 @@ data class FightSample(
     var healPotion: Int = 0,
     var rations: Int = 0,
     var potions: List<String> = emptyList(),
+    /** Nombre exact d'utilisations par identifiant de consommable (non tronqué). */
+    var consumableUses: Map<String, Int> = emptyMap(),
+    var consumableTotal: Int = 0,
+    var consumableHealCount: Int = 0,
+    var consumableBuffCount: Int = 0,
+    var spellsUsed: List<String> = emptyList(),
+    /** Défaites consécutives déjà subies sur ce palier avant cette tentative de gardien. */
+    var consecutiveLossesOnFloor: Int = 0,
     var buffs: List<String> = emptyList(),
     var ferveur: Int = 0,
     var tenacityStacks: Int = 0,
@@ -229,6 +250,11 @@ data class FightSample(
     var bossDamage: Double = 0.0,
     var enemyHp: Double = 0.0,
     var enemyAtk: Double = 0.0,
+    var bossDpsRatio: Double = 0.0,
+    var bossHpPower: Double = 1.0,
+    var bossAtkPower: Double = 1.0,
+    var bossBaseHp: Double = 0.0,
+    var bossEstimatedTtk: Double = 0.0,
     var enemyIntervalMs: Long = 0L,
     var modifier: String = "",
     var ability: String = "",
@@ -288,6 +314,13 @@ data class DayTelemetry(
     var damageTaken: Long = 0L,
     var rations: Int = 0,
     var potions: Int = 0,
+    var consumablesAcquired: Map<String, Int> = emptyMap(),
+    var consumablesUsedCombat: Map<String, Int> = emptyMap(),
+    var consumablesUsedOther: Map<String, Int> = emptyMap(),
+    var goldSpentConsumables: Int = 0,
+    var spellsCast: Map<String, Int> = emptyMap(),
+    /** Vrai si ce jour a été enregistré par la télémétrie enrichie (schéma 7+). */
+    var consumablesTracked: Boolean = false,
     var levelStart: Int = 1,
     var levelEnd: Int = 1
 )
@@ -306,6 +339,8 @@ data class BalanceTelemetry(
     var autoCampBuys: Int = 0,
     var autoChests: Int = 0,
     var autoHeals: Int = 0,
+    var autoConsumableBuys: Int = 0,
+    var autoRerolls: Int = 0,
     var tenacityMax: Int = 0,
     var bossAttempts: Map<Int, Int> = emptyMap(),
     var bossWinsByFloor: Map<Int, Int> = emptyMap(),
@@ -357,7 +392,41 @@ data class BalanceReport(
     var lifestealCapPerSecond: Double = 0.0,
     var guardianWinRate20: Double = 0.0,
     var guardianTtkAvg: Double = 0.0,
+    var guardianDpsRatioAvg: Double = 0.0,
+    var guardianHpPowerAvg: Double = 0.0,
+    var guardianEffectiveDpsGainPct: Double = 0.0,
+    var bossRecentCount: Int = 0,
+    var normalTtkAvg: Double = 0.0,
+    var normalHpLossPct: Double = 0.0,
+    var potionsPer100: Int = 0,
+    var rationsPerDay: Double = 0.0,
+    var bossRetriesLast20: Int = 0,
+    var avgHpEndBossPct: Double = 0.0,
+    var challengeAlerts: List<String> = emptyList(),
+    var consumableStock: Map<String, Int> = emptyMap(),
+    var healConsumableStock: Int = 0,
+    var combatBuffStock: Int = 0,
+    var consumablesAcquired7d: Map<String, Int> = emptyMap(),
+    var consumablesUsedCombat7d: Map<String, Int> = emptyMap(),
+    var consumablesUsedOther7d: Map<String, Int> = emptyMap(),
+    var consumablesDaysCovered: Int = 0,
+    var guardianAttemptsRecent: Int = 0,
+    var guardianConsumablesPerAttemptRecent: Double = 0.0,
+    var guardianConsumablesPerWinRecent: Double = 0.0,
+    var guardianAttemptsOver2Recent: Int = 0,
+    var guardianWins0to1ConsumablesRecent: Int = 0,
+    var guardianDefeatConsumablesRecent: Int = 0,
+    var guardianWinConsumablesRecent: Int = 0,
+    var spellsCastRecent: Map<String, Int> = emptyMap(),
+    var statCapsOverflow: Map<String, Double> = emptyMap(),
+    var autoHeal: Boolean = false,
+    var autoConsumableBuys: Int = 0,
+    var autoRerolls: Int = 0,
+    var autoReserveGold: Int = 0,
+    var autoConsumableBuyBlockedByReserve: Boolean = false,
+    var autoRerollBlockedByReserve: Boolean = false,
     var stats: ReportStats = ReportStats(),
+    var baseStats: ReportStats = ReportStats(),
     var equipment: List<Item> = emptyList(),
     var upgrades: Upgrades = Upgrades(),
     var telemetry: BalanceTelemetry = BalanceTelemetry()
@@ -371,6 +440,11 @@ data class FightData(
     var enemyHp: Double,
     var enemyMaxHp: Double,
     var enemyAtk: Double,
+    var bossDpsRatio: Double = 0.0,
+    var bossHpPower: Double = 1.0,
+    var bossAtkPower: Double = 1.0,
+    var bossBaseHp: Double = 0.0,
+    var bossEstimatedTtk: Double = 0.0,
     var enemyIntervalMs: Long,
     var gold: Int,
     var xp: Int,
@@ -434,6 +508,9 @@ data class FightData(
     var heroHits: Int = 0,
     var enemyHits: Int = 0,
     var potionsUsed: List<String> = emptyList(),
+    /** Compteur complet des consommables utilisés, non tronqué à 6. */
+    var consumableUses: Map<String, Int> = emptyMap(),
+    var spellsUsed: List<String> = emptyList(),
     var buffsAtStart: List<String> = emptyList(),
     var heroAtStart: ReportStats = ReportStats(),
     /** Pool d'apparition : easy, mid, hard ou farm. */
@@ -523,8 +600,8 @@ val CONSUMABLES = listOf(
     ),
     ConsumableTemplate(
         "fiole_rage", "Fiole de rage", "item/misc_orb.png", "uncommon",
-        "ATQ +50 %, mais dégâts subis +50 % pendant 20 s.", "berserk", 0.50, 20_000,
-        context = "combat", value = 60, secondary = 0.50
+        "ATQ +50 %, mais dégâts subis +30 % pendant 20 s.", "berserk", 0.50, 20_000,
+        context = "combat", value = 60, secondary = 0.30
     ),
     ConsumableTemplate(
         "ecorce_fer", "Écorce de fer", "item/cons_shield.png", "uncommon",
@@ -532,14 +609,14 @@ val CONSUMABLES = listOf(
         context = "combat", value = 65
     ),
     ConsumableTemplate(
-        "poudre_eclair", "Poudre d'éclair", "item/cons_lightning.png", "uncommon",
-        "VIT +60 % pendant 15 s.", "buff_vit", 0.60, 15_000,
-        context = "combat", value = 60
+        "poudre_eclair", "Poudre d'assaut", "item/cons_lightning.png", "uncommon",
+        "VIT +60 % (ou ATQ +12 % si VIT au maximum) pendant 15 s.", "buff_vit_or_atk", 0.60, 15_000,
+        context = "combat", value = 60, secondary = 0.12
     ),
     ConsumableTemplate(
         "bombe_feu", "Bombe de feu", "item/cons_bomb.png", "rare",
-        "Inflige immédiatement 2× votre ATQ.", "damage", 2.0,
-        context = "combat", value = 90
+        "Inflige 12 % des PV max de l'ennemi (minimum 2× votre ATQ).", "damage", 2.0,
+        context = "combat", value = 150, secondary = 0.12
     ),
     ConsumableTemplate(
         "elixir_vampire", "Élixir de vampire", "item/cons_potion_purple.png", "rare",
@@ -548,27 +625,27 @@ val CONSUMABLES = listOf(
     ),
     ConsumableTemplate(
         "parchemin_critique", "Parchemin critique", "item/cons_scroll.png", "rare",
-        "Critique +50 % pendant 15 s.", "buff_crit", 0.50, 15_000,
+        "Dégâts critiques +30 % pendant 15 s.", "buff_crit_damage", 0.30, 15_000,
         context = "combat", value = 95
     ),
     ConsumableTemplate(
         "champignon_berserk", "Champignon berserk", "item/cons_mushroom_red.png", "rare",
-        "ATQ +80 %, mais dégâts subis +20 % pendant 15 s.", "berserk", 0.80, 15_000,
-        context = "combat", value = 100, secondary = 0.20
+        "ATQ +80 %, mais dégâts subis +30 % pendant 15 s.", "berserk", 0.80, 15_000,
+        context = "combat", value = 100, secondary = 0.30
     ),
     ConsumableTemplate(
-        "potion_hate", "Potion de hâte", "item/i-haste.png", "rare",
-        "VIT +60 % pendant 20 s.", "buff_vit", 0.60, 20_000,
-        context = "combat", value = 75
+        "potion_hate", "Potion d'assaut", "item/i-haste.png", "rare",
+        "VIT +60 % (ou ATQ +15 % si VIT au maximum) pendant 20 s.", "buff_vit_or_atk", 0.60, 20_000,
+        context = "combat", value = 75, secondary = 0.15
     ),
     ConsumableTemplate(
         "potion_force", "Potion de force", "item/i-might.png", "uncommon",
-        "ATQ +40 %, mais dégâts subis +40 % pendant 20 s.", "berserk", 0.40, 20_000,
-        context = "combat", value = 65, secondary = 0.40
+        "ATQ +40 %, mais dégâts subis +20 % pendant 20 s.", "berserk", 0.40, 20_000,
+        context = "combat", value = 65, secondary = 0.20
     ),
     ConsumableTemplate(
         "potion_regen", "Potion de régénération", "item/i-regeneration.png", "rare",
-        "Régénération +2 PV/s pendant 30 s.", "buff_regen", 2.0, 30_000,
+        "Régénération 1,5 % PV max/s pendant 20 s.", "buff_regen_pct", 0.015, 20_000,
         context = "combat", value = 90
     ),
     ConsumableTemplate(
@@ -579,6 +656,13 @@ val CONSUMABLES = listOf(
 )
 
 fun consumableById(id: String): ConsumableTemplate? = CONSUMABLES.firstOrNull { it.id == id }
+
+/** Consommables qui rendent des PV (soin direct, élixir, herbe, pain, viande). */
+fun isHealingConsumable(id: String): Boolean =
+    consumableById(id)?.effect in setOf("heal_pct", "full_heal", "heal_ration", "heal_ferveur")
+
+fun isCombatBuffConsumable(id: String): Boolean =
+    consumableById(id) != null && !isHealingConsumable(id)
 
 fun defaultConsumables(): Map<String, Int> = mapOf(
     "potion_soin" to 2,
@@ -649,6 +733,43 @@ data class OfflineReport(
     val shards: Int = 0,
     val createdAt: Long = System.currentTimeMillis(),
     val acknowledgedAt: Long = 0L
+)
+
+/**
+ * Photographie d'une victoire contre un gardien, affichée dans l'écran de
+ * butin. Les récompenses sont déjà créditées quand ce résumé est créé ; il
+ * reste en file jusqu'à ce que le joueur ferme l'écran.
+ */
+@Serializable
+data class GuardianVictorySummary(
+    val id: Long = 0L,
+    val bossId: String = "",
+    val bossName: String = "",
+    val bossIcon: String = "",
+    val clearedFloor: Int = 1,
+    val resultingFloor: Int = 1,
+    val bossLevel: Int = 1,
+    val modifier: String = "",
+    val smited: Boolean = false,
+    val farm: Boolean = false,
+    val farmRewardCapReached: Boolean = false,
+    val gold: Int = 0,
+    val xp: Int = 0,
+    val levelBefore: Int = 1,
+    val levelAfter: Int = 1,
+    val shards: Int = 0,
+    val rations: Int = 0,
+    val shardsCapped: Boolean = false,
+    val rationsCapped: Boolean = false,
+    val item: Item? = null,
+    val itemToStash: Boolean = false,
+    val itemNew: Boolean = false,
+    val consumables: Map<String, Int> = emptyMap(),
+    val milestoneFloor: Int = 0,
+    val milestoneGold: Int = 0,
+    val milestoneShards: Int = 0,
+    val firstVictory: Boolean = false,
+    val ending: Boolean = false
 )
 
 @Serializable
@@ -739,6 +860,8 @@ data class GameState(
     var historyStart: String = "",
     var stepLedger: Map<String, Int> = emptyMap(),
     var offlineReport: OfflineReport? = null,
+    /** Victoires de gardiens en attente de fermeture de l'écran de butin (FIFO). */
+    var guardianVictoryQueue: List<GuardianVictorySummary> = emptyList(),
     var bossesToday: Int = 0,
     var smitesToday: Int = 0,
     var farmBossesToday: Int = 0,
@@ -767,6 +890,12 @@ data class GameState(
     var annexStep: Int = 0,
     var freeRestDay: String = "",
     var freeRestUses: Int = 0,
+    /**
+     * Horloge de jeu logique : avance uniquement avec les ticks et la
+     * simulation d'absence. Les buffs, cooldowns de soin et la ferveur
+     * l'utilisent pour que pause, camp et menus gèlent réellement le temps.
+     */
+    var gameClockMs: Long = 0L,
     var lastStepAt: Long = 0L,
     var lastActiveAt: Long = 0L,
     var ferveurDecayMs: Double = 0.0,
@@ -861,6 +990,28 @@ data class Stats(
     val power: Int
         get() = (atk * 2 + maxHp / 4.0 + vit * 20 + crit + regen * 10).roundToInt()
 }
+
+data class GuardianPreview(
+    val floor: Int = 1,
+    val maxHp: Double = 0.0,
+    val baseHp: Double = 0.0,
+    val hpPower: Double = 1.0,
+    val atkPower: Double = 1.0,
+    val dpsRatio: Double = 0.0,
+    val estimatedTtk: Double = 0.0,
+    val effectiveDps: Double = 0.0
+)
+
+data class ItemImpact(
+    val before: Stats,
+    val after: Stats,
+    val guardianTtkBefore: Double = 0.0,
+    val guardianTtkAfter: Double = 0.0,
+    val ehpBefore: Double = 0.0,
+    val ehpAfter: Double = 0.0,
+    /** Identifiants stables des stats de l'objet déjà au cap : crit, vit, boss_damage, etc. */
+    val capWarnings: List<String> = emptyList()
+)
 
 data class MobTemplate(
     val name: String,
@@ -1876,15 +2027,15 @@ fun endgameEnemyMult(floor: Int): Double {
 
 fun biomeRuleFor(floor: Int): BiomeRule {
     if (floor >= Balance.Target.EXTENSION_START_FLOOR) {
-        val mult = endgameEnemyMult(floor)
-        val pct = ((mult - 1.0) * 100).roundToInt()
+        val arc = arcHpMultiplier(floor)
+        val pct = ((arc - 1.0) * 100).roundToInt()
         val key = biomeKeyFor(floor)
         return BiomeRule(
             "ext_$key",
             BIOMES.firstOrNull { it.key == key }?.name ?: "Marche lointaine",
-            "+$pct % PV et ATQ ennemis",
-            enemyHpMult = mult,
-            enemyAtkMult = mult,
+            "+$pct % PV et ATQ ennemis · arc",
+            enemyHpMult = arc,
+            enemyAtkMult = arcAtkMultiplier(floor),
             bossHpMult = Balance.Target.ENDGAME_BOSS_HP_MULT,
             bossAtkMult = Balance.Target.ENDGAME_BOSS_ATK_MULT
         )
@@ -2826,16 +2977,19 @@ fun effectDescription(effect: String): String = when (effect) {
 
 fun itemScore(item: Item): Int {
     val effectBonus = when (item.effect) {
-        "vampirisme" -> 30
-        "rempart" -> 38
+        "vampirisme" -> 42
+        "rempart" -> 48
         "frenesie" -> 30
         "chasse" -> 26
-        "vitalite" -> 34
+        "vitalite" -> 38
         "precision" -> 30
         else -> 0
     }
+    // Au-delà de 30 points, le critique est déjà au cap (75 %) sur un build
+    // normal : ne pas surévaluer les objets critiques dans l'auto-optimisation.
+    val critValue = min(item.critPct, 30)
     return (item.atk * 2 + item.hp * 0.6 + item.vitPct * 3 +
-        item.critPct * 4 + item.regen * 20 + effectBonus).roundToInt()
+        critValue * 4 + item.regen * 20 + effectBonus).roundToInt()
 }
 
 fun rarityRank(rarity: String): Int = when (rarity) {
@@ -3020,7 +3174,8 @@ fun maxItemLevelFor(floor: Int, level: Int): Int {
     return min(level + forgeCap, floor + headroom)
 }
 
-fun statsOf(state: GameState): Stats {
+/** Statistiques avant application des plafonds globaux (critique, VIT, vol de vie, etc.). */
+internal fun uncappedStatsOf(state: GameState): Stats {
     val milestone = milestoneBonus(state.floor)
     val baseAtk = Balance.HERO_ATK_BASE + Balance.HERO_ATK_PER_LEVEL * (state.level - 1) +
         Balance.HERO_ATK_PER_MILESTONE * milestone
@@ -3091,13 +3246,14 @@ fun statsOf(state: GameState): Stats {
     damageReduction += setDamageReduction
     bossDamage += setBossDamage
     critDamage += setCritDamage
-    val now = System.currentTimeMillis()
+    val now = GameEngine.gameNow(state)
     var damageTaken = 0.0
     state.buffs.filter { it.expiresAt > now }.forEach { buff ->
         when (buff.type) {
             "atk" -> atk = (atk * (1.0 + buff.magnitude)).roundToInt()
             "vit" -> vit *= 1.0 + buff.magnitude
             "crit" -> crit += (buff.magnitude * 100).roundToInt()
+            "critDamage" -> critDamage += buff.magnitude
             "def" -> damageReduction += buff.magnitude
             "lifesteal" -> lifesteal += buff.magnitude
             "regen" -> regen += buff.magnitude
@@ -3118,11 +3274,6 @@ fun statsOf(state: GameState): Stats {
     atk = (atk * arcAtkMultiplier(state.floor)).roundToInt()
     maxHp = (maxHp * arcHpMultiplier(state.floor)).roundToInt()
     vit *= arcVitMultiplier(state.floor)
-    vit = vit.coerceAtMost(Balance.Target.VIT_CAP)
-    crit = crit.coerceAtMost(Balance.Target.CRIT_CAP.toInt())
-    lifesteal = lifesteal.coerceAtMost(Balance.Target.LIFESTEAL_CAP)
-    critDamage = critDamage.coerceAtMost(Balance.Target.CRIT_DAMAGE_CAP)
-    bossDamage = bossDamage.coerceAtMost(Balance.Target.BOSS_DAMAGE_CAP)
     return Stats(
         atk = atk,
         maxHp = maxHp,
@@ -3130,10 +3281,88 @@ fun statsOf(state: GameState): Stats {
         crit = crit,
         regen = regen,
         lifesteal = lifesteal,
-        damageReduction = damageReduction.coerceIn(0.0, Balance.Target.DAMAGE_REDUCTION_CAP),
+        damageReduction = damageReduction,
         critDamage = critDamage,
         bossDamage = bossDamage,
         damageTaken = damageTaken
+    )
+}
+
+fun statsOf(state: GameState): Stats {
+    val raw = uncappedStatsOf(state)
+    return raw.copy(
+        vit = raw.vit.coerceAtMost(Balance.Target.VIT_CAP),
+        crit = raw.crit.coerceAtMost(Balance.Target.CRIT_CAP.toInt()),
+        lifesteal = raw.lifesteal.coerceAtMost(Balance.Target.LIFESTEAL_CAP),
+        damageReduction = raw.damageReduction.coerceIn(0.0, Balance.Target.DAMAGE_REDUCTION_CAP),
+        critDamage = raw.critDamage.coerceAtMost(Balance.Target.CRIT_DAMAGE_CAP),
+        bossDamage = raw.bossDamage.coerceAtMost(Balance.Target.BOSS_DAMAGE_CAP)
+    )
+}
+
+/** Dépassement des plafonds effectifs pour le build courant, utilisé par le rapport d'équilibrage. */
+fun statCapsOverflow(state: GameState): Map<String, Double> {
+    val raw = uncappedStatsOf(state)
+    val ferveur = state.ferveur.coerceIn(0, 100)
+    val speedCeiling = 1000.0 / (
+        Balance.Target.HERO_MIN_INTERVAL_MS * (1.0 + 0.004 * ferveur)
+        )
+    val vitCapEffective = min(Balance.Target.VIT_CAP, speedCeiling)
+    fun positive(value: Double): Double {
+        val safe = if (value > 0.0 && value < 1e-9) 0.0 else value
+        val rounded = kotlin.math.round(safe.coerceAtLeast(0.0) * 10_000.0) / 10_000.0
+        return rounded
+    }
+    return linkedMapOf(
+        "crit" to positive(raw.crit - Balance.Target.CRIT_CAP),
+        "vit" to positive(raw.vit - vitCapEffective),
+        "damageReduction" to positive(raw.damageReduction - Balance.Target.DAMAGE_REDUCTION_CAP),
+        "lifesteal" to positive(raw.lifesteal - Balance.Target.LIFESTEAL_CAP),
+        "bossDamage" to positive(raw.bossDamage - Balance.Target.BOSS_DAMAGE_CAP),
+        "critDamage" to positive(raw.critDamage - Balance.Target.CRIT_DAMAGE_CAP)
+    )
+}
+
+/** Résultat chiffré de l'évaluation d'un build d'équipement (score de build de l'auto-optimisation). */
+data class BuildScore(
+    val normalDps: Double,
+    val bossDps: Double,
+    val ehp: Double,
+    val sustain: Double,
+    val survival: Double,
+    val utility: Double,
+    val maxHp: Int
+)
+
+/**
+ * Évalue un ensemble d'équipement dans un état normalisé : sans buffs temporaires,
+ * ferveur supposée à 100 pour l'intervalle, ténacité/biome/arc/upgrades courants.
+ */
+fun evaluateBuild(state: GameState, equipment: List<Item> = state.equipment): BuildScore {
+    val normalized = state.copy(equipment = equipment, buffs = emptyList())
+    val s = statsOf(normalized)
+    val interval = maxOf(
+        Balance.Target.HERO_MIN_INTERVAL_MS / 1000.0,
+        1.0 / (s.vit * 1.4)
+    )
+    val normalDps = s.atk *
+        (1.0 + (s.crit / 100.0) * (0.6 + s.critDamage)) / interval
+    val bossDps = normalDps * (1.0 + s.bossDamage)
+    val ehp = s.maxHp / (1.0 - s.damageReduction)
+    val sustain = min(
+        s.maxHp * Balance.Target.LIFESTEAL_PER_SECOND_CAP,
+        bossDps * s.lifesteal
+    ) + s.maxHp * 0.002 + maxOf(0.0, s.regen - 0.6) / 3.0
+    val survival = ehp + 18.0 * sustain
+    val utility = kotlin.math.sqrt(bossDps.coerceAtLeast(0.0) * survival.coerceAtLeast(0.0))
+    return BuildScore(
+        normalDps = normalDps,
+        bossDps = bossDps,
+        ehp = ehp,
+        sustain = sustain,
+        survival = survival,
+        utility = utility,
+        maxHp = s.maxHp
     )
 }
 
@@ -3194,6 +3423,50 @@ fun rarityMultiplier(rarity: String): Double = when (rarity) {
     "legendary" -> Balance.Target.RARITY_LEGENDARY
     else -> 1.0
 }
+
+/** Plafond de critique d'une pièce, toutes raretés (23 points). */
+fun critPctCapFor(rarity: String): Int = Balance.Target.ITEM_CRIT_PCT_CAP
+
+/** Plafond de VIT d'une pièce, toutes raretés (100 %). */
+fun vitPctCapFor(rarity: String): Int = Balance.Target.ITEM_VIT_PCT_CAP
+
+internal fun lootCritScale(lootFloor: Int): Double = min(
+    Balance.Target.LOOT_CRIT_SCALE_CAP,
+    1.0 + Balance.Target.LOOT_CRIT_FLOOR_SCALE *
+        (lootFloor - 1).coerceAtLeast(0)
+)
+
+internal fun lootVitScale(lootFloor: Int): Double = min(
+    Balance.Target.LOOT_VIT_SCALE_CAP,
+    1.0 + Balance.Target.LOOT_VIT_FLOOR_SCALE *
+        (lootFloor - 1).coerceAtLeast(0)
+)
+
+/**
+ * Affixe en pourcentage d'un butin : 0 reste 0, sinon courbe douce dédiée
+ * (critique ou VIT) multipliée par la rareté et bornée par le plafond de la
+ * rareté. Évite les valeurs absurdes qui finissaient par saturer les caps.
+ */
+internal fun scaledLootPercentAffix(
+    baseValue: Int,
+    rarity: String,
+    lootFloor: Int,
+    crit: Boolean
+): Int {
+    if (baseValue <= 0) return 0
+    val scale = if (crit) lootCritScale(lootFloor) else lootVitScale(lootFloor)
+    val cap = if (crit) critPctCapFor(rarity) else vitPctCapFor(rarity)
+    return max(1, (baseValue * rarityMultiplier(rarity) * scale).roundToInt())
+        .coerceAtMost(cap)
+}
+
+/** Seuil d'auto-ration : 40 % avant la pression pleine, 30 % au palier 81 et plus. */
+fun autoRationThresholdFor(floor: Int): Double =
+    if (floor >= Balance.Target.BOSS_PRESSURE_RAMP_END) {
+        Balance.Target.AUTO_RATION_THRESHOLD_FULL
+    } else {
+        Balance.Target.AUTO_RATION_THRESHOLD
+    }
 
 fun maxUpgradeLevel(item: Item): Int =
     if (item.maxLevel > 0) item.maxLevel else item.level + Balance.Target.ITEM_MAX_LEVELS

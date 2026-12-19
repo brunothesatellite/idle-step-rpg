@@ -9,6 +9,8 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.brunothesatellite.idlesteprpg.audio.MusicPackState
+import com.brunothesatellite.idlesteprpg.audio.MusicSourceStatus
 import com.brunothesatellite.idlesteprpg.audio.SoundFx
 import com.brunothesatellite.idlesteprpg.data.SaveSummary
 import com.brunothesatellite.idlesteprpg.data.TEXT_SCALE_MAX
@@ -142,6 +144,7 @@ data class UiState(
     val soundVolume: Float = 0.6f,
     val musicEnabled: Boolean = true,
     val musicVolume: Float = 0.30f,
+    val musicStatus: MusicSourceStatus = MusicSourceStatus(MusicPackState.READY),
     val syncLog: List<String> = emptyList(),
     val dayBanner: String? = null,
     val autoUpdateCheck: Boolean = true,
@@ -253,6 +256,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                 if (visible && !resuming && !uiNow.paused && uiNow.biomeSplash == null &&
                     uiNow.chapterCard == null &&
                     !uiNow.nav.hasGameScreens() && !reportOpen &&
+                    game.value.guardianVictoryQueue.isEmpty() &&
                     !game.value.endingPending
                 ) {
                     val snapshot = game.value
@@ -327,6 +331,11 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
             if (_ui.value.onboardingDone) maybeCheckForUpdates()
         }
         viewModelScope.launch {
+            container.musicSource.status.collect { status ->
+                _ui.update { it.copy(musicStatus = status) }
+            }
+        }
+        viewModelScope.launch {
             container.gameRepository.achievements.collect { ids ->
                 if (ids.isEmpty()) return@collect
                 if (ids.size == 1) {
@@ -359,7 +368,9 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         val reportOpen = state.offlineReport?.let { it.acknowledgedAt == 0L } == true
         // Un résumé ou une étape déjà ouverte fige la partie : on ne simule pas
         // par-dessus, et on ne rouvre pas un second écran.
-        if (reportOpen || state.mode == "camp" || state.mode == "special") {
+        if (reportOpen || state.mode == "camp" || state.mode == "special" ||
+            state.guardianVictoryQueue.isNotEmpty()
+        ) {
             viewModelScope.launch { container.gameRepository.markActive() }
             return
         }
@@ -589,6 +600,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         if (ui.nav.has(RouteKind.ChapterCard) || ui.nav.has(RouteKind.BiomeSplash)) return
         if (ui.nav.hasGameScreens()) return
         if (game.value.offlineReport?.acknowledgedAt == 0L) return
+        if (game.value.guardianVictoryQueue.isNotEmpty()) return
         val card = chapterCardFor(game.value) ?: return
         _ui.update { it.copy(nav = it.nav.push(Route.ChapterCard(card))) }
     }
@@ -745,6 +757,12 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
+    fun engageBossAndAdvance() {
+        viewModelScope.launch {
+            container.gameRepository.mutate { GameEngine.engageBoss(it, advance = true) }
+        }
+    }
+
     fun farmFromGate() {
         viewModelScope.launch {
             container.gameRepository.mutate { GameEngine.farmFromGate(it) }
@@ -752,6 +770,10 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun openCamp() {
+        if (!GameEngine.canOpenCamp(game.value)) {
+            _toasts.tryEmit(tr(R.string.toast_camp_boss_blocked))
+            return
+        }
         viewModelScope.launch {
             container.gameRepository.mutate { GameEngine.prepareCamp(it) }
             _ui.update { it.withCampOpen() }
@@ -899,6 +921,16 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                 started = GameEngine.startAnnex(state, key)
             }
             if (started) closeCamp()
+        }
+    }
+
+    fun dismissGuardianVictory() {
+        viewModelScope.launch {
+            var dismissed = false
+            container.gameRepository.mutate { state ->
+                dismissed = GameEngine.dismissGuardianVictorySummary(state)
+            }
+            if (dismissed) container.gameRepository.save()
         }
     }
 
@@ -1070,6 +1102,12 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         container.ambientMusic.applyVolume()
     }
 
+    /** Relance la vérification ou le téléchargement du pack musique. */
+    fun retryMusicPack() {
+        container.musicSource.refresh()
+        _ui.update { it.copy(musicStatus = container.musicSource.status.value) }
+    }
+
     fun previewSound() {
         SoundFx.preview(container.context)
     }
@@ -1138,7 +1176,13 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                     } ?: error("Flux indisponible")
                 }
             }.isSuccess
-            _toasts.emit(if (ok) tr(R.string.toast_export_ok) else tr(R.string.toast_export_fail))
+            _toasts.emit(
+                if (ok) {
+                    tr(R.string.toast_report_export_ok)
+                } else {
+                    tr(R.string.toast_report_export_fail)
+                }
+            )
         }
     }
 

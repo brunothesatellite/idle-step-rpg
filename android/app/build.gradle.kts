@@ -26,8 +26,8 @@ android {
         applicationId = "com.brunothesatellite.idlesteprpg"
         minSdk = 34
         targetSdk = 36
-        versionCode = 96
-        versionName = "0.35.2"
+        versionCode = 113
+        versionName = "0.37.15"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
         manifestPlaceholders["appIconRound"] = "@mipmap/ic_launcher_round"
@@ -141,6 +141,11 @@ implementation("androidx.health.connect:connect-client:1.1.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+
+    // Play Asset Delivery : lecture du pack soundtrack_pack en fast-follow.
+    // Dépendance strictement limitée au flavor play : l'APK GitHub ne doit
+    // contenir aucune classe de com.google.android.play.core.
+    "playImplementation"("com.google.android.play:asset-delivery:2.3.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")

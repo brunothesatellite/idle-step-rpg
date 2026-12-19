@@ -357,11 +357,12 @@ private val RULES: List<Rule> = listOf(
     Rule(Regex("""^Le Seuil est franchi — Chapitre II$""")) { r, _ ->
         r.getString(R.string.journal_chapter_two)
     },
-    Rule(Regex("""^Jalon · palier (\d+) franchi — (.+) · \+[58] éclats$""")) { r, m ->
+    Rule(Regex("""^Jalon · palier (\d+) franchi — (.+) · \+(\d+) éclats$""")) { r, m ->
         r.getString(
             R.string.journal_milestone_floor,
             m.groupValues[1].toInt(),
-            rankTitleFrom(r, m.groupValues[2])
+            rankTitleFrom(r, m.groupValues[2]),
+            m.groupValues[3].toInt()
         )
     },
     Rule(Regex("""^(.+) vaincu — palier (\d+)$""")) { r, m ->

@@ -20,7 +20,7 @@ Le projet produit maintenant **deux variantes** avec le même nom de paquet `com
 | Carte « Mises à jour » dans les réglages | oui | **non** |
 | Dialogues de mise à jour | oui | **non** |
 | Signature release | clé release | clé release |
-| Bande son | embarquée dans l'APK | pack `install-time` `soundtrack_pack` |
+| Bande son | embarquée dans l'APK | pack `fast-follow` `soundtrack_pack` |
 
 La variante Play compile le même code : les fonctions de mise à jour existent mais sont neutralisées par `BuildConfig.PLAY_DISTRIBUTION`. Le manifeste Play ne déclare ni la permission d'installation ni le provider.
 
@@ -48,13 +48,19 @@ clé) : les APK distribués par Play portent exactement cette empreinte.
 
 - 102 pistes `.ogg` dans `android/soundtrack_pack/src/main/assets/music/` ;
 - module `:soundtrack_pack`, `packName = "soundtrack_pack"`,
-  livraison `install-time` ;
+  livraison **`fast-follow`** : Play télécharge la musique après l'installation,
+  en arrière-plan, sans la compter dans la taille de la fiche Store ;
 - l'AAB Play ne contient la musique que dans le pack ; les APK GitHub la
-  réinjectent via le source set `github` ;
+  réinjectent via le source set `github` (variante strictement inchangée) ;
+- le code Play repose sur `com.google.android.play:asset-delivery:2.3.0`,
+  déclaré en `playImplementation` uniquement : l'APK GitHub ne contient aucune
+  classe `com.google.android.play.core.assetpacks` ;
+- au premier lancement, le jeu reste jouable sans musique ; **Réglages →
+  Musique** affiche l'état (en attente, X %, Wi-Fi, erreur + Réessayer) ;
 - un APK `play` local (`assemblePlay*`) ne contient pas le pack : tester la
   musique avec l'AAB (bundletool ou piste de test Play) ;
-- première mise à jour Play : le pack est téléchargé une fois (~97 Mio) puis
-  delta patché ; prévoir ~200 Mo libres pendant l'installation.
+- la première mise à jour depuis la 0.35.2 (`install-time`) retélécharge le pack
+  une fois (~97 Mio) ; les mises à jour suivantes sont gérées par Play.
 
 ## Mise à jour croisée Play ↔ GitHub
 
@@ -86,8 +92,10 @@ Conditions :
 - AAB : signé avec la clé release (`CN=La Marche des Ames`).
 - Les deux APK release ont la même empreinte SHA-256.
 - AAB Play : `soundtrack_pack/assets/music/` = 102 entrées,
-  `base/assets/music/` = 0 ; manifeste du pack en `install-time`.
-- APK GitHub : `assets/music/` = 102 entrées.
+  `base/assets/music/` = 0 ; manifeste du pack en `fast-follow`.
+- APK GitHub : `assets/music/` = 102 entrées, aucune classe Play Core.
+- AVD : pack téléchargé via `bundletool --local-testing`, état visible dans les
+  réglages, puis musique audible.
 
 ## Rappels Play
 

@@ -10,7 +10,7 @@
 ## 1. Contexte
 
 - **Play** : la bande son est déjà livrée par le module Play Asset Delivery
-  `soundtrack_pack` (`install-time`). Ce document ne concerne **pas** Play.
+  `soundtrack_pack` (`fast-follow`). Ce document ne concerne **pas** Play.
 - **GitHub** : l'APK release embarque encore les 102 `.ogg` via le source set
   `github`. Il pèse ~131 Mo, dont ~96,7 Mo de musique.
 - Chaque mise à jour GitHub fait donc retélécharger la musique, même quand
@@ -48,7 +48,7 @@
 | Vérification | comparaison `version` + `sha256` ; aucun téléchargement si identique |
 | Téléchargement | cache interne, vérification SHA-256, installation atomique |
 | Lecture | fichiers extraits dans `filesDir/music/` (MVP) ; lecture directe du zip en option |
-| Play | inchangé, PAD `install-time` |
+| Play | PAD `fast-follow`, hors périmètre de ce document |
 | Updater | sélection explicite de l'APK slim par nom, compatibilité avec les anciennes versions |
 
 ## 4. Schéma des releases
@@ -126,7 +126,7 @@ la release d'application est plus simple et versionné.
 
 Résolution de la source musicale, par priorité :
 
-1. **assets** : Play PAD (`install-time`) ou APK GitHub complet ;
+1. **assets** : Play PAD (`fast-follow`) ou APK GitHub complet ;
 2. **fichiers internes** : pack téléchargé dans `filesDir/music/` ;
 3. **aucune** : musique silencieuse, l'app reste jouable.
 
@@ -236,7 +236,7 @@ partiel utilisable.
 - Variante GitHub **full** : activée par une propriété Gradle
   (ex. `-PwithMusic=true`) ou une dimension de flavor. Même `versionCode`,
   même signature, même `applicationId` que le slim.
-- Play : inchangé, PAD `install-time`.
+- Play : PAD `fast-follow`, hors périmètre de ce document.
 - Les deux APK GitHub doivent pouvoir être installés l'un sur l'autre sans
   perte de données (même version, même clé).
 - Le build de release doit produire et vérifier les deux APK.
@@ -355,7 +355,5 @@ partiel utilisable.
 
 ## 21. Backlog
 
-Cette proposition est **documentée mais non implémentée**. Elle est reprise
-dans [`reste-a-faire.md`](reste-a-faire.md), section 6 « Technique », sous
-« APK GitHub slim + pack musique ». Aucun code, build ou release n'est modifié
-par ce document.
+Cette proposition est **documentée mais non implémentée** ; elle reste un
+backlog indépendant, sans modification du code, du build ni des releases.

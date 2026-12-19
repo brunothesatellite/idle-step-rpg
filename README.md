@@ -11,7 +11,7 @@
 - **Hors ligne** — la progression continue avec les pas déjà récupérés.
 - **Français et anglais** — interface, journal, Codex, manuel et captures dans les deux langues.
 
-**Version :** 0.28.1 · **Android :** 14+ · `com.brunothesatellite.idlesteprpg`
+**Version :** 0.37.15 · **Android :** 14+ · `com.brunothesatellite.idlesteprpg`
 
 [Google Play](https://play.google.com/store/apps/details?id=com.brunothesatellite.idlesteprpg) ·
 [APK Android](https://github.com/brunothesatellite/idle-step-rpg/releases/latest) ·
@@ -401,7 +401,7 @@ WorkManager ──► GarminSyncWorker (60 min, source active)
 
 ### Données et persistance
 
-La sauvegarde est un fichier **JSON versionné** (`SAVE_VERSION = 7`) :
+La sauvegarde est un fichier **JSON versionné** (`SAVE_VERSION = 15`) :
 
 - `game_state.json` : état du jeu.
 - `game_state.bak.json` : copie de secours (rotation).
@@ -412,7 +412,7 @@ La sauvegarde est un fichier **JSON versionné** (`SAVE_VERSION = 7`) :
 
 Deux champs pilotent l’import des pas : `stepLedger` (total retenu par jour, jamais recrédité) et `historyStart` (date de la première connexion, borne basse du rattrapage).
 
-Les évolutions de schéma utilisent des valeurs par défaut et `GameEngine.migrate()`. La migration v7 est en place ; une migration Room reste dans le backlog, pas dans cette version.
+Les évolutions de schéma utilisent des valeurs par défaut et `GameEngine.migrate()`. La migration v15 est en place ; une migration Room reste dans le backlog, pas dans cette version.
 
 ### Garmin
 
@@ -460,15 +460,15 @@ idle-step-rpg/
 │   ├── 03-textes/           # textes FR + en/
 │   └── 04-feature-graphic/  # visuel FR + en/
 ├── docs/
-│   ├── specifications-fonctionnelles.md
-│   ├── architecture-android-garmin.md
+│   ├── README.md             # index des documents actifs
+│   ├── règles.md / règles.html
 │   ├── consommables.md
+│   ├── telemetrie.md
+│   ├── forensic-simulations-2026-12-16.md
+│   ├── plan-equilibrage-consommables.md
 │   ├── langue.md
-│   ├── equilibrage.md
-│   ├── validation-equilibrage.md
 │   ├── privacy.md
-│   ├── play-store.md
-│   └── reste-a-faire.md
+│   └── play-store.md
 ├── assets/                  # assets de la démo web et du jeu
 ├── index.html               # démo web
 ├── styles.css
@@ -500,7 +500,7 @@ La maquette d’origine reste disponible :
 - [`game.js`](game.js) ;
 - en ligne : <https://brunothesatellite.github.io/idle-step-rpg/>.
 
-Elle simule les pas (aucune montre réelle), le choix de la source de pas (Garmin ou Santé Connect) et la fenêtre d'import : première connexion = pas du jour seulement, puis rattrapage borné à 7 jours, jamais avant la date de première connexion. Le bouton **FENÊTRE ›** ouvre le détail (jours crédités, en attente, hors fenêtre, plafond de 100 000 pas) et permet de simuler un oubli de synchronisation. Elle sert de référence de game design. Les spécifications complètes sont dans [`docs/specifications-fonctionnelles.md`](docs/specifications-fonctionnelles.md).
+Elle simule les pas (aucune montre réelle), le choix de la source de pas (Garmin ou Santé Connect) et la fenêtre d'import : première connexion = pas du jour seulement, puis rattrapage borné à 7 jours, jamais avant la date de première connexion. Le bouton **FENÊTRE ›** ouvre le détail (jours crédités, en attente, hors fenêtre, plafond de 100 000 pas) et permet de simuler un oubli de synchronisation. Elle sert de référence de game design. Les règles complètes sont dans [`docs/règles.md`](docs/règles.md) et [`docs/règles.html`](docs/règles.html) ; l'historique des simulations est dans [`docs/forensic-simulations-2026-12-16.md`](docs/forensic-simulations-2026-12-16.md).
 
 ---
 
@@ -516,9 +516,9 @@ Elle simule les pas (aucune montre réelle), le choix de la source de pas (Garmi
 - L'historique est limité à 7 jours, jamais avant la date de première connexion, et à 100 000 pas par synchronisation.
 - La synchronisation Garmin dépend de Garmin Connect : la montre doit avoir poussé ses pas.
 
-Voir [`docs/reste-a-faire.md`](docs/reste-a-faire.md) et [`docs/langue.md`](docs/langue.md).
+Voir [`docs/langue.md`](docs/langue.md) et l'[index des documents](docs/README.md).
 
-Analyse et validation de l’équilibrage : [`docs/equilibrage.md`](docs/equilibrage.md) · [`docs/validation-equilibrage.md`](docs/validation-equilibrage.md).
+Règles et validation de l’équilibrage : [`docs/règles.md`](docs/règles.md) · [`docs/forensic-simulations-2026-12-16.md`](docs/forensic-simulations-2026-12-16.md) · [`docs/plan-equilibrage-consommables.md`](docs/plan-equilibrage-consommables.md).
 
 ---
 
@@ -549,7 +549,7 @@ Détails : [`LICENSES.md`](LICENSES.md), [`assets/CREDITS.md`](assets/CREDITS.md
 - **Offline** — progress continues with the steps already fetched.
 - **French and English** — interface, journal, Codex, manual and screenshots in both languages.
 
-**Version:** 0.28.1 · **Android:** 14+ · `com.brunothesatellite.idlesteprpg`
+**Version:** 0.37.15 · **Android:** 14+ · `com.brunothesatellite.idlesteprpg`
 
 [Google Play](https://play.google.com/store/apps/details?id=com.brunothesatellite.idlesteprpg) ·
 [Android APK](https://github.com/brunothesatellite/idle-step-rpg/releases/latest) ·
@@ -938,7 +938,7 @@ WorkManager ──► GarminSyncWorker (60 min, active source)
 
 ### Data and persistence
 
-The save is a **versioned JSON** file (`SAVE_VERSION = 7`):
+The save is a **versioned JSON** file (`SAVE_VERSION = 15`):
 
 - `game_state.json`: game state.
 - `game_state.bak.json`: backup copy (rotation).
@@ -949,7 +949,7 @@ The save is a **versioned JSON** file (`SAVE_VERSION = 7`):
 
 Two fields drive step import: `stepLedger` (total kept per day, never re-credited) and `historyStart` (first-connection date, lower bound for catch-up).
 
-Schema changes use default values and `GameEngine.migrate()`. The v7 migration is in place; a Room migration remains in the backlog, not in this version.
+Schema changes use default values and `GameEngine.migrate()`. The v15 migration is in place; a Room migration remains in the backlog, not in this version.
 
 ### Garmin
 
@@ -997,15 +997,15 @@ idle-step-rpg/
 │   ├── 03-textes/           # FR texts + en/
 │   └── 04-feature-graphic/  # FR visual + en/
 ├── docs/
-│   ├── specifications-fonctionnelles.md
-│   ├── architecture-android-garmin.md
+│   ├── README.md             # active documents index
+│   ├── règles.md / règles.html
 │   ├── consommables.md
+│   ├── telemetrie.md
+│   ├── forensic-simulations-2026-12-16.md
+│   ├── plan-equilibrage-consommables.md
 │   ├── langue.md
-│   ├── equilibrage.md
-│   ├── validation-equilibrage.md
 │   ├── privacy.md
-│   ├── play-store.md
-│   └── reste-a-faire.md
+│   └── play-store.md
 ├── assets/                  # web demo and game assets
 ├── index.html               # web demo
 ├── styles.css
@@ -1037,7 +1037,7 @@ The original mock-up is still available:
 - [`game.js`](game.js);
 - online: <https://brunothesatellite.github.io/idle-step-rpg/>.
 
-It simulates steps (no real watch), the step-source choice (Garmin or Health Connect) and the import window: first connection = the day's steps only, then catch-up capped at 7 days, never before the first-connection date. The **WINDOW ›** button opens the details (credited days, pending, outside the window, 100,000-step cap) and lets you simulate a missed sync. It serves as the game-design reference. Full specifications are in [`docs/specifications-fonctionnelles.md`](docs/specifications-fonctionnelles.md).
+It simulates steps (no real watch), the step-source choice (Garmin or Health Connect) and the import window: first connection = the day's steps only, then catch-up capped at 7 days, never before the first-connection date. The **WINDOW ›** button opens the details (credited days, pending, outside the window, 100,000-step cap) and lets you simulate a missed sync. It serves as the game-design reference. Full rules are in [`docs/règles.md`](docs/règles.md) and [`docs/règles.html`](docs/règles.html); simulation history is in [`docs/forensic-simulations-2026-12-16.md`](docs/forensic-simulations-2026-12-16.md).
 
 ---
 
@@ -1053,9 +1053,9 @@ It simulates steps (no real watch), the step-source choice (Garmin or Health Con
 - History is limited to 7 days, never before the first-connection date, and to 100,000 steps per sync.
 - Garmin sync depends on Garmin Connect: the watch must have pushed its steps.
 
-See [`docs/reste-a-faire.md`](docs/reste-a-faire.md) and [`docs/langue.md`](docs/langue.md).
+See [`docs/langue.md`](docs/langue.md) and the [documents index](docs/README.md).
 
-Balance analysis and validation: [`docs/equilibrage.md`](docs/equilibrage.md) · [`docs/validation-equilibrage.md`](docs/validation-equilibrage.md).
+Rules and balance validation: [`docs/règles.md`](docs/règles.md) · [`docs/forensic-simulations-2026-12-16.md`](docs/forensic-simulations-2026-12-16.md) · [`docs/plan-equilibrage-consommables.md`](docs/plan-equilibrage-consommables.md).
 
 ---
 

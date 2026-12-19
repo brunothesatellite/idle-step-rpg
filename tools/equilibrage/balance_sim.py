@@ -100,6 +100,8 @@ class Result:
     avg_enemy_hits: float
     ttk: float | None
     ttd: float | None
+    avg_heal_potions: float = 0.0
+    avg_elixirs: float = 0.0
 
     @property
     def win_rate(self) -> float:
@@ -200,14 +202,42 @@ def _depth(floor: int, boss: bool = False) -> float:
     return min(base ** (floor - start), CURRENT["DEPTH_CAP"])
 
 
+def _attrition_relief(floor: int) -> tuple[float, float]:
+    """Miroir de GameEngine.attritionRelief() : (PV, ATQ) des monstres normaux."""
+    start = int(TARGET["ATTRITION_RELIEF_START_FLOOR"])
+    full = int(TARGET["ATTRITION_RELIEF_FULL_FLOOR"])
+    hold = int(TARGET["ATTRITION_RELIEF_HOLD_FLOOR"])
+    end = int(TARGET["ATTRITION_RELIEF_END_FLOOR"])
+    if floor <= start:
+        weight = 0.0
+    elif floor < full:
+        weight = (floor - start) / (full - start)
+    elif floor <= hold:
+        weight = 1.0
+    elif floor < end:
+        weight = (end - floor) / (end - hold)
+    else:
+        weight = 0.0
+    weight = max(0.0, min(1.0, weight))
+    hp = 1.0 - (1.0 - TARGET["ATTRITION_RELIEF_HP_MULT"]) * weight
+    atk = 1.0 - (1.0 - TARGET["ATTRITION_RELIEF_ATK_MULT"]) * weight
+    return hp, atk
+
+
 def _code_mob_hp_scale(floor: int) -> float:
-    target = max(1.0, CURRENT["MOB_HP_TARGET_BASE"] - CURRENT["MOB_HP_TARGET_STEP"] * (floor - 10))
-    return _lerp(_depth(floor), target, _target_weight(floor))
+    target = max(
+        TARGET["MOB_HP_TARGET_FLOOR"],
+        CURRENT["MOB_HP_TARGET_BASE"] - CURRENT["MOB_HP_TARGET_STEP"] * (floor - 10),
+    )
+    return _lerp(_depth(floor), target, _target_weight(floor)) * _attrition_relief(floor)[0]
 
 
 def _code_mob_atk_scale(floor: int) -> float:
-    target = max(1.0, CURRENT["MOB_ATK_TARGET_BASE"] - CURRENT["MOB_ATK_TARGET_STEP"] * (floor - 10))
-    return _lerp(_depth(floor), target, _target_weight(floor))
+    target = max(
+        TARGET["MOB_ATK_TARGET_FLOOR"],
+        CURRENT["MOB_ATK_TARGET_BASE"] - CURRENT["MOB_ATK_TARGET_STEP"] * (floor - 10),
+    )
+    return _lerp(_depth(floor), target, _target_weight(floor)) * _attrition_relief(floor)[1]
 
 
 def _code_boss_hp_scale(floor: int) -> float:
@@ -387,7 +417,9 @@ def modifier_pool(ability: str) -> list[str]:
     }
     pool = ["", "", "blinde", "regenerant", "voleur"]
     if not heavy:
-        pool += ["rapide", "berserk"]
+        pool += ["rapide"]
+        if ability != "roots":
+            pool += ["berserk"]
     return pool
 
 
@@ -414,7 +446,7 @@ def _ability_fields(ability: str) -> dict:
     if ability == "acid":
         return {"ability_mult": 1.4, "ability_vulnerable": 0.15, "ability_vulnerable_ms": 6000}
     if ability == "pressure":
-        return {"ability_mult": 1.8, "ability_ferveur": 10}
+        return {"ability_mult": 1.65, "ability_ferveur": 10}
     if ability == "rupture":
         return {"ability_mult": 2.3, "ability_ferveur": 20, "ability_heal": 0.03}
     return {}
@@ -849,6 +881,8 @@ def merge_results(results: list[Result]) -> Result:
         avg_enemy_hits=weighted("avg_enemy_hits", 1),
         ttk=win_ttk,
         ttd=loss_ttd,
+        avg_heal_potions=weighted("avg_heal_potions", 1),
+        avg_elixirs=weighted("avg_elixirs", 1),
     )
 
 

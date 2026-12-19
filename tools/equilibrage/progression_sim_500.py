@@ -81,6 +81,8 @@ LEVEL_UP_HEAL = CURRENT["LEVEL_UP_HEAL"]
 BOSS_VICTORY_HP_CAP = TARGET["BOSS_VICTORY_HP_CAP"]
 DEFEAT_XP_RATIO = TARGET["DEFEAT_XP_RATIO"]
 AUTO_RATION_THRESHOLD = TARGET["AUTO_RATION_THRESHOLD"]
+AUTO_RATION_THRESHOLD_FULL = TARGET["AUTO_RATION_THRESHOLD_FULL"]
+AUTO_RATION_FULL_FLOOR = int(TARGET["BOSS_PRESSURE_RAMP_END"])
 AUTO_RATION_HEAL = TARGET["AUTO_RATION_HEAL"]
 FARM_HEAL_RATIO = TARGET["FARM_HEAL_RATIO"]
 FARM_HP_MULT = CURRENT["FARM_HP_MULT"]
@@ -99,7 +101,22 @@ RARITY_MULT = {
     "legendary": TARGET["RARITY_LEGENDARY"],
 }
 RARITY_RANK = {"common": 1, "uncommon": 2, "rare": 3, "epic": 4, "legendary": 5}
-RARITY_NEXT = {"common": "uncommon", "uncommon": "rare", "rare": "epic", "epic": "legendary"}
+LOOT_CRIT_FLOOR_SCALE = TARGET["LOOT_CRIT_FLOOR_SCALE"]
+LOOT_CRIT_SCALE_CAP = TARGET["LOOT_CRIT_SCALE_CAP"]
+LOOT_VIT_FLOOR_SCALE = TARGET["LOOT_VIT_FLOOR_SCALE"]
+LOOT_VIT_SCALE_CAP = TARGET["LOOT_VIT_SCALE_CAP"]
+ITEM_CRIT_PCT_CAP = TARGET["ITEM_CRIT_PCT_CAP"]
+ITEM_VIT_PCT_CAP = TARGET["ITEM_VIT_PCT_CAP"]
+RARITY_NEXT = {
+    "common": "uncommon",
+    "uncommon": "rare",
+    "rare": "epic",
+    "epic": "legendary",
+    "legendary": "legendary",
+}
+# Le rapport réel a des pièces légendaires fusionLevel 5 : on borne la
+# simulation pour ne pas sur-fusionner au-delà du stuff observé.
+SIM_MAX_FUSION_LEVEL = 5
 SLOTS = ("weapon", "head", "body", "hands", "feet", "talisman")
 EFFECTS = ("vampirisme", "rempart", "frenesie", "chasse", "vitalite", "precision")
 SET_NAMES = {
@@ -237,6 +254,7 @@ class Item:
     set_name: str = ""
     identified: bool = True
     max_level: int = 0
+    fusion_level: int = 0
     base_atk: int = 0
     base_hp: int = 0
     base_vit: int = 0
@@ -263,6 +281,45 @@ class Item:
 
 def templates_for(floor: int) -> list[LootTemplate]:
     return GENERIC + BIOME_LOOT[biome_key(floor)]
+
+
+def rarity_multiplier(rarity: str) -> float:
+    return RARITY_MULT.get(rarity, 1.0)
+
+
+def round_half_up(value: float) -> int:
+    return int(math.floor(value + 0.5))
+
+
+def crit_pct_cap_for(rarity: str) -> int:
+    return int(ITEM_CRIT_PCT_CAP)
+
+
+def vit_pct_cap_for(rarity: str) -> int:
+    return int(ITEM_VIT_PCT_CAP)
+
+
+def scaled_loot_percent_affix(
+    base_value: int, rarity: str, loot_floor: int, crit: bool
+) -> int:
+    if base_value <= 0:
+        return 0
+    if crit:
+        scale = min(
+            LOOT_CRIT_SCALE_CAP,
+            1.0 + LOOT_CRIT_FLOOR_SCALE * max(0, loot_floor - 1),
+        )
+        cap = crit_pct_cap_for(rarity)
+    else:
+        scale = min(
+            LOOT_VIT_SCALE_CAP,
+            1.0 + LOOT_VIT_FLOOR_SCALE * max(0, loot_floor - 1),
+        )
+        cap = vit_pct_cap_for(rarity)
+    return min(
+        cap,
+        max(1, round_half_up(base_value * rarity_multiplier(rarity) * scale)),
+    )
 
 
 def loot_item(floor: int, rarity: str, rng: random.Random, hero_level: int, force_set: bool = False) -> Item:
@@ -298,8 +355,8 @@ def loot_item(floor: int, rarity: str, rng: random.Random, hero_level: int, forc
         level=max(1, loot_floor),
         atk=scaled(tpl.atk),
         hp=scaled(tpl.hp),
-        vit=scaled(tpl.vit),
-        crit=scaled(tpl.crit),
+        vit=scaled_loot_percent_affix(tpl.vit, final, loot_floor, crit=False),
+        crit=scaled_loot_percent_affix(tpl.crit, final, loot_floor, crit=True),
         regen=round(tpl.regen * mult * scale * 10) / 10.0,
         value=scaled(tpl.value),
         effect=effect,
@@ -535,32 +592,32 @@ PROFILES = {
         "passif_auto_heal", "Passif + auto-optimisation + soins", "smart", "normal", "normal", "light",
         chests=False, specials="none", boss_threshold=0.0, farm_mobs=0,
         farm_boss=0, preheal=True, potions="none",
-        heal_potions=2, elixirs=1,
+        heal_potions=1, elixirs=1,
     ),
     "passif_heal": Profile(
         "passif_heal", "Passif + soins", "greedy", "none", "none", "none",
         chests=False, specials="none", boss_threshold=0.0, farm_mobs=0,
         farm_boss=0, preheal=True, potions="none",
-        heal_potions=2, elixirs=1,
+        heal_potions=1, elixirs=1,
     ),
     "passif_plus": Profile(
         "passif_plus", "Passif + coffres + auto-optimisation", "smart", "normal", "normal", "light",
         chests=True, specials="safe", boss_threshold=0.0, farm_mobs=0,
         farm_boss=0, preheal=True, potions="none",
-        heal_potions=2, elixirs=1,
+        heal_potions=1, elixirs=1,
     ),
     "passif_auto_game": Profile(
-        "passif_auto_game", "Passif + auto-optimisation du jeu", "greedy", "normal", "max", "max",
+        "passif_auto_game", "Passif + auto-optimisation du jeu", "build", "normal", "max", "max",
         chests=True, specials="safe", boss_threshold=0.0, farm_mobs=0,
         farm_boss=0, preheal=True, potions="none", protect_sets=True,
-        heal_potions=2, elixirs=1,
+        heal_potions=1, elixirs=1,
     ),
     "normal": Profile(
         "normal", "Normal", "greedy", "light", "light", "light",
         chests=True, specials="safe", boss_threshold=0.35, farm_mobs=5,
         farm_boss=0, preheal=True, potions="situational",
         reroll=0.25, merchant=1,
-        heal_potions=4, elixirs=2,
+        heal_potions=1, elixirs=1,
     ),
     "optimise": Profile(
         "optimise", "Optimise", "smart", "normal", "normal", "normal",
@@ -568,7 +625,7 @@ PROFILES = {
         farm_boss=1, preheal=True, potions="situational",
         reroll=0.75, merchant=2, respec_floors=(30,),
         camp_order_late=("swift", "blade", "breath"),
-        heal_potions=5, elixirs=2,
+        heal_potions=1, elixirs=1,
     ),
     "hyper": Profile(
         "hyper", "Hyper-optimise", "oracle", "heavy", "max", "max",
@@ -576,7 +633,7 @@ PROFILES = {
         farm_boss=3, preheal=True, potions="aggressive",
         reroll=1.0, merchant=3, respec_floors=(30,),
         camp_order_late=("swift", "blade", "breath"),
-        heal_potions=6, elixirs=3,
+        heal_potions=1, elixirs=1,
     ),
 }
 
@@ -697,7 +754,23 @@ def boss_gold(level: int, floor: int) -> int:
 
 def gap_mult(level: int, floor: int) -> float:
     gap = max(0, level - floor - int(TARGET["LEVEL_GAP_FREE"]))
-    return min(TARGET["LEVEL_GAP_CAP"], 1.0 + gap * TARGET["LEVEL_GAP_PCT"])
+    ramp = max(
+        0.0,
+        min(
+            1.0,
+            (floor - TARGET["ATTRITION_RELIEF_START_FLOOR"])
+            / (TARGET["LEVEL_GAP_CAP_RAMP_END"] - TARGET["ATTRITION_RELIEF_START_FLOOR"]),
+        ),
+    )
+    cap = TARGET["LEVEL_GAP_CAP_EARLY"] + (
+        TARGET["LEVEL_GAP_CAP"] - TARGET["LEVEL_GAP_CAP_EARLY"]
+    ) * ramp
+    return min(cap, 1.0 + gap * TARGET["LEVEL_GAP_PCT"])
+
+
+def arc_mult(floor: int) -> float:
+    """Multiplicateur d'arc héros/ennemis : +35 % par tranche de 100 paliers."""
+    return 1.0 + TARGET["ARC_HP_PCT"] * max(0, (floor - 1) // int(TARGET["ARC_SIZE"]))
 
 
 def make_tier_enemy(floor: int, tier: str, elite: bool, gap: float) -> Enemy:
@@ -712,6 +785,11 @@ def make_tier_enemy(floor: int, tier: str, elite: bool, gap: float) -> Enemy:
     atk *= CURRENT["ELITE_ATK_MULT"] if elite else 1.0
     atk *= _code_mob_atk_scale(floor) * rule.enemy_atk * gap
     atk *= _early_threat(floor, TARGET["EARLY_ATK_MAX"])
+    # L3 : à partir du 101, l'arc remplace le multiplicateur de fin de jeu.
+    if floor >= int(TARGET["EXTENSION_START_FLOOR"]):
+        arc = arc_mult(floor)
+        hp *= arc / rule.enemy_hp
+        atk *= arc / rule.enemy_atk
     interval = (CURRENT["ELITE_INTERVAL_MS"] if elite else CURRENT["MOB_INTERVAL_MS"]) / 1000.0 * rule.enemy_interval
     return Enemy(
         name=f"{tier}{' elite' if elite else ''}",
@@ -730,6 +808,10 @@ def make_farm_enemy(floor: int, gap: float) -> Enemy:
     hp *= FARM_HP_MULT * rule.enemy_hp * gap * _early_threat(floor, TARGET["EARLY_HP_MAX"])
     atk = (CURRENT["MOB_ATK_BASE"] + CURRENT["MOB_ATK_PER_LEVEL"] * (level - 1))
     atk *= FARM_ATK_MULT * rule.enemy_atk * gap * _early_threat(floor, TARGET["EARLY_ATK_MAX"])
+    if floor >= int(TARGET["EXTENSION_START_FLOOR"]):
+        arc = arc_mult(floor)
+        hp *= arc / rule.enemy_hp
+        atk *= arc / rule.enemy_atk
     interval = CURRENT["MOB_INTERVAL_MS"] / 1000.0 * rule.enemy_interval
     return Enemy(
         name="farm",
@@ -765,12 +847,40 @@ def combat_metrics(hero: Hero, floor: int, enemy: Enemy, boss: bool = False) -> 
     return ttk, net * ttk, dps
 
 
+def adaptive_mob_multipliers(hero, floor: int) -> tuple[float, float]:
+    """L2 : attrition bornée des monstres normaux, ratio calculé hors arc."""
+    span = max(1.0, TARGET["ADAPTIVE_MOB_FULL_FLOOR"] - TARGET["ADAPTIVE_MOB_START_FLOOR"])
+    weight = max(0.0, min(1.0, (floor - TARGET["ADAPTIVE_MOB_START_FLOOR"]) / span))
+    if weight <= 0.0:
+        return 1.0, 1.0
+    s = hero.stats(floor)
+    arc = arc_mult(floor)
+    crit = min(TARGET["CRIT_CAP"] / 100.0, (s.crit + 2.0) / 100.0)
+    dps = s.atk * (1.0 + crit * (0.6 + s.crit_damage)) / hero_interval(s) / arc
+    ehp = s.max_hp / (1.0 - s.damage_reduction) / arc
+    rule = rule_for(floor, "auto")
+    hp_mult = min(
+        TARGET["MOB_POWER_HP_MAX"],
+        max(1.0, (dps / max(1.0, _ref_dps(floor, rule))) ** TARGET["MOB_POWER_HP_EXPONENT"]),
+    )
+    atk_mult = min(
+        TARGET["MOB_POWER_ATK_MAX"],
+        max(1.0, (ehp / max(1.0, _ref_ehp(floor, rule))) ** TARGET["MOB_POWER_ATK_EXPONENT"]),
+    )
+    return (
+        1.0 + (hp_mult - 1.0) * weight,
+        1.0 + (atk_mult - 1.0) * weight,
+    )
+
+
 def fight_normal(hero: Hero, floor: int, tier: str, rng: random.Random) -> dict:
     s = hero.stats(floor)
     hero.hp = min(hero.hp, s.max_hp)
     gap = gap_mult(hero.level, floor)
     elite = rng.random() < CURRENT["ELITE_CHANCE"]
     enemy = make_tier_enemy(floor, tier, elite, gap)
+    mob_hp, mob_atk = adaptive_mob_multipliers(hero, floor)
+    enemy = replace(enemy, hp=enemy.hp * mob_hp, atk=enemy.atk * mob_atk)
     level = max(1, floor + (-1 if tier == "easy" else 0 if tier == "mid" else 1) + (2 if elite else 0))
     enemy = replace(enemy, xp=mob_xp(level, floor, hero.level, elite))
     ttk, dmg, dps = combat_metrics(hero, floor, enemy, boss=False)
@@ -779,7 +889,12 @@ def fight_normal(hero: Hero, floor: int, tier: str, rng: random.Random) -> dict:
     ttk *= rng.uniform(0.95, 1.05)
     used_ration = False
     heal = 0.0
-    if hero.hp - dmg <= AUTO_RATION_THRESHOLD * s.max_hp and hero.rations > 0:
+    ration_threshold = (
+        AUTO_RATION_THRESHOLD_FULL
+        if floor >= AUTO_RATION_FULL_FLOOR
+        else AUTO_RATION_THRESHOLD
+    )
+    if hero.hp - dmg <= ration_threshold * s.max_hp and hero.rations > 0:
         used_ration = True
         hero.rations -= 1
         heal = AUTO_RATION_HEAL * s.max_hp
@@ -830,8 +945,10 @@ def final_boss_gear_hp(hero: Hero, floor: int = 100) -> float:
     crit = min(0.75, (s.crit + 2.0) / 100.0)
     dps = s.atk * (1.0 + crit * (0.6 + s.crit_damage)) / interval * (1.0 + s.boss_damage)
     ref = _ref_dps(floor, rule_for(floor, "auto"))
-    ratio = min(4.0, max(0.35, dps / max(ref, 1.0)))
-    return min(3.5, max(0.75, ratio ** 0.85))
+    ratio = min(8.0, max(0.35, dps / arc_mult(floor) / max(ref, 1.0)))
+    # Verrou de TTK du boss final : ~22 s de base, 17-28 s selon le build,
+    # avec un plancher pour ne pas finir en 10 s.
+    return min(9.0, max(0.40, ratio * 0.90))
 
 
 def boss_power_multipliers(
@@ -842,11 +959,9 @@ def boss_power_multipliers(
     """Scaling PV/ATQ du gardien sur la puissance réelle du héros.
 
     Miroir de `GameEngine.makeBoss` : DPS/EHP du héros comparés à la
-    référence, bornés à ×1,60 PV et ×1,80 ATQ. Le boss final 500 est
-    exclu (il a son propre scaling de stuff).
+    référence, bornés à ×1,60 PV et ×1,80 ATQ. Le boss final 500 garde son
+    propre scaling de PV (`final_boss_gear_hp`) mais reçoit le scaling d'ATQ.
     """
-    if floor >= int(TARGET["ENDGAME_FINAL_FLOOR"]):
-        return 1.0, 1.0
     s = hero.stats(floor)
     crit = min(0.75, (s.crit + 2.0) / 100.0)
     interval = max(
@@ -854,25 +969,65 @@ def boss_power_multipliers(
         1.0 / (s.vit * (1.0 + 0.004 * 100.0)),
     )
     dps = s.atk * (1.0 + crit * (0.6 + s.crit_damage)) * (
-        1.0 + s.boss_damage
+        1.0 + s.boss_damage * 0.5
     ) / interval
     ehp = s.max_hp / (1.0 - s.damage_reduction)
     rule = rule_for(floor, "auto")
+    # Le ratio est calculé avant l'arc : l'arc est déjà porté par les ennemis.
+    arc = arc_mult(floor)
+    dps /= arc
+    ehp /= arc
     ramp = (
         min(1.0, max(0.0, (floor - 1) / (ramp_end - 1)))
         if ramp_end > 1
         else 1.0
     )
-    hp_cap = 1.0 + (TARGET["BOSS_POWER_HP_MAX"] - 1.0) * ramp
     atk_cap = 1.0 + (TARGET["BOSS_POWER_ATK_MAX"] - 1.0) * ramp
-    hp_power = min(
-        hp_cap,
-        max(1.0, dps / max(1.0, _ref_dps(floor, rule))),
-    )
-    atk_power = min(
-        atk_cap,
-        max(1.0, ehp / max(1.0, _ref_ehp(floor, rule))),
-    )
+    ehp_ratio = max(1.0, ehp / max(1.0, _ref_ehp(floor, rule)))
+    if floor >= int(TARGET["ENDGAME_FINAL_FLOOR"]):
+        return 1.0, min(
+            TARGET["FINAL_BOSS_POWER_ATK_MAX"],
+            ehp_ratio,
+        )
+    atk_power = min(atk_cap, ehp_ratio)
+    if (
+        floor >= int(TARGET["BOSS_POWER_RAMP_END"])
+        and ehp_ratio > TARGET["BOSS_POWER_ATK_HIGH_KNEE"]
+    ):
+        span = (
+            TARGET["BOSS_POWER_ATK_HIGH_REF"]
+            - TARGET["BOSS_POWER_ATK_HIGH_KNEE"]
+        )
+        t = min(
+            1.0,
+            (ehp_ratio - TARGET["BOSS_POWER_ATK_HIGH_KNEE"]) / span,
+        )
+        atk_power = max(
+            atk_power,
+            atk_cap
+            + (TARGET["BOSS_POWER_ATK_HIGH_MAX"] - atk_cap) * t,
+        )
+    ratio = dps / max(1.0, _ref_dps(floor, rule))
+    ratio = max(1.0, ratio)
+    knee = TARGET["BOSS_POWER_HP_KNEE"]
+    if ratio <= knee:
+        hp_full = ratio ** TARGET["BOSS_POWER_HP_LOW_EXPONENT"]
+    else:
+        hp_full = (
+            knee ** TARGET["BOSS_POWER_HP_LOW_EXPONENT"]
+            * (ratio / knee) ** TARGET["BOSS_POWER_HP_EXPONENT"]
+        )
+    if int(TARGET["BOSS_POWER_RAMP_END"]) <= 1 or floor >= int(TARGET["BOSS_POWER_RAMP_END"]):
+        actual_to_ratio = (1.0 + s.boss_damage) / (1.0 + s.boss_damage * 0.5)
+        floor_power = (
+            ratio
+            * TARGET["BOSS_TTK_FLOOR"]
+            / TARGET["BOSS_TARGET_TTK"]
+            * actual_to_ratio
+        )
+        hp_full = max(hp_full, floor_power)
+    hp_full = min(TARGET["BOSS_POWER_HP_LIMIT"], max(1.0, hp_full))
+    hp_power = 1.0 + (hp_full - 1.0) * ramp
     return hp_power, atk_power
 
 
@@ -1022,6 +1177,38 @@ def candidates_by_slot(hero: Hero) -> dict[str, list[Item]]:
     return out
 
 
+def loadout_build_score(hero: Hero, floor: int, items: list[Item]) -> tuple[float, float, int, float, int]:
+    """Score de build du Lot 1 (modèle Kotlin), approximation sans buffs temporaires.
+
+    Retourne (utilité, survie, PV max, DPS gardien, niveau total des objets).
+    L'intervalle suppose une ferveur de 100, comme `evaluateBuild` dans le jeu.
+    """
+    tmp = Hero(level=hero.level, upgrades=dict(hero.upgrades), tenacity=hero.tenacity)
+    tmp.equipment = {item.slot: item for item in items}
+    s = tmp._stats(floor)
+    rule = rule_for(floor, "auto")
+    atk = s.atk * (1.0 + rule.hero_atk)
+    max_hp = s.max_hp * (1.0 + rule.hero_hp)
+    vit = min(s.vit * (1.0 + rule.hero_vit), TARGET["VIT_CAP"])
+    crit = min(s.crit + rule.hero_crit, TARGET["CRIT_CAP"])
+    regen = s.regen + rule.hero_regen
+    dr = min(s.damage_reduction + rule.hero_dr, TARGET["DAMAGE_REDUCTION_CAP"])
+    boss_damage = min(s.boss_damage + rule.boss_damage, TARGET["BOSS_DAMAGE_CAP"])
+    interval = max(0.18, 1.0 / (vit * 1.4))
+    dps = atk * (1.0 + (crit / 100.0) * (0.6 + s.crit_damage)) / interval
+    boss_dps = dps * (1.0 + boss_damage)
+    ehp = max_hp / (1.0 - dr)
+    sustain = min(max_hp * 0.03, boss_dps * s.lifesteal) + max_hp * 0.002 + max(0.0, regen - 0.6) / 3.0
+    survival = ehp + 18.0 * sustain
+    utility = math.sqrt(max(0.0, boss_dps * survival))
+    item_level = sum(item.level for item in items)
+    return (utility, survival, int(max_hp), boss_dps, item_level)
+
+
+def loadout_build_utility(hero: Hero, floor: int, items: list[Item]) -> float:
+    return loadout_build_score(hero, floor, items)[0]
+
+
 def equip_greedy(hero: Hero, floor: int) -> None:
     by_slot = candidates_by_slot(hero)
     for slot in SLOTS:
@@ -1052,7 +1239,7 @@ def equip_smart(hero: Hero, floor: int) -> None:
                 trial = [chosen.get(s, hero.equipment.get(s)) for s in SLOTS]
                 trial = [x for x in trial if x is not None]
                 trial = [x for x in trial if x.slot != slot] + [item]
-                score = loadout_combat_score(hero, floor, trial)
+                score = loadout_build_utility(hero, floor, trial)
                 if score > best_score:
                     best_score = score
                     best = item
@@ -1062,6 +1249,57 @@ def equip_smart(hero: Hero, floor: int) -> None:
         hero.equipment[slot] = item
     equipped_ids = {id(item) for item in hero.equipment.values()}
     hero.pool = [item for item in hero.pool if id(item) not in equipped_ids]
+
+
+def equip_build(hero: Hero, floor: int) -> None:
+    """Auto-optimisation par build : remplacements simples et paires de set."""
+    moves = 0
+    swaps = 0
+    while moves < 12 and swaps < 12:
+        current_items = [hero.equipment[slot] for slot in SLOTS if slot in hero.equipment]
+        current_score = loadout_build_score(hero, floor, current_items)
+        candidates = [item for item in hero.pool if item.identified]
+        best_move: list[Item] | None = None
+        best_key: tuple[float, float, int, float, int] = current_score
+        for slot in SLOTS:
+            for item in candidates:
+                if item.slot != slot:
+                    continue
+                trial = [x for x in current_items if x.slot != slot] + [item]
+                key = loadout_build_score(hero, floor, trial)
+                if key > best_key:
+                    best_key = key
+                    best_move = [item]
+        set_groups: dict[str, list[Item]] = {}
+        for item in candidates:
+            if item.set_name:
+                set_groups.setdefault(item.set_name, []).append(item)
+        for group in set_groups.values():
+            if len(group) < 2:
+                continue
+            for i in range(len(group) - 1):
+                for j in range(i + 1, len(group)):
+                    a, b = group[i], group[j]
+                    if a.slot == b.slot:
+                        continue
+                    trial = [
+                        x for x in current_items if x.slot not in (a.slot, b.slot)
+                    ] + [a, b]
+                    key = loadout_build_score(hero, floor, trial)
+                    if key > best_key:
+                        best_key = key
+                        best_move = [a, b]
+        if best_move is None or best_key[0] <= current_score[0] * 1.001 + 1e-12:
+            break
+        for item in best_move:
+            old = hero.equipment.get(item.slot)
+            hero.equipment[item.slot] = item
+            if item in hero.pool:
+                hero.pool.remove(item)
+            if old is not None and old not in hero.equipment.values():
+                hero.pool.append(old)
+        moves += 1
+        swaps += len(best_move)
 
 
 def equip_oracle(hero: Hero, floor: int) -> None:
@@ -1111,7 +1349,7 @@ def fuse_items(hero: Hero, profile: Profile, rng: random.Random, floor: int) -> 
         for item in hero.pool:
             if id(item) in equipped_ids or not item.identified:
                 continue
-            if item.rarity == "legendary":
+            if item.fusion_level >= SIM_MAX_FUSION_LEVEL:
                 continue
             if profile.protect_sets and item.set_name:
                 continue
@@ -1124,8 +1362,14 @@ def fuse_items(hero: Hero, profile: Profile, rng: random.Random, floor: int) -> 
             next_rarity = RARITY_NEXT[rarity]
             atk = round(sum(i.atk for i in chosen) * FUSION_RATIO)
             hp = round(sum(i.hp for i in chosen) * FUSION_RATIO)
-            vit = round(sum(i.vit for i in chosen) * FUSION_RATIO)
-            crit = round(sum(i.crit for i in chosen) * FUSION_RATIO)
+            vit = min(
+                vit_pct_cap_for(next_rarity),
+                round(sum(i.vit for i in chosen) * FUSION_RATIO),
+            )
+            crit = min(
+                crit_pct_cap_for(next_rarity),
+                round(sum(i.crit for i in chosen) * FUSION_RATIO),
+            )
             regen = round(sum(i.regen for i in chosen) * FUSION_RATIO * 10) / 10.0
             effect = ""
             if next_rarity == "legendary":
@@ -1149,6 +1393,7 @@ def fuse_items(hero: Hero, profile: Profile, rng: random.Random, floor: int) -> 
                 set_name=set_name,
                 identified=True,
                 max_level=max(i.level for i in chosen) + item_max_levels(floor),
+                fusion_level=max(i.fusion_level for i in chosen) + 1,
                 base_atk=atk,
                 base_hp=hp,
                 base_vit=vit,
@@ -1183,8 +1428,16 @@ def upgrade_equipment(hero: Hero, profile: Profile, floor: int) -> None:
             hero.shards -= 1
             item.atk += max(1, round(item.base_atk * ITEM_GROWTH)) if item.atk > 0 else 0
             item.hp += max(1, round(item.base_hp * ITEM_GROWTH)) if item.hp > 0 else 0
-            item.vit += max(1, round(item.base_vit * ITEM_GROWTH)) if item.vit > 0 else 0
-            item.crit += max(1, round(item.base_crit * ITEM_GROWTH)) if item.crit > 0 else 0
+            if item.vit > 0:
+                item.vit = min(
+                    vit_pct_cap_for(item.rarity),
+                    item.vit + max(1, round(item.base_vit * ITEM_GROWTH)),
+                )
+            if item.crit > 0:
+                item.crit = min(
+                    crit_pct_cap_for(item.rarity),
+                    item.crit + max(1, round(item.base_crit * ITEM_GROWTH)),
+                )
             if item.regen > 0:
                 item.regen = round((item.regen + 0.1) * 10) / 10.0
             item.level += 1
@@ -1244,6 +1497,8 @@ def manage_gear(hero: Hero, profile: Profile, floor: int, rng: random.Random) ->
         equip_greedy(hero, floor)
     elif profile.equip == "smart":
         equip_smart(hero, floor)
+    elif profile.equip == "build":
+        equip_build(hero, floor)
     elif profile.equip == "oracle":
         equip_oracle(hero, floor)
     fuse_items(hero, profile, rng, floor)
@@ -1253,6 +1508,8 @@ def manage_gear(hero: Hero, profile: Profile, floor: int, rng: random.Random) ->
             equip_greedy(hero, floor)
         elif profile.equip == "smart":
             equip_smart(hero, floor)
+        elif profile.equip == "build":
+            equip_build(hero, floor)
         else:
             equip_oracle(hero, floor)
     upgrade_equipment(hero, profile, floor)
@@ -1314,6 +1571,33 @@ class RunResult:
     potions_bought: int = 0
     respecs: int = 0
     camp_refunded: int = 0
+    consumables_used_total: int = 0
+    consumables_gained_total: int = 0
+    consumables_income_total: int = 0
+    consumables_stock_end: int = 0
+    consumables_per_attempt: float = 0.0
+    consumables_per_win: float = 0.0
+    attempts_over_2_consumables: int = 0
+    wins_0_1_consumables: int = 0
+    defeat_consumables: int = 0
+    win_consumables: int = 0
+    max_loss_streak_guardian: int = 0
+    days_consumption_exceeds_income: int = 0
+    attempts_0_consumables: int = 0
+    attempts_1_consumables: int = 0
+    attempts_2_consumables: int = 0
+    progress_attempts: int = 0
+    progress_wins: int = 0
+    progress_consumables: int = 0
+    farm_attempts: int = 0
+    farm_wins: int = 0
+    farm_consumables: int = 0
+    heal_consumables_used: int = 0
+    elixir_consumables_used: int = 0
+    buff_consumables_used: int = 0
+    modifier_counts: dict[str, int] = field(default_factory=dict)
+    seven_day_deficit_windows: int = 0
+    max_seven_day_deficit: int = 0
     snapshots: dict[int, Snapshot] = field(default_factory=dict)
     floor_stats: dict[int, dict] = field(default_factory=dict)
     wall_floor: int | None = None
@@ -1325,6 +1609,9 @@ class Progression:
         self.steps_per_day = min(steps_per_day, MAX_STEPS_PER_DAY)
         self.rng = random.Random(seed)
         self.hero = Hero(equipment=default_equipment())
+        # Stock unique de consommables de combat (soins + buffs agrégés).
+        # Stock initial = 2 potions de soin + 1 herbe de lune, comme le jeu.
+        self.hero.potions = 3
         self.hero.hp = self.hero.stats(1).max_hp
         self.day = 1.0
         self.steps_left = self.steps_per_day
@@ -1340,6 +1627,13 @@ class Progression:
         self.result = RunResult(profile.key, steps_per_day, seed, False, 1, 1, 0.0, 0)
         self.tenacity_stacks = 0
         self.tenacity_floor = 1
+        self.boss_loss_streak = 0
+        self.boss_loss_floor = 0
+        self.daily_consumables_gained = 0
+        self.daily_consumables_income = 0
+        self.daily_consumables_used = 0
+        self.consumable_day_history: list[tuple[int, int]] = []
+        self.day_flow_closed = False
         self.hero.tenacity = 0
         self.floor_start_steps = 0
         self.floor_start_power = self.hero.stats(1).power
@@ -1359,7 +1653,50 @@ class Progression:
                 if self.hero.hp < s.max_hp:
                     self.hero.hp = min(s.max_hp, self.hero.hp + TARGET["FREE_REST_HEAL"] * s.max_hp)
 
+    def gain_consumables(self, quantity: int) -> int:
+        if quantity <= 0:
+            return 0
+        # Revenu brut indépendant du plafond de stock : sert au solde 7 jours.
+        self.result.consumables_income_total += quantity
+        self.daily_consumables_income += quantity
+        before = self.hero.potions
+        self.hero.potions = min(99, before + quantity)
+        gained = self.hero.potions - before
+        self.result.consumables_gained_total += gained
+        self.daily_consumables_gained += gained
+        return gained
+
+    def use_consumables(self, quantity: int) -> int:
+        if quantity <= 0:
+            return 0
+        used = min(quantity, self.hero.potions)
+        self.hero.potions -= used
+        self.result.consumables_used_total += used
+        self.daily_consumables_used += used
+        return used
+
+    def close_day_flow(self) -> None:
+        if self.daily_consumables_used > self.daily_consumables_gained:
+            self.result.days_consumption_exceeds_income += 1
+        self.consumable_day_history.append(
+            (self.daily_consumables_used, self.daily_consumables_income)
+        )
+        recent = self.consumable_day_history[-7:]
+        if len(recent) >= 7:
+            used = sum(used for used, _ in recent)
+            income = sum(income for _, income in recent)
+            deficit = used - income
+            self.result.max_seven_day_deficit = max(
+                self.result.max_seven_day_deficit, deficit
+            )
+            if deficit > 0:
+                self.result.seven_day_deficit_windows += 1
+        self.daily_consumables_gained = 0
+        self.daily_consumables_income = 0
+        self.daily_consumables_used = 0
+
     def day_advance(self) -> None:
+        self.close_day_flow()
         self.day += 1
         self.steps_left = self.steps_per_day
         self.daily_rewards()
@@ -1437,8 +1774,7 @@ class Progression:
         self.hero.rations = min(MAX_RATIONS, self.hero.rations + 3)
         self.hero.shards = min(MAX_SHARDS, self.hero.shards + 2)
         self.add_loot(loot_item(self.floor, rarity, self.rng, self.hero.level))
-        if self.rng.random() < 0.7:
-            self.hero.potions += self.rng.randint(1, 3)
+        self.gain_consumables(self.rng.randint(1, 3))
         self.result.chests += 1
 
     def spawn_chest(self) -> None:
@@ -1537,13 +1873,21 @@ class Progression:
             s = self.hero.stats(self.floor)
             self.hero.hp = min(s.max_hp, self.hero.hp + FARM_HEAL_RATIO * s.max_hp)
 
-    def default_potion(self) -> str:
-        if self.profile.potions == "none":
+    def default_potion(self, is_farm: bool = False, modifier: str = "") -> str:
+        if is_farm or self.profile.potions == "none":
             return ""
         if self.hero.potions <= 0:
             return ""
         if self.profile.potions == "aggressive":
+            # Politique conditionnelle : garde le buff offensif pour les gardiens
+            # à modificateur, jamais sur les tentatives de farm optionnelles.
+            if not modifier:
+                return ""
             return "rage" if self.rng.random() < 0.5 else "atk"
+        # Situationnel : le buff n'est envisagé que sur un modificateur difficile
+        # (RÉGÉNÉRANT / BERSERK), jamais de manière systématique.
+        if modifier not in ("regenerant", "berserk"):
+            return ""
         return "atk" if self.rng.random() < 0.35 else ""
 
     def potion_price(self, floor: int) -> int:
@@ -1558,12 +1902,12 @@ class Progression:
         reserve = 5 * price
         while self.hero.potions < target and self.hero.gold >= price + reserve:
             self.hero.gold -= price
-            self.hero.potions += 1
+            self.gain_consumables(1)
             self.hero.potions_bought += 1
             self.result.potions_bought += 1
             self.result.gold_spent += price
 
-    def attempt_boss(self) -> bool:
+    def attempt_boss(self, is_farm: bool = False) -> bool:
         self.buy_potions_before_boss()
         self.heal_before_boss()
         s_max = self.hero.stats(self.floor)
@@ -1573,9 +1917,24 @@ class Progression:
         fs["attempts"] += 1
         ability = ability_for(self.floor, "auto")
         mod = self.rng.choice(modifier_pool(ability))
-        if (mod and self.profile.reroll > 0
-                and boss_estimate(self.hero, self.floor) < 0.85
-                and self.rng.random() < self.profile.reroll):
+        bad_modifier = mod in ("regenerant", "berserk")
+        auto_profile = self.profile.key in (
+            "passif_auto", "passif_auto_heal", "passif_plus", "passif_auto_game"
+        )
+        auto_bad_modifier = auto_profile and bad_modifier
+        profile_bad_reroll = (
+            bad_modifier
+            and self.profile.reroll > 0
+            and self.rng.random() < self.profile.reroll
+        )
+        regular_reroll = (
+            mod
+            and not bad_modifier
+            and self.profile.reroll > 0
+            and boss_estimate(self.hero, self.floor) < 0.85
+            and self.rng.random() < self.profile.reroll
+        )
+        if auto_bad_modifier or profile_bad_reroll or regular_reroll:
             cost = 200 + 30 * self.floor
             if self.hero.gold >= cost + 200:
                 self.hero.gold -= cost
@@ -1583,12 +1942,17 @@ class Progression:
                 self.result.rerolls += 1
                 self.result.gold_spent += cost
                 mod = self.rng.choice(modifier_pool(ability))
+        modifier_key = mod or "aucun"
+        self.result.modifier_counts[modifier_key] = (
+            self.result.modifier_counts.get(modifier_key, 0) + 1
+        )
         enemy = make_boss(self.floor, "code", "auto", ability, mod, self.boss_pity, Tuning())
         gap = gap_mult(self.hero.level, self.floor)
+        arc = arc_mult(self.floor)
         enemy = replace(
             enemy,
-            hp=enemy.hp * gap,
-            atk=enemy.atk * gap,
+            hp=enemy.hp * gap * arc,
+            atk=enemy.atk * gap * arc,
             xp=boss_xp(self.floor + 1, self.floor, self.hero.level),
             gold=boss_gold(self.floor + 1, self.floor),
         )
@@ -1612,9 +1976,25 @@ class Progression:
                 ability_period=6.0,
             )
         build = self.hero.build(self.floor)
-        potion = self.default_potion()
-        if potion:
-            self.hero.potions = max(0, self.hero.potions - 1)
+        max_per_attempt = 0 if self.profile.key in ("passif", "passif_strict") else 2
+        buff_used = 0
+        potion = ""
+        if max_per_attempt > 0 and self.hero.potions > 0 and not is_farm:
+            potion = self.default_potion(modifier=mod)
+            if potion:
+                buff_used = self.use_consumables(1)
+                if buff_used <= 0:
+                    potion = ""
+        budget_left = max(0, max_per_attempt - buff_used)
+        heal_available = min(self.profile.heal_potions, budget_left, self.hero.potions)
+        elixir_available = min(
+            self.profile.elixirs,
+            budget_left - heal_available,
+            max(0, self.hero.potions - heal_available),
+        )
+        if is_farm:
+            # Les tentatives de farm optionnelles ne brûlent ni buff ni élixir.
+            elixir_available = 0
         start_hp = None if self.profile.preheal else self.hero.hp
         res = simulate(
             build,
@@ -1625,16 +2005,41 @@ class Progression:
             rule=rule_for(self.floor, "auto"),
             start_hp=start_hp,
             boss_floor=self.floor,
-            heal_potions=self.profile.heal_potions,
-            elixirs=self.profile.elixirs,
+            heal_potions=heal_available,
+            elixirs=elixir_available,
             pressure_model=PRESSURE_MODEL,
             potion_cooldowns=POTION_COOLDOWNS,
             pressure_ramp_end=PRESSURE_RAMP_END,
         )
+        heal_used = max(0, int(round(res.avg_heal_potions)))
+        elixir_used = max(0, int(round(res.avg_elixirs)))
+        self.use_consumables(heal_used + elixir_used)
+        attempt_used = buff_used + heal_used + elixir_used
+        if attempt_used > 2:
+            self.result.attempts_over_2_consumables += 1
+        if attempt_used == 0:
+            self.result.attempts_0_consumables += 1
+        elif attempt_used == 1:
+            self.result.attempts_1_consumables += 1
+        else:
+            self.result.attempts_2_consumables += 1
+        self.result.buff_consumables_used += buff_used
+        self.result.heal_consumables_used += heal_used
+        self.result.elixir_consumables_used += elixir_used
+        if is_farm:
+            self.result.farm_attempts += 1
+            self.result.farm_consumables += attempt_used
+        else:
+            self.result.progress_attempts += 1
+            self.result.progress_consumables += attempt_used
         win = res.wins > 0
         self.hero.rations = max(0, self.hero.rations - int(res.avg_rations))
         self.result.rations_used += int(res.avg_rations)
         if win:
+            if is_farm:
+                self.result.farm_wins += 1
+            else:
+                self.result.progress_wins += 1
             self.hero.hp = min(build.hp, res.avg_hp_left)
             self.xp_gain(enemy.xp)
             gold = enemy.gold
@@ -1651,7 +2056,12 @@ class Progression:
                 self.bosses_since_set += 1
             self.add_loot(item)
             if self.rng.random() < 1.0:  # dropConsumables boss = 100 %
-                self.hero.potions += self.rng.randint(1, 2)
+                self.gain_consumables(self.rng.randint(1, 2))
+            self.result.win_consumables += attempt_used
+            if attempt_used <= 1:
+                self.result.wins_0_1_consumables += 1
+            self.boss_loss_streak = 0
+            self.boss_loss_floor = 0
             self.boss_pity = 0.0
             self.result.kills_boss += 1
             fs["wins"] += 1
@@ -1663,6 +2073,15 @@ class Progression:
         # defaite
         self.result.retreats += 1
         fs["retreats"] += 1
+        self.result.defeat_consumables += attempt_used
+        if self.boss_loss_floor == self.floor:
+            self.boss_loss_streak += 1
+        else:
+            self.boss_loss_floor = self.floor
+            self.boss_loss_streak = 1
+        self.result.max_loss_streak_guardian = max(
+            self.result.max_loss_streak_guardian, self.boss_loss_streak
+        )
         self.xp_gain(round(enemy.xp * DEFEAT_XP_RATIO))
         self.on_defeat()
         self.boss_pity = min(TARGET["PITY_CAP"], self.boss_pity + TARGET["PITY_HP_STEP"])
@@ -1735,6 +2154,8 @@ class Progression:
             self.add_loot(loot_item(self.floor, "rare", self.rng, self.hero.level))
         if self.rng.random() < TARGET["MOB_RATION_CHANCE"]:
             self.hero.rations = min(MAX_RATIONS, self.hero.rations + 1)
+        if self.rng.random() < 0.18:
+            self.gain_consumables(1)
         if out["elite"]:
             self.hero.rations = min(MAX_RATIONS, self.hero.rations + int(TARGET["ELITE_RATION_GUARANTEED"]))
             if self.rng.random() < CURRENT["ELITE_SHARD_CHANCE"]:
@@ -1808,7 +2229,7 @@ class Progression:
                         if boss_estimate(self.hero, self.floor) < 0.80:
                             break
                         self.farm_floor_walk()
-                        if not self.attempt_boss():
+                        if not self.attempt_boss(is_farm=True):
                             break
                         manage_gear(self.hero, self.profile, self.floor, self.rng)
                 if self.attempt_boss():
@@ -1840,6 +2261,16 @@ class Progression:
         self.result.camp_refunded = self.hero.camp_refunded
         self.result.potions_bought = self.hero.potions_bought
         self.result.rerolls = self.hero.rerolls
+        self.close_day_flow()
+        self.result.consumables_stock_end = self.hero.potions
+        attempts = max(1, self.result.boss_attempts)
+        self.result.consumables_per_attempt = (
+            self.result.consumables_used_total / attempts
+        )
+        wins = max(1, self.result.kills_boss)
+        self.result.consumables_per_win = (
+            self.result.win_consumables / wins
+        )
         return self.result
 
 
@@ -1871,15 +2302,20 @@ def ttk_table(result: RunResult, potion: str = "") -> list[dict]:
         }
         for tier in ("easy", "mid", "hard"):
             enemy = make_tier_enemy(floor, tier, False, gap)
+            mob_hp, mob_atk = adaptive_mob_multipliers(hero, floor)
+            enemy = replace(enemy, hp=enemy.hp * mob_hp, atk=enemy.atk * mob_atk)
             res = simulate(build, enemy, runs=120, seed=1234, rule=rule_for(floor, "auto"), potion=potion)
             row[f"ttk_{tier}"] = round(res.ttk, 1) if res.ttk else None
             row[f"win_{tier}"] = round(res.win_rate, 0)
         elite = make_tier_enemy(floor, "hard", True, gap)
+        mob_hp, mob_atk = adaptive_mob_multipliers(hero, floor)
+        elite = replace(elite, hp=elite.hp * mob_hp, atk=elite.atk * mob_atk)
         res = simulate(build, elite, runs=120, seed=1235, rule=rule_for(floor, "auto"), potion=potion)
         row["ttk_elite"] = round(res.ttk, 1) if res.ttk else None
         row["win_elite"] = round(res.win_rate, 0)
         variants = boss_variants(floor, "code", "auto", ability_for(floor, "auto"), 0.0, Tuning())
-        variants = [(w, replace(e, hp=e.hp * gap, atk=e.atk * gap)) for w, e in variants]
+        arc = arc_mult(floor)
+        variants = [(w, replace(e, hp=e.hp * gap * arc, atk=e.atk * gap * arc)) for w, e in variants]
         if GEAR_SCALING:
             scale = gear_scale(hero, floor)
             variants = [(w, replace(e, hp=e.hp * scale, atk=e.atk * scale)) for w, e in variants]
@@ -1892,7 +2328,7 @@ def ttk_table(result: RunResult, potion: str = "") -> list[dict]:
         if floor >= int(TARGET["ENDGAME_FINAL_FLOOR"]):
             final_scale = final_boss_gear_hp(hero, floor)
             variants = [
-                (w, replace(e, hp=e.hp * final_scale, atk=e.atk * 1.08, ability_period=6.0))
+                (w, replace(e, hp=e.hp * final_scale, ability_period=6.0))
                 for w, e in variants
             ]
         res = simulate_mixed(
@@ -1903,7 +2339,7 @@ def ttk_table(result: RunResult, potion: str = "") -> list[dict]:
             rule_for(floor, "auto"),
             seed=1236,
             boss_floor=floor,
-            heal_potions=2,
+            heal_potions=1,
             elixirs=1,
             pressure_model=PRESSURE_MODEL,
             potion_cooldowns=POTION_COOLDOWNS,
@@ -1966,10 +2402,13 @@ def main() -> None:
     parser.add_argument("--future-rewards", action="store_true")
     parser.add_argument("--future-items", action="store_true")
     parser.add_argument("--item-power-cap", type=float, default=16.0)
+    parser.add_argument("--max-fusion-level", type=int, default=None)
     args = parser.parse_args()
     global GEAR_SCALING, FUTURE_REWARDS, FUTURE_ITEMS, ITEM_POWER_CAP
     global PRESSURE_MODEL, POTION_COOLDOWNS, BOSS_POWER_SCALING
-    global PRESSURE_RAMP_END, POWER_RAMP_END, GATE_METERS
+    global PRESSURE_RAMP_END, POWER_RAMP_END, GATE_METERS, SIM_MAX_FUSION_LEVEL
+    if args.max_fusion_level is not None:
+        SIM_MAX_FUSION_LEVEL = args.max_fusion_level
     GEAR_SCALING = args.gear_scaling
     if args.gate_meters is not None:
         GATE_METERS = args.gate_meters
@@ -2038,6 +2477,33 @@ def main() -> None:
                     "camp_refunded": res.camp_refunded,
                     "chests": res.chests,
                     "gold_earned": res.gold_earned,
+                    "consumables_used_total": res.consumables_used_total,
+                    "consumables_gained_total": res.consumables_gained_total,
+                    "consumables_income_total": res.consumables_income_total,
+                    "consumables_stock_end": res.consumables_stock_end,
+                    "consumables_per_attempt": round(res.consumables_per_attempt, 3),
+                    "consumables_per_win": round(res.consumables_per_win, 3),
+                    "attempts_over_2_consumables": res.attempts_over_2_consumables,
+                    "wins_0_1_consumables": res.wins_0_1_consumables,
+                    "defeat_consumables": res.defeat_consumables,
+                    "win_consumables": res.win_consumables,
+                    "max_loss_streak_guardian": res.max_loss_streak_guardian,
+                    "days_consumption_exceeds_income": res.days_consumption_exceeds_income,
+                    "attempts_0_consumables": res.attempts_0_consumables,
+                    "attempts_1_consumables": res.attempts_1_consumables,
+                    "attempts_2_consumables": res.attempts_2_consumables,
+                    "progress_attempts": res.progress_attempts,
+                    "progress_wins": res.progress_wins,
+                    "progress_consumables": res.progress_consumables,
+                    "farm_attempts": res.farm_attempts,
+                    "farm_wins": res.farm_wins,
+                    "farm_consumables": res.farm_consumables,
+                    "heal_consumables_used": res.heal_consumables_used,
+                    "elixir_consumables_used": res.elixir_consumables_used,
+                    "buff_consumables_used": res.buff_consumables_used,
+                    "modifier_counts": res.modifier_counts,
+                    "seven_day_deficit_windows": res.seven_day_deficit_windows,
+                    "max_seven_day_deficit": res.max_seven_day_deficit,
                     "floor_stats": res.floor_stats,
                 })
             finished = [r for r in runs if r.finished]
@@ -2069,6 +2535,29 @@ def main() -> None:
                 "rations_median": round(statistics.median([r.rations_used for r in runs]), 0),
                 "gold_median": round(statistics.median([r.gold_earned for r in runs]), 0),
                 "level_100_floor_median": round(statistics.median([r.level_100_floor or 101 for r in runs]), 0),
+                "consumables_used_median": round(statistics.median([r.consumables_used_total for r in runs]), 1),
+                "consumables_gained_median": round(statistics.median([r.consumables_gained_total for r in runs]), 1),
+                "consumables_income_median": round(statistics.median([r.consumables_income_total for r in runs]), 1),
+                "consumables_stock_end_median": round(statistics.median([r.consumables_stock_end for r in runs]), 1),
+                "consumables_per_attempt_median": round(statistics.median([r.consumables_per_attempt for r in runs]), 3),
+                "consumables_per_win_median": round(statistics.median([r.consumables_per_win for r in runs]), 3),
+                "attempts_over_2_consumables_total": sum(r.attempts_over_2_consumables for r in runs),
+                "wins_0_1_consumables_median": round(statistics.median([r.wins_0_1_consumables for r in runs]), 1),
+                "defeat_consumables_median": round(statistics.median([r.defeat_consumables for r in runs]), 1),
+                "max_loss_streak_guardian_median": round(statistics.median([r.max_loss_streak_guardian for r in runs]), 1),
+                "days_consumption_exceeds_income_median": round(statistics.median([r.days_consumption_exceeds_income for r in runs]), 1),
+                "attempts_0_consumables_median": round(statistics.median([r.attempts_0_consumables for r in runs]), 1),
+                "attempts_1_consumables_median": round(statistics.median([r.attempts_1_consumables for r in runs]), 1),
+                "attempts_2_consumables_median": round(statistics.median([r.attempts_2_consumables for r in runs]), 1),
+                "progress_attempts_median": round(statistics.median([r.progress_attempts for r in runs]), 1),
+                "progress_consumables_median": round(statistics.median([r.progress_consumables for r in runs]), 1),
+                "farm_attempts_median": round(statistics.median([r.farm_attempts for r in runs]), 1),
+                "farm_consumables_median": round(statistics.median([r.farm_consumables for r in runs]), 1),
+                "heal_consumables_used_median": round(statistics.median([r.heal_consumables_used for r in runs]), 1),
+                "elixir_consumables_used_median": round(statistics.median([r.elixir_consumables_used for r in runs]), 1),
+                "buff_consumables_used_median": round(statistics.median([r.buff_consumables_used for r in runs]), 1),
+                "seven_day_deficit_windows_median": round(statistics.median([r.seven_day_deficit_windows for r in runs]), 1),
+                "max_seven_day_deficit_median": round(statistics.median([r.max_seven_day_deficit for r in runs]), 1),
             })
             output["ttk"][f"{key}_{steps}"] = ttk_table(
                 median,

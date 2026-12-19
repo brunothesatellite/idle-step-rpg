@@ -63,7 +63,7 @@ Pour les pas acceptés dans la journée :
 | Régénération | `+0,8 %` par point dans la formule de régénération |
 | Repos au feu | `+0,2 %` de soin par point |
 
-La ferveur est remise à **0** au changement de jour.
+La ferveur décroît en **temps réel** (y compris pendant la pause, les overlays, l'arrière-plan et l'absence), avec rattrapage au premier tick suivant la reprise. Elle est remise à **0** au changement de jour.
 
 ### 2.4 Jour, série et semaine
 
@@ -76,7 +76,7 @@ La ferveur est remise à **0** au changement de jour.
 
 - Or de monstre : `(6 + 3 × niveau) × (1,6 si élite) × min(6, √profondeur)`.
 - Gain final : `or × (1 + 0,05 × floor(palier / 10))`.
-- Les récompenses plates (coffres, serments, événements) utilisent :
+- Les récompenses plates (coffres, serments, événements, hors pari du coffre scellé indexé sur l'or d'un monstre normal) utilisent :
 
 `rewardScale(palier) = min(12, max(1 + 0,05 × floor(palier/10), 1 + 0,03 × max(0, palier − 50)))`
 
@@ -215,7 +215,7 @@ Le respec rembourse **70 %** de l'or investi et remet les trois améliorations �
 - Dégâts critiques : `× (1,6 + dégâts critiques)`.
 - Bouclier du gardien : dégâts × `(1 − 0,35)` pendant 3 s.
 - Vol de vie : soin = `min(dégâts × vol de vie, budget)` ; le budget se recharge à **3 % des PV max par seconde**.
-- Pression du gardien (sous **2/3 PV**) : les soins de vol de vie et de régénération sont **réduits de 50 %** (puis **75 %** à 50 % PV) ; l'auto-ration est **réduite d'un tiers** (30 % PV) et les soins passifs sont **verrouillés 3 s** après chaque capacité. Une onde de choc de **15 %** (puis **20 %**) des PV max frappe après **1,2 s**, avec la réduction de dégâts appliquée à moitié. Les potions manuelles restent utilisables : leur heal cut est **plafonné à 50 %** (15 % PV au palier 2, 50 % pour l'élixir). Ces valeurs sont **pleines à partir du palier 51** : pression et caps de puissance montent progressivement depuis le palier 1 (environ 48 % au palier 25). Le boss final 500 reste exclu.
+- Pression du gardien (sous **2/3 PV**) : les soins de vol de vie et de régénération sont **réduits de 50 %** (puis **75 %** à 50 % PV) ; l'auto-ration est **réduite d'un quart** (33,75 % PV) et son seuil passe de **40 % à 30 %** à partir du palier 81, et les soins passifs sont **verrouillés 3 s** après chaque capacité. Une onde de choc de **13 %** (puis **18 %**) des PV max frappe après **1,2 s**, avec la réduction de dégâts appliquée à moitié. Les potions manuelles restent utilisables : leur heal cut est **plafonné à 40 %** (18 % PV au palier 2, 60 % pour l'élixir). Ces valeurs sont **pleines à partir du palier 81** : pression et caps de puissance montent progressivement depuis le palier 1 (environ 30 % au palier 25). Le boss final 500 reçoit la pression pleine : palier 2 avec heal cut, auto-ration et onde de 18 % des PV max, mais sans le bonus d'ATQ +18 %.
 
 ### 4.2 Attaques ennemies
 
@@ -233,10 +233,19 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 
 ### 4.4 Rations automatiques
 
-- Déclenchement si PV < **40 %** des PV max, une fois par combat.
-- Soin : **45 %** des PV max, **30 %** à pleine pression (interpolé par la rampe 1 → 51).
+- Déclenchement si PV < **40 %** des PV max, ou < **30 %** à partir du palier 81 (pression pleine), une fois par combat.
+- Soin : **45 %** des PV max, **33,75 %** à pleine pression (facteur 0,75 interpolé par la rampe 1 → 81).
 - Impossible pendant un combat de farm.
 - Toute utilisation remet `floorsNoRation` à zéro.
+
+### 4.4 bis Horloge de jeu et pause
+
+- Les **buffs de consommables** et les **cooldowns de soin** (soin et élixir) utilisent une **horloge de jeu** logique (`gameClockMs`).
+- La **pause**, le **camp**, les **réglages**, les **overlays bloquants** (dont le SAC) et l'**arrière-plan** gèlent cette horloge : ces timers ne s'écoulent plus. L'onglet **Inventaire** du dashboard ne stoppe pas la simulation.
+- La **simulation d'absence** fait avancer l'horloge du **temps simulé**, pas du temps réel.
+- La **ferveur**, les **coffres** et le **reset quotidien** restent en **temps réel** : la ferveur décroît même en pause ou application fermée, avec rattrapage au premier tick après reprise.
+- Le **camp est interdit pendant un combat de gardien**.
+- Les **potions** restent utilisables pendant la pause : leurs effets et recharges démarrent sur l'horloge figée.
 
 ### 4.5 Défaite, ténacité et farm
 
@@ -244,7 +253,7 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 - XP de consolation : **25 %** de l'XP du combat.
 - PV restaurés à **60 %** des PV max.
 - +1 ténacité (maximum 5).
-- +3 % de pitié de gardien si le combat perdu était un gardien, plafond **15 %**.
+- Pitié : **7 % par défaite** contre un gardien, cumulable jusqu'à **-25 %** de PV/ATQ ; remise à zéro à la victoire.
 - Passage en `farmWait`, puis **3 combats de farm** avant de reprendre la marche.
 - Farm : niveau `max(1, palier − 2)`, PV × **0,65**, ATQ × **0,60**, XP × **0,50** ; chaque victoire soigne **10 %** des PV max.
 - En farm, une défaite ne fait pas reculer : les PV sont ramenés à 1.
@@ -257,7 +266,7 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 
 ### 4.7 Victoire
 
-- Monstre normal : or, XP, butin éventuel, 18 % de chance de coffre, 20 % de chance de ration, pity rare après 5 victoires.
+- Monstre normal : or, XP, butin éventuel, 18 % de chance de coffre, 25 % de chance de ration, pity rare après 5 victoires.
 - Gardien : 3 éclats, 2 rations, butin, plafond de PV à **65 %** après le combat.
 - Jalon tous les 10 paliers : **8 éclats** + or plat.
 - Farm de gardien : 1 éclat et 1 ration, dans la limite de **5 gardiens récompensés par jour**.
@@ -293,8 +302,9 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 - Cible d'ATQ gardien : `max(1, 3,6 − 0,012 × (palier−10))`.
 - Le poids de la cible monte linéairement de **0 au palier 20** à **1 au palier 35** ; l'échelle réelle est une interpolation entre la profondeur et la cible.
 - Early game : multiplicateur de PV jusqu'à **×3** et d'ATQ jusqu'à **×2,5**, avec un pic entre les paliers 6 et 8, retour à ×1 au palier 20.
-- Écart de niveau : si `niveau héros > palier + 4`, PV et ATQ ennemis × `(1 + 0,02 × écart)`, plafonné à **1,25**.
-- Fin de jeu : de 1,15 au palier 81 à 1,35 au palier 500 pour les PV et l'ATQ ennemis ; gardiens ×1,10 PV et ×1,05 ATQ ; boss final ×1,35 PV et ×0,80 ATQ, avec adaptation aux PV du héros.
+- Écart de niveau : si `niveau héros > palier + 4`, PV et ATQ ennemis à `(1 + 0,02 × écart)`, plafond **1,15 au palier 20**, montée linéaire jusqu'à **1,25 au palier 100**.
+- Soulagement d'attrition : du palier 25 au 50, PV ×0,60 et ATQ ×0,55 ; montée douce depuis le palier 20, fondu jusqu'au palier 70.
+- Fin de jeu : de 1,15 au palier 81 à 1,35 au palier 500 pour les PV et l'ATQ ennemis ; gardiens ×1,10 PV et ×1,05 ATQ ; boss final ×1,35 PV et ×0,70 ATQ, avec adaptation aux PV du héros.
 
 ### 5.3 Modificateurs de biome
 
@@ -326,7 +336,7 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 
 - Niveau : `palier + 1`.
 - PV et ATQ de base : mêmes formules que les monstres.
-- PV cible : `DPS de référence × 18 s × facteur bouclier / multiplicateur PV`.
+- PV cible : `DPS de référence × 19,5 s × facteur bouclier / multiplicateur PV`.
 - ATQ cible : `EHP de référence / diviseur de capacité / multiplicateur ATQ`.
 - Interpolation entre la courbe de profondeur et la cible avec le poids de palier.
 - DPS de référence : `ATQ réf × (1 + critique réf / 100 × 0,6) / intervalle réf`.
@@ -334,7 +344,7 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 - ATQ réf : `650 + 20 × palier` ; PV réf : `1800 + 55 × palier`.
 - Intervalle réf : `max(0,18 ; 1 / (VIT réf × 1,4))` avec `VIT réf = (1,8 + 0,02 × palier)`.
 - Diviseurs d'ATQ : bouclier 14,5 ; souffle 19 ; pression 16 ; rupture 20,5 ; frappe 17,5 ; drain 18 ; racines 18 ; acide 17,5 ; régénération 17 ; défaut 18.
-- Le boss final adapte ses PV au DPS réel du héros, dans une fourchette de **0,75 à 3,5**.
+- Le boss final adapte ses PV au DPS réel du héros : ratio ×0,90 borné entre **0,40 et 9,00**.
 
 ### 5.5 Capacités des gardiens
 
@@ -347,7 +357,7 @@ En combat, ce montant est divisé par **3**. Sur le portail, la régénération 
 | Souffle | dégâts ×2,0 et vulnérabilité +15 % pendant 6 s |
 | Racines | dégâts ×1,2 et VIT −25 % pendant 5 s |
 | Acide | dégâts ×1,4 et vulnérabilité +15 % pendant 6 s |
-| Pression | dégâts ×1,8 et ferveur −10 |
+| Pression | dégâts ×1,65 et ferveur −10 |
 | Rupture du Trône | dégâts ×2,3, ferveur −20 et soin ennemi de 3 % |
 | Édit du Trône | bouclier 2,5 s, dégâts ×0,9 et ferveur −6 |
 | Serment brisé | dégâts ×1,5, soin de 50 % des dégâts +1 % PV max, ferveur −8 |
@@ -360,9 +370,9 @@ Première capacité à **6,5 s**, puis toutes les **7 s** ; le blindage revient 
 
 | Modificateur | Effet |
 |---|---|
-| Blindé | PV ×1,30 |
+| Blindé | PV ×1,25 |
 | Berserk | ATQ ×1,30 |
-| Régénérant | PV ×1,15 et régénération de 0,8 % PV max/s |
+| Régénérant | PV ×1,12 et régénération de 0,5 % PV max/s |
 | Voleur | ATQ ×1,10 et vol de 50 % des dégâts en or |
 | Rapide | intervalle 900 ms |
 
@@ -371,17 +381,19 @@ Le tirage contient deux entrées vides et les cinq modificateurs. Rapide et Bers
 ### 5.7 Phases, enrage, pitié et relance
 
 - Enrage après **25 s** : +15 % ATQ toutes les 5 s, plafond **+60 %**.
-- Pression (gardiens **y compris le 100**, hors boss final 500) : palier 1 à **2/3 PV** (+50 % ATQ, soins -50 %, auto-ration -1/3, onde 15 %, soins passifs verrouillés 3 s) ; palier 2 à **50 % PV** (+25 % ATQ, soins -75 %, auto-ration -1/3, onde 20 %). Tags `PRESSION` / `ONDE DE CHOC`. Les potions manuelles sont plafonnées à -50 % de heal cut. Pression et caps de puissance montent de 0 à 100 % entre le palier 1 et le **51** ; ils sont pleins ensuite.
-- Puissance (hors boss final 500) : les PV et l'ATQ du gardien sont multipliés par la puissance effective du héros (DPS/EHP) par rapport au build de référence. Les caps montent de **×1,0** à **×1,60 PV / ×1,80 ATQ** entre le palier 1 et le **51**, puis restent pleins. Ils absorbent l'arc +35 % du palier 101.
-- Boss 100 : phases à 66 % et 33 % avec **+15 % ATQ** à chaque palier, en plus de la pression. Boss final 500 : à 66 % PV, ATQ ×1,08 ; à 33 %, ATQ ×1,12 supplémentaires ; capacités plus fréquentes.
-- Pitié : +3 % par défaite contre un gardien, cumulable jusqu'à **15 %** ; réduit PV et ATQ du gardien.
+- Pression (gardiens **y compris le 100 et le boss final 500**) : palier 1 à **2/3 PV** (+40 % ATQ, soins -50 %, auto-ration 33,75 % PV, onde 13 %, soins passifs verrouillés 3 s) ; palier 2 à **50 % PV** (soins -75 %, auto-ration 33,75 % PV, onde 18 %). L'ATQ +18 % du palier 2 s'applique aux gardiens sauf au boss final 500, qui reçoit le heal cut et l'onde de 18 % mais pas ce bonus d'ATQ. Tags `PRESSION` / `ONDE DE CHOC`. Les potions manuelles sont plafonnées à -40 % de heal cut. Pression et caps de puissance montent de 0 à 100 % entre le palier 1 et le **81** ; ils sont pleins ensuite. L'auto-ration attend **30 %** de PV à partir du palier 81 (40 % avant).
+- Puissance : les PV et l'ATQ du gardien sont multipliés par la puissance effective du héros par rapport au build de référence. PV : jusqu'à un ratio de **2,0**, `ratio^0,90` ; au-delà, `2,0^0,90 × (ratio / 2,0)^0,60` ; plafonné à **×10** et plancher de TTK **12 s** (le facteur de PV ne peut pas descendre sous `ratio × 12 / 19,5 × (1 + dégâts gardiens) / (1 + 0,5 × dégâts gardiens)`). ATQ : `EHP / EHP réf`, plafonné à **×1,40**. Les caps montent de 1,0 à leur maximum entre le palier 1 et le **81**, puis restent pleins. Au-delà d'un ratio EHP de **3,5** (paliers 81-499 uniquement), l'ATQ gardien reprend une pente douce jusqu'à **×2,0** à ratio 4,0 ; les paliers ≤80, la zone normale (debug incluse) et le boss final 500 ne changent pas. L'arc +35 % du palier 101 est absorbé.
+- Boss 100 : phases à 66 % et 33 % avec **+15 % ATQ** à chaque palier, en plus de la pression. Boss final 500 : PV `ratio DPS ×0,90` borné 0,40-9,00 ; ATQ **×0,70 × ratio EHP** plafonné à **×2,50** ; phases à 66 % et 33 % (+8 % puis +12 % ATQ), pression paliers 1 et 2 (palier 2 avec onde de 18 %, sans ATQ supplémentaire).
+- Pitié : **7 % par défaite** contre un gardien, cumulable jusqu'à **-25 %** ; réduit PV et ATQ du gardien et se remet à zéro à la victoire.
 - Relance du modificateur : **200 + 30 × palier or**, une fois par portail.
 
 ### 5.8 Portail du gardien
 
 - Le portail s'ouvre à **100 m** ; il ne consomme plus de pas et ne régénère plus les PV.
-- Trois choix : **ENGAGER** (combat de gardien), **FARMER** (verrouille le palier et repart au début) ou **CAMPER** (ouvre le camp).
+- Hors farm, trois choix : **ENGAGER** (combat de gardien), **FARMER** (verrouille le palier et repart au début) ou **CAMPER** (ouvre le camp).
+- Farm actif : le portail compact propose **ENGAGER ET AVANCER** (coupe le farm et fait progresser), **ENGAGER (FARM)** (garde le palier et donne les récompenses de gardien) ou **CONTINUER LE FARM**.
 - Farmer depuis le portail met `holdFloor` à vrai : le palier ne progresse plus, mais les gardiens de farm peuvent encore donner leurs récompenses limitées à 5 par jour.
+- Le portail affiche aussi les PV sans adaptation, le facteur d'adaptation, le DPS effectif retenu et le TTK estimé.
 - Le modificateur du gardien peut être relancé une fois par portail, avant l'engagement.
 
 ## 6. Sorts de gardien
@@ -412,8 +424,9 @@ Le Châtiment conserve la progression, l'or et l'XP, mais ne donne ni objet, ni 
 
 - Palier de butin : `min(palier + 10, max(palier, niveau − 10))`.
 - Niveau maximal d'un objet frais : `min(niveau + plafond de forge, palier + max(25, plafond de forge))`.
-- Échelle de palier : `min(plafond, 1 + 0,055 × (palier de butin - 1))` ; plafond **16**.
-- Chaque statistique : `max(1, round(base × rareté × échelle))`.
+- Échelle de palier (stats plates) : `min(plafond, 1 + 0,055 × (palier de butin - 1))` ; plafond **16**.
+- Chaque statistique plate (ATQ, PV, valeur) : `max(1, round(base × rareté × échelle))`.
+- Affixes en pourcentage (**critique**, **VIT**) : `0` reste `0`, sinon `max(1, round(base × rareté × échelle dédiée))`, plafonné par pièce. Échelle critique : `min(1,6, 1 + 0,006 × (palier de butin - 1))` ; échelle VIT : `min(5,0, 1 + 0,06 × (palier de butin - 1))`. Plafond par pièce, toutes raretés : **23** critique et **100 %** VIT (la montée en rareté et la fusion passent par la valeur calculée avant plafond).
 - Rare → légendaire : **3 %** ; épique → légendaire : **12 %**.
 - Effet : légendaire garanti ; rare/épique **35 %**.
 - Ensemble : rare et plus, **30 %** ; pool du biome.
@@ -429,7 +442,7 @@ Le Châtiment conserve la progression, l'or et l'XP, mais ne donne ni objet, ni 
 - Gants et boucliers ne se mélangent jamais.
 - L'objet ouvert fait toujours partie du trio.
 - La rareté augmente d'un cran ; au-delà de légendaire, elle reste légendaire.
-- Chaque statistique vaut **90 %** de la somme des trois.
+- Chaque statistique vaut **90 %** de la somme des trois ; critique et VIT sont en plus plafonnés au plafond par pièce (23 / 100 % VIT).
 - Niveau = niveau maximal des trois ; niveau maximal = `min(niveau + plafond de forge, palier + max(25, plafond de forge))`.
 - Nom de base conservé ; rang `Fusion I`, `Fusion II`, etc.
 - Effet : légendaire aléatoire, sinon premier effet disponible.
@@ -438,7 +451,7 @@ Le Châtiment conserve la progression, l'or et l'XP, mais ne donne ni objet, ni 
 ### 7.4 Forge
 
 - Coût : `30 × niveau de l'objet + 20` or + **1 éclat**.
-- Chaque statistique non nulle augmente de `max(1, round(base × 0,04))`.
+- Chaque statistique non nulle augmente de `max(1, round(base × 0,04))` ; critique et VIT sont plafonnés au plafond par pièce (23 / 100 % VIT).
 - Régénération : +0,1 PV/s.
 - Valeur : ×1,2.
 - Niveau maximal : `min(40, 20 + round(0,04 × (palier - 1)))` ; 20 au palier 1, 24 au palier 100, 40 au palier 500 ; les objets anciens utilisent leur `maxLevel`.
@@ -449,7 +462,7 @@ Le Châtiment conserve la progression, l'or et l'XP, mais ne donne ni objet, ni 
 - Vente : valeur de l'objet en or.
 - Démontage : 1 éclat (commun), 2 (inhabituel), 3 (rare), 6 (épique), 10 (légendaire), plafonné par le stock.
 - Inventaire : **24 objets**. En cas de dépassement, le pire objet non verrouillé part au coffre de camp ; s'il est verrouillé, l'objet reste dans l'inventaire.
-- Objets verrouillés : jamais vendus, fusionnés ou démontés.
+- Objets verrouillés : jamais vendus, fusionnés ou démontés. Un objet équipé verrouillé protège son emplacement : il n'est jamais remplacé par l'optimisation automatique ni par « Équiper le meilleur ». Le remplacer manuellement par un autre objet demande une confirmation ; l'ancien objet retourne dans l'inventaire, toujours verrouillé.
 
 ## 8. Coffres et rencontres
 
@@ -473,15 +486,15 @@ Une rencontre spéciale peut remplacer le combat normal à chaque point de comba
 
 | Rencontre | Coût | Résultat |
 |---|---|---|
-| **Autel de braise** (offrande) | **2 éclats** | XP = `altarXp(palier)` = `round(180 × min(60 ; 1 + 0,12 × max(0 ; palier − 50)))` |
+| **Autel de braise** (offrande) | **2 éclats** | XP = `max(ancienne valeur ; 12 % de xpNext(niveau) ; 2 × XP d'un monstre normal)` |
 | **Source claire** | **1 ration** | PV complets |
 | **Marchand errant** | `max(60 + 2 × palier ; 1,5 × valeur)` or | 1 objet rare ou épique (30 % épique) |
-| **Statue du serment** (offrande) | `flatReward(100)` or | +15 ferveur, +1 éclat, `flatReward(50)` XP |
-| **Coffre scellé** (pari) | `flatReward(100)` or | 45 % : gain de **3 × la mise** ; sinon mise perdue |
+| **Statue du serment** (offrande) | `flatReward(100)` or | +15 ferveur, +1 éclat, XP = `max(ancienne valeur ; 6 % de xpNext(niveau) ; 1 × XP d'un monstre normal)` |
+| **Coffre scellé** (pari) | `max(100 ; 0,5 × or d'un monstre normal)` or | 45 % : gain de **3 × la mise** ; sinon mise perdue |
 
 - `flatReward(base)` applique le facteur de palier : `round(base × P(palier))`. `P` vaut le facteur milestone actuel jusqu'au palier 50, puis augmente de 3 % par palier, plafonné à ×12.
-- `altarXp` reste à 180 XP jusqu'au palier 50, puis augmente de 12 % par palier, plafonné à ×60. Le coût de l'offrande reste **2 éclats**.
-- Pour le pari, la mise et le gain affichés dans la popup utilisent `flatReward(100)` : à un palier donné, mise = `flatReward(100)`, gain = `3 × mise`.
+- L'**Autel de braise** et la **Statue du serment** affichent leur récompense d'XP avec la part approximative du niveau courant (`≈12 % du niveau`, `≈6 % du niveau`). L'ancienne récompense reste un plancher pour préserver le début de partie.
+- Pour le pari, la mise vaut `max(100 ; round(0,5 × or d'un monstre normal au palier))` (l'or d'un monstre normal est celui du palier courant, hors élite) et le gain affiché vaut `3 × mise`.
 - Refuser ne coûte rien. Accepter sans la ressource requise est impossible.
 - Une rencontre en attente met la marche en pause (`mode special`).
 
@@ -500,7 +513,7 @@ Une rencontre spéciale peut remplacer le combat normal à chaque point de comba
 
 ### 9.1 Repos
 
-- Repos gratuit : **2 fois par jour**, **20 %** des PV max par utilisation.
+- Repos gratuit : **3 fois par jour**, **25 %** des PV max par utilisation.
 - Repos au feu : consomme **1 ration**, soigne **40 %** des PV max × `(1 + 0,002 × ferveur)`.
 - Éclat d'âme : consomme **1 éclat**, soin complet.
 - Le portail ne régénère pas les PV ; le camp reste le point de soin.
@@ -515,20 +528,20 @@ Une rencontre spéciale peut remplacer le combat normal à chaque point de comba
 | Élixir du veilleur | PV complets | camp et combat |
 | Pain de route | 20 % PV max + 1 ration | camp et combat |
 | Viande séchée | 25 % PV max + 1 ration | camp et combat |
-| Fiole de rage | ATQ +50 %, dégâts subis +50 %, 20 s | combat |
+| Fiole de rage | ATQ +50 %, dégâts subis +30 %, 20 s | combat |
 | Écorce de fer | dégâts subis −40 %, 20 s | combat |
-| Poudre d'éclair | VIT +60 %, 15 s | combat |
-| Bombe de feu | 2× ATQ immédiats | combat |
+| Poudre d'assaut | VIT +60 % (ou ATQ +12 % si VIT au maximum), 15 s | combat |
+| Bombe de feu | 12 % des PV max de l'ennemi, minimum 2× votre ATQ | combat |
 | Élixir de vampire | 20 % vol de vie, 30 s | combat |
-| Parchemin critique | critique +50 %, 15 s | combat |
-| Champignon berserk | ATQ +80 %, dégâts subis +20 %, 15 s | combat |
-| Potion de hâte | VIT +60 %, 20 s | combat |
-| Potion de force | ATQ +40 %, dégâts subis +40 %, 20 s | combat |
-| Potion de régénération | +2 PV/s, 30 s | combat |
+| Parchemin critique | dégâts critiques +30 %, 15 s | combat |
+| Champignon berserk | ATQ +80 %, dégâts subis +30 %, 15 s | combat |
+| Potion d'assaut | VIT +60 % (ou ATQ +15 % si VIT au maximum), 20 s | combat |
+| Potion de force | ATQ +40 %, dégâts subis +20 %, 20 s | combat |
+| Potion de régénération | régénération 1,5 % PV max/s, 20 s | combat |
 
 - **Aucune limite de nombre** par combat.
 - **Cooldown global de soin : 3 s** ; **élixir du veilleur : 15 s** ; les **buffs n'ont pas de cooldown**.
-- Sous pression, le heal cut s'applique aux potions mais est plafonné à 50 % ; l'auto-ration est réduite d'un tiers à pleine pression (rampe 1 → 51).
+- Sous pression, le heal cut s'applique aux potions mais est plafonné à 40 % ; l'auto-ration est réduite d'un quart à pleine pression (33,75 % PV) et attend **30 %** de PV au palier 81+ (40 % avant).
 
 ### 9.3 Achats du camp
 
@@ -698,10 +711,11 @@ L'écran du palier 500 agrège le nombre d'exploits, le pourcentage, les compteu
 
 ### 13.2 Sauvegarde
 
-- Version actuelle : **v13**.
+- Version actuelle : **v15**.
 - Une copie `game_state.pre_migration_vN.json` est créée avant migration.
 - Les imports de pas sont idempotents par jour ; un retour d'horloge ne rejoue pas le reset quotidien.
 - Les anciens noms fusionnés sont normalisés au chargement.
+- Les critiques et VIT des objets existants sont nettoyés des affixes impossibles pour leur emplacement puis plafonnés au chargement (23 critique, 120 % VIT legacy) ; migration idempotente, sans changer la version de sauvegarde.
 
 ## 14. Écran de fin et statistiques
 
@@ -731,7 +745,7 @@ L'écran final affiche notamment :
 | Dégâts gardiens maximaux | +50 % |
 | Réduction des dégâts maximale | 40 % |
 | Ténacité | 5 stacks, +25 % ATQ/PV |
-| Pitié de gardien | 15 % |
+| Pitié de gardien | 25 % |
 | Farm de gardien récompensé | 5 par jour |
 | Sorts | Givre/Brasier 1 par combat ; Châtiment 1 par jour |
 | Amplitude de fusion | 90 % de la somme |

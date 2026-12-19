@@ -6,7 +6,7 @@ Outil autonome pour rejouer les combats de **La Marche des Âmes** avec les cour
 - Python 3.10+, **aucune dépendance externe**.
 - Les formules sont recopiées depuis `GameEngine.kt` / `Model.kt` ; elles doivent rester synchronisées avec le code.
 
-> **Référence de courbe** : `docs/equilibrage.md` (version 0.20.9) et `docs/plan-equilibrage.md`. Les résultats chiffrés de la section « Premiers résultats » sont **historiques (0.19.1)** et ne servent plus de cible.
+> **Référence de courbe** : `docs/règles.md` et `docs/forensic-simulations-2026-12-16.md`. Les résultats chiffrés des sections historiques ci-dessous ne servent plus de cible.
 
 ## Source de vérité
 
@@ -46,10 +46,10 @@ python tools/equilibrage/earlygame_experiment.py \
 # Écrit aussi la matrice complète :
 python tools/equilibrage/earlygame_experiment.py \
   --save C:/chemin/lowlevel.json --runs 800 \
-  --out docs/analyse-earlygame-data.md
+  --out tmp/analyse-earlygame-data.md
 ```
 
-Les sauvegardes ne sont pas versionnées dans le dépôt. Le rapport inclut le stuff figé, le stuff nivelé et le stuff attendu (rareté +1, +5 niveaux de forge). Rapport d’analyse : [`docs/analyse-earlygame.md`](../../docs/analyse-earlygame.md).
+Les sauvegardes ne sont pas versionnées dans le dépôt. Le rapport inclut le stuff figé, le stuff nivelé et le stuff attendu (rareté +1, +5 niveaux de forge) ; il est écrit dans le fichier `--out` (par défaut dans `tmp/`).
 
 Sur Windows, avec le venv du projet :
 
@@ -96,7 +96,7 @@ python tools/equilibrage/balance_sim.py --curve proposed --build reference,refer
 - Ration automatique sous **40 %** des PV, soin de **45 %**, une fois par combat.
 - Régénération de combat réelle (`0,6 % PV max/s / 3` + bonus), vol de vie.
 - **Toutes les capacités** : bouclier, frappe, souffle, drain, régénération, racines, acide, pression, rupture (dégâts, soins, vulnérabilité, VIT, ferveur).
-- **Modificateurs** : RAPIDE, BLINDÉ, BERSERK, RÉGÉNÉRANT, VOLEUR, avec le budget de menace (pas de RAPIDE/BERSERK sur une capacité lourde) et `--modifier auto`.
+- **Modificateurs** : RAPIDE, BLINDÉ, BERSERK, RÉGÉNÉRANT, VOLEUR, avec le budget de menace (pas de RAPIDE/BERSERK sur une capacité lourde, BERSERK exclu avec RACINES) et `--modifier auto`.
 - **Pitié** de gardien (`--pity 0…0,25`) appliquée aux PV et à l’ATQ.
 - Règles de biome exactes (PV/ATQ/intervalle ennemis, bonus héros ATQ/PV/VIT/crit/DR/régén/boss).
 - Trône brisé (81-100) : rampe +15 % → +35 %, gardiens +10 % PV/+5 % ATQ, boss final ×1,40 PV/×1,15 ATQ.
@@ -109,53 +109,84 @@ Depuis le lot Gardiens 2.0, `progression_sim_500.py` utilise
 `tools/equilibrage/combat_faithful.py` pour les combats de gardien. Ce module
 ajoute au modèle historique :
 
-- pression à deux paliers (2/3 PV puis 50 % PV) : ATQ ×1,5 puis ×1,25,
+- pression à deux paliers (2/3 PV puis 50 % PV) : ATQ ×1,40 puis ×1,18,
   heal cut 50 % puis 75 % sur le vol de vie et la régénération ;
-- ondes de choc télégraphiées (15 % puis 20 % des PV max, DR appliquée à
+- ondes de choc télégraphiées (13 % puis 18 % des PV max, DR appliquée à
   moitié) et heal lock de 3 s après capacité/onde ;
-- auto-ration à 30 % sous pression, une fois par combat ;
+- auto-ration à 40 % / 45 % des PV (seuil **30 %** au palier 81 et plus),
+  réduite sous pression jusqu'à ×0,75 à pleine pression (33,75 % PV), une
+  fois par combat ;
 - potions de soin avec cooldown global de 3 s, élixir à 15 s, heal cut des
-  soins manuels plafonné à 50 % ;
+  soins manuels plafonné à 40 % ;
 - phases du gardien 100 (+15 % ATQ à 66 % et 33 %) et du boss final 500
   (+8 %/+12 % ATQ, capacités plus rapides) ;
-- scaling du gardien sur la puissance effective du héros (×1,60 PV / ×1,80
-  ATQ), comme `GameEngine.makeBoss`.
+- scaling du gardien sur la puissance effective du héros : courbe PV à deux
+  pentes (genou 2,0 ; 0,90 puis 0,60), cible TTK 19,5 s, plancher 12 s, ATQ
+  plafonnée à ×1,40, comme `GameEngine.makeBoss`.
 
 Hypothèses encore simplifiées : ferveur initiale à 100, une potion de soin =
 30 % PV max, un élixir = 100 % PV max, pas de buffs de consommables
 (ATQ/VIT/crit/vol de vie/défense), et une politique de soin simple (élixir
-sous 28 %, potion sous 40 %, cooldowns respectés). Les profils de progression
-embarquent un loadout de 2 à 6 potions et 1 à 3 élixirs par tentative.
+sous 28 %, potion sous 40 %, cooldowns respectés). Depuis le lot 0 de la
+télémétrie des consommables, les profils de progression utilisent un **stock
+unique de consommables de combat** (soins et buffs agrégés) : stock initial
+de 3 (équivalent 2 potions de soin + 1 herbe de lune), gains sur les gardiens
+(1–2), coffres (1–3), monstres (18 %) et achats au camp ; chaque tentative de
+gardien consomme au plus **2 consommables** prélevés sur le stock réel. Le JSON
+de sortie expose consommation, gains (dont revenu brut avant plafond), stock
+final, moyenne par tentative et par victoire, et suite maximale de défaites
+contre un même gardien. Il expose aussi l'histogramme 0/1/2 consommables par
+tentative, la ventilation soin/élixir/buff, les modificateurs finaux, les
+tentatives de progression et de farm séparées, et le solde glissant 7 jours.
+Depuis le lot 1, les modes d'équipement `smart` et `build` (`passif_auto`,
+`passif_auto_heal`, `passif_plus`, `passif_auto_game`, `optimise`) utilisent
+le score de build du jeu (DPS gardien, EHP, soutien sur 18 s, moyenne
+géométrique) ; `greedy` et `oracle` restent les heuristiques historiques.
+La politique de consommation du simulateur est conditionnelle : `hyper`
+n'utilise son buff offensif que sur un gardien à modificateur hors farm, et
+les profils situationnels (`normal`, `optimise`) seulement face à
+`RÉGÉNÉRANT` ou `BERSERK` ; les tentatives de farm optionnelles ne consomment
+ni buff ni élixir. Le taux de reroll d'un profil s'applique aussi aux mauvais
+modificateurs (`RÉGÉNÉRANT`, `BERSERK`) sous réserve d'or.
 
 Pour produire une référence **avant Pack A+B** avec les mêmes systèmes
 d'extension, lancer `progression_sim_500.py --legacy-boss` : pression, ondes,
 heal cut, cooldowns, phase du 100 et scaling de puissance du gardien sont
 désactivés.
 
+Le scaling gardien plafonne l'ATQ à ×1,40 jusqu'à un ratio EHP de 3,5, puis
+reprend une pente douce jusqu'à ×2,0 à ratio 4,0 aux paliers 81-499 (le boss
+final 500 garde son plafond ×2,50). Le drapeau `--max-fusion-level` permet de
+tester les fusions au-delà du niveau 5 (par exemple `--max-fusion-level 8`).
+
 Pour tester une montée progressive de la pression et/ou du scaling :
 
 ```bash
 python tools/equilibrage/progression_sim_500.py --seeds 8 \
   --profiles normal,optimise,hyper --steps 15000 \
-  --pressure-ramp-end 51 --power-ramp-end 51
+  --pressure-ramp-end 81 --power-ramp-end 81
 ```
 
 `0` conserve le plein effet partout ; `31`, `51` ou `81` font monter
-linéairement l'effet jusqu'à ce palier. Le défaut du script est **51/51**,
-comme le jeu. La variante **81/81** est documentée pour un réglage plus
-confortable sur 51–80 ; elle retarde la pression pleine au 81.
+linéairement l'effet jusqu'à ce palier. Le défaut du script est **81/81**,
+comme le jeu depuis 0.37.12 : il retarde la pression pleine au palier 81
+pour adoucir la progression précoce, sans changer le palier 100 ni le boss
+final 500. La pitié par défaut est de **7 % par défaite** (cap 25 %).
 
 `balance_sim.py` reste le modèle historique pour la CLI de calibration et les
 comparaisons individuelles ; il ne reçoit la pression que via
 `progression_sim_500.py`. Résultats détaillés :
-[`docs/analyse-progression-500-faithful.md`](../../docs/analyse-progression-500-faithful.md).
+[`docs/forensic-simulations-2026-12-16.md`](../../docs/forensic-simulations-2026-12-16.md).
 
 ## Ce qu’il ne modélise pas encore
 
 - La ferveur qui décroît après 2 h.
 - Les buffs de consommables autres que les potions d'ATQ/crit, les bénédictions.
 - La simulation hors ligne, les coffres, les serments, l'économie réelle de farm.
-- Le hasard de génération des objets (les presets sont des profils moyens). L'import de sauvegarde reconstruit les statistiques réelles de l'équipement, mais pas les buffs temporaires ni les potions consommées.
+- Les profils de progression utilisent le modèle d'objet du jeu : les affixes
+  en pourcentage (critique, VIT) suivent leurs courbes dédiées et sont
+  plafonnés par rareté au butin, à la fusion et à la forge, au lieu de subir
+  l'échelle des stats plates.
 - Le vol d'or du VOLEUR (sans effet sur le combat).
 
 ## Calibration 0.21.1 — courbe `code`
@@ -205,4 +236,4 @@ Aucun gardien ne tombe en 2-3 coups : le combat dure 17-23 s et demande 55-75 co
 
 1. Calibrer les profils `reference_*` sur une sauvegarde réelle et sur le barème de butin proposé.
 2. Ajouter les sets, les capacités de boss et les consommables au simulateur.
-3. Utiliser `docs/validation-equilibrage.md` pour les critères et le protocole.
+3. Utiliser `docs/plan-equilibrage-consommables.md` et `docs/forensic-simulations-2026-12-16.md` pour les critères et le protocole.
