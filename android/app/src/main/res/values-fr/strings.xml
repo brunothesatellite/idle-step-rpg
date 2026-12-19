@@ -1002,6 +1002,7 @@
     <string name="overlay_journal">JOURNAL</string>
     <string name="overlay_inventory">INVENTAIRE</string>
     <string name="overlay_potions">POTIONS</string>
+    <string name="overlay_upgrades">AMÉLIORER</string>
     <string name="overlay_garmin_account">COMPTE GARMIN</string>
     <string name="overlay_garmin_readonly">Personal API · lecture seule</string>
     <string name="overlay_garmin_connected">Connecté à Garmin</string>
@@ -1124,6 +1125,7 @@
     <string name="overlay_set_line">%1$s · équipé %2$d/6 · collection %3$d/6</string>
     <string name="overlay_sell">VENDRE +%1$s or</string>
     <string name="overlay_send_to_stash">Envoyer au coffre</string>
+    <string name="overlay_send_to_stash_short">AU COFFRE</string>
     <string name="overlay_stash_mysterious">Objet mystérieux : reprends-le dans l\'inventaire pour l\'identifier.</string>
     <string name="overlay_stash_locked_hint">Objet verrouillé : la vente et le démontage sont désactivés.</string>
     <string name="overlay_dismantle_gain">DÉMONTER · +%1$d</string>
