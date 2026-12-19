@@ -544,27 +544,32 @@
     <li>The panel also shows the hero's <strong>current / max HP</strong> and <strong>ATK</strong> to help you prepare.</li>
     <li>Outside farm: <strong>ENGAGE</strong>, <strong>FARM THIS FLOOR</strong> or <strong>CAMP</strong>.</li><li>Farm active: the compact gate offers <strong>ENGAGE AND ADVANCE</strong>, <strong>ENGAGE (FARM)</strong> or <strong>CONTINUE FARMING</strong>.</li>
     <li><strong>Phases</strong>: abilities remain telegraphed. The <strong>floor 100</strong> guardian gains <strong>+15% ATK</strong> at 66% and 33%; the final 500 boss has its own phases. The generic phase 2 below 50% remains a warning, with no permanent speed-up.</li>
-    <li><strong>Pity</strong>: each defeat weakens the guardian by <strong>-5% HP/ATK</strong>, up to <strong>-25%</strong>, reset on victory.</li>
+    <li><strong>Pity</strong>: each defeat weakens the guardian by <strong>-7% HP/ATK</strong>, up to <strong>-25%</strong>, reset on victory.</li>
     <li><strong>Reroll</strong>: at the gate, once per guardian, you can reroll its modifier for gold (cost scales with the floor).</li>
     <li><strong>Tenacity</strong>: each defeat on a floor grants <strong>+5% ATK/HP</strong> (max <strong>+25%</strong>), reset on guardian victory or floor change. The gate and HUD show the bonus.</li>
     <li><strong>After victory</strong>, HP is capped at <strong>65% of max HP</strong> (farming included): the hero leaves wounded and must manage rations.</li>
-    <li>Possible modifiers: <strong>Fast</strong>, <strong>Armored</strong>, <strong>Berserk</strong>, <strong>Regenerating</strong>, <strong>Thief</strong>. <strong>Fast</strong> and <strong>Berserk</strong> never combine with a heavy ability (blow, breath, drain, pressure).</li>
+    <li>Possible modifiers: <strong>Fast</strong> (900 ms interval), <strong>Armored</strong> (HP ×1.25), <strong>Berserk</strong> (ATK ×1.30), <strong>Regenerating</strong> (HP ×1.12 and 0.5% max HP/s regeneration), <strong>Thief</strong> (ATK ×1.10 and steals 50% of damage as gold). <strong>Fast</strong> and <strong>Berserk</strong> never combine with a heavy ability (blow, breath, drain, pressure).</li>
   </ul>
   <h3>Guardian pressure</h3>
   <ul>
     <li><strong>Trigger:</strong> below <strong>2/3 HP</strong> of the guardian, then a second stage below <strong>50% HP</strong>. The final 500 boss receives pressure, but its stage 2 adds no ATK.</li>
-    <li><strong>Stage 1:</strong> ATK ×1.50, 50% heal cut, 15% max-HP shockwave after 1.2 s (damage reduction applied at half).</li>
-    <li><strong>Stage 2:</strong> additional ATK ×1.25 (×1.875 total), 75% heal cut, second 20% shockwave. The final 500 boss only receives the heal cut.</li>
-    <li><strong>Ramp:</strong> these effects rise progressively from <strong>floor 1 to floor 51</strong> (about 48% at floor 25), then stay at full strength. Guardian power caps follow the same ramp.</li>
+    <li><strong>Stage 1:</strong> ATK ×1.40 (+40%), 50% heal cut, 13% max-HP shockwave after 1.2 s (damage reduction applied at half).</li>
+    <li><strong>Stage 2:</strong> additional ATK ×1.18 (×1.652 total), 75% heal cut, second 18% shockwave. The final 500 boss receives the stage 2 heal cut, but not its ATK bonus.</li>
+    <li><strong>Ramp:</strong> these effects rise progressively from <strong>floor 1 to floor 81</strong> (about 30% at floor 25), then stay at full strength. Guardian power caps follow the same ramp.</li>
+    <li><strong>Power:</strong> adaptive ATK capped at <strong>×1.40</strong>; HP: two-slope curve <code>ratio^0.90</code> up to a ratio of 2.0, then <code>2.0^0.90 × (ratio / 2.0)^0.60</code>, capped at <strong>×10</strong>, 19.5 s target TTK and a <strong>12 s</strong> TTK floor. 0.37.15 safeguard: beyond an EHP ratio of <strong>3.5</strong>, on floors <strong>81-499</strong> only, guardian ATK resumes a gentle slope up to <strong>×2.0</strong> at ratio 4.0.</li>
     <li><strong>Healing:</strong> the heal cut reduces lifesteal and regeneration; passive heals are locked for <strong>3 s</strong> after an ability or shockwave. Auto-ration remains the safety net: it triggers below <strong>40%</strong> HP (<strong>30%</strong> at floor 81+) and restores <strong>45%</strong> of max HP (<strong>33.75%</strong> at full pressure).</li>
-    <li><strong>Manual potions:</strong> still usable, but their heal cut is <strong>capped at -50%</strong> (15% HP at stage 2, 50% for the elixir).</li>
+    <li><strong>Manual potions:</strong> still usable, but their heal cut is <strong>capped at -40%</strong> (18% HP at stage 2, 60% for the elixir).</li>
   </ul>
   <h3>Guardian gate</h3>
   <figure class="shot">
     <img src="images/guardian_gate.jpg" alt="Guardian gate with guardian HP and ATK, hero HP and ATK, ability, modifier and Engage, Farm this floor and Camp buttons">
     <figcaption>The gate: compare guardian and hero HP/ATK, then engage, farm or camp.</figcaption>
   </figure>
+  <p>The gate shows the <strong>base HP</strong> (without scaling), the <strong>scaling factor</strong> (for example ×2.28), the <strong>effective DPS</strong> and the <strong>estimated TTK</strong> in seconds, in addition to guardian and hero HP and ATK, ability and modifier.</p>
   <p>The gate is a choice, not a forced fight. <strong>ENGAGE</strong> starts the guardian, <strong>FARM THIS FLOOR</strong> locks the floor and returns to the start for farming, <strong>CAMP</strong> opens the camp. During offline progression, the simulation stops at the gate and never chooses for you.</p>
+  <h3>Loot screen after a guardian</h3>
+  <p>After every guardian victory, a <strong>blocking summary</strong> appears after a short fade (about 0.5 s) and can only be closed with the main button or the Back button. Its title is <strong>GUARDIAN DEFEATED</strong>, or <strong>GUARDIAN SMITTEN</strong> if Smite ended the fight. It shows the gained floor (<strong>FLOOR n → n+1</strong>) or the kept floor while farming (<strong>FLOOR n KEPT</strong>), the rewards (<strong>GOLD</strong>, <strong>XP</strong>, level up <strong>Level x → y</strong>, <strong>SHARDS</strong> and <strong>RATIONS</strong>, with “cap reached” when the stock is full or “Daily farm rewards exhausted” when the farm quota is reached), then the <strong>GUARDIAN LOOT</strong> (rarity, stats, optional <strong>NEW</strong> badge, <strong>Added to bag</strong> or <strong>Sent to stash (bag full)</strong>, and “Identify at camp.” for a mysterious item) and the <strong>CONSUMABLES</strong>. It also announces the <strong>New guardian added to the Codex</strong> notice on the first victory and any <strong>MILESTONE · FLOOR n CLEARED</strong> with its gold and shards.</p>
+  <p>On a Smite, the loot section reads <strong>No loot — the Smiting struck down the guardian.</strong> and the guardian shard and ration lines are not shown; gold, XP and progression are still kept. On the first floor 500 clear, the main button becomes <strong>DISCOVER THE ENDING</strong> (it opens the ending screen); otherwise it reads <strong>CONTINUE</strong>.</p>
   <h3>Guardian abilities</h3>
   <figure class="shot">
     <img src="images/combat_boss.jpg" alt="Fight against the Lernaean Hydra with the Regeneration ability displayed">
@@ -579,7 +584,7 @@
     <tr><td>Breath</td><td>Dragons</td><td>High damage and temporary vulnerability.</td></tr>
     <tr><td>Roots</td><td>Treant, dryads</td><td>Slows the hero's SPD.</td></tr>
     <tr><td>Acid</td><td>Oozes, zymes, horrors</td><td>Damage and temporary vulnerability.</td></tr>
-    <tr><td>Pressure</td><td>Throne lords</td><td>Damage and fervour loss.</td></tr>
+    <tr><td>Pressure</td><td>Throne lords</td><td>Damage ×1.65 and fervour −10.</td></tr>
   </table>
   <h3>Defeat and retreat</h3>
   <ul>
@@ -761,12 +766,13 @@
   <h3>Rarities</h3>
   <p>Common, uncommon, rare, epic, legendary. The border and name colour show it. Rare and above items may have an effect, a set, or be unidentified.</p>
   <p><strong>Level-scaled loot:</strong> the effective loot level follows the hero: <code>min(floor + 10, max(floor, level − 10))</code>. A player moving faster than their floor still gets usable gear, without changing the biome identity.</p>
+  <p><strong>Crit and SPD affixes:</strong> 0 stays 0; values follow dedicated curves and are capped per item at <strong>23 crit</strong> and <strong>100% SPD</strong>, across all rarities, from loot, fusion and forging.</p>
   <h3>Actions</h3>
   <ul>
     <li><strong>Equip best:</strong> compares the six slots and equips every improvement.</li>
     <li><strong>Automatic optimization:</strong> disabled by default; enable it in <strong>Settings → Inventory</strong>. It identifies items, fuses non-set duplicates, forges with reserves, buys camp upgrades, equips gear, opens chests and heals automatically. It never touches locked items or set pieces: a locked equipped item keeps its slot, including with <strong>Equip best</strong>. The chest and healing options are greyed out while optimization is disabled.</li>
     <li><strong>Sell commons:</strong> converts unlocked common items into gold.</li>
-    <li><strong>Lock:</strong> protects an item from selling, fusion and dismantling; a locked equipped item also protects its slot (never replaced by auto-optimization or <strong>Equip best</strong>). Replacing it manually asks for confirmation, and the old item returns to your inventory, still locked.</li>
+    <li><strong>Lock:</strong> protects an item from selling, fusion and dismantling; a locked equipped item also protects its slot (never replaced by auto-optimization or <strong>Equip best</strong>). Replacing it manually asks for confirmation, and the old item returns to your inventory, still locked. A locked item in the bag cannot be equipped until it is unlocked.</li>
     <li><strong>Fuse:</strong> the open item and the <strong>two best</strong> identified, unlocked items of the same slot and rarity give an item of higher rarity. Three legendaries give a fused legendary. The result keeps <strong>90%</strong> of the summed stats, along with the effect and set. The button shows <strong>FUSE</strong> when all three are gathered, otherwise <strong>FUSE 2/3</strong> and stays greyed out.</li>
     <li><strong>Identify:</strong> 1 shard reveals the stats of a mysterious item.</li>
     <li><strong>Reforge:</strong> 1 shard remove or replace the effect (random roll).</li>
@@ -778,6 +784,7 @@
   <p>The <strong>Unidentified</strong> filter only shows unidentified items in the inventory and camp stash; it ignores slot, set and fusion filters. Its label is <code>UNIDENTIFIED</code> (shortened to <code>UNID.</code> in large text), and <strong>TAKE VISIBLE ITEMS</strong> then only takes visible unidentified items.</p>
   <h3>Workshop: compare, upgrade, reforge</h3>
   <p>The item sheet starts with a <strong>Stat / Equipped / This item</strong> table: the item value is green if it beats the equipped gear, red otherwise, with the gain in small text. For an equipped item, the table becomes <strong>Current / After +1 lv.</strong> and a <strong>Hero</strong> line shows the impact on total ATK and HP. The sale value stays under the table.</p>
+  <p><strong>Numerical comparison:</strong> in the bag, stash and workshop, the sheet shows the <strong>estimated guardian TTK</strong> before and after (<em>Est. guardian TTK: 21.4 → 19.8 s (−7.5%)</em>), the <strong>EHP</strong> delta (<em>EHP: 1,200 → 1,260 (+5.0%)</em>) and the <strong>effective gains after caps</strong> (ATK, HP, SPD, crit, regeneration, lifesteal, damage reduction, crit damage, guardian damage). It also warns when a stat is already capped: crit 75%, SPD 4.0, guardian damage +50%, crit damage +100%, lifesteal 25%, damage reduction 40%; for example <strong>PRECISION</strong> (+5% crit) when crit is already at 75% is explicitly flagged as having no effect.</p>
   <p><strong>UPGRADE</strong> opens the workshop: current level → next, stat table (Equipped, Item, After), gold and shard cost, then a confirm button. After an upgrade the sheet stays open: a banner recalls the gain applied, the preview moves to the next level and <strong>KEEP UPGRADING</strong> chains without returning to the inventory. The ← arrow returns to the item sheet, CLOSE exits.</p>
   <p><strong>REFORGE</strong> opens the effect workshop for 1 shard. The roll is random: <strong>25%</strong> no effect, <strong>12.5%</strong> for each of the six effects. Level, stats and set do not change; the effect may stay identical or vanish. The result shows <strong>old → new</strong>, then <strong>REFORGE AGAIN</strong> rolls again.</p>
   <h3>Sets and forge</h3>
@@ -836,7 +843,7 @@
     <tr><td>Strength Potion</td><td>Uncommon</td><td>ATK +40%, damage taken +20% for 20 s.</td></tr>
     <tr><td>Regeneration Potion</td><td>Rare</td><td>Regeneration 1.5% max HP/s for 20 s.</td></tr>
   </table>
-  <p><strong>Cooldowns:</strong> instant heals share a global <strong>3 s</strong> cooldown; the Watcher's Elixir has a <strong>15 s</strong> cooldown. Buffs have no cooldown. Buff durations and heal cooldowns follow the game clock: they are frozen during pause, camp, inventory, settings, overlays and background, and advance with simulated time during the absence simulation. Potions remain usable while paused: their effects and cooldowns start on the frozen clock. Under pressure, potions remain usable but their healing is capped at <strong>-50%</strong>; passive healing can be locked for 3 s after an ability.</p>
+  <p><strong>Cooldowns:</strong> instant heals share a global <strong>3 s</strong> cooldown; the Watcher's Elixir has a <strong>15 s</strong> cooldown. Buffs have no cooldown. Buff durations and heal cooldowns follow the game clock: they are frozen during pause, camp, inventory, settings, overlays and background, and advance with simulated time during the absence simulation. Potions remain usable while paused: their effects and cooldowns start on the frozen clock. Under pressure, potions remain usable but their healing is capped at <strong>-40%</strong> (18% of max HP at stage 2, 60% for the elixir); passive healing can be locked for 3 s after an ability.</p>
   <h3>Where to find them</h3>
   <ul>
     <li><strong>Normal monsters:</strong> 18% chance, 1 item.</li>
@@ -870,13 +877,13 @@
   <p>About 8% of encounters are replaced by an event. It is never mandatory.</p>
   <table>
     <tr><th>Encounter</th><th>Choice</th><th>Result</th></tr>
-    <tr><td>Altar of embers</td><td>Offer 2 shards</td><td>Altar XP: 180, then +12% per floor after 50</td></tr>
+    <tr><td>Altar of embers</td><td>Offer 2 shards</td><td>XP = <code>max(legacy value; 12% of xpNext(level); 2 × normal monster XP)</code>; the popup shows the XP and the share of the level (≈12%)</td></tr>
     <tr><td>Clear spring</td><td>Drink 1 ration</td><td>Full HP</td></tr>
-    <tr><td>Wandering merchant</td><td>Buy with gold</td><td>Rare or epic item</td></tr>
-    <tr><td>Oath statue</td><td>Pray 100 gold</td><td>+15 fervour, +1 shard</td></tr>
-    <tr><td>Sealed chest</td><td>Wager 100 gold</td><td>45%: +300 gold · 55%: lost</td></tr>
+    <tr><td>Wandering merchant</td><td>Buy with gold</td><td>Rare or epic item (30% epic)</td></tr>
+    <tr><td>Oath statue</td><td>Pray 100 gold (scaled by floor)</td><td>+15 fervour, +1 shard, XP = <code>max(legacy value; 6% of xpNext(level); 1 × normal monster XP)</code>; the popup shows the XP and the share of the level (≈6%)</td></tr>
+    <tr><td>Sealed chest</td><td>Wager gold indexed on the floor (minimum 100 gold)</td><td>45%: gain 3 × the stake · 55%: stake lost</td></tr>
   </table>
-  <p>After each choice, a <strong>RESULT</strong> window clearly shows the gain or loss. For the wager: <em>“Bet won · +300 gold”</em> or <em>“Bet lost · −100 gold”</em>.</p>
+  <p>After each choice, a <strong>RESULT</strong> window clearly shows the gain or loss. For the wager: <em>“Bet won · +300 gold”</em> or <em>“Bet lost · −100 gold”</em> for a 100 gold stake.</p>
 </section>
 
 <section id="progression">
@@ -898,7 +905,7 @@
   </ul>
   <h3>Milestones</h3>
   <ul>
-    <li>Every 10 floors: +5% gold, 8 shards, a new title, a legend entry.</li>
+    <li>Every 10 floors: 8 shards, flat gold (<code>flatReward(50)</code>), a new title, a legend entry.</li>
     <li>Floors 10, 25, 50 and 100: unique guardians.</li>
     <li>After floor 10, a depth factor increases enemy HP and ATK.</li>
   </ul>
@@ -1081,7 +1088,7 @@
   <h3>End of the path · floor 500</h3>
   <p>Floors 481-500 use the <strong>Far March</strong> rule: rising enemy HP and ATK with empowered guardians. Floors 81-90 use <strong>Broken Throne — Echoes</strong>; floors 91-100 use <strong>The Threshold</strong>.</p>
   <ul>
-    <li><strong>Floor 500:</strong> <strong>The First Soul</strong> becomes a final boss whose HP adapts to the hero's DPS to target a <strong>20–30 s</strong> fight (base ×1.35, multiplier 0.40–9.00 depending on power), with base ATK ×0.70. Three phases: 100–66%, 66–33%, 33–0%; the ability speeds up and ATK rises by <strong>+8%</strong> then <strong>+12%</strong>. It casts <strong>THRONE RUPTURE</strong>: 230% of its ATK, −20 fervour and 3% HP restored.</li>
+    <li><strong>Floor 500:</strong> <strong>The First Soul</strong> becomes a final boss whose HP adapts to the hero's DPS to target a <strong>20–30 s</strong> fight (base ×1.35, multiplier 0.40–9.00 depending on power), with ATK ×0.70 × EHP ratio capped at <strong>×2.50</strong>. Three phases: 100–66%, 66–33%, 33–0%; the ability speeds up and ATK rises by <strong>+8%</strong> then <strong>+12%</strong>. It casts <strong>THRONE RUPTURE</strong>: 230% of its ATK, −20 fervour and 3% HP restored.</li>
     <li><strong>Victory:</strong> an ending screen appears <strong>once</strong>: hero stats, progression, telemetry, guardians 481-500, economy, worn equipment, collections and milestones. A button exports this report as HTML. A legend entry is added to the journal.</li>
     <li><strong>CONTINUE ENDLESS:</strong> play resumes on floor 501. Difficulty stays capped; guardians and milestones continue (125, 150, 200…).</li>
     <li><strong>At camp:</strong> the golden aura and the hero statue remain visible after floor 500.</li>

@@ -544,27 +544,32 @@
     <li>La fiche compare aussi les <strong>PV actuels / PV max</strong> et l'<strong>ATQ du héros</strong> pour préparer l'engagement.</li>
     <li>Hors farm : <strong>ENGAGER</strong>, <strong>FARMER CE PALIER</strong> ou <strong>CAMPER</strong>.</li><li>Farm actif : le portail compact propose <strong>ENGAGER ET AVANCER</strong>, <strong>ENGAGER (FARM)</strong> ou <strong>CONTINUER LE FARM</strong>.</li>
     <li><strong>Phases</strong> : les capacités restent télégraphiées. Le gardien du <strong>100</strong> gagne <strong>+15 % ATQ</strong> à 66 % et 33 % ; le boss final 500 a ses propres phases. La phase 2 générique sous 50 % reste une alerte, sans accélération permanente.</li>
-    <li><strong>Pitié</strong> : chaque défaite affaiblit le gardien de <strong>-5 % PV/ATQ</strong>, cumulable jusqu'à <strong>-25 %</strong>, remis à zéro à la victoire.</li>
+    <li><strong>Pitié</strong> : chaque défaite affaiblit le gardien de <strong>-7 % PV/ATQ</strong>, cumulable jusqu'à <strong>-25 %</strong>, remis à zéro à la victoire.</li>
     <li><strong>Relance</strong> : au portail, une fois par gardien, vous pouvez relancer son modificateur pour de l’or (coût indexé sur le palier).</li>
     <li><strong>Ténacité</strong> : chaque défaite sur un palier donne <strong>+5 % ATQ/PV</strong> (max <strong>+25 %</strong>), remis à zéro à la victoire du gardien ou au changement de palier. Le portail et le HUD affichent le bonus.</li>
     <li><strong>Après la victoire</strong>, les PV sont plafonnés à <strong>65 % des PV max</strong> (farm compris) : le héros repart entamé et doit gérer ses rations.</li>
-    <li>Modificateurs possibles : <strong>Rapide</strong>, <strong>Blindé</strong>, <strong>Berserk</strong>, <strong>Régénérant</strong>, <strong>Voleur</strong>. <strong>Rapide</strong> et <strong>Berserk</strong> ne se combinent jamais avec une capacité lourde (frappe, souffle, drain, pression).</li>
+    <li>Modificateurs possibles : <strong>Rapide</strong> (intervalle 900 ms), <strong>Blindé</strong> (PV ×1,25), <strong>Berserk</strong> (ATQ ×1,30), <strong>Régénérant</strong> (PV ×1,12 et régénération 0,5 % PV max/s), <strong>Voleur</strong> (ATQ ×1,10 et vol de 50 % des dégâts en or). <strong>Rapide</strong> et <strong>Berserk</strong> ne se combinent jamais avec une capacité lourde (frappe, souffle, drain, pression).</li>
   </ul>
   <h3>Pression des gardiens</h3>
   <ul>
     <li><strong>Déclenchement :</strong> sous <strong>2/3 PV</strong> du gardien, puis second palier sous <strong>50 % PV</strong>. Le boss final 500 reçoit la pression, mais son palier 2 n'ajoute pas d'ATQ.</li>
-    <li><strong>Palier 1 :</strong> ATQ ×1,50, heal cut 50 %, onde de choc de 15 % des PV max après 1,2 s (réduction de dégâts appliquée à moitié).</li>
-    <li><strong>Palier 2 :</strong> ATQ ×1,25 supplémentaire (soit ×1,875 au total), heal cut 75 %, seconde onde de 20 %. Le boss final 500 ne reçoit que le heal cut.</li>
-    <li><strong>Rampe :</strong> ces effets montent progressivement du <strong>palier 1 au palier 51</strong> (environ 48 % au palier 25), puis restent pleins. Les caps de puissance du gardien suivent la même rampe.</li>
+    <li><strong>Palier 1 :</strong> ATQ ×1,40 (+40 %), heal cut 50 %, onde de choc de 13 % des PV max après 1,2 s (réduction de dégâts appliquée à moitié).</li>
+    <li><strong>Palier 2 :</strong> ATQ ×1,18 supplémentaire (soit ×1,652 au total), heal cut 75 %, seconde onde de 18 %. Le boss final 500 reçoit le heal cut du palier 2, mais pas son bonus d'ATQ.</li>
+    <li><strong>Rampe :</strong> ces effets montent progressivement du <strong>palier 1 au palier 81</strong> (environ 30 % au palier 25), puis restent pleins. Les caps de puissance du gardien suivent la même rampe.</li>
+    <li><strong>Puissance :</strong> ATQ adaptative plafonnée à <strong>×1,40</strong> ; PV : courbe à deux pentes <code>ratio^0,90</code> jusqu'à un ratio de 2,0, puis <code>2,0^0,90 × (ratio / 2,0)^0,60</code>, plafonnée à <strong>×10</strong>, cible de TTK 19,5 s et plancher de TTK <strong>12 s</strong>. Garde-fou 0.37.15 : au-delà d'un ratio EHP de <strong>3,5</strong>, sur les paliers <strong>81-499</strong> uniquement, l'ATQ gardien reprend une pente douce jusqu'à <strong>×2,0</strong> à ratio 4,0.</li>
     <li><strong>Soins :</strong> le heal cut réduit le vol de vie et la régénération ; les soins passifs sont verrouillés <strong>3 s</strong> après une capacité ou une onde. L'auto-ration reste le filet de sécurité : elle se déclenche sous <strong>40 %</strong> des PV (<strong>30 %</strong> au palier 81+) et rend <strong>45 %</strong> des PV max (<strong>33,75 %</strong> à pleine pression).</li>
-    <li><strong>Potions manuelles :</strong> toujours utilisables, mais leur heal cut est <strong>plafonné à -50 %</strong> (15 % PV au palier 2, 50 % pour l'élixir).</li>
+    <li><strong>Potions manuelles :</strong> toujours utilisables, mais leur heal cut est <strong>plafonné à -40 %</strong> (18 % PV au palier 2, 60 % pour l'élixir).</li>
   </ul>
   <h3>Portail du gardien</h3>
   <figure class="shot">
     <img src="images/guardian_gate.jpg" alt="Portail du gardien avec PV et ATQ du gardien, PV et ATQ du héros, capacité, modificateur et boutons Engager, Farmer ce palier et Camper">
     <figcaption>Le portail : comparez les PV/ATQ du gardien et du héros, puis engagez, farmez ou campez.</figcaption>
   </figure>
+  <p>Le portail affiche les <strong>PV sans adaptation</strong>, le <strong>facteur d'adaptation</strong> (par exemple ×2,28), le <strong>DPS effectif retenu</strong> et le <strong>TTK estimé</strong> en secondes, en plus des PV et de l'ATQ du gardien, des PV et de l'ATQ du héros, de la capacité et du modificateur.</p>
   <p>Le portail est un choix, pas un combat forcé. <strong>ENGAGER</strong> lance le gardien, <strong>FARMER CE PALIER</strong> verrouille le palier et renvoie au début pour farmer, <strong>CAMPER</strong> ouvre le camp. En progression hors ligne, la simulation s'arrête au portail et ne choisit jamais à votre place.</p>
+  <h3>Écran de butin après un gardien</h3>
+  <p>Après chaque victoire contre un gardien, un <strong>récapitulatif bloquant</strong> s'affiche après un bref fondu (environ 0,5 s) et ne se ferme que par le bouton principal ou le bouton Retour. Le titre est <strong>GARDIEN VAINCU</strong>, ou <strong>GARDIEN FOUDROYÉ</strong> si le Châtiment a tranché le combat. Il affiche le palier gagné (<strong>PALIER n → n+1</strong>) ou conservé en farm (<strong>PALIER n CONSERVÉ</strong>), les gains (<strong>OR</strong>, <strong>XP</strong>, montée de niveau <strong>Niveau x → y</strong>, <strong>ÉCLATS</strong> et <strong>RATIONS</strong>, avec la mention « plafond atteint » si le stock est plein ou « Récompenses de farm du jour épuisées » quand le quota de farm est atteint), puis le <strong>BUTIN DU GARDIEN</strong> (rareté, statistiques, badge <strong>NOUVEAU</strong> éventuel, mention <strong>Ajouté au sac</strong> ou <strong>Envoyé au coffre (sac plein)</strong>, et « À identifier au camp. » pour un objet mystérieux) et les <strong>CONSOMMABLES</strong>. Il signale aussi la mention <strong>Nouveau gardien inscrit au Codex</strong> à la première victoire et un éventuel <strong>JALON · PALIER n FRANCHI</strong> avec son or et ses éclats.</p>
+  <p>En cas de Châtiment, le butin affiche <strong>Aucun butin — le Châtiment a foudroyé le gardien.</strong> et les lignes d'éclats et de rations de gardien ne sont pas affichées ; l'or, l'XP et la progression restent acquis. Au premier palier 500, le bouton principal devient <strong>DÉCOUVRIR LA FIN</strong> (il ouvre l'écran de fin) ; sinon il affiche <strong>CONTINUER</strong>.</p>
   <h3>Capacités de gardien</h3>
   <figure class="shot">
     <img src="images/combat_boss.jpg" alt="Combat contre l'Hydre de Lerne avec la capacité Régénération affichée">
@@ -579,7 +584,7 @@
     <tr><td>Souffle</td><td>Dragons</td><td>Gros dégâts et vulnérabilité temporaire.</td></tr>
     <tr><td>Racines</td><td>Tréant, dryades</td><td>Ralentit la VIT du héros.</td></tr>
     <tr><td>Acide</td><td>Vases, zymes, horreurs</td><td>Dégâts et vulnérabilité temporaire.</td></tr>
-    <tr><td>Pression</td><td>Seigneurs du Trône</td><td>Dégâts et baisse de ferveur.</td></tr>
+    <tr><td>Pression</td><td>Seigneurs du Trône</td><td>Dégâts ×1,65 et ferveur −10.</td></tr>
   </table>
   <h3>Défaite et repli</h3>
   <ul>
@@ -761,12 +766,13 @@
   <h3>Raretés</h3>
   <p>Commun, inhabituel, rare, épique, légendaire. La couleur de la bordure et du nom l'indique. Les objets rares et plus peuvent avoir un effet, un ensemble ou être non identifiés.</p>
   <p><strong>Butin adapté au niveau :</strong> le niveau effectif du butin suit le héros : <code>min(palier + 10, max(palier, niveau − 10))</code>. Un joueur qui avance plus vite que son palier reçoit donc un stuff utilisable, sans casser l’identité de biome.</p>
+  <p><strong>Affixes critique et VIT :</strong> 0 reste 0 ; les valeurs suivent des courbes dédiées et sont plafonnées par pièce à <strong>23 critique</strong> et <strong>100 % VIT</strong>, toutes raretés, au butin, à la fusion et à la forge.</p>
   <h3>Actions</h3>
   <ul>
     <li><strong>Équiper le meilleur :</strong> compare les six emplacements et équipe chaque amélioration.</li>
     <li><strong>Optimisation automatique :</strong> désactivée par défaut ; activez-la dans <strong>Réglages → Inventaire</strong>. Le mode identifie, fusionne les doublons non-set, forge avec réserves, achète le camp, équipe, ouvre les coffres et soigne automatiquement. Il ne touche jamais aux objets verrouillés ni aux pièces de set : un objet équipé verrouillé garde son emplacement, y compris avec « Équiper le meilleur ». Les options « coffres » et « soins » sont grisées tant que l'optimisation est désactivée.</li>
     <li><strong>Vendre les communs :</strong> convertit les objets communs non verrouillés en or.</li>
-    <li><strong>Verrouiller :</strong> protège un objet de la vente, de la fusion et du démontage ; un objet équipé verrouillé protège aussi son emplacement (jamais remplacé par l'auto-optimisation ni par « Équiper le meilleur »). Le remplacer manuellement demande une confirmation, et l'ancien objet reste dans l'inventaire, verrouillé.</li>
+    <li><strong>Verrouiller :</strong> protège un objet de la vente, de la fusion et du démontage ; un objet équipé verrouillé protège aussi son emplacement (jamais remplacé par l'auto-optimisation ni par « Équiper le meilleur »). Le remplacer manuellement demande une confirmation, et l'ancien objet reste dans l'inventaire, verrouillé. Un objet verrouillé du sac ne peut pas être équipé : déverrouillez-le d'abord.</li>
     <li><strong>Fusionner :</strong> l'objet ouvert et les <strong>deux meilleurs</strong> objets identifiés et non verrouillés du même emplacement et de la même rareté donnent un objet de rareté supérieure. Trois légendaires donnent un légendaire fusionné. Le résultat conserve <strong>90 %</strong> de la somme des statistiques, ainsi que l'effet et l'ensemble. Le bouton affiche <strong>FUSIONNER</strong> quand les trois sont réunis, sinon <strong>FUSIONNER 2/3</strong> et reste grisé.</li>
     <li><strong>Identifier :</strong> 1 éclat révèle les statistiques d'un objet mystérieux.</li>
     <li><strong>Reforger :</strong> 1 éclat retire ou remplace l'effet (tirage aléatoire).</li>
@@ -778,6 +784,7 @@
   <p>Le filtre <strong>Non identifié</strong> n'affiche que les objets non identifiés dans l'inventaire et le coffre de camp ; il ignore les filtres emplacement, ensemble et fusion. Il s'affiche <code>NON IDENTIFIÉ</code> (abrégé <code>NON ID.</code> en grand texte), et <strong>PRENDRE LES OBJETS AFFICHÉS</strong> ne prend alors que les non identifiés visibles.</p>
   <h3>Atelier : comparer, améliorer, reforger</h3>
   <p>La fiche d'objet commence par un tableau <strong>Statistique / Équipé / Cet objet</strong> : la valeur de l'objet est verte si elle dépasse l'équipement, rouge sinon, avec le gain en petit. Pour un objet équipé, le tableau devient <strong>Actuel / Après +1 niv.</strong> et une ligne <strong>Héros</strong> indique l'impact sur l'ATQ et les PV totaux. La valeur de vente reste sous le tableau.</p>
+  <p><strong>Comparaison chiffrée :</strong> dans le sac, le coffre et l'atelier, la fiche affiche le <strong>TTK gardien estimé</strong> avant et après (<em>TTK gardien estimé : 21,4 → 19,8 s (−7,5 %)</em>), le delta d'<strong>EHP</strong> (<em>EHP : 1 200 → 1 260 (+5,0 %)</em>) et les <strong>effets réels après caps</strong> (ATQ, PV, VIT, critique, régénération, vol de vie, réduction, dégâts critiques, dégâts gardiens). Elle signale aussi une statistique déjà au plafond : critique 75 %, VIT 4,0, dégâts gardiens +50 %, dégâts critiques +100 %, vol de vie 25 %, réduction des dégâts 40 % ; par exemple <strong>PRÉCISION</strong> (+5 % critique) alors que le critique est déjà à 75 % est indiqué comme sans effet.</p>
   <p><strong>AMÉLIORER</strong> ouvre l'atelier : niveau actuel → suivant, tableau des statistiques (Équipé, Objet, Après), coût en or et éclats, puis bouton de validation. Après une amélioration, la feuille reste ouverte : un bandeau rappelle le gain appliqué, l'aperçu passe au niveau suivant et <strong>CONTINUER À AMÉLIORER</strong> enchaîne sans revenir à l'inventaire. La flèche ← revient à la fiche, FERMER quitte.</p>
   <p><strong>REFORGER</strong> ouvre l'atelier des effets pour 1 éclat. Le tirage est aléatoire : <strong>25 %</strong> aucun effet, <strong>12,5 %</strong> pour chacun des six effets. Le niveau, les statistiques et l'ensemble ne changent pas ; l'effet peut rester identique ou disparaître. Le résultat affiche <strong>ancien → nouveau</strong>, puis <strong>REFORGER ENCORE</strong> relance un tirage.</p>
   <h3>Ensembles et forge</h3>
@@ -836,7 +843,7 @@
     <tr><td>Potion de force</td><td>Inhabituel</td><td>ATQ +40 %, dégâts subis +20 % pendant 20 s.</td></tr>
     <tr><td>Potion de régénération</td><td>Rare</td><td>Régénération 1,5 % PV max/s pendant 20 s.</td></tr>
   </table>
-  <p><strong>Recharges :</strong> les soins instantanés partagent une recharge globale de <strong>3 s</strong> ; l'Élixir du veilleur a une recharge de <strong>15 s</strong>. Les buffs n'ont pas de recharge. Les durées des buffs et les recharges de soin suivent l'horloge de jeu : elles sont gelées pendant la pause, le camp, l'inventaire, les réglages, les overlays et l'arrière-plan, et avancent du temps simulé pendant la simulation d'absence. Les potions restent utilisables pendant la pause : leurs effets et recharges démarrent sur l'horloge gelée. Sous pression, les potions restent utilisables mais leur soin est plafonné à <strong>-50 %</strong> ; les soins passifs peuvent être verrouillés 3 s après une capacité.</p>
+  <p><strong>Recharges :</strong> les soins instantanés partagent une recharge globale de <strong>3 s</strong> ; l'Élixir du veilleur a une recharge de <strong>15 s</strong>. Les buffs n'ont pas de recharge. Les durées des buffs et les recharges de soin suivent l'horloge de jeu : elles sont gelées pendant la pause, le camp, l'inventaire, les réglages, les overlays et l'arrière-plan, et avancent du temps simulé pendant la simulation d'absence. Les potions restent utilisables pendant la pause : leurs effets et recharges démarrent sur l'horloge gelée. Sous pression, les potions restent utilisables mais leur soin est plafonné à <strong>-40 %</strong> (18 % des PV max au palier 2, 60 % pour l'élixir) ; les soins passifs peuvent être verrouillés 3 s après une capacité.</p>
   <h3>Où les trouver</h3>
   <ul>
     <li><strong>Monstres normaux :</strong> 18 % de chance, 1 objet.</li>
@@ -870,13 +877,13 @@
   <p>Environ 8 % des rencontres sont remplacées par un événement. Il n'est jamais obligatoire.</p>
   <table>
     <tr><th>Rencontre</th><th>Choix</th><th>Résultat</th></tr>
-    <tr><td>Autel de braise</td><td>Offrir 2 éclats</td><td>XP d'autel : 180, puis +12 % par palier après le 50</td></tr>
+    <tr><td>Autel de braise</td><td>Offrir 2 éclats</td><td>XP = <code>max(ancienne valeur ; 12 % de xpNext(niveau) ; 2 × XP d'un monstre normal)</code> ; la popup affiche l'XP et la part du niveau (≈12 %)</td></tr>
     <tr><td>Source claire</td><td>Boire 1 ration</td><td>PV complets</td></tr>
-    <tr><td>Marchand errant</td><td>Acheter avec de l'or</td><td>Objet rare ou épique</td></tr>
-    <tr><td>Statue du serment</td><td>Prier 100 or</td><td>+15 ferveur, +1 éclat</td></tr>
-    <tr><td>Coffre scellé</td><td>Parier 100 or</td><td>45 % : +300 or · 55 % : perdu</td></tr>
+    <tr><td>Marchand errant</td><td>Acheter avec de l'or</td><td>Objet rare ou épique (30 % épique)</td></tr>
+    <tr><td>Statue du serment</td><td>Prier 100 or (indexé sur le palier)</td><td>+15 ferveur, +1 éclat, XP = <code>max(ancienne valeur ; 6 % de xpNext(niveau) ; 1 × XP d'un monstre normal)</code> ; la popup affiche l'XP et la part du niveau (≈6 %)</td></tr>
+    <tr><td>Coffre scellé</td><td>Parier une mise en or indexée sur le palier (minimum 100 or)</td><td>45 % : gain de 3 × la mise · 55 % : mise perdue</td></tr>
   </table>
-  <p>Après chaque choix, une fenêtre <strong>RÉSULTAT</strong> affiche clairement le gain ou la perte. Pour le pari : <em>« Pari gagné · +300 or »</em> ou <em>« Pari perdu · −100 or »</em>.</p>
+  <p>Après chaque choix, une fenêtre <strong>RÉSULTAT</strong> affiche clairement le gain ou la perte. Pour le pari : <em>« Pari gagné · +300 or »</em> ou <em>« Pari perdu · −100 or »</em> pour une mise de 100 or.</p>
 </section>
 
 <section id="progression">
@@ -898,7 +905,7 @@
   </ul>
   <h3>Jalons</h3>
   <ul>
-    <li>Tous les 10 paliers : +5 % d'or, 8 éclats, nouveau titre, entrée dans la légende.</li>
+    <li>Tous les 10 paliers : 8 éclats, or plat (<code>flatReward(50)</code>), nouveau titre, entrée dans la légende.</li>
     <li>Paliers 10, 25, 50 et 100 : gardiens uniques.</li>
     <li>Après le palier 10, un facteur de profondeur augmente les PV et l'ATQ ennemis.</li>
   </ul>
@@ -1081,7 +1088,7 @@
   <h3>Fin du sentier au palier 500</h3>
   <p>Les paliers 481-500 appliquent la règle <strong>Marche lointaine</strong> : PV et ATQ ennemis croissants, avec les gardiens renforcés. Les paliers 81-90 appliquent <strong>Trône brisé — Échos</strong> ; les paliers 91-100 appliquent <strong>Le Seuil</strong>.</p>
   <ul>
-    <li><strong>Palier 500 :</strong> <strong>L'Âme Première</strong> devient un boss final dont les PV s'adaptent au DPS du héros pour viser <strong>20–30 s</strong> de combat (base ×1,35, multiplicateur 0,40–9,00 selon la puissance), avec une ATQ de base ×0,70. Trois phases : 100–66 %, 66–33 %, 33–0 % ; la capacité s'accélère et l'ATQ augmente de <strong>+8 %</strong> puis <strong>+12 %</strong>. Elle lance <strong>RUPTURE DU TRÔNE</strong> : 230 % de son ATQ, −20 ferveur et 3 % de PV rendus.</li>
+    <li><strong>Palier 500 :</strong> <strong>L'Âme Première</strong> devient un boss final dont les PV s'adaptent au DPS du héros pour viser <strong>20–30 s</strong> de combat (base ×1,35, multiplicateur 0,40–9,00 selon la puissance), avec une ATQ ×0,70 × ratio EHP plafonnée à <strong>×2,50</strong>. Trois phases : 100–66 %, 66–33 %, 33–0 % ; la capacité s'accélère et l'ATQ augmente de <strong>+8 %</strong> puis <strong>+12 %</strong>. Elle lance <strong>RUPTURE DU TRÔNE</strong> : 230 % de son ATQ, −20 ferveur et 3 % de PV rendus.</li>
     <li><strong>Victoire :</strong> un écran de fin s'affiche <strong>une seule fois</strong> : statistiques du héros, progression, télémétrie, gardiens 481-500, économie, équipement porté, collections et jalons. Un bouton exporte ce rapport en HTML. Une entrée de légende est ajoutée au journal.</li>
     <li><strong>CONTINUER SANS FIN :</strong> le jeu reprend au palier 501. La difficulté reste plafonnée, les gardiens et les jalons continuent (125, 150, 200…).</li>
     <li><strong>Au camp :</strong> l'aura dorée et la statue du héros restent visibles après le palier 500.</li>
