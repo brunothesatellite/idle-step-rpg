@@ -36,11 +36,11 @@ High-EHP scaling guard: on floors 81-499, guardian ATK stays capped at ×1.40 up
 
 ### FR
 
-Migration technique de la bande son vers Play Asset Delivery, sans changement de gameplay. Les 102 pistes passent dans un module install-time ; les APK GitHub restent autonomes. La première mise à jour Play télécharge la musique une seule fois (~97 Mio), les suivantes sont légères. Aucun changement de règles, d'interface ni de sauvegarde. Sauvegarde compatible.
+Migration technique de la bande son vers Play Asset Delivery, sans changement de gameplay. Les 102 pistes passent dans un module PAD ; les APK GitHub restent autonomes. Chaque mise à jour Play réinvalide et relivre le pack (~113 à 132 Mo constatés par release, même sans changement des pistes ; delta non garanti). Aucun changement de règles, d'interface ni de sauvegarde. Sauvegarde compatible.
 
 ### EN
 
-Technical migration of the soundtrack to Play Asset Delivery, with no gameplay change. The 102 tracks move to an install-time module; GitHub APKs stay self-contained. The first Play update downloads the music once (~97 MiB), later updates are small. No rule, UI or save change. Save compatible.
+Technical migration of the soundtrack to Play Asset Delivery, with no gameplay change. The 102 tracks move to a PAD module; GitHub APKs stay self-contained. Each Play update invalidates and re-delivers the pack (~113–132 MB observed per release, even with unchanged tracks; delta not guaranteed). No rule, UI or save change. Save compatible.
 
 ## v0.35.1
 

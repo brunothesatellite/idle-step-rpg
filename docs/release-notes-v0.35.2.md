@@ -5,15 +5,15 @@
 ## Bande son en Play Asset Delivery
 
 - Les **102 pistes d'ambiance** `.ogg` sont désormais livrées par un module **Play Asset Delivery** `install-time` (`soundtrack_pack`), séparé du module de base.
-- Sur Play, la musique reste disponible dès le premier lancement, comme avant ; les mises à jour de l'application ne retéléchargent plus les pistes.
+- Sur Play, la musique reste disponible dès le premier lancement, comme avant ; Play réinvalide et relivre le pack à chaque mise à jour de l'application (constat réel sur 0.37.15 à 0.37.17 : ~113 à 132 Mo retéléchargés à chaque release, même avec des pistes identiques).
 - Les **APK GitHub restent autonomes** : la bande son est réinjectée dans la variante `github`, donc la musique est intégrée à l'APK sideloadé.
 - Aucun chemin d'asset ni code audio n'est modifié : `asset:///music/...` fonctionne à l'identique.
 - **Aucun changement de gameplay**, d'équilibrage, d'interface ni de sauvegarde.
 
-## Première mise à jour Play plus volumineuse
+## Mise à jour Play
 
-- Le pack `soundtrack_pack` est nouveau : la **première** mise à jour Play télécharge les ~97 Mio de musique **une seule fois**.
-- Les mises à jour suivantes ne prennent que les différences (delta patching) et restent légères.
+- Le pack `soundtrack_pack` est nouveau ; Play le livre automatiquement après l'installation et le réinvalide/relivre à chaque mise à jour de l'application.
+- Le delta patching n'est pas garanti : constat réel sur 0.37.15 à 0.37.17, ~113 à 132 Mo téléchargés à chaque release alors que les 102 `.ogg` sont identiques octet pour octet.
 - Prévoir environ **2× la taille du pack** d'espace libre pendant l'installation ; en cas d'espace insuffisant, Play conserve l'ancienne version, sans perte de données.
 
 ## Données et compatibilité
@@ -38,7 +38,7 @@
 
 ## English summary
 
-The soundtrack moves to a **Play Asset Delivery** `install-time` module, with **no gameplay change**. The 102 ambient tracks now ship in the `soundtrack_pack` module on Play, while GitHub APKs stay self-contained through the `github` source set. The **first Play update downloads the music once (~97 MiB)**; later updates only fetch the differences. Save v13 is unchanged and cross-channel updates keep your data. 326 unit tests, green Android lint, clean encoding and checked docs. SHA-256 APK : B8978A2C154A995D47B66935596B37EF3155E49AC121883E26AD13B10FF3E9F1.
+The soundtrack moves to a **Play Asset Delivery** `install-time` module, with **no gameplay change**. The 102 ambient tracks now ship in the `soundtrack_pack` module on Play, while GitHub APKs stay self-contained through the `github` source set. Each app update invalidates and re-delivers the pack: observed on 0.37.15 to 0.37.17, ~113–132 MB were downloaded on every release even though the tracks were byte-identical; delta patching is not guaranteed. Save v13 is unchanged and cross-channel updates keep your data. 326 unit tests, green Android lint, clean encoding and checked docs. SHA-256 APK : B8978A2C154A995D47B66935596B37EF3155E49AC121883E26AD13B10FF3E9F1.
 
 ---
 

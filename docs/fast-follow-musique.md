@@ -5,26 +5,47 @@
 > (APK release/debug) doit rester strictement inchangée : musique embarquée,
 > `asset:///music/...`, updater et signature.
 > Document de référence : `docs/pad-google-play.md` (install-time, historique).
+>
+> **Constat Play réel (0.37.15 à 0.37.17, 19/12/2026)** : le pack est bien livré
+> et la musique est jouée, mais la fiche Store affiche base + pack (132 Mo pour
+> 0.37.17) et chaque mise à jour réinvalide/relivre le pack : ~113 à 132 Mo
+> téléchargés à chaque release constatée, alors que les 102 `.ogg` sont
+> identiques octet pour octet entre ces trois versions. Play ne réutilise pas
+> un asset pack inchangé d'une version de l'app à l'autre ; le delta patching
+> n'est ni garanti ni constaté ici.
 
 ## 1. Objectif
 
 Sortir la bande son du téléchargement bloquant de l'application Play et la
 passer en **fast-follow** :
 
-- l'installation/mise à jour Play ne télécharge plus les ~97 Mo de musique ;
-- Play télécharge le pack automatiquement après l'installation, en
-  arrière-plan ;
-- le pack ne compte plus dans la taille affichée sur le Store ;
-- les mises à jour suivantes ne téléchargent que l'APK métier (le pack est
-  géré par Play) ;
-- le jeu reste jouable sans musique tant que le pack n'est pas prêt.
+- l'installation et le lancement ne bloquent plus sur les ~97 Mo de musique :
+  Play télécharge le pack automatiquement après l'installation et après chaque
+  mise à jour ;
+- le jeu reste jouable sans musique tant que le pack n'est pas prêt ;
+- **constat réel** : le pack fast-follow est bien compté dans la « Taille du
+  téléchargement » de la fiche Store (132 Mo pour 0.37.17 = base master
+  ~34,6 Mio + asset slice ~96,7 Mio) ;
+- **constat réel** : à chaque mise à jour de l'application, Play invalide les
+  packs déjà téléchargés et relivre `soundtrack_pack` ; ~113 à 132 Mo sont
+  téléchargés à chaque release observée, même quand aucune piste ne change.
+
+L'hypothèse initiale « le pack ne compte plus dans la fiche Store » et « les
+mises à jour suivantes ne téléchargent que l'APK métier » est contredite par
+le comportement observé de Play.
 
 ## 2. Pourquoi fast-follow et pas install-time
 
-Avec `install-time`, le pack est traité comme une partie de l'application :
-Play peut le retélécharger en entier à chaque version, et il compte dans la
-taille du Store. Avec `fast-follow`, Play le télécharge après l'installation,
-le met à jour séparément et ne l'inclut pas dans la fiche Store.
+Avec `install-time`, le pack est traité comme une partie de l'application : il
+bloque l'installation et compte dans la taille du Store. Avec `fast-follow`,
+Play le télécharge automatiquement après l'installation et après chaque mise à
+jour, sans bloquer l'installation ni le lancement.
+
+En revanche, `fast-follow` **ne supprime pas** le retéléchargement aux mises à
+jour : comme `install-time` et `on-demand`, le pack est invalidé et relivré à
+chaque version de l'application, même si son contenu est identique. Le delta
+patching n'est pas garanti et, sur les releases 0.37.15 à 0.37.17, le pack
+complet (~97 Mio) a été téléchargé à chaque fois.
 
 Contreparties acceptées :
 
@@ -32,7 +53,8 @@ Contreparties acceptées :
 - le téléchargement est piloté par Play (pas de contrôle fin de l'app sur le
   Wi-Fi ou le moment) ;
 - l'app doit gérer les états « en cours / en attente Wi-Fi / prêt / erreur »
-  et l'invalidation du pack après une mise à jour.
+  et l'invalidation du pack après une mise à jour ;
+- chaque mise à jour de l'application réinvalide le pack, même inchangé.
 
 ## 3. Architecture
 
@@ -146,7 +168,9 @@ La variante `github` ne doit pas changer :
 - Prochaine release Play : **0.36.0 / versionCode 97** (96 est en production).
 - Transition depuis 0.35.2 `install-time` :
   - l'ancien split install-time disparaît avec la mise à jour ;
-  - le pack fast-follow est retéléchargé **une fois** ;
+  - le pack fast-follow est réinvalidé et relivré à chaque mise à jour, pas
+    seulement une fois : constaté sur 0.37.15 à 0.37.17, ~113 à 132 Mo
+    téléchargés à chaque release ;
   - le jeu reste jouable sans musique pendant le téléchargement ;
   - les données de jeu sont conservées.
 - Ordre : AAB Play en test interne → vérification sur le téléphone opt-in →
@@ -155,14 +179,19 @@ La variante `github` ne doit pas changer :
 
 ## 6. Risques et points d'attention
 
-- **Données mobiles** : fast-follow peut télécharger ~97 Mo sans action de
-  l'utilisateur ; Play gère la politique Wi-Fi. Si c'est inacceptable,
-  `on-demand` est l'alternative.
+- **Données mobiles** : fast-follow télécharge ~97 Mio sans action de
+  l'utilisateur, après l'installation **et à chaque mise à jour** de
+  l'application (réinvalidation). Constaté : ~113 à 132 Mo par release. Play
+  gère la politique Wi-Fi. En cas de refus, l'état « En attente du Wi-Fi »
+  reste affiché.
 - **Premier lancement silencieux** : à expliquer dans l'UI et les notes.
 - **Invalidation après mise à jour** : l'app doit re-vérifier le pack et
   afficher l'état.
-- **Pas de garantie de delta** : Play gère les patches, mais la taille réelle
-  doit être vérifiée sur plusieurs versions.
+- **Pas de réutilisation inter-versions ni de delta garanti** : entre 0.37.15,
+  0.37.16 et 0.37.17, les 104 entrées du pack sont identiques octet pour octet ;
+  chaque release a pourtant réinvalidé/relivré le pack complet. Seule une sortie
+  du PAD (hébergement propre versionné, téléchargé une fois dans le stockage de
+  l'app) permettrait de ne pas retélécharger une musique inchangée.
 - **Play Core absent** (app non installée par Play) : l'app doit rester
   jouable sans musique ; le fallback assets/erreur est prévu.
 - **Rollback** : repasser `deliveryType` à `install-time` ; le code Play garde
@@ -174,6 +203,8 @@ La variante `github` ne doit pas changer :
 - `bundlePlayDebug` + `bundletool --local-testing` ;
 - fast-follow se comporte comme on-demand en local : vérifier l'appel
   `fetch`, la progression, puis la lecture audio ;
+- la validation locale (`FakeAssetPackService`) ne simule pas la livraison
+  Play ni les deltas : elle ne prouve pas la taille des mises à jour ;
 - ouvrir l'app avant la fin du téléchargement : pas de crash, musique absente,
   état visible.
 
@@ -220,3 +251,14 @@ Le 2026-12-13, branche `music-fast-follow`, JDK 21 :
   téléchargé et vérifié, `MusicPack: pack prêt`, **102** fichiers dans
   `files/assetpacks/soundtrack_pack/96/96/assets/music`, puis
   `AmbientMusic: ready … duration=180000` (lecture démarrée).
+
+### Constat Play réel (0.37.15 à 0.37.17, 19/12/2026)
+
+- la musique est bien livrée et jouée ;
+- la fiche Store 0.37.17 affiche **132 Mo** de « Taille du téléchargement »
+  (base master ~34,6 Mio + asset slice ~96,7 Mio) ;
+- les 104 entrées de `soundtrack_pack/` sont identiques octet pour octet entre
+  0.37.15, 0.37.16 et 0.37.17 ;
+- chaque mise à jour réinvalide le pack et le relivre : ~113 à 132 Mo
+  téléchargés à chaque release observée ;
+- la validation locale AVD ne couvre pas ce comportement serveur.
