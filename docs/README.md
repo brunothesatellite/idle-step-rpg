@@ -10,6 +10,7 @@ Index des documents de référence conservés au HEAD. Les anciens plans, analys
 - [`forensic-simulations-2026-12-16.md`](forensic-simulations-2026-12-16.md) — résultats détaillés des simulations lots 0–2 et validation 0.37.12.
 - [`plan-equilibrage-consommables.md`](plan-equilibrage-consommables.md) — plan et suivi de l’équilibrage des consommables et de l’auto-optimisation.
 - [`adr/0001-cible-ressenti-gardiens-et-budget-consommables.md`](adr/0001-cible-ressenti-gardiens-et-budget-consommables.md) — décision de référence sur le ressenti gardiens et le budget de consommables.
+- [`adr/0002-capsules-contextuelles-interruptives.md`](adr/0002-capsules-contextuelles-interruptives.md) — décision sur les capsules contextuelles interruptives (voile, pause d'interruption, file ordonnée).
 - [`spec-auto-optimisation.md`](spec-auto-optimisation.md) et [`spec-telemetrie-consommables.md`](spec-telemetrie-consommables.md) — spécifications des lots 0 et 1.
 - [`consommables.md`](consommables.md) — effets et usages des consommables.
 - [`telemetrie.md`](telemetrie.md) — télémétrie locale et rapport d’équilibrage.
