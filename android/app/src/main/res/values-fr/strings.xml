@@ -76,7 +76,7 @@
     <string name="toast_revision_closed">Marche reprise — la sauvegarde n\'a pas été modifiée.</string>
 
     <!-- Capsules contextuelles -->
-    <string name="capsule_eyebrow">CAPSULE CONTEXTUELLE · 1 FOIS PAR SAUVEGARDE</string>
+    <string name="capsule_eyebrow">NOTE DU VEILLEUR</string>
     <string name="capsule_understood">COMPRIS</string>
     <string name="capsule_fusion_title">FUSION</string>
     <string name="capsule_fusion_text">Fusionner garde 90 % des stats, l\'effet et l\'ensemble. Verrouillez ce que vous ne voulez pas perdre.</string>

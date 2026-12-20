@@ -16,6 +16,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -44,9 +45,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.brunothesatellite.idlesteprpg.audio.SoundFx
+import com.brunothesatellite.idlesteprpg.data.CapsuleId
 import com.brunothesatellite.idlesteprpg.notify.GameNotifications
 import com.brunothesatellite.idlesteprpg.ui.CampOverlay
 import com.brunothesatellite.idlesteprpg.ui.CapsuleOverlay
@@ -59,6 +62,7 @@ import com.brunothesatellite.idlesteprpg.ui.InventoryOverlay
 import com.brunothesatellite.idlesteprpg.ui.CodexOverlay
 import com.brunothesatellite.idlesteprpg.ui.Dashboard
 import com.brunothesatellite.idlesteprpg.ui.DayBanner
+import com.brunothesatellite.idlesteprpg.ui.DialogFrame
 import com.brunothesatellite.idlesteprpg.ui.EndingOverlay
 import com.brunothesatellite.idlesteprpg.ui.endingPreviewState
 import com.brunothesatellite.idlesteprpg.ui.GarminScreen
@@ -79,6 +83,7 @@ import com.brunothesatellite.idlesteprpg.ui.OnboardingInvitationDialog
 import com.brunothesatellite.idlesteprpg.ui.OnboardingOverlay
 import com.brunothesatellite.idlesteprpg.ui.Parchment
 import com.brunothesatellite.idlesteprpg.ui.PostUpdateDialog
+import com.brunothesatellite.idlesteprpg.ui.Press
 import com.brunothesatellite.idlesteprpg.ui.ResumeOverlay
 import com.brunothesatellite.idlesteprpg.ui.rememberInventoryUiState
 import com.brunothesatellite.idlesteprpg.ui.Scene
@@ -136,6 +141,21 @@ private fun GameRoot(vm: GameViewModel) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val layers = ui.navigationLayers(state)
     val backAction = ui.backAction(state)
+    val capsuleHostVisible = ui.capsuleHostEligible(state)
+    val itemDialogCapsule = if (ui.nav.has(RouteKind.ItemDetail)) {
+        ui.activeCapsule?.takeIf { it == CapsuleId.FUSION || it == CapsuleId.UNIDENTIFIED }
+    } else {
+        null
+    }
+    val chestDialogCapsule = if (ui.nav.has(RouteKind.Chest)) {
+        ui.activeCapsule?.takeIf { it == CapsuleId.CHEST }
+    } else {
+        null
+    }
+    // Les fiches objet et coffre sont des Dialog systeme : leur capsule est
+    // rendue dans le meme Dialog, pas dans la fenetre de l'Activity dessous.
+    val capsuleVisible = capsuleHostVisible &&
+        itemDialogCapsule == null && chestDialogCapsule == null
     val context = LocalContext.current
     val activity = context as? Activity
     var activeTab by rememberSaveable { mutableStateOf("stats") }
@@ -229,7 +249,7 @@ private fun GameRoot(vm: GameViewModel) {
         if (state.chest == null && ui.chestOpen) vm.closeChest()
     }
 
-    BackHandler(enabled = backAction != BackAction.None) {
+    BackHandler(enabled = backAction != BackAction.None && !capsuleVisible) {
         when (backAction) {
             // Une seule source d'ordre : la dernière couche bloquante de la
             // pile. Plus de `when` qui peut diverger de l'ordre d'affichage.
@@ -273,10 +293,10 @@ private fun GameRoot(vm: GameViewModel) {
             BackAction.None -> Unit
         }
     }
-    BackHandler(enabled = ui.showOnboardingInvitation && ui.activeCapsule == null) {
+    BackHandler(enabled = ui.showOnboardingInvitation && !capsuleVisible) {
         vm.dismissOnboardingInvitation()
     }
-    BackHandler(enabled = ui.activeCapsule != null) {
+    BackHandler(enabled = capsuleVisible) {
         vm.acknowledgeCapsule()
     }
 
@@ -428,8 +448,7 @@ private fun GameRoot(vm: GameViewModel) {
                         Route.Codex -> CodexOverlay(
                             state = state,
                             onClose = vm::closeCodex,
-                            onHunt = { mob -> vm.startHunt(mob.id) },
-                            onInspectMob = { mob -> vm.onUnknownMobInspected(mob.id) }
+                            onHunt = { mob -> vm.startHunt(mob.id) }
                         )
 
                         Route.Achievements -> AchievementsOverlay(
@@ -490,7 +509,9 @@ private fun GameRoot(vm: GameViewModel) {
                                 state = state,
                                 onForce = vm::forceChest,
                                 onStop = vm::stopForcing,
-                                onDismiss = vm::closeChest
+                                onDismiss = vm::closeChest,
+                                capsule = chestDialogCapsule,
+                                onAcknowledgeCapsule = vm::acknowledgeCapsule
                             )
                         }
 
@@ -506,7 +527,9 @@ private fun GameRoot(vm: GameViewModel) {
                             onReroll = { vm.rerollEffect(route.item) },
                             onUpgrade = { vm.upgradeItem(route.item) },
                             onDismantle = { vm.dismantleItem(route.item) },
-                            onSendToStash = { vm.sendToStash(route.item) }
+                            onSendToStash = { vm.sendToStash(route.item) },
+                            capsule = itemDialogCapsule,
+                            onAcknowledgeCapsule = vm::acknowledgeCapsule
                         )
 
                         is Route.StashItemDetail -> StashItemDialog(
@@ -652,32 +675,38 @@ private fun GameRoot(vm: GameViewModel) {
                         Route.HuntAbandonConfirm -> AppDialog(
                             onDismissRequest = vm::cancelHuntAbandon
                         ) {
-                            Column(
-                                Modifier.padding(20.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text(
-                                    stringResource(R.string.codex_hunt_abandon_title),
-                                    fontWeight = FontWeight.Bold,
-                                    color = GoldLight
-                                )
-                                Spacer(Modifier.height(8.dp))
-                                Text(
-                                    stringResource(R.string.codex_hunt_abandon_text),
-                                    color = Parchment
-                                )
-                                Spacer(Modifier.height(14.dp))
-                                GoldButton(
-                                    stringResource(R.string.codex_hunt_abandon_yes),
-                                    Modifier.fillMaxWidth()
+                            Box(Modifier.fillMaxWidth().padding(20.dp)) {
+                                DialogFrame(
+                                    contentPadding = 18.dp,
+                                    horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
-                                    vm.abandonHunt()
+                                    Text(
+                                        stringResource(R.string.codex_hunt_abandon_title),
+                                        fontFamily = Press,
+                                        fontSize = 9.sp,
+                                        color = GoldLight
+                                    )
+                                    Spacer(Modifier.height(8.dp))
+                                    Text(
+                                        stringResource(R.string.codex_hunt_abandon_text),
+                                        fontSize = 8.sp,
+                                        lineHeight = 12.sp,
+                                        color = Parchment,
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                    )
+                                    Spacer(Modifier.height(14.dp))
+                                    GoldButton(
+                                        stringResource(R.string.codex_hunt_abandon_yes),
+                                        Modifier.fillMaxWidth()
+                                    ) {
+                                        vm.abandonHunt()
+                                    }
+                                    Spacer(Modifier.height(6.dp))
+                                    GoldButton(
+                                        stringResource(R.string.codex_hunt_abandon_no),
+                                        Modifier.fillMaxWidth()
+                                    ) { vm.cancelHuntAbandon() }
                                 }
-                                Spacer(Modifier.height(6.dp))
-                                GoldButton(
-                                    stringResource(R.string.codex_hunt_abandon_no),
-                                    Modifier.fillMaxWidth()
-                                ) { vm.cancelHuntAbandon() }
                             }
                         }
 
@@ -722,10 +751,12 @@ private fun GameRoot(vm: GameViewModel) {
                     onLater = vm::dismissOnboardingInvitation
                 )
             }
-            CapsuleOverlay(
-                capsule = ui.activeCapsule,
-                onAcknowledge = vm::acknowledgeCapsule
-            )
+            if (capsuleVisible) {
+                CapsuleOverlay(
+                    capsule = ui.activeCapsule,
+                    onAcknowledge = vm::acknowledgeCapsule
+                )
+            }
         }
     }
 }

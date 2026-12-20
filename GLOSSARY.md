@@ -67,7 +67,7 @@ Parcours de premier lancement qui présente la boucle et les grandes décisions 
 _Avoid_: tutoriel, intro
 
 **Capsule contextuelle** :
-Aide courte et non bloquante affichée à la première occurrence d'une mécanique dans une sauvegarde, une seule fois par mécanique.
+Aide courte et interruptive affichée à la première occurrence d'une mécanique dans une partie active sur l'appareil, une seule fois par mécanique et par partie ; une nouvelle partie ou un import réinitialise ce suivi. Tant qu'elle est affichée, elle bloque les interactions avec l'écran sous-jacent et gèle la simulation jusqu'à validation.
 _Avoid_: popup tutoriel, astuce
 
 **Invitation à revoir l'onboarding** :

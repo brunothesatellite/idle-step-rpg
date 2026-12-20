@@ -1,6 +1,6 @@
 # DungeonStep - La Marche des Âmes v0.38.0
 
-> Onboarding refondu en 8 écrans, capsules contextuelles non bloquantes et mode révision sans toucher à la sauvegarde.
+> Onboarding refondu en 8 écrans, capsules contextuelles interruptives (notes du veilleur) et mode révision sans toucher à la sauvegarde.
 
 ## Onboarding en 8 écrans
 
@@ -11,9 +11,9 @@
 
 ## Capsules contextuelles
 
-- **Aides courtes et non bloquantes** affichées en bas de l'écran, sans voile : le reste de l'écran reste utilisable ; seul **COMPRIS** (ou Retour) les acquitte.
-- **Une seule fois par sauvegarde**, à la première occurrence d'une mécanique, avec la mention « 1 fois par sauvegarde ».
-- **Douze thèmes** : Fusion, Objet non identifié, Portail, Sorts, Pression, Camp, Coffre de camp, Coffre en attente, Chasse, Auto-optimisation, Absence et Serments. Une partie neuve remet les capsules à zéro.
+- **Aides interruptives (notes du veilleur)** : chaque capsule s'affiche avec un voile, bloque toutes les interactions avec l'écran sous-jacent et met la simulation en pause (pause d'interruption, distincte de la pause joueur) ; seul **COMPRIS** (ou Retour) la valide, puis l'action déclenchée reprend. L'en-tête de la carte affiche **NOTE DU VEILLEUR** (EN **WATCHER'S NOTE**).
+- **Une seule fois par mécanique et par partie active sur l'appareil** : le suivi est stocké dans les préférences de l'appareil, pas dans la sauvegarde exportée ; une nouvelle partie, un import ou la première ouverture de la version corrigée le réinitialisent. Le mode révision suspend les capsules en attente sans les marquer vues ni les supprimer.
+- **Douze thèmes** : Fusion, Objet non identifié, Portail, Sorts, Pression, Camp, Coffre de camp, Coffre en attente, Chasse, Auto-optimisation, Absence et Serments. Déclencheurs corrigés : Portail à l'ouverture du portail du gardien ; Sorts à l'entrée en combat hors Chasse ; Pression prioritaire et modale dès l'activation de la pression en combat de gardien hors farm ; Fusion, Objet non identifié et Coffre en attente dans leur dialogue porteur ; Chasse au lancement effectif d'une Chasse possible ; Absence après le rapport d'absence ; Coffre de camp à l'envoi au dépôt ; Camp à l'ouverture du camp ; Auto-optimisation à la deuxième ouverture de l'onglet Inventaire / Équipement ; Serments dans l'onglet Stats.
 
 ## Joueurs existants et mode révision
 
@@ -57,7 +57,7 @@
 
 ## English summary
 
-v0.38.0 rebuilds onboarding as **8 screens** (steps and path, comfort, step source, gear and fusion, potions, guardian, camp, Codex) with an "Étape n / 8" indicator, Back/Continue, comfort choices (text size, notifications) and a step-source page for Garmin or Health Connect (configure over onboarding and return, or "set up later"); SKIP requires explicit confirmation. **Contextual capsules** are short non-blocking tips shown once per save at the first occurrence of 12 mechanics (fusion, unidentified item, portal, spells, pressure, camp, camp stash, pending chest, hunt, auto-optimization, absence, oaths), dismissed with GOT IT. Existing players get a one-time invitation to review the new intro; a **revision mode** (Settings → Help) replays the 8 screens with the game paused and leaves the save untouched, without re-enabling capsules. Pixelify Sans glyphs 2 and 5 are redrawn, docs and PAD notes are updated, and rules, balance, save v15 and telemetry schema 8 are unchanged. 400/400 tests, Android lint, encoding, constants and docs checks pass. SHA-256 APK : 16DC9C9E3060BF08D1DF3DBB659F5BC465C98CDA1BD6B32A10AF0E22E5000D1A. SHA-256 AAB : D702C5B2F498E3E28D71B88A1DBEF3C968FAB3DC2965A844478908475A6305FE.
+v0.38.0 rebuilds onboarding as **8 screens** (steps and path, comfort, step source, gear and fusion, potions, guardian, camp, Codex) with an "Étape n / 8" indicator, Back/Continue, comfort choices (text size, notifications) and a step-source page for Garmin or Health Connect (configure over onboarding and return, or "set up later"); SKIP requires explicit confirmation. **Contextual capsules** are interruptive tips (Watcher's notes) shown once per mechanic and per active game on the device: each one displays a backdrop, blocks interactions with the screen underneath and pauses the simulation (interruption pause, separate from the player pause) until GOT IT or Back, then the action that triggered it resumes. The card header reads WATCHER'S NOTE. Tracking lives in device preferences, not in the exported save; a new game, an import or the first launch of the fixed version resets it. The 12 themes (fusion, unidentified item, portal, spells, pressure, camp, camp stash, pending chest, hunt, auto-optimization, absence, oaths) get fixed triggers: spells on entering a fight outside Hunt, pressure priority and modal in a non-farm guardian fight, gate on the gate screen, fusion/unidentified item/pending chest inside their host dialog, hunt only when a possible Hunt is actually launched, absence after the absence report, camp stash when sending to the stash, camp on opening the camp, auto-optimization on the second opening of the Inventory / Equipment tab, oaths in the Stats tab. Revision mode suspends pending capsules without marking them seen or removing them. Existing players get a one-time invitation to review the new intro; a **revision mode** (Settings → Help) replays the 8 screens with the game paused and leaves the save untouched, without re-enabling capsules. Pixelify Sans glyphs 2 and 5 are redrawn, docs and PAD notes are updated, and rules, balance, save v15 and telemetry schema 8 are unchanged. 400/400 tests, Android lint, encoding, constants and docs checks pass. SHA-256 APK : 16DC9C9E3060BF08D1DF3DBB659F5BC465C98CDA1BD6B32A10AF0E22E5000D1A. SHA-256 AAB : D702C5B2F498E3E28D71B88A1DBEF3C968FAB3DC2965A844478908475A6305FE.
 
 ---
 
