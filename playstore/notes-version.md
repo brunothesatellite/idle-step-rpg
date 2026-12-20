@@ -2,15 +2,25 @@
 
 Notes courtes « Nouveautés » à coller dans la Play Console. Une entrée par version depuis la **0.29.0**. Limite Google Play : **500 caractères par langue**.
 
-## Résumé depuis la 0.35.2
+## Résumé depuis la 0.37.17
 
 ### FR
 
-Depuis la 0.35.2 : gardiens rééquilibrés (TTK 15-20 s, pitié, pression et plafonds d'ATQ adoucis) avec un garde-fou très haut EHP. Écran de butin, comparaison d'objets avec TTK et EHP estimés, équipements équipés verrouillables. Pause réelle, ferveur en temps réel, camp bloqué pendant un gardien, filtre NON IDENTIFIÉ et consommables unifiés. Inventaire plein écran à deux onglets. Ergonomie du camp, des filtres et des fiches. Bande son Play en fast-follow. Sauvegarde v15 compatible.
+Depuis la 0.37.17 : onboarding refondu en 8 écrans (pas, confort, source, équipement, consommables, gardien, camp, Codex), capsules contextuelles affichées une seule fois par sauvegarde et mode révision sans modifier la partie. Invitation unique à revoir l'accueil pour les joueurs existants. Glyphes 2 et 5 de Pixelify Sans redessinés. Règles, équilibrage et sauvegarde v15 inchangés.
 
 ### EN
 
-Since 0.35.2: reworked guardians (15-20 s TTK, pity, softer pressure and ATK caps) with a high-EHP attack guard. Guardian loot screen, item comparisons with estimated TTK and EHP, and lockable equipped gear. Real pause, real-time fervour, camp blocked during guardian fights, NON IDENTIFIED filter and unified consumables. Two-tab fullscreen inventory. Camp, filter and item-sheet ergonomics. Fast-follow Play soundtrack. Save v15 compatible.
+Since 0.37.17: reworked 8-screen onboarding (steps, comfort, source, gear, consumables, guardian, camp, Codex), one-time contextual capsules per save, and a revision mode that leaves your game untouched. Existing players get a one-time invitation to review the intro. Pixelify Sans glyphs 2 and 5 redrawn. Rules, balance and save v15 unchanged.
+
+## v0.38.0
+
+### FR
+
+Onboarding refondu en 8 écrans avec étape Confort (texte, notifications) et Source de pas (Garmin, Santé Connect), PASSER confirmé. Capsules contextuelles : 12 aides courtes, une fois par sauvegarde, non bloquantes. Joueurs existants : invitation unique à revoir l'accueil et mode révision dans Réglages → Aide, sans modifier la sauvegarde. Police Pixelify Sans : glyphes 2 et 5 redessinés. Règles, équilibrage et sauvegarde v15 inchangés.
+
+### EN
+
+Reworked 8-screen onboarding with Comfort (text size, notifications) and Step source (Garmin, Health Connect) steps and confirmed SKIP. Contextual capsules: 12 short non-blocking tips, once per save. Existing players: one-time invitation to review the intro and a revision mode in Settings → Help that leaves the save untouched. Pixelify Sans glyphs 2 and 5 redrawn. Rules, balance and save v15 unchanged.
 
 ## v0.37.17
 
