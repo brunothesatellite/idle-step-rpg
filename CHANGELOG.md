@@ -6,6 +6,7 @@
 - **Joueurs existants** : invitation unique au lancement à revoir l'accueil (REVOIR L'ACCUEIL / PLUS TARD), puis **mode révision** dans Réglages → Aide → REVOIR L'ONBOARDING, avec bandeau RÉVISION · JEU EN PAUSE ; ne modifie pas la sauvegarde et ne réactive pas les capsules.
 - **Police Pixelify Sans** : glyphes 2 et 5 redessinés (TTF Android, WOFF2 export HTML et web) ; police enregistrée via `tools/fix_pixelify_glyphs.py`.
 - **Documentation** : guide, manuel, glossaire et captures FR/EN actualisés ; docs PAD fast-follow alignées sur le constat Play réel (pack relivré à chaque release, delta non garanti).
+- **Dépendances Play** : `androidx.fragment:fragment` relevée de 1.1.0 à 1.8.9 côté flavor Play uniquement (tirée par Play Asset Delivery), pour supprimer l'avertissement Google Play sur un SDK Fragment obsolète ; l'APK GitHub reste inchangé.
 - **Inchangés** : règles de jeu et équilibrage, sauvegarde v15, télémétrie 8.
 - **Tests** : **400 / 400**, lint Android OK, encodage propre, constantes (110 / 141) et documents alignés.
 
