@@ -61,3 +61,19 @@ _Avoid_: stuff (pour désigner la section), sac
 **Sac** :
 Accès rapide du HUD aux **Consommables**, qui ouvre l'**Inventaire** directement sur l'onglet Consommables.
 _Avoid_: inventaire (pour désigner le bouton SAC)
+
+**Onboarding** :
+Parcours de premier lancement qui présente la boucle et les grandes décisions avant l'entrée dans le jeu. Il ne se termine que par son action finale ou par Passer.
+_Avoid_: tutoriel, intro
+
+**Capsule contextuelle** :
+Aide courte et non bloquante affichée à la première occurrence d'une mécanique dans une sauvegarde, une seule fois par mécanique.
+_Avoid_: popup tutoriel, astuce
+
+**Invitation à revoir l'onboarding** :
+Proposition unique et non bloquante, faite une seule fois à un joueur existant au lancement qui suit une mise à jour, de suivre le nouvel **Onboarding**. Refusée, elle ne revient plus.
+_Avoid_: relance d'onboarding, tutoriel forcé
+
+**Mode révision** :
+Déroulé de l'**Onboarding** demandé par un joueur qui l'a déjà terminé, sans modification de sa partie ni réactivation des **Capsules contextuelles**.
+_Avoid_: rejeu, replay

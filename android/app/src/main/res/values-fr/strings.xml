@@ -5,24 +5,103 @@
     <string name="settings_subtitle">Confort, données et compte</string>
 
     <!-- Onboarding -->
-    <string name="onboarding_page1_title">LA MARCHE DES ÂMES</string>
-    <string name="onboarding_page1_text">Vos pas deviennent la distance parcourue dans un donjon infini, qu\'ils viennent de Garmin ou de Santé Connect. 10 pas = 1 mètre. Les combats, gardiens et coffres avancent sans que vous ayez à jouer en continu. Le héros avance seul ; les grandes décisions restent les vôtres : équiper, forger, camper, oser le gardien. C\'est ce qui fait la différence au bout du sentier. Pas besoin d\'optimiser chaque détail — et si vous préférez, l\'auto-optimisation peut prendre le relais dans les réglages.</string>
-    <string name="onboarding_page1_note">Le Trône ne tombe pas tout seul, mais rien ne presse.</string>
-    <string name="onboarding_page2_title">SOURCE DE PAS</string>
-    <string name="onboarding_page2_text">Garmin utilise une clé personnelle et un jeton de 24 h. Santé Connect lit les pas enregistrés par Google Fit, Samsung Health ou une montre. Vous pourrez changer de source à tout moment dans les réglages.</string>
-    <string name="onboarding_page2_note">Une seule source est active à la fois : pas de double comptage.</string>
-    <string name="onboarding_page3_title">RÉGLAGES ET ALERTES</string>
-    <string name="onboarding_page3_text">Vous pouvez ajuster la taille du texte, couper les notifications, réduire les animations et exporter votre sauvegarde depuis l\'écran Réglages.</string>
-    <string name="onboarding_page3_note">Notifications désactivables à tout moment.</string>
-    <string name="onboarding_page4_title">LE FEU DE CAMP</string>
-    <string name="onboarding_page4_text">Le camp met la marche en pause, soigne le héros et permet de gérer l\'équipement. Les pas continuent d\'être mis en réserve pendant la pause.</string>
-    <string name="onboarding_page4_note">Reprenez l\'expédition quand vous êtes prêt.</string>
-    <string name="onboarding_use_garmin">UTILISER GARMIN</string>
-    <string name="onboarding_use_health">UTILISER SANTÉ CONNECT</string>
-    <string name="onboarding_next">SUIVANT</string>
-    <string name="onboarding_skip">PASSER</string>
-    <string name="onboarding_start">COMMENCER LA MARCHE</string>
     <string name="onboarding_step">Étape %1$d / %2$d</string>
+    <string name="onboarding_revision_chip">RÉVISION · JEU EN PAUSE</string>
+    <string name="onboarding_skip">PASSER</string>
+    <string name="onboarding_close">FERMER</string>
+    <string name="onboarding_continue">CONTINUER</string>
+    <string name="onboarding_start">COMMENCER LA MARCHE</string>
+    <string name="onboarding_resume">REPRENDRE LA MARCHE</string>
+    <string name="onboarding_back">Retour</string>
+    <string name="onboarding_confirm_title">PASSER L\'ONBOARDING ?</string>
+    <string name="onboarding_confirm_text">Le retour arrière ne valide jamais silencieusement l\'onboarding. Vous pouvez continuer ou passer explicitement.</string>
+    <string name="onboarding_confirm_cancel">CONTINUER</string>
+    <string name="onboarding_confirm_skip">PASSER</string>
+    <string name="onboarding_page1_title">VOS PAS FONT LE CHEMIN</string>
+    <string name="onboarding_page1_text">10 pas = 1 m. Kaelen marche et combat tout seul. À 100 m, un palier s\'achève sur un gardien.</string>
+    <string name="onboarding_page1_note">Le héros avance seul ; les grandes décisions restent les vôtres.</string>
+    <string name="onboarding_page1_caption">Accueil : la jauge de palier, la scène et la réserve de pas.</string>
+    <string name="onboarding_confort_title">CONFORT</string>
+    <string name="onboarding_confort_text">Avant de commencer, choisissez votre confort.</string>
+    <string name="onboarding_text_size">TAILLE DU TEXTE</string>
+    <string name="onboarding_text_normal">NORMAL</string>
+    <string name="onboarding_text_large">GRAND</string>
+    <string name="onboarding_notifications">NOTIFICATIONS</string>
+    <string name="onboarding_yes">OUI</string>
+    <string name="onboarding_no">NON</string>
+    <string name="onboarding_notifications_on">Android demandera l\'autorisation des notifications après COMMENCER LA MARCHE.</string>
+    <string name="onboarding_notifications_off">Aucune autorisation de notification ne sera demandée par Android.</string>
+    <string name="onboarding_confort_note">Modifiable à tout moment dans Réglages (?).</string>
+    <string name="onboarding_source_title">D\'OÙ VIENNENT VOS PAS ?</string>
+    <string name="onboarding_source_text">Une seule source active à la fois : pas de double comptage.</string>
+    <string name="onboarding_source_garmin_desc">Votre clé personnelle Garmin (Personal API).</string>
+    <string name="onboarding_source_health_desc">Les pas enregistrés par votre téléphone ou votre montre.</string>
+    <string name="onboarding_source_choose">CHOISIR</string>
+    <string name="onboarding_source_ready">PRÊTE</string>
+    <string name="onboarding_source_modify">MODIFIER</string>
+    <string name="onboarding_source_later">Configurer plus tard</string>
+    <string name="onboarding_source_status_unconfigured">Choisir une carte ouvre la configuration par-dessus l\'onboarding et y revient.</string>
+    <string name="onboarding_source_status_ready">Source prête — l\'onboarding continue là où vous en étiez.</string>
+    <string name="onboarding_source_status_later">Plus tard : l\'alerte restera sur le bouton de synchronisation du HUD.</string>
+    <string name="onboarding_source_status_revision">Mode révision — Modifier ouvre la configuration par-dessus l\'onboarding. La partie reste intacte.</string>
+    <string name="onboarding_source_garmin">Garmin</string>
+    <string name="onboarding_source_health">Santé Connect</string>
+    <string name="onboarding_page4_title">ÉQUIPER ET FUSIONNER</string>
+    <string name="onboarding_page4_text">Le butin tombe seul. « Équiper le meilleur » choisit pour vous. 3 pièces identiques → 1 pièce de rareté supérieure. La forge s\'ouvre après le premier gardien.</string>
+    <string name="onboarding_page4_note">Même emplacement, même rareté : le résultat garde 90 % des stats, l\'effet et l\'ensemble.</string>
+    <string name="onboarding_page4_caption">Inventaire : équiper le meilleur, repérer les doublons à fusionner.</string>
+    <string name="onboarding_diagram_common">COMMUN</string>
+    <string name="onboarding_diagram_uncommon">INHAB.</string>
+    <string name="onboarding_diagram_fusion">FUSION I</string>
+    <string name="onboarding_page5_title">POTIONS ET CONSOMMABLES</string>
+    <string name="onboarding_page5_text">Le SAC ouvre vos consommables. Les rations soignent seules quand les PV baissent. Potions et buffs s\'utilisent d\'un appui, avec une courte recharge.</string>
+    <string name="onboarding_page5_note">Au départ : 2 potions de soin et 1 herbe de lune.</string>
+    <string name="onboarding_page5_caption">L\'onglet Consommables, ouvert directement par le bouton SAC du HUD.</string>
+    <string name="onboarding_page6_title">LE GARDIEN VOUS ATTEND</string>
+    <string name="onboarding_page6_text">À 100 m, le portail s\'ouvre : ENGAGER, FARMER CE PALIER ou CAMPER. Le combat est automatique. Une défaite est un repli à 20 m, pas une punition.</string>
+    <string name="onboarding_page6_note">Chaque tentative ratée affaiblit le gardien et vous renforce.</string>
+    <string name="onboarding_page6_caption">Le portail attend votre décision : rien ne presse.</string>
+    <string name="onboarding_page7_title">REPRENDRE SON SOUFFLE AU CAMP</string>
+    <string name="onboarding_page7_text">Le camp met la marche en pause et garde vos pas en réserve : repos, potions, inventaire, marchand et améliorations permanentes.</string>
+    <string name="onboarding_page7_note">Le camp est impossible pendant un combat de gardien.</string>
+    <string name="onboarding_page7_caption">Le camp : repos, veillée gratuite, marchand et accès rapides.</string>
+    <string name="onboarding_page8_title">LE CODEX GARDE TOUT</string>
+    <string name="onboarding_page8_text">Chaque victoire remplit le Codex : créatures, gardiens, ensembles, biomes. Une créature manquée peut être TRAQUÉE depuis sa fiche.</string>
+    <string name="onboarding_page8_note">Réglages (?) : texte, sons, notifications, sauvegarde. Manuel du jeu consultable dans l\'application (Réglages → Aide). Auto-optimisation dans Réglages → Inventaire.</string>
+    <string name="onboarding_page8_caption">Codex : bestiaire, ensembles et biomes.</string>
+    <string name="onboarding_invitation_title">L\'ACCUEIL DU JEU A ÉTÉ REFAIT</string>
+    <string name="onboarding_invitation_text">Revoir les 8 écrans ? Ils présentent la fusion, les consommables, les gardiens, le camp et le Codex.</string>
+    <string name="onboarding_invitation_review">REVOIR L\'ACCUEIL</string>
+    <string name="onboarding_invitation_later">PLUS TARD</string>
+    <string name="toast_revision_closed">Marche reprise — la sauvegarde n\'a pas été modifiée.</string>
+
+    <!-- Capsules contextuelles -->
+    <string name="capsule_eyebrow">CAPSULE CONTEXTUELLE · 1 FOIS PAR SAUVEGARDE</string>
+    <string name="capsule_understood">COMPRIS</string>
+    <string name="capsule_fusion_title">FUSION</string>
+    <string name="capsule_fusion_text">Fusionner garde 90 % des stats, l\'effet et l\'ensemble. Verrouillez ce que vous ne voulez pas perdre.</string>
+    <string name="capsule_unidentified_title">OBJET NON IDENTIFIÉ</string>
+    <string name="capsule_unidentified_text">Objet non identifié : 1 éclat pour révéler ses statistiques. Il compte déjà dans la collection.</string>
+    <string name="capsule_portal_title">PORTAIL</string>
+    <string name="capsule_portal_text">Le portail attend votre décision. FARMER verrouille le palier pour du butin ; CAMPER prépare la suite.</string>
+    <string name="capsule_spells_title">SORTS</string>
+    <string name="capsule_spells_text" formatted="false">SORTS : Givre gèle 4 s, Brasier retire 20 % des PV max, Châtiment foudroie 1×/jour sans butin.</string>
+    <string name="capsule_pressure_title">PRESSION</string>
+    <string name="capsule_pressure_text">Sous 2/3 PV, le gardien frappe plus fort et réduit les soins. Potions et sorts restent vos filets.</string>
+    <string name="capsule_camp_title">CAMP</string>
+    <string name="capsule_camp_text" formatted="false">Veillée gratuite 3×/jour (+25 % PV). Repos = 1 ration pour +40 %. AMÉLIORER = 3 bonus permanents.</string>
+    <string name="capsule_camp_stash_title">COFFRE DE CAMP</string>
+    <string name="capsule_camp_stash_text">Inventaire plein (24 max) : le moins bon objet part au coffre de camp. Rien n\'est détruit.</string>
+    <string name="capsule_chest_title">COFFRE EN ATTENTE</string>
+    <string name="capsule_chest_text">Un coffre ne bloque jamais la marche : 2 en attente max, 24 h pour l\'ouvrir.</string>
+    <string name="capsule_hunt_title">CHASSE</string>
+    <string name="capsule_hunt_text">TRAQUER lance un combat réel, sans butin ni XP : il sert à compléter le bestiaire.</string>
+    <string name="capsule_auto_optimize_title">AUTO-OPTIMISATION</string>
+    <string name="capsule_auto_optimize_text">Vous préférez déléguer ? L\'auto-optimisation équipe, fusionne et achète pour vous dans Réglages → Inventaire.</string>
+    <string name="capsule_absence_title">ABSENCE</string>
+    <string name="capsule_absence_text" formatted="false">La marche a continué sans vous, dans la limite de 30 % de vos pas du jour, réglable dans Réglages avancés.</string>
+    <string name="capsule_oaths_title">SERMENTS</string>
+    <string name="capsule_oaths_text">3 serments par jour, récompenses automatiques. Tout se réinitialise à minuit.</string>
 
     <!-- Réglages · Langue -->
     <string name="settings_language_title">Langue</string>
@@ -67,6 +146,7 @@
     <string name="settings_vibrations">Vibrations</string>
     <string name="settings_vibrations_desc">Vibre pour les notifications d\'alerte.</string>
     <string name="settings_replay_onboarding">REVOIR L\'ONBOARDING</string>
+    <string name="settings_replay_onboarding_note">Revoir les 8 écrans sans modifier la partie.</string>
     <string name="settings_sound">Son</string>
     <string name="settings_sound_8bit">Sons 8 bits</string>
     <string name="settings_sound_8bit_desc">Combat, niveau, coffre, forge et rencontres.</string>

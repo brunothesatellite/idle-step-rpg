@@ -99,7 +99,12 @@ import kotlin.math.roundToLong
 import kotlin.math.sqrt
 
 @Composable
-fun CodexOverlay(state: GameState, onClose: () -> Unit, onHunt: (MobTemplate) -> Unit = {}) {
+fun CodexOverlay(
+    state: GameState,
+    onClose: () -> Unit,
+    onHunt: (MobTemplate) -> Unit = {},
+    onInspectMob: (MobTemplate) -> Unit = {}
+) {
     var tab by rememberSaveable { mutableStateOf("bestiary") }
     // Instantané : la marche continue derrière le Codex. Sans cela, chaque tick
     // recompose toutes les cartes visibles et fait saccader le défilement.
@@ -152,7 +157,7 @@ fun CodexOverlay(state: GameState, onClose: () -> Unit, onHunt: (MobTemplate) ->
                 when (tab) {
                     "sets" -> SetsCodex(codexState)
                     "biomes" -> BiomesCodex(codexState)
-                    else -> BestiaryCodex(codexState, onHunt)
+                    else -> BestiaryCodex(codexState, onHunt, onInspectMob)
                 }
             }
         }
@@ -250,7 +255,11 @@ private fun CodexTab(
 }
 
 @Composable
-private fun BestiaryCodex(state: GameState, onHunt: (MobTemplate) -> Unit = {}) {
+private fun BestiaryCodex(
+    state: GameState,
+    onHunt: (MobTemplate) -> Unit = {},
+    onInspectMob: (MobTemplate) -> Unit = {}
+) {
     var selectedMob by remember { mutableStateOf<MobTemplate?>(null) }
     var selectedBoss by remember { mutableStateOf<BossTemplate?>(null) }
     val mobs = remember { allMobTemplates() }
@@ -337,7 +346,10 @@ private fun BestiaryCodex(state: GameState, onHunt: (MobTemplate) -> Unit = {}) 
                 biomeMobs.chunked(2).forEach { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         row.forEach { mob ->
-                            MobEntry(state, mob, Modifier.weight(1f)) { selectedMob = mob }
+                            MobEntry(state, mob, Modifier.weight(1f)) {
+                                selectedMob = mob
+                                onInspectMob(mob)
+                            }
                         }
                         repeat(2 - row.size) { Spacer(Modifier.weight(1f)) }
                     }

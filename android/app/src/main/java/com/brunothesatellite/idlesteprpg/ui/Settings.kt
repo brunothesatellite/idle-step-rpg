@@ -276,12 +276,6 @@ fun SettingsOverlay(vm: GameViewModel, ui: UiState, state: GameState, onClose: (
                     stringResource(R.string.settings_vibrations_desc),
                     ui.vibrations
                 ) { vm.setVibrations(it) }
-                Spacer(Modifier.height(4.dp))
-                OverlayAction(
-                    stringResource(R.string.settings_replay_onboarding),
-                    Modifier.fillMaxWidth(),
-                    onClick = { vm.restartOnboarding() }
-                )
             }
             Spacer(Modifier.height(10.dp))
             PixelCard(Modifier.fillMaxWidth()) {
@@ -429,6 +423,19 @@ fun SettingsOverlay(vm: GameViewModel, ui: UiState, state: GameState, onClose: (
                             Intent(context, com.brunothesatellite.idlesteprpg.ManualActivity::class.java)
                         )
                     }
+                )
+                Spacer(Modifier.height(5.dp))
+                OverlayAction(
+                    stringResource(R.string.settings_replay_onboarding),
+                    Modifier.fillMaxWidth(),
+                    onClick = { vm.restartOnboarding() }
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    stringResource(R.string.settings_replay_onboarding_note),
+                    fontSize = 6.2.sp,
+                    color = Muted2,
+                    lineHeight = 9.sp
                 )
             }
             Spacer(Modifier.height(10.dp))
