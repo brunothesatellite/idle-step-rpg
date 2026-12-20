@@ -247,7 +247,7 @@ data class NavState(val routes: List<Route> = emptyList()) {
 fun UiState.navigationLayers(state: GameState): List<Route> {
     val present = buildList {
         addAll(nav.routes)
-        if (!onboardingDone) add(Route.Onboarding)
+        if (!onboardingDone || onboardingRevision) add(Route.Onboarding)
         state.special?.let { add(Route.Special) }
         if (state.offlineReport?.acknowledgedAt == 0L && !nav.has(RouteKind.Resume)) {
             add(Route.OfflineReport)
@@ -283,9 +283,21 @@ fun UiState.navigationLayers(state: GameState): List<Route> {
         }
     }
 
-    return present
+    val sorted = present
         .filterNot { it.kind == RouteKind.Gate && gateBlocked }
         .sortedBy { it.kind.ordinal }
+    // Pendant l'onboarding, les ecrans de configuration (Preferences, Garmin)
+    // sont des sous-parcours : ils passent au-dessus de l'onboarding, qui
+    // reste lui-meme au-dessus du reste.
+    val onboardingActive = !onboardingDone || onboardingRevision
+    val setupKinds = setOf(RouteKind.Preferences, RouteKind.Garmin)
+    if (onboardingActive && sorted.any { it.kind == RouteKind.Onboarding }) {
+        val setup = sorted.filter { it.kind in setupKinds }
+        if (setup.isNotEmpty()) {
+            return sorted.filterNot { it.kind in setupKinds } + setup
+        }
+    }
+    return sorted
 }
 
 /** Action exacte de la touche Retour pour l'état courant. */
@@ -420,4 +432,4 @@ internal fun UiState.dismissItemDetails(): UiState =
     copy(nav = nav.remove(setOf(RouteKind.ItemDetail, RouteKind.StashItemDetail)))
 
 internal fun UiState.hasBlockingOverlay(): Boolean =
-    nav.routes.any { it.blocking } || !onboardingDone
+    nav.routes.any { it.blocking } || !onboardingDone || onboardingRevision

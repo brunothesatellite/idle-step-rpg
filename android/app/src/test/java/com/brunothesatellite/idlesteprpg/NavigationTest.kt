@@ -222,11 +222,23 @@ class NavigationTest {
     }
 
     @Test
-    fun onboardingSitsAboveScreens() {
+    fun onboardingSetupScreensSitAboveOnboarding() {
         val ui = UiState(onboardingDone = false).withPreferencesOpen()
 
         assertEquals(
-            listOf(RouteKind.Preferences, RouteKind.Onboarding),
+            listOf(RouteKind.Onboarding, RouteKind.Preferences),
+            ui.navigationLayers(GameState()).map { it.kind }
+        )
+        assertEquals(BackAction.Preferences, ui.backAction(GameState()))
+        assertTrue(ui.hasBlockingOverlay())
+    }
+
+    @Test
+    fun revisionShowsOnboardingEvenWhenDone() {
+        val ui = UiState(onboardingDone = true, onboardingRevision = true)
+
+        assertEquals(
+            listOf(RouteKind.Onboarding),
             ui.navigationLayers(GameState()).map { it.kind }
         )
         assertEquals(BackAction.Onboarding, ui.backAction(GameState()))

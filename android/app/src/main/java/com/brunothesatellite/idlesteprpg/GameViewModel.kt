@@ -12,6 +12,8 @@ import androidx.lifecycle.viewModelScope
 import com.brunothesatellite.idlesteprpg.audio.MusicPackState
 import com.brunothesatellite.idlesteprpg.audio.MusicSourceStatus
 import com.brunothesatellite.idlesteprpg.audio.SoundFx
+import com.brunothesatellite.idlesteprpg.data.CapsuleId
+import com.brunothesatellite.idlesteprpg.data.OnboardingStep
 import com.brunothesatellite.idlesteprpg.data.SaveSummary
 import com.brunothesatellite.idlesteprpg.data.TEXT_SCALE_MAX
 import com.brunothesatellite.idlesteprpg.data.TEXT_SCALE_MIN
@@ -28,6 +30,7 @@ import android.os.Vibrator
 import com.brunothesatellite.idlesteprpg.engine.SpecialOutcome
 import com.brunothesatellite.idlesteprpg.engine.Upgrades
 import com.brunothesatellite.idlesteprpg.engine.biomeKeyFor
+import com.brunothesatellite.idlesteprpg.engine.isMobDiscovered
 import com.brunothesatellite.idlesteprpg.engine.musicKeyFor
 import com.brunothesatellite.idlesteprpg.notify.GameNotifications
 import com.brunothesatellite.idlesteprpg.steps.StepFetch
@@ -140,6 +143,13 @@ data class UiState(
     val offlinePercent: Int = 30,
     val offlineMaxSteps: Int = 1_000,
     val onboardingDone: Boolean = true,
+    /** vrai pendant une revision demandee depuis l'Aide ou l'invitation */
+    val onboardingRevision: Boolean = false,
+    val onboardingStep: Int = 1,
+    val onboardingSourceLater: Boolean = false,
+    val showOnboardingInvitation: Boolean = false,
+    val onboardingConfirmSkip: Boolean = false,
+    val activeCapsule: CapsuleId? = null,
     val soundsEnabled: Boolean = true,
     val soundVolume: Float = 0.6f,
     val musicEnabled: Boolean = true,
@@ -204,8 +214,20 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     private var lastSavedLevel: Int = -1
     private var autosaving: Boolean = false
     private var biomeSplashJob: Job? = null
+    /** La pression a ete vue en combat ; sa capsule attend le prochain ecran calme. */
+    private var pressureCapsulePending = false
+    private val capsuleQueue = ArrayDeque<CapsuleId>()
+
+    private fun onboardingBusy(): Boolean =
+        _ui.value.onboardingRevision || !_ui.value.onboardingDone
 
     init {
+        if (!container.settings.onboardingDone && container.settings.onboardingRevision) {
+            container.settings.onboardingRevision = false
+        }
+        val oldSaveWithoutInvitation = container.settings.onboardingDone &&
+            !container.settings.onboardingRevision &&
+            !container.settings.onboardingInvitationSeen
         _ui.update {
             it.copy(
                 textScale = container.settings.textScale,
@@ -229,6 +251,11 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                 offlinePercent = container.settings.offlinePercent,
                 offlineMaxSteps = container.settings.offlineMaxSteps,
                 onboardingDone = container.settings.onboardingDone,
+                onboardingRevision = container.settings.onboardingDone &&
+                    container.settings.onboardingRevision,
+                onboardingStep = container.settings.onboardingStep,
+                onboardingSourceLater = container.settings.onboardingSourceLater,
+                showOnboardingInvitation = oldSaveWithoutInvitation,
                 soundsEnabled = container.settings.soundsEnabled,
                 soundVolume = container.settings.soundVolume,
                 musicEnabled = container.settings.musicEnabled,
@@ -253,8 +280,13 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                 val reportOpen = game.value.offlineReport?.let { it.acknowledgedAt == 0L } == true
                 var stepMs = 500L
                 val uiNow = _ui.value
+                game.value.fight?.let { fight ->
+                    if (fight.isBoss && fight.pressureTriggered && !fight.farm) {
+                        pressureCapsulePending = true
+                    }
+                }
                 if (visible && !resuming && !uiNow.paused && uiNow.biomeSplash == null &&
-                    uiNow.chapterCard == null &&
+                    uiNow.chapterCard == null && uiNow.onboardingDone && !uiNow.onboardingRevision &&
                     !uiNow.nav.hasGameScreens() && !reportOpen &&
                     game.value.guardianVictoryQueue.isEmpty() &&
                     !game.value.endingPending
@@ -328,7 +360,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         }
         viewModelScope.launch {
             delay(2_500)
-            if (_ui.value.onboardingDone) maybeCheckForUpdates()
+            if (_ui.value.onboardingDone && !_ui.value.onboardingRevision) maybeCheckForUpdates()
         }
         viewModelScope.launch {
             container.musicSource.status.collect { status ->
@@ -353,7 +385,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         refreshGarmin()
         checkPendingRelease()
         maybeCheckForUpdates()
-        container.ambientMusic.onResume()
+        if (onboardingBusy()) container.ambientMusic.onPause() else container.ambientMusic.onResume()
 
         val now = System.currentTimeMillis()
         val lastActive = game.value.lastActiveAt
@@ -376,8 +408,10 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         }
         if (resumeActive) return
 
-        val canSimulate = elapsed >= RESUME_SIM_MIN_MS && !_ui.value.paused && _ui.value.chapterCard == null
-        val canSync = _ui.value.onboardingDone && shouldSyncOnResume()
+        val busyOnboarding = onboardingBusy()
+        val canSimulate = elapsed >= RESUME_SIM_MIN_MS && !_ui.value.paused &&
+            _ui.value.chapterCard == null && !busyOnboarding
+        val canSync = _ui.value.onboardingDone && !_ui.value.onboardingRevision && shouldSyncOnResume()
 
         resumeActive = true
         resumeSkipRequested = false
@@ -596,7 +630,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     private fun maybeQueueChapterCard() {
         if (!visible || resuming) return
         val ui = _ui.value
-        if (!ui.onboardingDone || ui.paused || ui.resume != null) return
+        if (!ui.onboardingDone || ui.onboardingRevision || ui.paused || ui.resume != null) return
         if (ui.nav.has(RouteKind.ChapterCard) || ui.nav.has(RouteKind.BiomeSplash)) return
         if (ui.nav.hasGameScreens()) return
         if (game.value.offlineReport?.acknowledgedAt == 0L) return
@@ -677,11 +711,25 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     fun onHealthPermissionResult(granted: Boolean) {
         refreshGarmin()
         if (granted) {
+            container.settings.onboardingSourceLater = false
+            _ui.update { it.copy(onboardingSourceLater = false) }
             _toasts.tryEmit(tr(R.string.toast_health_granted))
             syncNow(silent = true)
         } else {
             _toasts.tryEmit(tr(R.string.toast_health_denied))
         }
+    }
+
+    /** Choix d'une source depuis l'onboarding, sans terminer le parcours. */
+    fun onOnboardingSourceChosen(id: String) {
+        container.settings.onboardingSourceLater = false
+        _ui.update { it.copy(onboardingSourceLater = false) }
+        setStepSource(id)
+    }
+
+    fun onOnboardingSourceLater() {
+        container.settings.onboardingSourceLater = true
+        _ui.update { it.copy(onboardingSourceLater = true) }
     }
 
     fun syncNow(silent: Boolean = false) {
@@ -731,6 +779,8 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
             _ui.update { it.copy(syncing = false) }
             refreshGarmin()
             if (result.isSuccess) {
+                container.settings.onboardingSourceLater = false
+                _ui.update { it.copy(onboardingSourceLater = false) }
                 _toasts.emit(tr(R.string.toast_key_saved))
                 syncNow(silent = true)
             } else {
@@ -777,6 +827,9 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             container.gameRepository.mutate { GameEngine.prepareCamp(it) }
             _ui.update { it.withCampOpen() }
+            checkPressureCapsule()
+            enqueueCapsule(CapsuleId.CAMP)
+            if (game.value.stash.isNotEmpty()) enqueueCapsule(CapsuleId.CAMP_STASH)
         }
     }
     fun closeCamp() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Camp)) } }
@@ -793,6 +846,74 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
 
     fun openInventory(keepCamp: Boolean = false) {
         _ui.update { it.withInventoryOpen(keepCamp) }
+        checkPressureCapsule()
+        if (game.value.stash.isNotEmpty()) enqueueCapsule(CapsuleId.CAMP_STASH)
+    }
+
+    /** Appelé quand l'onglet Inventaire (équipement) est ouvert. */
+    fun onInventoryEquipmentOpened(pausedScreen: Boolean = false) {
+        if (onboardingBusy()) return
+        if (!pausedScreen && game.value.fight != null) return
+        checkPressureCapsule()
+        if (game.value.stash.isNotEmpty()) enqueueCapsule(CapsuleId.CAMP_STASH)
+        if (!container.settings.hasSeenCapsule(CapsuleId.AUTO_OPTIMIZE)) {
+            val opens = container.settings.inventoryEquipmentOpens + 1
+            container.settings.inventoryEquipmentOpens = opens
+            if (opens >= 2) enqueueCapsule(CapsuleId.AUTO_OPTIMIZE)
+        }
+    }
+
+    fun onStatsTabOpened() {
+        if (game.value.fight != null) return
+        enqueueCapsule(CapsuleId.OATHS)
+    }
+
+    fun onGuardianGateShown() {
+        if (onboardingBusy() || game.value.mode != "gate") return
+        checkPressureCapsule()
+        enqueueCapsule(CapsuleId.PORTAL)
+        enqueueCapsule(CapsuleId.SPELLS)
+    }
+
+    fun onUnknownMobInspected(mobId: String) {
+        if (!isMobDiscovered(game.value, mobId)) enqueueCapsule(CapsuleId.HUNT)
+    }
+
+    fun onOfflineReportShown() {
+        enqueueCapsule(CapsuleId.ABSENCE)
+    }
+
+    fun acknowledgeCapsule() {
+        val current = _ui.value.activeCapsule ?: return
+        container.settings.markCapsuleSeen(current)
+        _ui.update { it.copy(activeCapsule = null) }
+        drainCapsuleQueue()
+    }
+
+    private fun checkPressureCapsule() {
+        if (!pressureCapsulePending) return
+        if (game.value.fight != null || _ui.value.showOnboardingInvitation) return
+        pressureCapsulePending = false
+        enqueueCapsule(CapsuleId.PRESSURE)
+    }
+
+    private fun enqueueCapsule(id: CapsuleId) {
+        if (onboardingBusy() || _ui.value.showOnboardingInvitation) return
+        if (container.settings.hasSeenCapsule(id)) return
+        if (_ui.value.activeCapsule == id || id in capsuleQueue) return
+        capsuleQueue.addLast(id)
+        drainCapsuleQueue()
+    }
+
+    private fun drainCapsuleQueue() {
+        if (_ui.value.activeCapsule != null) return
+        while (capsuleQueue.isNotEmpty()) {
+            val next = capsuleQueue.removeFirst()
+            if (!container.settings.hasSeenCapsule(next)) {
+                _ui.update { it.copy(activeCapsule = next) }
+                return
+            }
+        }
     }
 
     fun closeInventory() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Inventory)) } }
@@ -1119,16 +1240,120 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun completeOnboarding(showSplash: Boolean = true) {
-        container.settings.onboardingDone = true
-        _ui.update { it.copy(onboardingDone = true) }
+        // Conserve l'ancien point d'entree (retour systeme / tests) : terminer
+        // explicitement un premier lancement.
+        finishOnboarding(showSplash = showSplash)
+    }
+
+    /** Passe a l'etape suivante, ou termine sur le dernier ecran. */
+    fun onOnboardingNext() {
+        val step = OnboardingStep.fromIndex(_ui.value.onboardingStep)
+        if (step == OnboardingStep.CODEX) {
+            finishOnboarding()
+        } else {
+            setOnboardingStep(step.index + 1)
+        }
+    }
+
+    private fun setOnboardingStep(step: Int) {
+        val clamped = step.coerceIn(1, OnboardingStep.TOTAL)
+        container.settings.onboardingStep = clamped
+        _ui.update { it.copy(onboardingStep = clamped, onboardingConfirmSkip = false) }
+    }
+
+    fun onOnboardingBack() {
+        val ui = _ui.value
+        when {
+            ui.onboardingStep > 1 -> setOnboardingStep(ui.onboardingStep - 1)
+            ui.onboardingRevision -> finishRevision()
+            else -> _ui.update { it.copy(onboardingConfirmSkip = true) }
+        }
+    }
+
+    fun cancelOnboardingSkip() {
+        _ui.update { it.copy(onboardingConfirmSkip = false) }
+    }
+
+    fun onOnboardingSkip() {
+        if (_ui.value.onboardingRevision) {
+            finishRevision()
+        } else {
+            finishOnboarding(showSplash = true)
+        }
+    }
+
+    fun onOnboardingConfirmSkip() {
+        finishOnboarding(showSplash = true)
+    }
+
+    private fun finishRevision() {
+        container.settings.onboardingRevision = false
+        container.settings.onboardingStep = 1
         container.ambientMusic.onResume()
+        _ui.update {
+            it.copy(
+                onboardingRevision = false,
+                onboardingStep = 1,
+                onboardingConfirmSkip = false,
+                nav = it.nav.remove(setOf(RouteKind.Preferences, RouteKind.Garmin))
+            )
+        }
+        _toasts.tryEmit(tr(R.string.toast_revision_closed))
+    }
+
+    private fun finishOnboarding(showSplash: Boolean = true) {
+        val wasRevision = _ui.value.onboardingRevision
+        container.settings.onboardingStep = 1
+        container.settings.onboardingSourceLater = false
+        container.settings.onboardingRevision = false
+        if (wasRevision) {
+            finishRevision()
+            return
+        }
+        container.settings.onboardingDone = true
+        container.settings.onboardingInvitationSeen = true
+        container.ambientMusic.onResume()
+        _ui.update {
+            it.copy(
+                onboardingDone = true,
+                onboardingRevision = false,
+                onboardingStep = 1,
+                onboardingSourceLater = false,
+                onboardingConfirmSkip = false,
+                showOnboardingInvitation = false
+            )
+        }
         if (showSplash) showBiomeSplashNow(biomeKeyFor(game.value.floor), first = true)
     }
 
+    /** Ouvre le mode revision depuis l'Aide : ne modifie jamais la partie. */
     fun restartOnboarding() {
-        container.settings.onboardingDone = false
+        if (!container.settings.onboardingDone) return
+        container.settings.onboardingRevision = true
+        container.settings.onboardingStep = 1
+        capsuleQueue.clear()
         container.ambientMusic.onPause()
-        _ui.update { it.copy(onboardingDone = false, nav = it.nav.remove(RouteKind.Preferences)) }
+        _ui.update {
+            it.copy(
+                onboardingRevision = true,
+                onboardingStep = 1,
+                onboardingConfirmSkip = false,
+                activeCapsule = null,
+                showOnboardingInvitation = false,
+                nav = it.nav.remove(setOf(RouteKind.Preferences, RouteKind.Garmin))
+            )
+        }
+    }
+
+    fun acceptOnboardingInvitation() {
+        container.settings.onboardingInvitationSeen = true
+        _ui.update { it.copy(showOnboardingInvitation = false) }
+        restartOnboarding()
+    }
+
+    fun dismissOnboardingInvitation() {
+        container.settings.onboardingInvitationSeen = true
+        _ui.update { it.copy(showOnboardingInvitation = false) }
     }
 
     fun dismissOfflineReport() {
@@ -1143,8 +1368,13 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             container.gameRepository.reset()
             chapterCardsHandled.clear()
+            container.settings.resetCapsules()
+            container.settings.inventoryEquipmentOpens = 0
+            pressureCapsulePending = false
+            capsuleQueue.clear()
             _ui.update {
                 it.copy(
+                    activeCapsule = null,
                     nav = it.nav.remove(
                         setOf(
                             RouteKind.ItemDetail,
@@ -1299,7 +1529,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         if (BuildConfig.DEBUG) return
         // La variante Play ne vérifie jamais GitHub : Play gère les mises à jour.
         if (BuildConfig.PLAY_DISTRIBUTION) return
-        if (!_ui.value.onboardingDone) return
+        if (!_ui.value.onboardingDone || _ui.value.onboardingRevision) return
         if (!container.settings.autoUpdateCheck) return
         val elapsed = System.currentTimeMillis() - container.settings.lastUpdateCheckAt
         if (elapsed in 0 until 24L * 60L * 60L * 1000L) return
@@ -1517,7 +1747,12 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             var ok = false
             container.gameRepository.mutate { ok = GameEngine.sendToStash(it, item.id) }
-            if (ok) _ui.update { it.withSelectedItem(null) }
+            if (ok) {
+                _ui.update { it.withSelectedItem(null) }
+                if (_ui.value.inventoryOpen || game.value.fight == null) {
+                    enqueueCapsule(CapsuleId.CAMP_STASH)
+                }
+            }
             _toasts.emit(
                 if (ok) tr(
                     R.string.toast_sent_to_stash,
@@ -1674,11 +1909,25 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         _ui.update { it.copy(nav = it.nav.remove(RouteKind.SpecialResult)) }
     }
 
-    fun selectItem(item: Item) { _ui.update { it.withSelectedItem(item) } }
+    fun selectItem(item: Item) {
+        _ui.update { it.withSelectedItem(item) }
+        // Le tableau de bord peut laisser la marche continuer : pas de capsule
+        // en plein combat. L'inventaire plein écran, lui, met le jeu en pause.
+        if (_ui.value.inventoryOpen || game.value.fight == null) {
+            if (!item.identified) {
+                enqueueCapsule(CapsuleId.UNIDENTIFIED)
+            } else if (GameEngine.canFuse(game.value, item)) {
+                enqueueCapsule(CapsuleId.FUSION)
+            }
+        }
+    }
     fun dismissItem() { _ui.update { it.dismissItemDetails() } }
 
     fun openChest() {
-        if (game.value.chest != null) _ui.update { it.withChestOpen() }
+        if (game.value.chest != null) {
+            _ui.update { it.withChestOpen() }
+            if (game.value.fight == null) enqueueCapsule(CapsuleId.CHEST)
+        }
     }
 
     fun closeChest() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Chest)) } }

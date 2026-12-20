@@ -49,6 +49,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.brunothesatellite.idlesteprpg.audio.SoundFx
 import com.brunothesatellite.idlesteprpg.notify.GameNotifications
 import com.brunothesatellite.idlesteprpg.ui.CampOverlay
+import com.brunothesatellite.idlesteprpg.ui.CapsuleOverlay
 import com.brunothesatellite.idlesteprpg.ui.AchievementsOverlay
 import com.brunothesatellite.idlesteprpg.ui.AppDialog
 import com.brunothesatellite.idlesteprpg.ui.BiomeSplashOverlay
@@ -74,6 +75,7 @@ import com.brunothesatellite.idlesteprpg.ui.StashItemDialog
 import com.brunothesatellite.idlesteprpg.ui.JournalOverlay
 import com.brunothesatellite.idlesteprpg.ui.MarcheTheme
 import com.brunothesatellite.idlesteprpg.ui.OfflineOverlay
+import com.brunothesatellite.idlesteprpg.ui.OnboardingInvitationDialog
 import com.brunothesatellite.idlesteprpg.ui.OnboardingOverlay
 import com.brunothesatellite.idlesteprpg.ui.Parchment
 import com.brunothesatellite.idlesteprpg.ui.PostUpdateDialog
@@ -141,19 +143,45 @@ private fun GameRoot(vm: GameViewModel) {
     fun openInventory(section: InventorySection, keepCamp: Boolean = false) {
         inventoryState.section = section
         vm.openInventory(keepCamp)
+        if (section == InventorySection.Equipment) vm.onInventoryEquipmentOpened(pausedScreen = true)
+    }
+    fun selectTab(tab: String) {
+        activeTab = tab
+        if (tab == "inventory") vm.onInventoryEquipmentOpened(pausedScreen = false)
+        if (tab == "stats") vm.onStatsTabOpened()
     }
     var gateBackAt by remember { mutableStateOf(0L) }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { }
+    val healthLauncher = rememberLauncherForActivityResult(
+        androidx.health.connect.client.PermissionController.createRequestPermissionResultContract()
+    ) { granted -> vm.onHealthPermissionResult(granted.isNotEmpty()) }
 
-    LaunchedEffect(ui.onboardingDone) {
-        if (ui.onboardingDone && ui.notificationsEnabled &&
+    LaunchedEffect(ui.onboardingDone, ui.onboardingRevision, ui.showOnboardingInvitation) {
+        if (ui.onboardingDone && !ui.onboardingRevision && !ui.showOnboardingInvitation &&
+            ui.notificationsEnabled &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
         ) {
             permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    LaunchedEffect(state.mode, ui.onboardingDone, ui.onboardingRevision, ui.showOnboardingInvitation) {
+        if (state.mode == "gate" && ui.onboardingDone && !ui.onboardingRevision &&
+            !ui.showOnboardingInvitation
+        ) {
+            vm.onGuardianGateShown()
+        }
+    }
+
+    LaunchedEffect(state.offlineReport, ui.onboardingDone, ui.onboardingRevision, ui.showOnboardingInvitation) {
+        if (state.offlineReport?.acknowledgedAt == 0L && ui.onboardingDone &&
+            !ui.onboardingRevision && !ui.showOnboardingInvitation
+        ) {
+            vm.onOfflineReportShown()
         }
     }
 
@@ -211,7 +239,7 @@ private fun GameRoot(vm: GameViewModel) {
             BackAction.HuntResult -> vm.dismissHuntResult()
             BackAction.HuntAbandon -> vm.cancelHuntAbandon()
             BackAction.Resume -> vm.skipResumeWait()
-            BackAction.Onboarding -> vm.completeOnboarding()
+            BackAction.Onboarding -> vm.onOnboardingBack()
             BackAction.PostUpdate -> vm.dismissPostUpdate()
             BackAction.Update -> vm.dismissUpdate()
             BackAction.ImportPreview -> vm.cancelImport()
@@ -244,6 +272,12 @@ private fun GameRoot(vm: GameViewModel) {
             }
             BackAction.None -> Unit
         }
+    }
+    BackHandler(enabled = ui.showOnboardingInvitation && ui.activeCapsule == null) {
+        vm.dismissOnboardingInvitation()
+    }
+    BackHandler(enabled = ui.activeCapsule != null) {
+        vm.acknowledgeCapsule()
     }
 
     MarcheTheme(fontScale = ui.textScale) {
@@ -300,7 +334,7 @@ private fun GameRoot(vm: GameViewModel) {
                             onToggleFarm = vm::setHoldFloor,
                             onOpenCodex = vm::openCodex,
                             onOpenAchievements = vm::openAchievements,
-                            onSelectTab = { activeTab = it },
+                            onSelectTab = { selectTab(it) },
                             inventoryState = inventoryState,
                             onOpenInventoryFullscreen = { section -> openInventory(section) },
                             modifier = Modifier.weight(0.42f).fillMaxHeight()
@@ -356,7 +390,7 @@ private fun GameRoot(vm: GameViewModel) {
                             onToggleFarm = vm::setHoldFloor,
                             onOpenCodex = vm::openCodex,
                             onOpenAchievements = vm::openAchievements,
-                            onSelectTab = { activeTab = it },
+                            onSelectTab = { selectTab(it) },
                             inventoryState = inventoryState,
                             onOpenInventoryFullscreen = { section -> openInventory(section) },
                             modifier = Modifier.weight(1f - sceneWeight)
@@ -394,7 +428,8 @@ private fun GameRoot(vm: GameViewModel) {
                         Route.Codex -> CodexOverlay(
                             state = state,
                             onClose = vm::closeCodex,
-                            onHunt = { mob -> vm.startHunt(mob.id) }
+                            onHunt = { mob -> vm.startHunt(mob.id) },
+                            onInspectMob = { mob -> vm.onUnknownMobInspected(mob.id) }
                         )
 
                         Route.Achievements -> AchievementsOverlay(
@@ -566,16 +601,34 @@ private fun GameRoot(vm: GameViewModel) {
                         }
 
                         Route.Onboarding -> OnboardingOverlay(
-                            onFinish = { vm.completeOnboarding() },
-                            onConnect = {
-                                vm.completeOnboarding(showSplash = false)
+                            step = ui.onboardingStep,
+                            revision = ui.onboardingRevision,
+                            textScale = ui.textScale,
+                            notificationsEnabled = ui.notificationsEnabled,
+                            stepSource = ui.stepSource,
+                            connected = ui.connected,
+                            healthAvailable = ui.healthAvailable,
+                            healthPermission = ui.healthPermission,
+                            sourceLater = ui.onboardingSourceLater,
+                            confirmSkip = ui.onboardingConfirmSkip,
+                            onBack = vm::onOnboardingBack,
+                            onNext = vm::onOnboardingNext,
+                            onSkip = vm::onOnboardingSkip,
+                            onCancelSkip = vm::cancelOnboardingSkip,
+                            onConfirmSkip = vm::onOnboardingConfirmSkip,
+                            onTextScale = vm::setTextScale,
+                            onNotifications = vm::setNotificationsEnabled,
+                            onConfigureGarmin = {
+                                vm.onOnboardingSourceChosen("garmin")
                                 vm.openSettings()
                             },
-                            onHealth = {
-                                vm.completeOnboarding(showSplash = false)
-                                vm.setStepSource("health")
-                                vm.openPreferences()
-                            }
+                            onConfigureHealth = {
+                                vm.onOnboardingSourceChosen("health")
+                                if (!ui.healthPermission) {
+                                    healthLauncher.launch(setOf(vm.healthPermissionName()))
+                                }
+                            },
+                            onConfigureLater = vm::onOnboardingSourceLater
                         )
 
                         is Route.Resume -> ResumeOverlay(
@@ -663,6 +716,16 @@ private fun GameRoot(vm: GameViewModel) {
                     }
                 }
             }
+            if (ui.showOnboardingInvitation) {
+                OnboardingInvitationDialog(
+                    onReview = vm::acceptOnboardingInvitation,
+                    onLater = vm::dismissOnboardingInvitation
+                )
+            }
+            CapsuleOverlay(
+                capsule = ui.activeCapsule,
+                onAcknowledge = vm::acknowledgeCapsule
+            )
         }
     }
 }

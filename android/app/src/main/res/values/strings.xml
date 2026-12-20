@@ -6,24 +6,103 @@
     <string name="settings_subtitle">Comfort, data and account</string>
 
     <!-- Onboarding -->
-    <string name="onboarding_page1_title">THE MARCH OF SOULS</string>
-    <string name="onboarding_page1_text">Your steps become the distance travelled in an endless dungeon, whether they come from Garmin or Health Connect. 10 steps = 1 metre. Fights, guardians and chests progress without you having to play continuously. The hero walks on his own; the big decisions remain yours: equip, forge, camp, face the guardian. That is what makes the difference at the end of the path. No need to optimize every detail — and if you prefer, auto-optimization can take over in Settings.</string>
-    <string name="onboarding_page1_note">The Throne won\'t fall by itself, but there\'s no rush.</string>
-    <string name="onboarding_page2_title">STEP SOURCE</string>
-    <string name="onboarding_page2_text">Garmin uses a personal key and a 24-hour token. Health Connect reads steps recorded by Google Fit, Samsung Health or a watch. You can change source at any time in Settings.</string>
-    <string name="onboarding_page2_note">Only one source is active at a time: no double counting.</string>
-    <string name="onboarding_page3_title">SETTINGS AND ALERTS</string>
-    <string name="onboarding_page3_text">You can adjust the text size, turn off notifications, reduce animations and export your save from the Settings screen.</string>
-    <string name="onboarding_page3_note">Notifications can be disabled at any time.</string>
-    <string name="onboarding_page4_title">THE CAMPFIRE</string>
-    <string name="onboarding_page4_text">The camp pauses the walk, heals the hero and lets you manage equipment. Steps continue to be banked during the pause.</string>
-    <string name="onboarding_page4_note">Resume the expedition when you are ready.</string>
-    <string name="onboarding_use_garmin">USE GARMIN</string>
-    <string name="onboarding_use_health">USE HEALTH CONNECT</string>
-    <string name="onboarding_next">NEXT</string>
-    <string name="onboarding_skip">SKIP</string>
-    <string name="onboarding_start">START THE WALK</string>
     <string name="onboarding_step">Step %1$d / %2$d</string>
+    <string name="onboarding_revision_chip">REVISION · GAME PAUSED</string>
+    <string name="onboarding_skip">SKIP</string>
+    <string name="onboarding_close">CLOSE</string>
+    <string name="onboarding_continue">CONTINUE</string>
+    <string name="onboarding_start">START THE WALK</string>
+    <string name="onboarding_resume">RESUME THE WALK</string>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_confirm_title">SKIP ONBOARDING?</string>
+    <string name="onboarding_confirm_text">Going back never silently completes onboarding. You can continue or skip explicitly.</string>
+    <string name="onboarding_confirm_cancel">CONTINUE</string>
+    <string name="onboarding_confirm_skip">SKIP</string>
+    <string name="onboarding_page1_title">YOUR STEPS LIGHT THE WAY</string>
+    <string name="onboarding_page1_text">10 steps = 1 m. Kaelen walks and fights on his own. At 100 m, a floor ends on a guardian.</string>
+    <string name="onboarding_page1_note">The hero walks alone; the big decisions remain yours.</string>
+    <string name="onboarding_page1_caption">Home: the floor gauge, the scene and the step reserve.</string>
+    <string name="onboarding_confort_title">COMFORT</string>
+    <string name="onboarding_confort_text">Before you start, choose your comfort.</string>
+    <string name="onboarding_text_size">TEXT SIZE</string>
+    <string name="onboarding_text_normal">NORMAL</string>
+    <string name="onboarding_text_large">LARGE</string>
+    <string name="onboarding_notifications">NOTIFICATIONS</string>
+    <string name="onboarding_yes">YES</string>
+    <string name="onboarding_no">NO</string>
+    <string name="onboarding_notifications_on">Android will ask for notification permission after START THE WALK.</string>
+    <string name="onboarding_notifications_off">Android will not ask for notification permission.</string>
+    <string name="onboarding_confort_note">You can change this anytime in Settings (?).</string>
+    <string name="onboarding_source_title">WHERE DO YOUR STEPS COME FROM?</string>
+    <string name="onboarding_source_text">One active source at a time: no double counting.</string>
+    <string name="onboarding_source_garmin_desc">Your personal Garmin key (Personal API).</string>
+    <string name="onboarding_source_health_desc">Steps recorded by your phone or watch.</string>
+    <string name="onboarding_source_choose">CHOOSE</string>
+    <string name="onboarding_source_ready">READY</string>
+    <string name="onboarding_source_modify">EDIT</string>
+    <string name="onboarding_source_later">Set up later</string>
+    <string name="onboarding_source_status_unconfigured">Choosing a card opens setup over onboarding and returns here.</string>
+    <string name="onboarding_source_status_ready">Source ready — onboarding continues where you left off.</string>
+    <string name="onboarding_source_status_later">Later: the alert will stay on the HUD sync button.</string>
+    <string name="onboarding_source_status_revision">Revision mode — Edit opens setup over onboarding. Your game stays untouched.</string>
+    <string name="onboarding_source_garmin">Garmin</string>
+    <string name="onboarding_source_health">Health Connect</string>
+    <string name="onboarding_page4_title">EQUIP AND FUSE</string>
+    <string name="onboarding_page4_text">Loot drops on its own. "Equip best" chooses for you. 3 identical items → 1 higher rarity item. The forge unlocks after the first guardian.</string>
+    <string name="onboarding_page4_note">Same slot, same rarity: the result keeps 90 % of the stats, the effect and the set.</string>
+    <string name="onboarding_page4_caption">Inventory: equip the best, spot duplicates ready to fuse.</string>
+    <string name="onboarding_diagram_common">COMMON</string>
+    <string name="onboarding_diagram_uncommon">UNCOM.</string>
+    <string name="onboarding_diagram_fusion">FUSION I</string>
+    <string name="onboarding_page5_title">POTIONS AND CONSUMABLES</string>
+    <string name="onboarding_page5_text">BAG opens your consumables. Rations heal on their own when HP gets low. Potions and buffs take one tap, with a short cooldown.</string>
+    <string name="onboarding_page5_note">Starting kit: 2 healing potions and 1 moon herb.</string>
+    <string name="onboarding_page5_caption">The Consumables tab, opened directly from the HUD BAG button.</string>
+    <string name="onboarding_page6_title">THE GUARDIAN AWAITS</string>
+    <string name="onboarding_page6_text">At 100 m, the gate opens: ENGAGE, FARM THIS FLOOR or CAMP. The fight is automatic. A defeat is a 20 m retreat, not a punishment.</string>
+    <string name="onboarding_page6_note">Each failed attempt weakens the guardian and strengthens you.</string>
+    <string name="onboarding_page6_caption">The gate waits for your decision: there is no rush.</string>
+    <string name="onboarding_page7_title">CATCH YOUR BREATH AT CAMP</string>
+    <string name="onboarding_page7_text">Camp pauses the walk and banks your steps: rest, potions, inventory, merchant and permanent upgrades.</string>
+    <string name="onboarding_page7_note">Camp is unavailable during a guardian fight.</string>
+    <string name="onboarding_page7_caption">Camp: rest, free vigil, merchant and quick access.</string>
+    <string name="onboarding_page8_title">THE CODEX KEEPS IT ALL</string>
+    <string name="onboarding_page8_text">Each victory fills the Codex: creatures, guardians, sets, biomes. A missed creature can be HUNTED from its card.</string>
+    <string name="onboarding_page8_note">Settings (?): text, sound, notifications, save. Game manual available in the app (Settings → Help). Auto-optimization in Settings → Inventory.</string>
+    <string name="onboarding_page8_caption">Codex: bestiary, sets and biomes.</string>
+    <string name="onboarding_invitation_title">THE GAME INTRO HAS BEEN REDONE</string>
+    <string name="onboarding_invitation_text">Review the 8 screens? They cover fusion, consumables, guardians, camp and the Codex.</string>
+    <string name="onboarding_invitation_review">REVIEW INTRO</string>
+    <string name="onboarding_invitation_later">LATER</string>
+    <string name="toast_revision_closed">Walk resumed — your save was not changed.</string>
+
+    <!-- Contextual capsules -->
+    <string name="capsule_eyebrow">CONTEXTUAL CAPSULE · ONCE PER SAVE</string>
+    <string name="capsule_understood">GOT IT</string>
+    <string name="capsule_fusion_title">FUSION</string>
+    <string name="capsule_fusion_text">Fusing keeps 90 % of the stats, the effect and the set. Lock items you do not want to lose.</string>
+    <string name="capsule_unidentified_title">UNIDENTIFIED ITEM</string>
+    <string name="capsule_unidentified_text">Unidentified item: 1 shard reveals its stats. It already counts in the collection.</string>
+    <string name="capsule_portal_title">GATE</string>
+    <string name="capsule_portal_text">The gate waits for your decision. FARM locks the floor for loot; CAMP prepares what comes next.</string>
+    <string name="capsule_spells_title">SPELLS</string>
+    <string name="capsule_spells_text" formatted="false">SPELLS: Frost freezes 4 s, Ember removes 20 % of max HP, Smite strikes once a day with no loot.</string>
+    <string name="capsule_pressure_title">PRESSURE</string>
+    <string name="capsule_pressure_text">Below 2/3 HP, the guardian hits harder and reduces healing. Potions and spells remain your safety net.</string>
+    <string name="capsule_camp_title">CAMP</string>
+    <string name="capsule_camp_text" formatted="false">Free vigil 3×/day (+25 % HP). Rest = 1 ration for +40 %. UPGRADE = 3 permanent bonuses.</string>
+    <string name="capsule_camp_stash_title">CAMP STASH</string>
+    <string name="capsule_camp_stash_text">Inventory full (24 max): the weakest item goes to the camp stash. Nothing is destroyed.</string>
+    <string name="capsule_chest_title">PENDING CHEST</string>
+    <string name="capsule_chest_text">A chest never blocks the walk: 2 pending max, 24 h to open it.</string>
+    <string name="capsule_hunt_title">HUNT</string>
+    <string name="capsule_hunt_text">HUNT starts a real fight, with no loot or XP: it is there to complete the bestiary.</string>
+    <string name="capsule_auto_optimize_title">AUTO-OPTIMIZATION</string>
+    <string name="capsule_auto_optimize_text">Prefer to delegate? Auto-optimization equips, fuses and buys for you in Settings → Inventory.</string>
+    <string name="capsule_absence_title">ABSENCE</string>
+    <string name="capsule_absence_text" formatted="false">The walk went on without you, up to 30 % of your daily steps, adjustable in Advanced settings.</string>
+    <string name="capsule_oaths_title">OATHS</string>
+    <string name="capsule_oaths_text">3 oaths per day, rewards are automatic. Everything resets at midnight.</string>
 
     <!-- Settings · Language -->
     <string name="settings_language_title">Language</string>
@@ -68,6 +147,7 @@
     <string name="settings_vibrations">Vibration</string>
     <string name="settings_vibrations_desc">Vibrates for alert notifications.</string>
     <string name="settings_replay_onboarding">REPLAY ONBOARDING</string>
+    <string name="settings_replay_onboarding_note">Review the 8 screens without changing your game.</string>
     <string name="settings_sound">Sound</string>
     <string name="settings_sound_8bit">8-bit sounds</string>
     <string name="settings_sound_8bit_desc">Combat, level, chest, forge and encounters.</string>
