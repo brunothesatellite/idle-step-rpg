@@ -1,5 +1,14 @@
 # Journal des versions
 
+## v0.38.1 - 20 décembre 2026
+- **Capsules contextuelles interruptives (notes du veilleur)** : voile, interactions bloquées, pause d'interruption distincte de la pause joueur, file ordonnée ; validation par COMPRIS ou Retour puis reprise de l'action déclenchée. En-tête **NOTE DU VEILLEUR** / **WATCHER'S NOTE**.
+- **Déclencheurs corrigés** : Portail à l'ouverture du portail, Sorts à l'entrée en combat hors Chasse, Pression prioritaire et modale hors farm (ou capsule en attente si le combat se termine), Fusion / Objet non identifié / Coffre en attente dans leur dialogue porteur, Chasse au lancement effectif, Absence après le rapport ou le journal, Coffre de camp à l'ouverture ou à l'envoi au dépôt, Camp à l'ouverture, Auto-optimisation à la deuxième ouverture de l'inventaire, Serments dans Stats.
+- **Suivi par appareil** : une seule fois par mécanique et par partie active, stocké dans les préférences (hors sauvegarde exportée), réinitialisé par nouvelle partie, import ou première ouverture de la version corrigée ; le mode révision suspend les capsules en attente sans les marquer vues ni les supprimer.
+- **Play** : `androidx.fragment:fragment` relevée de **1.1.0 à 1.8.9** côté flavor Play uniquement (tirée par Play Asset Delivery) ; l'APK GitHub reste inchangé.
+- **Documentation** : guide, manuel, glossaire et captures FR/EN alignés sur les notes du veilleur interruptives ; ADR `docs/adr/0002-capsules-contextuelles-interruptives.md` ; inclut l'onboarding 8 écrans, le mode révision et les glyphes Pixelify Sans 2/5 de la 0.38.0.
+- **Inchangés** : règles de jeu et équilibrage, sauvegarde v15, télémétrie 8.
+- **Tests** : **403 / 403**, lint Android OK, encodage propre, constantes (110 / 141) et documents alignés.
+
 ## v0.38.0 - 20 décembre 2026
 - **Onboarding en 8 écrans** : Vos pas font le chemin, Confort (texte NORMAL/GRAND, notifications), Source de pas (Garmin, Santé Connect, ou Configurer plus tard), Équiper et fusionner, Potions et consommables, Le gardien vous attend, Reprendre son souffle au camp, Le Codex garde tout ; indicateur « Étape n / 8 », Retour / Continuer, PASSER avec confirmation explicite, dernière action COMMENCER LA MARCHE.
 - **Capsules contextuelles** : 12 notes du veilleur interruptives (voile, interactions bloquées, pause d'interruption, validation par COMPRIS ou Retour puis reprise de l'action), suivies une seule fois par mécanique et par partie active sur l'appareil (nouvelle partie, import ou première ouverture de la version corrigée réinitialisent le suivi, hors sauvegarde exportée), avec en-tête NOTE DU VEILLEUR et déclencheurs corrigés (Fusion, Objet non identifié, Portail, Sorts, Pression, Camp, Coffre de camp, Coffre en attente, Chasse, Auto-optimisation, Absence, Serments).

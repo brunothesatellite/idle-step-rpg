@@ -6,21 +6,31 @@ Notes courtes « Nouveautés » à coller dans la Play Console. Une entrée par 
 
 ### FR
 
-Depuis la 0.37.17 : onboarding refondu en 8 écrans (pas, confort, source, équipement, consommables, gardien, camp, Codex), capsules contextuelles affichées une seule fois par sauvegarde et mode révision sans modifier la partie. Invitation unique à revoir l'accueil pour les joueurs existants. Glyphes 2 et 5 de Pixelify Sans redessinés. Règles, équilibrage et sauvegarde v15 inchangés.
+Depuis la 0.37.17 : onboarding refondu en 8 écrans (pas, confort, source, équipement, consommables, gardien, camp, Codex), notes du veilleur interruptives affichées une fois par mécanique et par partie, et mode révision sans modifier la sauvegarde. Invitation unique pour les joueurs existants. Glyphes 2 et 5 de Pixelify Sans redessinés ; dépendance Play modernisée. Règles, équilibrage et sauvegarde v15 inchangés.
 
 ### EN
 
-Since 0.37.17: reworked 8-screen onboarding (steps, comfort, source, gear, consumables, guardian, camp, Codex), one-time contextual capsules per save, and a revision mode that leaves your game untouched. Existing players get a one-time invitation to review the intro. Pixelify Sans glyphs 2 and 5 redrawn. Rules, balance and save v15 unchanged.
+Since 0.37.17: reworked 8-screen onboarding (steps, comfort, source, gear, consumables, guardian, camp, Codex), interruptive Watcher's notes shown once per mechanic and per active game, and a revision mode that leaves the save untouched. One-time invitation for existing players. Pixelify Sans glyphs 2 and 5 redrawn; Play dependency updated. Rules, balance and save v15 unchanged.
+
+## v0.38.1
+
+### FR
+
+Notes du veilleur : les capsules contextuelles deviennent interruptives (voile, pause du jeu, COMPRIS ou Retour) et n'apparaissent qu'une fois par mécanique et par partie active. Déclencheurs corrigés (portail, sorts, fusion, objet non identifié, coffre, chasse, pression, absence…), file ordonnée et suivi réinitialisé sur nouvelle partie ou import. Dépendance Play androidx.fragment 1.8.9. Règles, équilibrage et sauvegarde v15 inchangés.
+
+### EN
+
+Watcher's notes: contextual capsules are now interruptive (backdrop, game pause, GOT IT or Back) and appear only once per mechanic and per active game. Fixed triggers (gate, spells, fusion, unidentified item, chest, hunt, pressure, absence…), ordered queue and tracking reset on new game or import. Play androidx.fragment 1.8.9 dependency. Rules, balance and save v15 unchanged.
 
 ## v0.38.0
 
 ### FR
 
-Onboarding refondu en 8 écrans avec étape Confort (texte, notifications) et Source de pas (Garmin, Santé Connect), PASSER confirmé. Capsules contextuelles : 12 aides courtes, une fois par sauvegarde, non bloquantes. Joueurs existants : invitation unique à revoir l'accueil et mode révision dans Réglages → Aide, sans modifier la sauvegarde. Police Pixelify Sans : glyphes 2 et 5 redessinés. Règles, équilibrage et sauvegarde v15 inchangés.
+Onboarding refondu en 8 écrans avec étape Confort (texte, notifications) et Source de pas (Garmin, Santé Connect), PASSER confirmé. Capsules contextuelles : 12 notes du veilleur interruptives, une fois par mécanique et par partie. Joueurs existants : invitation unique à revoir l'accueil et mode révision dans Réglages → Aide, sans modifier la sauvegarde. Police Pixelify Sans : glyphes 2 et 5 redessinés. Règles, équilibrage et sauvegarde v15 inchangés.
 
 ### EN
 
-Reworked 8-screen onboarding with Comfort (text size, notifications) and Step source (Garmin, Health Connect) steps and confirmed SKIP. Contextual capsules: 12 short non-blocking tips, once per save. Existing players: one-time invitation to review the intro and a revision mode in Settings → Help that leaves the save untouched. Pixelify Sans glyphs 2 and 5 redrawn. Rules, balance and save v15 unchanged.
+Reworked 8-screen onboarding with Comfort (text size, notifications) and Step source (Garmin, Health Connect) steps and confirmed SKIP. Contextual capsules: 12 interruptive Watcher's notes, once per mechanic and per active game. Existing players: one-time invitation to review the intro and a revision mode in Settings → Help that leaves the save untouched. Pixelify Sans glyphs 2 and 5 redrawn. Rules, balance and save v15 unchanged.
 
 ## v0.37.17
 
