@@ -381,9 +381,21 @@
   <div class="note"><strong>The hero walks alone, but not the big decisions:</strong> to break the Throne, you will sometimes have to take the reins — equip, forge, camp, face the guardian. No need to optimize every detail: consistency matters more than perfection. If you prefer to delegate, auto-optimization is available in <strong>Settings → Inventory</strong>.</div>
   <div class="note"><strong>The heart of the game:</strong> your steps fill a reserve. The hero spends it automatically to walk, meet monsters, open chests and face guardians.</div>
   <figure class="shot">
-    <img src="images/onboarding.jpg" alt="Onboarding page 1: the hero walks alone, but the big decisions remain yours">
-    <figcaption>Onboarding page 1: the hero walks alone, the big decisions remain yours. Auto-optimization is an option, not an obligation.</figcaption>
+    <img src="images/onboarding.jpg" alt="Onboarding, step 1 of 8 “Your steps light the way”: the floor gauge, the scene and the step reserve">
+    <figcaption>Onboarding, step 1 of 8 (“Your steps light the way”): the floor gauge, the scene and the step reserve.</figcaption>
   </figure>
+  <h3>Onboarding in 8 steps</h3>
+  <p>On first launch, <strong>onboarding</strong> presents the loop and the big decisions in <strong>8 steps</strong>, with a “Step n / 8” indicator and Back / Continue buttons: 1. Your steps light the way · 2. Comfort · 3. Where do your steps come from? · 4. Equip and fuse · 5. Potions and consumables · 6. The guardian awaits · 7. Catch your breath at camp · 8. The Codex keeps it all. The final action is <strong>START THE WALK</strong>.</p>
+  <ul>
+    <li><strong>Comfort step:</strong> text size (NORMAL / LARGE) and notifications (YES / NO). These choices remain changeable later in Settings; if notifications are on, Android asks for permission after START THE WALK.</li>
+    <li><strong>Step source step:</strong> Garmin and Health Connect cards with CHOOSE / READY / EDIT. Choosing opens setup above onboarding and returns to it; “Set up later” leaves an alert on the HUD sync button.</li>
+    <li><strong>SKIP with confirmation:</strong> SKIP opens “SKIP ONBOARDING?” (CONTINUE / SKIP); going back from the first step never silently completes the onboarding.</li>
+    <li><strong>Onboarding review invitation:</strong> after an update, an existing player gets a one-time prompt at launch (“THE GAME INTRO HAS BEEN REDONE”, buttons REVIEW INTRO / LATER). Whether declined or accepted, it never comes back.</li>
+    <li><strong>Revision mode:</strong> from Settings → Help → REPLAY ONBOARDING (“Review the 8 screens without changing your game”), the 8 screens replay with the “REVISION · GAME PAUSED” banner, without changing the save or re-enabling contextual capsules. Exit with CLOSE or, on the last screen, RESUME THE WALK; a toast confirms: “Walk resumed — your save was not changed.”</li>
+  </ul>
+  <h3>Contextual capsules</h3>
+  <p><strong>Contextual capsules</strong> are short tips shown once per save, at the first occurrence of a mechanic. Each one appears as a compact card at the bottom of the screen, with no backdrop: the rest of the screen stays usable, and only the <strong>GOT IT</strong> button (or Back) acknowledges it. The card carries the mention “once per save”.</p>
+  <p>The twelve themes: <strong>Fusion</strong> (fusable duplicate), <strong>Unidentified item</strong>, <strong>Gate</strong> and <strong>Spells</strong> (when the guardian gate opens), <strong>Pressure</strong> (guardian below 2/3 HP, shown at the next calm opportunity), <strong>Camp</strong>, <strong>Camp stash</strong>, <strong>Pending chest</strong>, <strong>Hunt</strong> (unknown creature inspected), <strong>Auto-optimization</strong> (on the second opening of the Inventory / Equipment tab), <strong>Absence</strong> (absence report) and <strong>Oaths</strong> (Stats tab). Revision mode does not display them and does not re-enable those already acknowledged; a new game resets them.</p>
 </section>
 
 <section id="installer">
@@ -400,7 +412,7 @@
     <li><strong>Garmin</strong> — Garmin personal key (Personal API).</li>
     <li><strong>Health Connect</strong> — steps recorded by Google Fit, Samsung Health or a watch. No key is needed, but you must allow step reading.</li>
   </ul>
-  <p>The choice is made on first launch, then in <strong>Settings → Step source</strong>. Changing source does not credit steps already counted today again: the first import of the new source becomes the baseline, and later steps count normally.</p>
+  <p>The choice is made during onboarding (step 3, Step source), then in <strong>Settings → Step source</strong>. Changing source does not credit steps already counted today again: the first import of the new source becomes the baseline, and later steps count normally.</p>
   <div class="warn"><strong>Health Connect</strong> is a hub: without a provider app (Google Fit, Samsung Health, a watch), it returns zero steps.</div>
   <figure class="shot">
     <img src="images/source_pas.jpg" alt="Settings, Step source section: Health Connect selected and active, Garmin offered above">
@@ -1259,6 +1271,7 @@
     <li><strong>Sync log:</strong> latest results of the active source, timestamped by day and time.</li>
     <li><strong>Check for updates:</strong> dedicated card, with an optional daily automatic check.</li>
     <li><strong>Game manual:</strong> opens this guide inside the app.</li>
+    <li><strong>Replay onboarding:</strong> the <code>REPLAY ONBOARDING</code> button in the Help card (“Review the 8 screens without changing your game”); opens revision mode without touching the save.</li>
     <li><strong>Licences and privacy:</strong> links to the repository documents.</li>
   </ul>
   <h3>Ambient music</h3>
@@ -1339,7 +1352,7 @@
     <li>The absence must last <strong>at least 2 minutes</strong>.</li>
     <li>The simulation only spends the <strong>reserve present at closure</strong>: steps synced on launch are never swallowed by the absence.</li>
     <li>The hero must not be at camp or on a special encounter.</li>
-    <li>Onboarding must be finished.</li>
+    <li>Onboarding must be finished; revision mode also suspends the simulation.</li>
   </ul>
   <p>The summary appears from 2 minutes of absence, <strong>even if the reserve was empty</strong>: it then states that nothing advanced. Step sync is downloaded in parallel but <strong>only applied when the summary is closed</strong>: the step counter and reserve only move after “RESUME THE WALK”, and the message “Garmin synced · +N steps” or “Health Connect synced · +N steps” arrives at that moment.</p>
   <p>The summary also lists <strong>loot</strong>: items recovered during the absence, consumables, rations and shards.</p>
