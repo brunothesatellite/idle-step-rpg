@@ -146,6 +146,10 @@ implementation("androidx.health.connect:connect-client:1.1.0")
     // Dépendance strictement limitée au flavor play : l'APK GitHub ne doit
     // contenir aucune classe de com.google.android.play.core.
     "playImplementation"("com.google.android.play:asset-delivery:2.3.0")
+    // asset-delivery 2.3.0 tire androidx.fragment:fragment 1.1.0 (obsolète pour
+    // Google Play). La mise à niveau reste limitée au flavor play pour ne pas
+    // embarquer Fragment dans l'APK GitHub.
+    "playImplementation"("androidx.fragment:fragment:1.8.9")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
