@@ -381,9 +381,21 @@
   <div class="note"><strong>Le héros avance seul, pas les grandes décisions :</strong> pour briser le Trône, il faudra parfois prendre les commandes — équiper, forger, camper, oser le gardien. Pas besoin d’optimiser chaque détail : la régularité compte plus que la perfection. Si vous préférez déléguer, l’auto-optimisation est disponible dans <strong>Réglages → Inventaire</strong>.</div>
   <div class="note"><strong>Le cœur du jeu :</strong> vos pas remplissent une réserve. Le héros la consomme automatiquement pour marcher, rencontrer des monstres, ouvrir des coffres et affronter les gardiens.</div>
   <figure class="shot">
-    <img src="images/onboarding.jpg" alt="Page 1 de l'onboarding : le héros avance seul, mais les grandes décisions restent au joueur">
-    <figcaption>Page 1 de l’onboarding : le héros marche seul, les grandes décisions restent les vôtres. L’auto-optimisation est une option, pas une obligation.</figcaption>
+    <img src="images/onboarding.jpg" alt="Onboarding, étape 1 sur 8 « Vos pas font le chemin » : la jauge de palier, la scène et la réserve de pas">
+    <figcaption>Onboarding, étape 1 sur 8 (« Vos pas font le chemin ») : la jauge de palier, la scène et la réserve de pas.</figcaption>
   </figure>
+  <h3>Onboarding en 8 étapes</h3>
+  <p>Au premier lancement, l'<strong>onboarding</strong> présente la boucle et les grandes décisions en <strong>8 étapes</strong>, avec un indicateur « Étape n / 8 » et les boutons Retour / Continuer : 1. Vos pas font le chemin · 2. Confort · 3. D'où viennent vos pas ? · 4. Équiper et fusionner · 5. Potions et consommables · 6. Le gardien vous attend · 7. Reprendre son souffle au camp · 8. Le Codex garde tout. La dernière action est <strong>COMMENCER LA MARCHE</strong>.</p>
+  <ul>
+    <li><strong>Étape Confort :</strong> taille du texte (NORMAL / GRAND) et notifications (OUI / NON). Ces choix restent modifiables ensuite dans Réglages ; si les notifications sont activées, Android demande l'autorisation après COMMENCER LA MARCHE.</li>
+    <li><strong>Étape Source de pas :</strong> cartes Garmin et Santé Connect avec CHOISIR / PRÊTE / MODIFIER. Choisir ouvre la configuration par-dessus l'onboarding et y revient ; « Configurer plus tard » laisse une alerte sur le bouton de synchronisation du HUD.</li>
+    <li><strong>PASSER avec confirmation :</strong> PASSER ouvre « PASSER L'ONBOARDING ? » (Continuer / Passer) ; le retour arrière depuis la première étape ne valide jamais silencieusement le parcours.</li>
+    <li><strong>Invitation à revoir l'onboarding :</strong> après une mise à jour, un joueur existant reçoit une proposition unique au lancement (« L'ACCUEIL DU JEU A ÉTÉ REFAIT », boutons REVOIR L'ACCUEIL / PLUS TARD). Refusée comme acceptée, elle ne revient plus.</li>
+    <li><strong>Mode révision :</strong> depuis Réglages → Aide → REVOIR L'ONBOARDING (« Revoir les 8 écrans sans modifier la partie »), les 8 écrans se rejouent avec le bandeau « RÉVISION · JEU EN PAUSE », sans modifier la sauvegarde ni réactiver les capsules contextuelles. On en sort par FERMER ou, au dernier écran, REPRENDRE LA MARCHE ; le toast confirme : « Marche reprise — la sauvegarde n'a pas été modifiée. »</li>
+  </ul>
+  <h3>Capsules contextuelles</h3>
+  <p>Les <strong>capsules contextuelles</strong> sont de courtes aides affichées une seule fois par sauvegarde, à la première occurrence d'une mécanique. Chacune apparaît comme une carte compacte en bas de l'écran, sans voile : le reste de l'écran reste utilisable, et seul le bouton <strong>COMPRIS</strong> (ou Retour) l'acquitte. La mention « 1 fois par sauvegarde » figure sur la carte.</p>
+  <p>Les douze thèmes : <strong>Fusion</strong> (doublon fusionnable), <strong>Objet non identifié</strong>, <strong>Portail</strong> et <strong>Sorts</strong> (à l'ouverture du portail du gardien), <strong>Pression</strong> (gardien sous 2/3 PV, affichée à la prochaine occasion hors combat), <strong>Camp</strong>, <strong>Coffre de camp</strong>, <strong>Coffre en attente</strong>, <strong>Chasse</strong> (créature inconnue inspectée), <strong>Auto-optimisation</strong> (à la deuxième ouverture de l'onglet Inventaire / Équipement), <strong>Absence</strong> (résumé d'absence) et <strong>Serments</strong> (onglet Stats). Le mode révision ne les affiche pas et ne réactive pas celles déjà acquittées ; une partie neuve les remet à zéro.</p>
 </section>
 
 <section id="installer">
@@ -400,7 +412,7 @@
     <li><strong>Garmin</strong> — clé personnelle Garmin (Personal API).</li>
     <li><strong>Santé Connect</strong> — les pas enregistrés par Google Fit, Samsung Health ou une montre. Aucune clé n'est nécessaire, mais il faut autoriser la lecture des pas.</li>
   </ul>
-  <p>Le choix se fait à l'installation, puis dans <strong>Réglages → Source de pas</strong>. Changer de source ne recrédite pas les pas déjà comptés dans la journée : le premier import de la nouvelle source sert de base, et les pas suivants comptent normalement.</p>
+  <p>Le choix se fait pendant l'onboarding (étape 3, Source de pas), puis dans <strong>Réglages → Source de pas</strong>. Changer de source ne recrédite pas les pas déjà comptés dans la journée : le premier import de la nouvelle source sert de base, et les pas suivants comptent normalement.</p>
   <div class="warn"><strong>Santé Connect</strong> est un hub : sans application fournisseur (Google Fit, Samsung Health, montre), il renvoie zéro pas.</div>
   <figure class="shot">
     <img src="images/source_pas.jpg" alt="Réglages, section Source de pas : Garmin sélectionné et actif, Santé Connect proposé en dessous">
@@ -1259,6 +1271,7 @@
     <li><strong>Journal de synchronisation :</strong> derniers résultats de la source active, horodatés au jour et à l'heure.</li>
     <li><strong>Vérifier les mises à jour :</strong> carte dédiée, avec vérification automatique quotidienne facultative.</li>
     <li><strong>Manuel du jeu :</strong> ouvre ce guide dans l'application.</li>
+    <li><strong>Revoir l'onboarding :</strong> bouton <code>REVOIR L'ONBOARDING</code> de la carte Aide (« Revoir les 8 écrans sans modifier la partie ») ; ouvre le mode révision, sans toucher à la sauvegarde.</li>
     <li><strong>Licences et confidentialité :</strong> liens vers les documents du dépôt.</li>
   </ul>
   <h3>Musique d'ambiance</h3>
@@ -1339,7 +1352,7 @@
     <li>L'absence doit durer <strong>au moins 2 minutes</strong>.</li>
     <li>La simulation ne consomme que la <strong>réserve présente à la fermeture</strong> : les pas synchronisés à l'ouverture ne sont jamais avalés par l'absence.</li>
     <li>Le héros ne doit être ni au campement, ni sur une rencontre spéciale.</li>
-    <li>L'onboarding doit être terminé.</li>
+    <li>L'onboarding doit être terminé ; le mode révision suspend aussi la simulation.</li>
   </ul>
   <p>Le résumé s'affiche dès 2 minutes d'absence, <strong>même si la réserve était vide</strong> : il indique alors que rien n'a avancé. La synchronisation des pas est téléchargée en parallèle mais <strong>appliquée seulement à la fermeture</strong> du résumé : le compteur de pas et la réserve ne bougent qu'après « REPRENDRE LA MARCHE », et le message « Garmin synchronisé · +N pas » ou « Santé Connect synchronisé · +N pas » arrive à ce moment-là.</p>
 <p>Le résumé liste aussi le <strong>butin</strong> : objets récupérés pendant l'absence, consommables, rations et éclats.</p>

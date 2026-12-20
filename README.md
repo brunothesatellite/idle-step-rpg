@@ -167,7 +167,9 @@ En cas d’avertissement ou de blocage **Play Protect**, installez l’APK manue
 
 ## Choisir la source de pas
 
-À l’installation, l’onboarding propose **Garmin** ou **Santé Connect**. Le choix se change ensuite dans **Réglages → Source de pas**.
+Au premier lancement, l’**onboarding** présente le jeu en **8 étapes** : 1. Vos pas font le chemin, 2. Confort (texte et notifications), 3. Source de pas, 4. Équipement et fusion, 5. Consommables, 6. Gardien, 7. Camp, 8. Codex. Chaque écran avance avec **Continuer** (ou recule avec **Retour**) ; **PASSER** demande confirmation (« PASSER L’ONBOARDING ? ») et la dernière étape se termine par **COMMENCER LA MARCHE**.
+
+L’étape 3 propose **Garmin** ou **Santé Connect** (bouton **CHOISIR** : la configuration s’ouvre par-dessus l’onboarding puis ramène à l’étape ; **Configurer plus tard** laisse une alerte sur le bouton de synchronisation du HUD). Le choix se change ensuite dans **Réglages → Source de pas**. Après une mise à jour, un joueur existant reçoit une seule fois l’**invitation à revoir l’onboarding** (**REVOIR L’ACCUEIL** / **PLUS TARD**) ; le **mode révision** reste disponible dans **Réglages → Aide → REVOIR L’ONBOARDING**, sans modifier la partie.
 
 - **Garmin** : clé personnelle, jeton de 24 h, synchronisation réseau toutes les 60 min.
 - **Santé Connect** : lecture locale des pas enregistrés par Google Fit, Samsung Health ou une montre. Permission `android.permission.health.READ_STEPS`. Sans application fournisseur, le hub renvoie zéro pas. La lecture se fait à l’ouverture et manuellement : Android refuse l’accès en arrière-plan sans la permission `READ_HEALTH_DATA_IN_BACKGROUND`, donc le worker périodique ne la tente pas.
@@ -179,25 +181,33 @@ En cas d’avertissement ou de blocage **Play Protect**, installez l’APK manue
 
 ```mermaid
 flowchart TD
-    A([Premier lancement]) --> B[Page 1 · Source de pas]
-    B -->|UTILISER GARMIN| C[completeOnboarding<br/>stepSource = garmin]
-    B -->|UTILISER SANTÉ CONNECT| H[completeOnboarding<br/>stepSource = health]
-    B -->|PASSER| P[Aucune source active<br/>alerte ! dans l'en-tête]
+    A([Premier lancement]) --> S1["Étape 1 · Vos pas font le chemin"]
+    S1 -->|Continuer| S2["Étape 2 · Confort<br/>texte NORMAL/GRAND, notifications OUI/NON"]
+    S2 -->|Continuer| S3["Étape 3 · D'où viennent vos pas ?"]
 
-    C --> D[Écran Compte Garmin<br/>clé Personal API + date d'expiration]
-    D --> E{Tester et enregistrer}
-    E -->|clé refusée| D
-    E -->|OK| F[syncNow silencieux<br/>1re synchro : pas du jour]
+    S3 -->|CHOISIR Garmin| G["Configuration Garmin par-dessus l'onboarding<br/>clé Personal API + date d'expiration"]
+    G -->|retour à l'étape| S3
+    S3 -->|CHOISIR Santé Connect| H["Permission READ_STEPS<br/>puis synchro silencieuse"]
+    H -->|retour à l'étape| S3
+    S3 -->|Configurer plus tard| L["Alerte ! sur le bouton de synchro du HUD"]
 
-    H --> I[Réglages → Source de pas]
-    I --> J{Permission READ_STEPS}
-    J -->|accordée| K[syncNow silencieux<br/>1re synchro : pas du jour]
-    J -->|refusée| L[Bouton AUTORISER SANTÉ CONNECT]
-    L --> J
+    S3 -->|Continuer| S4[Étape 4 · Équiper et fusionner]
+    S4 --> S5[Étape 5 · Potions et consommables]
+    S5 --> S6[Étape 6 · Le gardien vous attend]
+    S6 --> S7[Étape 7 · Reprendre son souffle au camp]
+    S7 --> S8[Étape 8 · Le Codex garde tout]
+    L -->|Continuer| S4
+    S8 -->|COMMENCER LA MARCHE| DONE([Marche lancée])
 
-    F --> M([La marche peut avancer])
-    K --> M
-    P --> N[Réglages → Source de pas<br/>plus tard]
+    S1 -.->|PASSER ou Retour| K{"PASSER L'ONBOARDING ?"}
+    K -->|Continuer| S1
+    K -->|PASSER| DONE
+
+    M([Joueur existant après mise à jour]) --> I{"Invitation unique<br/>L'ACCUEIL DU JEU A ÉTÉ REFAIT"}
+    I -->|REVOIR L'ACCUEIL| R["Mode révision<br/>RÉVISION · JEU EN PAUSE"]
+    I -->|PLUS TARD| DONE
+    P[Partie en cours] -->|Réglages → Aide → REVOIR L'ONBOARDING| R
+    R -->|FERMER ou REPRENDRE LA MARCHE| DONE2([Marche reprise<br/>sauvegarde inchangée])
 ```
 
 ### Flux de changement de source en jeu
@@ -704,7 +714,9 @@ If **Play Protect** warns or blocks the install, install the APK manually from t
 
 ## Choosing the step source
 
-At installation, onboarding offers **Garmin** or **Health Connect**. You can change it later in **Settings → Step source**.
+On first launch, **onboarding** presents the game in **8 steps**: 1. Your steps light the way, 2. Comfort (text and notifications), 3. Step source, 4. Equip and fuse, 5. Consumables, 6. Guardian, 7. Camp, 8. Codex. Each screen advances with **Continue** (or goes back with **Back**); **SKIP** asks for confirmation (“SKIP ONBOARDING?”) and the last step ends with **START THE WALK**.
+
+Step 3 offers **Garmin** or **Health Connect** (**CHOOSE** opens setup above onboarding and returns to the step; **Set up later** leaves an alert on the HUD sync button). You can change it later in **Settings → Step source**. After an update, an existing player gets a one-time **onboarding review invitation** (**REVIEW INTRO** / **LATER**); **revision mode** remains available in **Settings → Help → REPLAY ONBOARDING**, without changing the game.
 
 - **Garmin**: personal key, 24 h token, network sync every 60 min.
 - **Health Connect**: local reading of steps recorded by Google Fit, Samsung Health or a watch. Permission `android.permission.health.READ_STEPS`. Without a provider app, the hub returns zero steps. Reading happens at launch and manually: Android refuses background access without the `READ_HEALTH_DATA_IN_BACKGROUND` permission, so the periodic worker does not attempt it.
@@ -716,25 +728,33 @@ At installation, onboarding offers **Garmin** or **Health Connect**. You can cha
 
 ```mermaid
 flowchart TD
-    A([First launch]) --> B[Page 1 · Step source]
-    B -->|USE GARMIN| C[completeOnboarding<br/>stepSource = garmin]
-    B -->|USE HEALTH CONNECT| H[completeOnboarding<br/>stepSource = health]
-    B -->|SKIP| P[No active source<br/>! alert in the header]
+    A([First launch]) --> S1["Step 1 · Your steps light the way"]
+    S1 -->|Continue| S2["Step 2 · Comfort<br/>text NORMAL/LARGE, notifications YES/NO"]
+    S2 -->|Continue| S3["Step 3 · Where do your steps come from?"]
 
-    C --> D[Garmin Account screen<br/>Personal API key + expiry date]
-    D --> E{Test and save}
-    E -->|key refused| D
-    E -->|OK| F[silent syncNow<br/>first sync: the day's steps]
+    S3 -->|CHOOSE Garmin| G["Garmin setup above onboarding<br/>Personal API key + expiry date"]
+    G -->|back to the step| S3
+    S3 -->|CHOOSE Health Connect| H["READ_STEPS permission<br/>then silent sync"]
+    H -->|back to the step| S3
+    S3 -->|Set up later| L["! alert on the HUD sync button"]
 
-    H --> I[Settings → Step source]
-    I --> J{READ_STEPS permission}
-    J -->|granted| K[silent syncNow<br/>first sync: the day's steps]
-    J -->|denied| L[ALLOW HEALTH CONNECT button]
-    L --> J
+    S3 -->|Continue| S4[Step 4 · Equip and fuse]
+    S4 --> S5[Step 5 · Potions and consumables]
+    S5 --> S6[Step 6 · The guardian awaits]
+    S6 --> S7[Step 7 · Catch your breath at camp]
+    S7 --> S8[Step 8 · The Codex keeps it all]
+    L -->|Continue| S4
+    S8 -->|START THE WALK| DONE([Walk started])
 
-    F --> M([The walk can move on])
-    K --> M
-    P --> N[Settings → Step source<br/>later]
+    S1 -.->|SKIP or Back| K{"SKIP ONBOARDING?"}
+    K -->|Continue| S1
+    K -->|SKIP| DONE
+
+    M([Existing player after an update]) --> I{"One-time invitation<br/>THE GAME INTRO HAS BEEN REDONE"}
+    I -->|REVIEW INTRO| R["Revision mode<br/>REVISION · GAME PAUSED"]
+    I -->|LATER| DONE
+    P[Game in progress] -->|Settings → Help → REPLAY ONBOARDING| R
+    R -->|CLOSE or RESUME THE WALK| DONE2([Walk resumed<br/>save unchanged])
 ```
 
 ### In-game source switch flow
