@@ -87,6 +87,7 @@ import com.brunothesatellite.idlesteprpg.R
 import com.brunothesatellite.idlesteprpg.ResumePhase
 import com.brunothesatellite.idlesteprpg.ResumeUi
 import com.brunothesatellite.idlesteprpg.UiState
+import com.brunothesatellite.idlesteprpg.data.CapsuleId
 import com.brunothesatellite.idlesteprpg.data.SaveSummary
 import com.brunothesatellite.idlesteprpg.engine.ANNEXES
 import com.brunothesatellite.idlesteprpg.engine.Balance
@@ -153,7 +154,9 @@ fun ItemDialog(
     onReroll: () -> Unit,
     onUpgrade: () -> Unit,
     onDismantle: () -> Unit,
-    onSendToStash: () -> Unit
+    onSendToStash: () -> Unit,
+    capsule: CapsuleId? = null,
+    onAcknowledgeCapsule: () -> Unit = {}
 ) {
     val equippedItem = equipped(state, item.slot)
     val equippedHere = state.equipment.any { it.id == item.id }
@@ -188,7 +191,11 @@ fun ItemDialog(
     var confirmAction by remember(item.id) { mutableStateOf<ItemConfirm?>(null) }
     val salvageBase = GameEngine.salvageShards(item.rarity)
     val salvageGain = (state.shards + salvageBase).coerceAtMost(MAX_SHARDS) - state.shards
-    AppDialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    AppDialog(
+        onDismissRequest = { if (capsule != null) onAcknowledgeCapsule() else onDismiss() },
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxWidth().padding(20.dp), contentAlignment = Alignment.Center) {
             DialogFrame(contentPadding = 14.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -514,6 +521,14 @@ fun ItemDialog(
                 }
                 }
             }
+        }
+        if (capsule != null) {
+            CapsuleOverlay(
+                capsule = capsule,
+                onAcknowledge = onAcknowledgeCapsule,
+                bottomPadding = 34.dp
+            )
+        }
         }
     }
 
@@ -1826,10 +1841,16 @@ fun ChestDialog(
     state: GameState,
     onForce: () -> Unit,
     onStop: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    capsule: CapsuleId? = null,
+    onAcknowledgeCapsule: () -> Unit = {}
 ) {
     val forcing = state.mode == "chest"
-    AppDialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    AppDialog(
+        onDismissRequest = { if (capsule != null) onAcknowledgeCapsule() else onDismiss() },
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxWidth().padding(22.dp), contentAlignment = Alignment.Center) {
             Box {
                 DialogFrame(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -1924,6 +1945,14 @@ fun ChestDialog(
                 }
                 CloseButton(onDismiss, Modifier.align(Alignment.TopEnd).padding(6.dp))
             }
+        }
+        if (capsule != null) {
+            CapsuleOverlay(
+                capsule = capsule,
+                onAcknowledge = onAcknowledgeCapsule,
+                bottomPadding = 34.dp
+            )
+        }
         }
     }
 }

@@ -1,5 +1,22 @@
 # Journal des versions
 
+## v0.38.0 - 20 décembre 2026
+- **Onboarding en 8 écrans** : Vos pas font le chemin, Confort (texte NORMAL/GRAND, notifications), Source de pas (Garmin, Santé Connect, ou Configurer plus tard), Équiper et fusionner, Potions et consommables, Le gardien vous attend, Reprendre son souffle au camp, Le Codex garde tout ; indicateur « Étape n / 8 », Retour / Continuer, PASSER avec confirmation explicite, dernière action COMMENCER LA MARCHE.
+- **Capsules contextuelles** : 12 aides courtes non bloquantes (sans voile), affichées une seule fois par sauvegarde à la première occurrence d'une mécanique (Fusion, Objet non identifié, Portail, Sorts, Pression, Camp, Coffre de camp, Coffre en attente, Chasse, Auto-optimisation, Absence, Serments), acquittées par COMPRIS ou Retour.
+- **Joueurs existants** : invitation unique au lancement à revoir l'accueil (REVOIR L'ACCUEIL / PLUS TARD), puis **mode révision** dans Réglages → Aide → REVOIR L'ONBOARDING, avec bandeau RÉVISION · JEU EN PAUSE ; ne modifie pas la sauvegarde et ne réactive pas les capsules.
+- **Police Pixelify Sans** : glyphes 2 et 5 redessinés (TTF Android, WOFF2 export HTML et web) ; police enregistrée via `tools/fix_pixelify_glyphs.py`.
+- **Documentation** : guide, manuel, glossaire et captures FR/EN actualisés ; docs PAD fast-follow alignées sur le constat Play réel (pack relivré à chaque release, delta non garanti).
+- **Inchangés** : règles de jeu et équilibrage, sauvegarde v15, télémétrie 8.
+- **Tests** : **400 / 400**, lint Android OK, encodage propre, constantes (110 / 141) et documents alignés.
+
+## v0.37.17 - 19 décembre 2026
+- **Camp** : le journal ouvert depuis le camp conserve le camp dessous au retour ; croix de fermeture à droite, lune à gauche, icône pixel de feu de camp ; accès plein écran à l'onglet **AMÉLIORER** par-dessus le camp.
+- **Filtres de l'inventaire et du coffre** : puces sans défilement horizontal avec ellipse, emplacement et rareté basculables (second appui = TOUT), emplacement cumulable avec **NON IDENTIFIÉ** ; rareté, ensemble et fusion restent ignorés/désactivés dans ce mode. **PRENDRE LES OBJETS AFFICHÉS** suit les filtres actifs.
+- **Fiche objet** : action **AU COFFRE** (`TO STASH`) déplacée dans les actions du bas, à côté de VENDRE, loin de la croix de fermeture.
+- **Documentation et captures** : règles alignées (la pause cite l'écran **INVENTAIRE** comme overlay bloquant l'horloge de jeu) ; guide complet, manuel et captures FR/EN actualisés (camp, filtres, fiches, inventaire) ; badges de version 0.37.17.
+- **Inchangés** : règles de jeu et équilibrage (gardiens, butin, consommables, auto-ration, modificateurs), sauvegarde v15, télémétrie 8.
+- **Tests** : **399 / 399**, lint Android OK, encodage propre, constantes (110 / 141) et documents alignés.
+
 ## v0.37.16 - 19 décembre 2026
 - **Inventaire plein écran à deux onglets** : l'onglet **Inventaire** du tableau de bord réunit **Équipement** et **Consommables** ; le bouton **Ouvrir en plein écran** (icône d'agrandissement) ouvre l'écran **INVENTAIRE** sur la section active. Le plein écran et l'onglet du tableau de bord partagent la section, le tri, les filtres et l'ouverture du coffre ; la position de défilement reste propre à chaque surface. L'onglet Équipement reprend les six emplacements, le butin, les filtres et le coffre de camp ; l'onglet Consommables reprend les soins, les buffs et les effets actifs.
 - **Accès rapides** : le bouton **SAC** du HUD ouvre l'inventaire sur **Consommables** ; au camp, **INVENTAIRE** ouvre **Équipement** et **POTIONS** ouvre **Consommables**, par-dessus le camp jusqu'au retour.

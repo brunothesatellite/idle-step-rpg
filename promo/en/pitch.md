@@ -18,7 +18,7 @@ What I wanted, and what I want to keep:
 
 - **No advertising.** (I really hate that!)
 - **No in-app purchases.** Everything is free, and everything will stay free. I'm an (almost) old fool who saw the dawn of the internet and still believes in sharing without payment.
-- **No AI-generated content.** The texts are written by hand; I do write part of my code and docs with AI help (VS Code / GitHub Copilot / Opencode) — like every developer in 2026, right? The visuals are pixel art, not generated images.
+- **No AI-generated content.** The texts are written by hand; I do write part of my code and docs with AI help (VS Code / GitHub Copilot / Opencode / Orca) — like every developer in 2026, right? The visuals are pixel art, not generated images. Promotional video editing was made with the help of AI (python scripting).
 - **No data collection.** The app has no server of its own, no account with me, no analytics. Steps are read locally on your phone (Health Connect), or through your Garmin source (your own Garmin API key, which you provide to the app) if you choose that option. Nothing is resold.
 - **The code is fully available** on GitHub. You can read it, build it, modify it, audit it (and fix my bugs!), fork it.
 
@@ -43,7 +43,7 @@ Happy walking, happy running!
 
 Hi,
 
-I'm sharing a personal project: **DungeonStep** (The March of Souls), a pixel-art RPG where your steps are the only resource. No steps, no progress; to move Kaelen (the hero) forward, you have to walk or run. It's free, **no ads, no in-app purchases, no AI-generated content and no data collection**. The code is open source.
+I'm sharing a personal project: **DungeonStep** (The March of Souls), a pixel-art RPG where your steps are the only resource. No steps, no progress; to move Kaelen (the hero) forward, you have to walk or run. It's free, **no ads, no in-app purchases, no AI-generated content (but dev assisted by AI: Opencode/Orca) and no data collection**. The code is open source.
 
 It runs on Android 14+. You can install it from the Play Store (https://play.google.com/store/apps/details?id=com.brunothesatellite.idlesteprpg) or from GitHub by sideloading (https://github.com/brunothesatellite/idle-step-rpg/releases/latest). The GitHub version is updated more often. The project: https://github.com/brunothesatellite/idle-step-rpg
 

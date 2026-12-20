@@ -29,6 +29,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import com.brunothesatellite.idlesteprpg.engine.SpecialOutcome
 import com.brunothesatellite.idlesteprpg.engine.Upgrades
+import com.brunothesatellite.idlesteprpg.engine.allMobTemplates
 import com.brunothesatellite.idlesteprpg.engine.biomeKeyFor
 import com.brunothesatellite.idlesteprpg.engine.isMobDiscovered
 import com.brunothesatellite.idlesteprpg.engine.musicKeyFor
@@ -214,9 +215,15 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     private var lastSavedLevel: Int = -1
     private var autosaving: Boolean = false
     private var biomeSplashJob: Job? = null
-    /** La pression a ete vue en combat ; sa capsule attend le prochain ecran calme. */
+    /** La pression a ete vue en combat (cache de compatibilite, drainee par la file). */
     private var pressureCapsulePending = false
     private val capsuleQueue = ArrayDeque<CapsuleId>()
+    private var deferredCapsuleAction: Pair<CapsuleId, DeferredCapsuleAction>? = null
+
+    private sealed interface DeferredCapsuleAction {
+        data class SendToStash(val item: Item) : DeferredCapsuleAction
+        data class StartHunt(val mobId: String) : DeferredCapsuleAction
+    }
 
     private fun onboardingBusy(): Boolean =
         _ui.value.onboardingRevision || !_ui.value.onboardingDone
@@ -277,21 +284,29 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         refreshGarmin()
         viewModelScope.launch {
             while (isActive) {
+                drainCapsuleQueue()
                 val reportOpen = game.value.offlineReport?.let { it.acknowledgedAt == 0L } == true
                 var stepMs = 500L
                 val uiNow = _ui.value
+                // Combat sauvegarde deja sous pression : on traite l'evenement
+                // des la premiere boucle (la capsule n'a pas ete validee).
                 game.value.fight?.let { fight ->
-                    if (fight.isBoss && fight.pressureTriggered && !fight.farm) {
-                        pressureCapsulePending = true
+                    if (fight.isBoss && !fight.farm && fight.pressureTriggered) {
+                        onPressureTriggered()
                     }
                 }
-                if (visible && !resuming && !uiNow.paused && uiNow.biomeSplash == null &&
-                    uiNow.chapterCard == null && uiNow.onboardingDone && !uiNow.onboardingRevision &&
-                    !uiNow.nav.hasGameScreens() && !reportOpen &&
+                val uiAfterDrain = _ui.value
+                if (visible && !resuming && !uiAfterDrain.paused &&
+                    uiAfterDrain.activeCapsule == null &&
+                    uiAfterDrain.biomeSplash == null &&
+                    uiAfterDrain.chapterCard == null && uiAfterDrain.onboardingDone &&
+                    !uiAfterDrain.onboardingRevision &&
+                    !uiAfterDrain.nav.hasGameScreens() && !reportOpen &&
                     game.value.guardianVictoryQueue.isEmpty() &&
                     !game.value.endingPending
                 ) {
                     val snapshot = game.value
+                    val beforeFight = snapshot.fight
                     // Cadence adaptative : 10 Hz quand quelque chose peut bouger,
                     // 2 Hz au repos (réserve vide, pas de combat ni de rencontre).
                     val busy = snapshot.stepBank > 0.0 ||
@@ -300,10 +315,28 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                     stepMs = if (busy) 100L else 500L
                     val chestsBefore = snapshot.chestsOpened
                     container.gameRepository.tick(stepMs.toDouble())
+                    val afterTick = game.value
                     if (game.value.chestsOpened > chestsBefore) {
                         _toasts.tryEmit(
                             tr(R.string.toast_chest_open, formatInt(game.value.chestFlashGold))
                         )
+                    }
+                    val afterFight = afterTick.fight
+                    if (afterFight != null && afterFight.isBoss && !afterFight.farm &&
+                        afterFight.pressureTriggered && beforeFight?.pressureTriggered != true
+                    ) {
+                        onPressureTriggered()
+                    } else if (afterFight == null && beforeFight != null &&
+                        beforeFight.isBoss && !beforeFight.farm &&
+                        !beforeFight.pressureTriggered &&
+                        beforeFight.enemyHp <
+                        beforeFight.enemyMaxHp * com.brunothesatellite.idlesteprpg.engine.Balance.Target.BOSS_PRESSURE_THRESHOLD
+                    ) {
+                        // Pression et mort du gardien dans le meme tick : repli non modal.
+                        onPressureTriggered(combatStillActive = false)
+                    } else if (beforeFight == null && afterFight != null) {
+                        // Premiere entree en combat (marche, farm) : SORTS sur le HUD de combat.
+                        maybeInterruptForSpellsCapsule()
                     }
                     // Sauvegarde périodique pendant le jeu : une mise à jour d'APK
                     // tue le processus sans onPause, et sans elle on pouvait perdre
@@ -396,12 +429,14 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         }
 
         visible = true
+        drainCapsuleQueue()
         val state = game.value
         val reportOpen = state.offlineReport?.let { it.acknowledgedAt == 0L } == true
         // Un résumé ou une étape déjà ouverte fige la partie : on ne simule pas
         // par-dessus, et on ne rouvre pas un second écran.
         if (reportOpen || state.mode == "camp" || state.mode == "special" ||
-            state.guardianVictoryQueue.isNotEmpty()
+            state.guardianVictoryQueue.isNotEmpty() ||
+            _ui.value.activeCapsule != null
         ) {
             viewModelScope.launch { container.gameRepository.markActive() }
             return
@@ -410,6 +445,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
 
         val busyOnboarding = onboardingBusy()
         val canSimulate = elapsed >= RESUME_SIM_MIN_MS && !_ui.value.paused &&
+            _ui.value.activeCapsule == null &&
             _ui.value.chapterCard == null && !busyOnboarding
         val canSync = _ui.value.onboardingDone && !_ui.value.onboardingRevision && shouldSyncOnResume()
 
@@ -580,6 +616,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     fun dismissBiomeSplash() {
         biomeSplashJob?.cancel()
         _ui.update { it.copy(nav = it.nav.remove(RouteKind.BiomeSplash)) }
+        drainCapsuleQueue()
     }
 
     /** Carte de chapitre due pour l'état courant, ou null. */
@@ -631,6 +668,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         if (!visible || resuming) return
         val ui = _ui.value
         if (!ui.onboardingDone || ui.onboardingRevision || ui.paused || ui.resume != null) return
+        if (ui.activeCapsule != null) return
         if (ui.nav.has(RouteKind.ChapterCard) || ui.nav.has(RouteKind.BiomeSplash)) return
         if (ui.nav.hasGameScreens()) return
         if (game.value.offlineReport?.acknowledgedAt == 0L) return
@@ -649,6 +687,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
             }
             container.gameRepository.save()
         }
+        drainCapsuleQueue()
     }
 
     /** Affiche le splash après un court délai (pour laisser mourir le gardien). */
@@ -656,6 +695,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         biomeSplashJob?.cancel()
         biomeSplashJob = viewModelScope.launch {
             if (delayMs > 0L) delay(delayMs)
+            while (visible && _ui.value.activeCapsule != null) delay(100)
             if (!visible) return@launch
             _ui.update { it.copy(nav = it.nav.push(Route.BiomeSplash(BiomeSplashUi(biomeKey)))) }
         }
@@ -803,14 +843,31 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
 
     fun engageBoss() {
         viewModelScope.launch {
-            container.gameRepository.mutate { GameEngine.engageBoss(it) }
+            var started = false
+            container.gameRepository.mutate { started = GameEngine.engageBoss(it) }
+            if (started) maybeInterruptForSpellsCapsule()
         }
     }
 
     fun engageBossAndAdvance() {
         viewModelScope.launch {
-            container.gameRepository.mutate { GameEngine.engageBoss(it, advance = true) }
+            var started = false
+            container.gameRepository.mutate { started = GameEngine.engageBoss(it, advance = true) }
+            if (started) maybeInterruptForSpellsCapsule()
         }
+    }
+
+    /**
+     * SORTS apparait au premier combat (hors Chasse), pile d'engagement :
+     * le combat est deja lance et fige, la capsule est rendue par-dessus le
+     * HUD de combat puis la reprise repart exactement de cet etat.
+     */
+    private fun maybeInterruptForSpellsCapsule() {
+        if (onboardingBusy() || _ui.value.showOnboardingInvitation) return
+        if (container.settings.hasSeenCapsule(CapsuleId.SPELLS)) return
+        val fight = game.value.fight ?: return
+        if (fight.hunt) return
+        enqueueCapsule(CapsuleId.SPELLS)
     }
 
     fun farmFromGate() {
@@ -827,26 +884,36 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             container.gameRepository.mutate { GameEngine.prepareCamp(it) }
             _ui.update { it.withCampOpen() }
-            checkPressureCapsule()
             enqueueCapsule(CapsuleId.CAMP)
             if (game.value.stash.isNotEmpty()) enqueueCapsule(CapsuleId.CAMP_STASH)
         }
     }
-    fun closeCamp() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Camp)) } }
+    fun closeCamp() {
+        _ui.update { it.copy(nav = it.nav.remove(RouteKind.Camp)) }
+        drainCapsuleQueue()
+    }
     fun openSettings() {
         _ui.update { it.withGarminOpen() }
     }
-    fun closeSettings() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Garmin)) } }
+    fun closeSettings() {
+        _ui.update { it.copy(nav = it.nav.remove(RouteKind.Garmin)) }
+        drainCapsuleQueue()
+    }
     /** Retour système : ferme Garmin et l'écran de réglages qui le porte. */
-    fun backFromSettings() { _ui.update { it.closeGarminAndPreferences() } }
+    fun backFromSettings() {
+        _ui.update { it.closeGarminAndPreferences() }
+        drainCapsuleQueue()
+    }
     fun openJournal(keepCamp: Boolean = false) {
         _ui.update { it.withJournalOpen(keepCamp) }
     }
-    fun closeJournal() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Journal)) } }
+    fun closeJournal() {
+        _ui.update { it.copy(nav = it.nav.remove(RouteKind.Journal)) }
+        drainCapsuleQueue()
+    }
 
     fun openInventory(keepCamp: Boolean = false) {
         _ui.update { it.withInventoryOpen(keepCamp) }
-        checkPressureCapsule()
         if (game.value.stash.isNotEmpty()) enqueueCapsule(CapsuleId.CAMP_STASH)
     }
 
@@ -854,7 +921,6 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     fun onInventoryEquipmentOpened(pausedScreen: Boolean = false) {
         if (onboardingBusy()) return
         if (!pausedScreen && game.value.fight != null) return
-        checkPressureCapsule()
         if (game.value.stash.isNotEmpty()) enqueueCapsule(CapsuleId.CAMP_STASH)
         if (!container.settings.hasSeenCapsule(CapsuleId.AUTO_OPTIMIZE)) {
             val opens = container.settings.inventoryEquipmentOpens + 1
@@ -864,19 +930,12 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun onStatsTabOpened() {
-        if (game.value.fight != null) return
         enqueueCapsule(CapsuleId.OATHS)
     }
 
     fun onGuardianGateShown() {
         if (onboardingBusy() || game.value.mode != "gate") return
-        checkPressureCapsule()
         enqueueCapsule(CapsuleId.PORTAL)
-        enqueueCapsule(CapsuleId.SPELLS)
-    }
-
-    fun onUnknownMobInspected(mobId: String) {
-        if (!isMobDiscovered(game.value, mobId)) enqueueCapsule(CapsuleId.HUNT)
     }
 
     fun onOfflineReportShown() {
@@ -884,17 +943,74 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun acknowledgeCapsule() {
-        val current = _ui.value.activeCapsule ?: return
+        val ui = _ui.value
+        val current = ui.activeCapsule ?: return
+        if (!ui.capsuleHostEligible(game.value, current)) return
         container.settings.markCapsuleSeen(current)
         _ui.update { it.copy(activeCapsule = null) }
+        executeDeferredCapsuleAction(current)
         drainCapsuleQueue()
     }
 
-    private fun checkPressureCapsule() {
-        if (!pressureCapsulePending) return
-        if (game.value.fight != null || _ui.value.showOnboardingInvitation) return
+    private fun executeDeferredCapsuleAction(capsuleId: CapsuleId) {
+        val pending = deferredCapsuleAction ?: return
+        if (pending.first != capsuleId) return
+        deferredCapsuleAction = null
+        when (val action = pending.second) {
+            is DeferredCapsuleAction.SendToStash ->
+                performSendToStash(action.item)
+            is DeferredCapsuleAction.StartHunt ->
+                performStartHunt(action.mobId)
+        }
+    }
+
+    /**
+     * Interrompt une action utilisateur avant son effet : la capsule est due,
+     * l'action est rejouee automatiquement a la validation.
+     */
+    private fun tryInterruptCapsule(
+        id: CapsuleId,
+        action: DeferredCapsuleAction
+    ): Boolean {
+        if (onboardingBusy() || _ui.value.showOnboardingInvitation) return false
+        if (container.settings.hasSeenCapsule(id)) return false
+        if (!_ui.value.capsuleHostEligible(game.value, id)) return false
+        deferredCapsuleAction = id to action
+        enqueueCapsule(id)
+        val ui = _ui.value
+        if (ui.activeCapsule != id && id !in capsuleQueue) {
+            deferredCapsuleAction = null
+            return false
+        }
+        return true
+    }
+
+    /**
+     * PRESSION est prioritaire : en combat de gardien, elle passe devant toute
+     * autre capsule et fige le combat immediatement, meme si un dialogue
+     * systeme empeche encore son rendu. Si le combat s'est termine, elle
+     * redevient une capsule non modale en attente d'un ecran admissible.
+     */
+    private fun onPressureTriggered(combatStillActive: Boolean = true) {
+        if (onboardingBusy() || _ui.value.showOnboardingInvitation) return
+        if (container.settings.hasSeenCapsule(CapsuleId.PRESSURE)) return
+        val fight = game.value.fight
+        val inCombat = combatStillActive && fight != null &&
+            fight.isBoss && !fight.farm && fight.pressureTriggered
+        if (!inCombat) {
+            enqueueCapsule(CapsuleId.PRESSURE)
+            return
+        }
+        val ui = _ui.value
+        if (ui.activeCapsule == CapsuleId.PRESSURE || CapsuleId.PRESSURE in capsuleQueue) return
+        val current = ui.activeCapsule
+        if (current != null) {
+            _ui.update { it.copy(activeCapsule = null) }
+            capsuleQueue.addFirst(current)
+        }
         pressureCapsulePending = false
-        enqueueCapsule(CapsuleId.PRESSURE)
+        capsuleQueue.addFirst(CapsuleId.PRESSURE)
+        drainCapsuleQueue()
     }
 
     private fun enqueueCapsule(id: CapsuleId) {
@@ -907,22 +1023,36 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
 
     private fun drainCapsuleQueue() {
         if (_ui.value.activeCapsule != null) return
+        if (!visible || resuming) return
         while (capsuleQueue.isNotEmpty()) {
             val next = capsuleQueue.removeFirst()
-            if (!container.settings.hasSeenCapsule(next)) {
-                _ui.update { it.copy(activeCapsule = next) }
+            if (container.settings.hasSeenCapsule(next)) continue
+            val state = game.value
+            val pressureInCombat = next == CapsuleId.PRESSURE &&
+                state.fight?.let { it.isBoss && !it.farm && it.pressureTriggered } == true
+            if (!pressureInCombat && !_ui.value.capsuleHostEligible(state, next)) {
+                // Tete de file non affichable : on la conserve en attente.
+                capsuleQueue.addFirst(next)
                 return
             }
+            _ui.update { it.copy(activeCapsule = next) }
+            return
         }
     }
 
-    fun closeInventory() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Inventory)) } }
+    fun closeInventory() {
+        _ui.update { it.copy(nav = it.nav.remove(RouteKind.Inventory)) }
+        drainCapsuleQueue()
+    }
 
     fun openUpgrades(keepCamp: Boolean = false) {
         _ui.update { it.withUpgradesOpen(keepCamp) }
     }
 
-    fun closeUpgrades() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Upgrades)) } }
+    fun closeUpgrades() {
+        _ui.update { it.copy(nav = it.nav.remove(RouteKind.Upgrades)) }
+        drainCapsuleQueue()
+    }
 
     fun useConsumable(id: String) {
         viewModelScope.launch {
@@ -978,20 +1108,24 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     fun openScreen(screen: String?) {
         when (screen) {
             "garmin" -> openSettings()
-            "chest" -> if (game.value.chest != null) {
-                _ui.update { it.withChestOpen() }
-            }
+            "chest" -> openChest()
             "camp" -> openCamp()
             "journal" -> openJournal()
             else -> Unit
         }
     }
 
-    fun closePreferences() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Preferences)) } }
+    fun closePreferences() {
+        _ui.update { it.copy(nav = it.nav.remove(RouteKind.Preferences)) }
+        drainCapsuleQueue()
+    }
 
     fun openCodex() { _ui.update { it.withCodexOpen() } }
 
-    fun closeCodex() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Codex)) } }
+    fun closeCodex() {
+        _ui.update { it.copy(nav = it.nav.remove(RouteKind.Codex)) }
+        drainCapsuleQueue()
+    }
 
     fun openAchievements() {
         _ui.update { it.withAchievementsOpen() }
@@ -999,10 +1133,30 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
 
     fun closeAchievements() {
         _ui.update { it.copy(nav = it.nav.remove(RouteKind.Achievements)) }
+        drainCapsuleQueue()
     }
 
     /** Lance une Chasse depuis le Codex et referme l'overlay si elle démarre. */
     fun startHunt(mobId: String) {
+        val mob = allMobTemplates().firstOrNull { it.id == mobId }
+        if (mob != null && GameEngine.canHunt(game.value, mob) &&
+            shouldInterruptBeforeAction(CapsuleId.HUNT)
+        ) {
+            // La capsule n'apparait que quand la Chasse est reellement possible
+            // et demandee : on ferme le Codex pour rendre l'ecran admissible.
+            _ui.update { it.copy(nav = it.nav.remove(RouteKind.Codex)) }
+            if (tryInterruptCapsule(
+                    CapsuleId.HUNT,
+                    DeferredCapsuleAction.StartHunt(mobId)
+                )
+            ) {
+                return
+            }
+        }
+        performStartHunt(mobId)
+    }
+
+    private fun performStartHunt(mobId: String) {
         viewModelScope.launch {
             var started = false
             container.gameRepository.mutate { started = GameEngine.startHunt(it, mobId) }
@@ -1016,6 +1170,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
 
     fun cancelHuntAbandon() {
         _ui.update { it.copy(nav = it.nav.remove(RouteKind.HuntAbandonConfirm)) }
+        drainCapsuleQueue()
     }
 
     fun abandonHunt() {
@@ -1028,6 +1183,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     fun dismissHuntResult() {
         viewModelScope.launch {
             container.gameRepository.mutate { GameEngine.dismissHuntResult(it) }
+            drainCapsuleQueue()
         }
     }
 
@@ -1058,12 +1214,14 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                 dismissed = GameEngine.dismissGuardianVictorySummary(state)
             }
             if (dismissed) container.gameRepository.save()
+            drainCapsuleQueue()
         }
     }
 
     fun dismissEnding() {
         viewModelScope.launch {
             container.gameRepository.mutate { it.endingPending = false }
+            drainCapsuleQueue()
         }
     }
 
@@ -1077,6 +1235,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
 
     fun closeEndingPreview() {
         _ui.update { it.copy(nav = it.nav.remove(RouteKind.EndingPreview)) }
+        drainCapsuleQueue()
     }
 
     fun setHoldFloor(value: Boolean) {
@@ -1298,6 +1457,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                 nav = it.nav.remove(setOf(RouteKind.Preferences, RouteKind.Garmin))
             )
         }
+        drainCapsuleQueue()
         _toasts.tryEmit(tr(R.string.toast_revision_closed))
     }
 
@@ -1324,14 +1484,17 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
             )
         }
         if (showSplash) showBiomeSplashNow(biomeKeyFor(game.value.floor), first = true)
+        drainCapsuleQueue()
     }
 
     /** Ouvre le mode revision depuis l'Aide : ne modifie jamais la partie. */
     fun restartOnboarding() {
         if (!container.settings.onboardingDone) return
+        _ui.value.activeCapsule?.let { active ->
+            if (active !in capsuleQueue) capsuleQueue.addFirst(active)
+        }
         container.settings.onboardingRevision = true
         container.settings.onboardingStep = 1
-        capsuleQueue.clear()
         container.ambientMusic.onPause()
         _ui.update {
             it.copy(
@@ -1354,6 +1517,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     fun dismissOnboardingInvitation() {
         container.settings.onboardingInvitationSeen = true
         _ui.update { it.copy(showOnboardingInvitation = false) }
+        drainCapsuleQueue()
     }
 
     fun dismissOfflineReport() {
@@ -1361,7 +1525,14 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
             // Fermer le résumé ne déclenche plus d'import : celui-ci a déjà été
             // appliqué (ou continue en fond sans rouvrir d'écran).
             container.gameRepository.mutate { it.offlineReport = null }
+            drainCapsuleQueue()
         }
+    }
+
+    private fun resetCapsuleRuntimeState() {
+        pressureCapsulePending = false
+        capsuleQueue.clear()
+        deferredCapsuleAction = null
     }
 
     fun clearProgress() {
@@ -1369,9 +1540,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
             container.gameRepository.reset()
             chapterCardsHandled.clear()
             container.settings.resetCapsules()
-            container.settings.inventoryEquipmentOpens = 0
-            pressureCapsulePending = false
-            capsuleQueue.clear()
+            resetCapsuleRuntimeState()
             _ui.update {
                 it.copy(
                     activeCapsule = null,
@@ -1454,8 +1623,11 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
             pendingImportText = null
             if (ok) {
                 chapterCardsHandled.clear()
+                container.settings.resetCapsules()
+                resetCapsuleRuntimeState()
                 _ui.update {
                     it.copy(
+                        activeCapsule = null,
                         nav = it.nav
                             .remove(RouteKind.ImportPreview)
                             .remove(
@@ -1481,6 +1653,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     fun cancelImport() {
         pendingImportText = null
         _ui.update { it.copy(nav = it.nav.remove(RouteKind.ImportPreview)) }
+        drainCapsuleQueue()
     }
 
     fun checkForUpdate(manual: Boolean = false) {
@@ -1547,6 +1720,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
             container.settings.dismissedUpdateTag = it.tag
         }
         _ui.update { it.copy(nav = it.nav.remove(RouteKind.Update), updateError = null) }
+        drainCapsuleQueue()
     }
 
     fun openRelease(url: String) {
@@ -1571,6 +1745,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
 
     fun dismissPostUpdate() {
         _ui.update { it.copy(nav = it.nav.remove(RouteKind.PostUpdate)) }
+        drainCapsuleQueue()
     }
 
     fun openPostUpdateRelease() {
@@ -1693,6 +1868,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
             var fused: Item? = null
             container.gameRepository.mutate { fused = GameEngine.fuseItem(it, item.id) }
             _ui.update { it.dismissItemDetails() }
+            drainCapsuleQueue()
             _toasts.emit(
                 if (fused != null) tr(R.string.toast_fused)
                 else tr(R.string.toast_fuse_requirements)
@@ -1741,9 +1917,32 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
 
     fun dismissStashItem() {
         _ui.update { it.copy(nav = it.nav.remove(RouteKind.StashItemDetail)) }
+        drainCapsuleQueue()
     }
 
     fun sendToStash(item: Item) {
+        // La capsule precede l'effet : on ferme la fiche porteuse pour rendre
+        // l'ecran admissible, puis l'envoi s'execute a la validation.
+        if (shouldInterruptBeforeAction(CapsuleId.CAMP_STASH)) {
+            _ui.update { it.withSelectedItem(null) }
+            if (tryInterruptCapsule(
+                    CapsuleId.CAMP_STASH,
+                    DeferredCapsuleAction.SendToStash(item)
+                )
+            ) {
+                return
+            }
+        }
+        performSendToStash(item)
+    }
+
+    private fun shouldInterruptBeforeAction(id: CapsuleId): Boolean =
+        !onboardingBusy() &&
+            !_ui.value.showOnboardingInvitation &&
+            !container.settings.hasSeenCapsule(id) &&
+            (_ui.value.inventoryOpen || game.value.fight == null)
+
+    private fun performSendToStash(item: Item) {
         viewModelScope.launch {
             var ok = false
             container.gameRepository.mutate { ok = GameEngine.sendToStash(it, item.id) }
@@ -1861,7 +2060,10 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                 shards = GameEngine.dismantleItem(it, item.id)
                 removed = it.inventory.none { entry -> entry.id == item.id }
             }
-            if (removed) _ui.update { it.dismissItemDetails() }
+            if (removed) {
+                _ui.update { it.dismissItemDetails() }
+                drainCapsuleQueue()
+            }
             _toasts.emit(
                 when {
                     shards > 0 -> tr(R.string.toast_dismantled, shards)
@@ -1902,26 +2104,32 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                 }
                 ui.copy(nav = nav)
             }
+            drainCapsuleQueue()
         }
     }
 
     fun dismissSpecialOutcome() {
         _ui.update { it.copy(nav = it.nav.remove(RouteKind.SpecialResult)) }
+        drainCapsuleQueue()
     }
 
     fun selectItem(item: Item) {
+        // La fiche s'ouvre d'abord ; la capsule contextuelle est rendue en voile
+        // par-dessus ce Dialog (jamais dessous, jamais avant la fiche).
         _ui.update { it.withSelectedItem(item) }
         // Le tableau de bord peut laisser la marche continuer : pas de capsule
-        // en plein combat. L'inventaire plein écran, lui, met le jeu en pause.
+        // en plein combat. L'inventaire plein ecran, lui, met le jeu en pause.
         if (_ui.value.inventoryOpen || game.value.fight == null) {
-            if (!item.identified) {
-                enqueueCapsule(CapsuleId.UNIDENTIFIED)
-            } else if (GameEngine.canFuse(game.value, item)) {
-                enqueueCapsule(CapsuleId.FUSION)
+            when {
+                !item.identified -> enqueueCapsule(CapsuleId.UNIDENTIFIED)
+                GameEngine.canFuse(game.value, item) -> enqueueCapsule(CapsuleId.FUSION)
             }
         }
     }
-    fun dismissItem() { _ui.update { it.dismissItemDetails() } }
+    fun dismissItem() {
+        _ui.update { it.dismissItemDetails() }
+        drainCapsuleQueue()
+    }
 
     fun openChest() {
         if (game.value.chest != null) {
@@ -1930,7 +2138,10 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun closeChest() { _ui.update { it.copy(nav = it.nav.remove(RouteKind.Chest)) } }
+    fun closeChest() {
+        _ui.update { it.copy(nav = it.nav.remove(RouteKind.Chest)) }
+        drainCapsuleQueue()
+    }
 
     fun buyUpgrade(key: String) {
         viewModelScope.launch {
@@ -1981,6 +2192,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                 }
             }
             _ui.update { it.dismissItemDetails() }
+            drainCapsuleQueue()
             if (ok) {
                 _toasts.tryEmit(
                     tr(
@@ -1997,6 +2209,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
             var ok = false
             container.gameRepository.mutate { ok = GameEngine.sellItem(it, item.id) }
             _ui.update { it.dismissItemDetails() }
+            drainCapsuleQueue()
             if (ok) _toasts.tryEmit(
                 tr(R.string.toast_sold, itemName(container.context.resources, item.name, item.effect))
             )

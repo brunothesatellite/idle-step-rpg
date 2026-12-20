@@ -26,8 +26,8 @@
 
 - **APK** : `La-Marche-des-Ames-v0.37.16.apk` (Android 14+).
 - **AAB** : `La-Marche-des-Ames-v0.37.16.aab` pour Play.
-- SHA-256 APK : PLACEHOLDER_APK
-- SHA-256 AAB : PLACEHOLDER_AAB
+- SHA-256 APK : ECA51AE62A503312D4CE3C131ECACC91BABCAA9ECA4B2487196580129889B3D9
+- SHA-256 AAB : E8286609D0B23A26A03EBB2A440F3F263510298EE5F77D6AC9B5905537EF1EAF
 - Application sideloadée, sans publicité, sans achat intégré, sans serveur éditeur.
 - Manuel du joueur : [FR](https://brunothesatellite.github.io/idle-step-rpg/manuel/) · [EN](https://brunothesatellite.github.io/idle-step-rpg/manuel/en/)
 
@@ -43,7 +43,7 @@
 
 ## English summary
 
-v0.37.16 redesigns the inventory: the dashboard **Inventory** tab and the fullscreen **INVENTORY** screen share two tabs, **Equipment** and **Consumables**, the active section, sorting, filters and the camp stash, while keeping separate scroll positions. The expand button follows the active section; the HUD **BAG** button opens Consumables directly, and at camp INVENTORY and POTIONS open the inventory over the camp. Vocabulary, full guide, manual and FR/EN screenshots are updated. Rules and balance (guardians, loot, consumables, auto-ration, modifiers), save v15 and telemetry schema 8 are unchanged. 397/397 tests, Android lint, encoding, constants and docs checks pass. SHA-256 APK : PLACEHOLDER_APK. SHA-256 AAB : PLACEHOLDER_AAB.
+v0.37.16 redesigns the inventory: the dashboard **Inventory** tab and the fullscreen **INVENTORY** screen share two tabs, **Equipment** and **Consumables**, the active section, sorting, filters and the camp stash, while keeping separate scroll positions. The expand button follows the active section; the HUD **BAG** button opens Consumables directly, and at camp INVENTORY and POTIONS open the inventory over the camp. Vocabulary, full guide, manual and FR/EN screenshots are updated. Rules and balance (guardians, loot, consumables, auto-ration, modifiers), save v15 and telemetry schema 8 are unchanged. 397/397 tests, Android lint, encoding, constants and docs checks pass. SHA-256 APK : ECA51AE62A503312D4CE3C131ECACC91BABCAA9ECA4B2487196580129889B3D9. SHA-256 AAB : E8286609D0B23A26A03EBB2A440F3F263510298EE5F77D6AC9B5905537EF1EAF.
 
 ---
 

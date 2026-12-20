@@ -18,7 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.brunothesatellite.idlesteprpg.R
@@ -55,21 +57,34 @@ fun capsuleTextRes(id: CapsuleId): Int = when (id) {
 }
 
 /**
- * Capsule contextuelle : carte compacte posee en bas de l'ecran, sans voile
- * ni consommation des clics en dehors de la carte. Le reste de l'ecran reste
- * utilisable ; seul le bouton COMPRIS acquitte la capsule.
+ * Capsule contextuelle : carte compacte posee en bas de l'ecran, avec voile
+ * modal. Tant qu'elle est affichee, elle intercepte toutes les entrees : seul
+ * le bouton COMPRIS (ou Retour) la valide ; aucun clic ne traverse vers
+ * l'ecran sous-jacent. La simulation est gelee par la pause d'interruption
+ * pilotee par le ViewModel.
  */
 @Composable
 fun CapsuleOverlay(
     capsule: CapsuleId?,
-    onAcknowledge: () -> Unit
+    onAcknowledge: () -> Unit,
+    bottomPadding: Dp = 0.dp
 ) {
     if (capsule == null) return
     Box(
         Modifier
             .fillMaxSize()
+            .background(Ink.copy(alpha = 0.58f))
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        event.changes.forEach { it.consume() }
+                    }
+                }
+            }
             .navigationBarsPadding()
-            .padding(horizontal = 14.dp, vertical = 14.dp),
+            .padding(horizontal = 14.dp, vertical = 14.dp)
+            .padding(bottom = bottomPadding),
         contentAlignment = Alignment.BottomCenter
     ) {
         Column(

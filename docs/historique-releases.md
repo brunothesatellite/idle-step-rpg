@@ -1,9 +1,243 @@
 # Historique des releases GitHub
 
-> Archive créée le 26/11/2026 avant le ménage des releases GitHub, mise à jour le 19/12/2026.
-> Les releases **v0.37.15** (dernière) et **v0.35.2** (précédente) restent en ligne ; les versions antérieures sont archivées ci-dessous pour mémoire.
+> Archive créée le 26/11/2026 avant le ménage des releases GitHub, mise à jour le 20/12/2026.
+> Les releases **v0.38.0** (dernière) et **v0.37.17** (précédente) restent en ligne ; les versions antérieures sont archivées ci-dessous pour mémoire.
 > Les **tags Git** de toutes les versions sont conservés : le code reste accessible.
 > Les binaires des releases ci-dessous ne sont plus disponibles sur GitHub.
+
+## v0.37.16 - 2026-12-19
+
+**Titre :** DungeonStep - La Marche des Ames v0.37.16
+**Assets :** La-Marche-des-Ames-v0.37.16.aab (110,7 Mo), La-Marche-des-Ames-v0.37.16.apk (132,0 Mo)
+
+# DungeonStep - La Marche des Âmes v0.37.16
+
+
+
+> Inventaire repensé : un écran INVENTAIRE plein écran à deux onglets, partagé avec le tableau de bord et accessible depuis le HUD ou le camp.
+
+
+
+## Inventaire plein écran à deux onglets
+
+
+
+- **Écran INVENTAIRE** : l'ancien plein écran SAC devient INVENTAIRE avec deux onglets, **Équipement** et **Consommables**. Le bouton **Ouvrir en plein écran** de l'onglet Inventaire (icône d'agrandissement en haut à droite) ouvre la section active : Équipement depuis l'onglet Équipement, Consommables depuis l'onglet Consommables.
+
+- **Tableau de bord et plein écran partagent** la section active, le tri, les filtres et l'ouverture du coffre ; la position de défilement reste propre à chaque surface. L'onglet Équipement reprend les six emplacements, le butin, les filtres et le coffre de camp ; l'onglet Consommables reprend les soins, les buffs et les effets actifs.
+
+- **Accès rapides** : le bouton **SAC** du HUD ouvre directement l'inventaire sur l'onglet **Consommables**. Au camp, **INVENTAIRE** ouvre l'onglet **Équipement** et **POTIONS** l'onglet **Consommables**, par-dessus le camp ; fermer l'inventaire ramène au camp.
+
+- **Navigation** : le plein écran reste sous les fiches objet et de coffre, gèle la marche et la synchronisation, et conserve l'onglet, le tri et les filtres en revenant d'une fiche.
+
+
+
+## Documentation et captures
+
+
+
+- **Vocabulaire harmonisé FR/EN** : inventaire, équipement et sac (`GLOSSARY.md`, guide complet, manuel, `docs/consommables.md`).
+
+- **Captures actualisées FR/EN** : onglet Inventaire du tableau de bord (bouton Ouvrir en plein écran visible), onglet Consommables, écran INVENTAIRE plein écran sur Équipement et sur Consommables ; copies alignées dans le manuel et les assets embarqués.
+
+- Guide complet et manuel régénérés (badges de version 0.37.16).
+
+
+
+## Données et compatibilité
+
+
+
+- **Sauvegarde v15** inchangée, aucune migration ; télémétrie **schéma 8** inchangée.
+
+- **Règles et équilibrage inchangés** : gardiens, butin, consommables, auto-ration, modificateurs.
+
+- **397 tests** unitaires (23 suites), lint Android OK, encodage propre, constantes (110 / 141) et documents alignés.
+
+- Même `applicationId` (`com.brunothesatellite.idlesteprpg`) et même clé release (`CN=La Marche des Ames`) : mise à jour croisée Play ↔ GitHub sans perte de données.
+
+
+
+## Installation
+
+
+
+- **APK** : `La-Marche-des-Ames-v0.37.16.apk` (Android 14+).
+
+- **AAB** : `La-Marche-des-Ames-v0.37.16.aab` pour Play.
+
+- SHA-256 APK : ECA51AE62A503312D4CE3C131ECACC91BABCAA9ECA4B2487196580129889B3D9
+
+- SHA-256 AAB : E8286609D0B23A26A03EBB2A440F3F263510298EE5F77D6AC9B5905537EF1EAF
+
+- Application sideloadée, sans publicité, sans achat intégré, sans serveur éditeur.
+
+- Manuel du joueur : [FR](https://brunothesatellite.github.io/idle-step-rpg/manuel/) · [EN](https://brunothesatellite.github.io/idle-step-rpg/manuel/en/)
+
+
+
+## Guide complet (spoilers)
+
+
+
+- [Guide complet FR](https://brunothesatellite.github.io/idle-step-rpg/guide-complet/)
+
+- [Complete guide EN](https://brunothesatellite.github.io/idle-step-rpg/guide-complet/en/)
+
+
+
+## Validation
+
+
+
+- **397 / 397** tests unitaires (23 suites), lint Android OK, `check_encoding.py`, `check_constants.py` (110 / 141), `check_hero_items.py` (315/315), `check_docs.py` OK.
+
+- Parcours de l'inventaire vérifié sur l'AVD `MarcheTest` (API 35, 1080×2400) en français et en anglais : onglet Inventaire, plein écran Équipement, onglet et plein écran Consommables.
+
+
+
+## English summary
+
+
+
+v0.37.16 redesigns the inventory: the dashboard **Inventory** tab and the fullscreen **INVENTORY** screen share two tabs, **Equipment** and **Consumables**, the active section, sorting, filters and the camp stash, while keeping separate scroll positions. The expand button follows the active section; the HUD **BAG** button opens Consumables directly, and at camp INVENTORY and POTIONS open the inventory over the camp. Vocabulary, full guide, manual and FR/EN screenshots are updated. Rules and balance (guardians, loot, consumables, auto-ration, modifiers), save v15 and telemetry schema 8 are unchanged. 397/397 tests, Android lint, encoding, constants and docs checks pass. SHA-256 APK : ECA51AE62A503312D4CE3C131ECACC91BABCAA9ECA4B2487196580129889B3D9. SHA-256 AAB : E8286609D0B23A26A03EBB2A440F3F263510298EE5F77D6AC9B5905537EF1EAF.
+
+
+
+---
+
+
+
+Journal complet : [`CHANGELOG.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/main/CHANGELOG.md).
+
+## v0.37.15 - 2026-12-19
+
+**Titre :** DungeonStep - La Marche des Ames v0.37.15
+**Assets :** La-Marche-des-Ames-v0.37.15.aab (110,4 Mo), La-Marche-des-Ames-v0.37.15.apk (131,7 Mo)
+
+# DungeonStep - La Marche des Âmes v0.37.15
+
+> Garde-fou de scaling haut EHP : la release récupère de la pression au très haut niveau sans toucher la zone normale ni la debug.
+
+## Équilibrage — garde-fou ATQ gardien (paliers 81-499)
+
+- **ATQ adaptative des gardiens** : plafond historique **×1,40** maintenu jusqu'à un ratio EHP de **3,5**.
+- **Zone haute EHP** : au-delà de 3,5, pente douce de **×1,40 à ×2,0** jusqu'à un ratio de 4,0, puis plafond **×2,0**.
+- **Portée** : paliers **81-499** uniquement. Les paliers ≤80 (zone normale, debug incluse), le palier 100 et le boss final 500 (plafond ×2,50) sont inchangés.
+- **Effet sur le compte release réel** (ratio 3,81) : ATQ gardien de **×1,40 à ×1,77** (+26,6 % de dégâts gardiens), pour faire baisser les PV fin et réactiver auto-rations et potions.
+- **Inchangés** : PV/TTK des gardiens, auto-ration, butin, consommables, verrouillage 0.37.14, sauvegarde v15, télémétrie 8.
+
+## Étape 0 — zone normale mesurée (18/12/2026, 8 graines × 5 000 pas)
+
+Ratio EHP brut (avant caps) mesuré sur les appels de gardien aux paliers 81-499 :
+
+| Profil / compte | Médiane | p90 | p95 | p99 | Max |
+|---|---:|---:|---:|---:|---:|
+| Debug réel (rapport 26, palier 72) | — | — | — | — | 1,815 |
+| `passif_auto_game` (debug simulé) | 1,80 | 2,78 | 3,07 | 3,35 | 3,47 |
+| `optimise` | 2,08 | 2,81 | 3,07 | 3,41 | 3,84 |
+| `hyper` (fusion 5) | 2,35 | 3,24 | 3,47 | 4,69 | 4,98 |
+| Release réel (rapport 25, palier 222) | — | — | — | — | 3,809 |
+| Nouveau compte `hyper` fusion 8 | 3,84 | 5,47 | 6,16 | 7,22 | 7,69 |
+
+Le genou est fixé à **3,5** : `passif_auto_game` reste 100 % inchangé, `optimise` seulement 0,85 % de ses appels, `hyper` 4,7 %. La release réelle est à 3,81.
+
+## Simulateur et non-régression
+
+- Option **`--max-fusion-level`** ajoutée (défaut 5) pour tester les fusions 6-8.
+- Matrice 5 profils × 5k/8k/15k × 8 graines : **120/120 runs finis**, 8/8 partout, séries ≤3 (24/24 par profil), 0 déficit 7 jours.
+- Comparaison avant/après :
+  - `passif_plus`, `normal`, `optimise` : résultats identiques ;
+  - `passif_auto_game` : identique sauf 15k conso médiane 1,264 → **1,282** (victoires et 0-1 inchangés) ;
+  - `hyper` : 8k conso 1,276 → 1,282 et 15k 1,293 → **1,307** (victoires 97,4-98,0 % inchangées).
+- Profil frais `hyper` fusion 8 (5k) : **99,1 % de victoires, conso 1,107** — encore trop facile : l'étape 2 (budget stats plates/régén/fusion) reste à faire pour les nouveaux comptes qui poussent les fusions au-delà de 5.
+
+## Données et compatibilité
+
+- **Sauvegarde v15** inchangée, migration automatique ; télémétrie **schéma 8**.
+- **395 tests** unitaires (23 suites), lint Android OK, encodage propre, constantes (110 / 141) et documents alignés.
+- Même `applicationId` (`com.brunothesatellite.idlesteprpg`) et même clé release (`CN=La Marche des Ames`) : mise à jour croisée Play ↔ GitHub sans perte de données.
+
+## Installation
+
+- **APK** : `La-Marche-des-Ames-v0.37.15.apk` (Android 14+).
+- **AAB** : `La-Marche-des-Ames-v0.37.15.aab` pour Play.
+- SHA-256 APK : 053CCCEA1EAF6A29E9C5DAC9648268704B1B70E3A0119CE625CECE6FB2FBF42E
+- SHA-256 AAB : D626060EA305B89C571FF44FDC1F78B95DC9FEDBB63776B84F3A48F40E0EAE32
+- Application sideloadée, sans publicité, sans achat intégré, sans serveur éditeur.
+- Manuel du joueur : [FR](https://brunothesatellite.github.io/idle-step-rpg/manuel/) · [EN](https://brunothesatellite.github.io/idle-step-rpg/manuel/en/)
+
+## Guide complet (spoilers)
+
+- [Guide complet FR](https://brunothesatellite.github.io/idle-step-rpg/guide-complet/)
+- [Complete guide EN](https://brunothesatellite.github.io/idle-step-rpg/guide-complet/en/)
+
+## Validation
+
+- **395 / 395** tests unitaires (23 suites), lint Android OK, `check_encoding.py`, `check_constants.py` (110 / 141), `check_hero_items.py` (315/315), `check_docs.py` OK.
+- Contrôles PAD : pack `soundtrack_pack` **102** pistes, base **0**, `fast-follow` ; APK GitHub **102** pistes, aucune classe Play Core ; AAB Play sans `REQUEST_INSTALL_PACKAGES`.
+- Signature release vérifiée (`CN=La Marche des Ames`, empreinte SHA-256 `0F:1A:F2:6C:56:21:F0:AD:7A:AD:09:DB:BB:70:9C:52:99:E5:F0:88:52:2A:D7:BB:91:E2:C2:68:E1:67:8F:BE`).
+- **APK GitHub release** : `La-Marche-des-Ames-v0.37.15.apk` — `versionCode 114`, `versionName 0.37.15` — 131,7 Mo (138 055 358 octets).
+- **AAB Play** : `La-Marche-des-Ames-v0.37.15.aab` — 110,4 Mo (115 780 410 octets).
+
+## English summary
+
+v0.37.15 adds a high-EHP guardian attack guard for floors 81-499: the ×1.40 attack cap is unchanged up to an EHP ratio of 3.5, then rises smoothly to ×2.0 at ratio 4.0. Normal-range profiles are essentially untouched (debug and `passif_auto_game` unchanged, `optimise` identical, `hyper` only slightly at 8k/15k) while the release account at ratio 3.81 moves from ×1.40 to ×1.77 guardian attack. The simulator gains `--max-fusion-level`; the 120-run matrix still completes 120/120 with all streaks ≤3 and zero 7-day deficits. A fresh hyper-fusion-8 profile is still too easy (99.1% wins, 1.107 consumables), confirming phase 2 (flat stats/regen/fusion budget) remains needed. Save v15 and telemetry schema 8 are unchanged. 395/395 tests, Android lint, encoding, constants and docs checks pass. SHA-256 APK : 053CCCEA1EAF6A29E9C5DAC9648268704B1B70E3A0119CE625CECE6FB2FBF42E. SHA-256 AAB : D626060EA305B89C571FF44FDC1F78B95DC9FEDBB63776B84F3A48F40E0EAE32.
+
+---
+
+Journal complet : [`CHANGELOG.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/main/CHANGELOG.md).
+
+## v0.35.2 - 2026-12-11
+
+**Titre :** DungeonStep - La Marche des Ames v0.35.2
+**Assets :** La-Marche-des-Ames-v0.35.2.aab (110,1 Mo), La-Marche-des-Ames-v0.35.2.apk (131,4 Mo)
+
+# DungeonStep - La Marche des Âmes v0.35.2
+
+> Migration technique de la bande son vers Play Asset Delivery, sans aucun changement de gameplay.
+
+## Bande son en Play Asset Delivery
+
+- Les **102 pistes d'ambiance** `.ogg` sont désormais livrées par un module **Play Asset Delivery** `install-time` (`soundtrack_pack`), séparé du module de base.
+- Sur Play, la musique reste disponible dès le premier lancement, comme avant ; les mises à jour de l'application ne retéléchargent plus les pistes.
+- Les **APK GitHub restent autonomes** : la bande son est réinjectée dans la variante `github`, donc la musique est intégrée à l'APK sideloadé.
+- Aucun chemin d'asset ni code audio n'est modifié : `asset:///music/...` fonctionne à l'identique.
+- **Aucun changement de gameplay**, d'équilibrage, d'interface ni de sauvegarde.
+
+## Première mise à jour Play plus volumineuse
+
+- Le pack `soundtrack_pack` est nouveau : la **première** mise à jour Play télécharge les ~97 Mio de musique **une seule fois**.
+- Les mises à jour suivantes ne prennent que les différences (delta patching) et restent légères.
+- Prévoir environ **2× la taille du pack** d'espace libre pendant l'installation ; en cas d'espace insuffisant, Play conserve l'ancienne version, sans perte de données.
+
+## Données et compatibilité
+
+- **Sauvegarde v13 inchangée**, aucune migration.
+- Même `applicationId` (`com.brunothesatellite.idlesteprpg`) et même clé de signature (`CN=La Marche des Ames`) : la mise à jour croisée Play ↔ GitHub conserve les données.
+- **326 tests** unitaires, lint Android OK, encodage propre, documents alignés.
+
+## Installation
+
+- **APK** : `La-Marche-des-Ames-v0.35.2.apk` (Android 14+).
+- **AAB** : `La-Marche-des-Ames-v0.35.2.aab` pour Play.
+- SHA-256 APK : B8978A2C154A995D47B66935596B37EF3155E49AC121883E26AD13B10FF3E9F1
+- SHA-256 AAB : 4C3EB4EE0693DA14C41747B0A741E04E99DA60FA484AFCBF83E7C62CBF4F4E5F
+- Application sideloadée, sans publicité, sans achat intégré, sans serveur éditeur.
+- Manuel du joueur : [FR](https://brunothesatellite.github.io/idle-step-rpg/manuel/) · [EN](https://brunothesatellite.github.io/idle-step-rpg/manuel/en/)
+
+## Guide complet (spoilers)
+
+- [Guide complet FR](https://brunothesatellite.github.io/idle-step-rpg/guide-complet/)
+- [Complete guide EN](https://brunothesatellite.github.io/idle-step-rpg/guide-complet/en/)
+
+## English summary
+
+The soundtrack moves to a **Play Asset Delivery** `install-time` module, with **no gameplay change**. The 102 ambient tracks now ship in the `soundtrack_pack` module on Play, while GitHub APKs stay self-contained through the `github` source set. The **first Play update downloads the music once (~97 MiB)**; later updates only fetch the differences. Save v13 is unchanged and cross-channel updates keep your data. 326 unit tests, green Android lint, clean encoding and checked docs. SHA-256 APK : B8978A2C154A995D47B66935596B37EF3155E49AC121883E26AD13B10FF3E9F1.
+
+---
+
+Journal complet : [`CHANGELOG.md`](https://github.com/brunothesatellite/idle-step-rpg/blob/main/CHANGELOG.md).
 
 ## v0.35.1 - 2026-12-11
 
