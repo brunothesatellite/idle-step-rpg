@@ -112,6 +112,45 @@ class SettingsStore(context: Context) {
         get() = prefs.getBoolean("onboarding_done", false)
         set(value) = prefs.edit().putBoolean("onboarding_done", value).apply()
 
+    /** Etape courante de l'onboarding (premier lancement ou revision). */
+    var onboardingStep: Int
+        get() = prefs.getInt("onboarding_step", 1).coerceIn(1, OnboardingStep.TOTAL)
+        set(value) = prefs.edit().putInt("onboarding_step", value.coerceIn(1, OnboardingStep.TOTAL)).apply()
+
+    /** Vrai pendant une revision de l'onboarding demandee par un joueur existant. */
+    var onboardingRevision: Boolean
+        get() = prefs.getBoolean("onboarding_revision", false)
+        set(value) = prefs.edit().putBoolean("onboarding_revision", value).apply()
+
+    /** L'invitation unique a revoir l'accueil a deja ete traitee pour cette sauvegarde. */
+    var onboardingInvitationSeen: Boolean
+        get() = prefs.getBoolean("onboarding_invitation_seen", false)
+        set(value) = prefs.edit().putBoolean("onboarding_invitation_seen", value).apply()
+
+    /** Le joueur a choisi "Configurer plus tard" a l'ecran Source de pas. */
+    var onboardingSourceLater: Boolean
+        get() = prefs.getBoolean("onboarding_source_later", false)
+        set(value) = prefs.edit().putBoolean("onboarding_source_later", value).apply()
+
+    /** Capsules contextuelles deja acquittees pour cette sauvegarde. */
+    val capsulesSeen: Set<String>
+        get() = prefs.getStringSet("capsules_seen", emptySet())?.toSet() ?: emptySet()
+
+    fun hasSeenCapsule(id: CapsuleId): Boolean = id.key in capsulesSeen
+
+    fun markCapsuleSeen(id: CapsuleId) {
+        prefs.edit().putStringSet("capsules_seen", capsulesSeen + id.key).apply()
+    }
+
+    fun resetCapsules() {
+        prefs.edit().remove("capsules_seen").apply()
+    }
+
+    /** Nombre d'ouvertures de l'inventaire (onglet Equipement) depuis la mise a jour. */
+    var inventoryEquipmentOpens: Int
+        get() = prefs.getInt("inventory_equipment_opens", 0)
+        set(value) = prefs.edit().putInt("inventory_equipment_opens", value.coerceAtLeast(0)).apply()
+
     var soundsEnabled: Boolean
         get() = prefs.getBoolean("sounds_enabled", true)
         set(value) = prefs.edit().putBoolean("sounds_enabled", value).apply()

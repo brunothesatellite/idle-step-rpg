@@ -96,19 +96,69 @@ class OverlayUiTest {
 
     @Test
     fun onboardingAdvancesThroughPages() {
-        var finished = false
+        var advanced = false
         rule.setContent {
             MarcheTheme {
                 OnboardingOverlay(
-                    onFinish = { finished = true },
-                    onConnect = {},
-                    onHealth = {}
+                    step = 1,
+                    revision = false,
+                    textScale = 1.35f,
+                    notificationsEnabled = true,
+                    stepSource = "garmin",
+                    connected = false,
+                    healthAvailable = true,
+                    healthPermission = false,
+                    sourceLater = false,
+                    confirmSkip = false,
+                    onBack = {},
+                    onNext = { advanced = true },
+                    onSkip = {},
+                    onCancelSkip = {},
+                    onConfirmSkip = {},
+                    onTextScale = {},
+                    onNotifications = {},
+                    onConfigureGarmin = {},
+                    onConfigureHealth = {},
+                    onConfigureLater = {}
                 )
             }
         }
-        rule.onNodeWithText("SUIVANT").performClick()
-        rule.onNodeWithText("SOURCE DE PAS").assertExists()
-        rule.onNodeWithText("PASSER").performClick()
+        rule.onNodeWithText("VOS PAS FONT LE CHEMIN").assertExists()
+        rule.onNodeWithText("CONTINUER").performClick()
+        assertTrue(advanced)
+    }
+
+    @Test
+    fun onboardingComfortStepShowsNotificationsChoice() {
+        rule.setContent {
+            MarcheTheme {
+                OnboardingOverlay(
+                    step = 2,
+                    revision = false,
+                    textScale = 1.35f,
+                    notificationsEnabled = true,
+                    stepSource = "garmin",
+                    connected = false,
+                    healthAvailable = true,
+                    healthPermission = false,
+                    sourceLater = false,
+                    confirmSkip = false,
+                    onBack = {},
+                    onNext = {},
+                    onSkip = {},
+                    onCancelSkip = {},
+                    onConfirmSkip = {},
+                    onTextScale = {},
+                    onNotifications = {},
+                    onConfigureGarmin = {},
+                    onConfigureHealth = {},
+                    onConfigureLater = {}
+                )
+            }
+        }
+        rule.onNodeWithText("CONFORT").assertExists()
+        rule.onNodeWithText("NOTIFICATIONS").assertExists()
+        rule.onNodeWithText("OUI").assertExists()
     }
 
     @Test

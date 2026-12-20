@@ -48,8 +48,14 @@ clé) : les APK distribués par Play portent exactement cette empreinte.
 
 - 102 pistes `.ogg` dans `android/soundtrack_pack/src/main/assets/music/` ;
 - module `:soundtrack_pack`, `packName = "soundtrack_pack"`,
-  livraison **`fast-follow`** : Play télécharge la musique après l'installation,
-  en arrière-plan, sans la compter dans la taille de la fiche Store ;
+  livraison **`fast-follow`** : Play télécharge la musique automatiquement
+  après l'installation et après chaque mise à jour, sans bloquer le lancement ;
+- **constat Play réel (0.37.15 à 0.37.17)** : la « Taille du téléchargement »
+  de la fiche Store inclut base + pack (132 Mo pour 0.37.17) et chaque mise à
+  jour réinvalide/relivre le pack : ~113 à 132 Mo téléchargés à chaque release
+  observée, alors que les 102 `.ogg` sont identiques octet pour octet. Play ne
+  réutilise pas un asset pack inchangé entre versions et le delta patching
+  n'est pas garanti ;
 - l'AAB Play ne contient la musique que dans le pack ; les APK GitHub la
   réinjectent via le source set `github` (variante strictement inchangée) ;
 - le code Play repose sur `com.google.android.play:asset-delivery:2.3.0`,
@@ -59,8 +65,9 @@ clé) : les APK distribués par Play portent exactement cette empreinte.
   Musique** affiche l'état (en attente, X %, Wi-Fi, erreur + Réessayer) ;
 - un APK `play` local (`assemblePlay*`) ne contient pas le pack : tester la
   musique avec l'AAB (bundletool ou piste de test Play) ;
-- la première mise à jour depuis la 0.35.2 (`install-time`) retélécharge le pack
-  une fois (~97 Mio) ; les mises à jour suivantes sont gérées par Play.
+- depuis la 0.35.2 (`install-time`), le pack est relivré à chaque mise à jour ;
+  la validation AVD locale prouve la livraison et la lecture, pas la taille des
+  mises à jour Play.
 
 ## Mise à jour croisée Play ↔ GitHub
 
@@ -95,7 +102,8 @@ Conditions :
   `base/assets/music/` = 0 ; manifeste du pack en `fast-follow`.
 - APK GitHub : `assets/music/` = 102 entrées, aucune classe Play Core.
 - AVD : pack téléchargé via `bundletool --local-testing`, état visible dans les
-  réglages, puis musique audible.
+  réglages, puis musique audible (validation locale uniquement : ne reflète pas
+  les tailles de mise à jour servies par Play).
 
 ## Rappels Play
 
