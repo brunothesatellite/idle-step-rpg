@@ -1,5 +1,7 @@
 package com.brunothesatellite.idlesteprpg
 
+import com.brunothesatellite.idlesteprpg.data.CapsuleId
+import com.brunothesatellite.idlesteprpg.engine.FightData
 import com.brunothesatellite.idlesteprpg.engine.GameState
 import com.brunothesatellite.idlesteprpg.engine.OfflineReport
 import com.brunothesatellite.idlesteprpg.engine.SpecialOutcome
@@ -404,5 +406,77 @@ class NavigationTest {
             ui.navigationLayers(state).map { it.kind }
         )
         assertEquals(BackAction.GuardianVictory, ui.backAction(state))
+    }
+
+    @Test
+    fun capsuleIsHiddenUnderDialogsAndBlockingOverlays() {
+        val state = GameState()
+        val capsule = UiState(activeCapsule = CapsuleId.FUSION)
+
+        assertTrue(capsule.capsuleHostEligible(state))
+        assertFalse(capsule.capsuleHostEligible(GameState(guardianVictoryQueue = listOf(
+            com.brunothesatellite.idlesteprpg.engine.GuardianVictorySummary(id = 1L)
+        ))))
+        assertTrue(capsule.withSelectedItem(item).capsuleHostEligible(state))
+        assertFalse(
+            UiState(activeCapsule = CapsuleId.CHEST).withSelectedItem(item)
+                .capsuleHostEligible(state)
+        )
+        assertTrue(
+            UiState(activeCapsule = CapsuleId.CHEST).withChestOpen()
+                .capsuleHostEligible(state)
+        )
+        assertFalse(capsule.withChestOpen().capsuleHostEligible(state))
+        assertTrue(capsule.withInventoryOpen().withSelectedItem(item).capsuleHostEligible(state))
+        assertTrue(capsule.withInventoryOpen().capsuleHostEligible(state))
+        assertTrue(capsule.withCampOpen().capsuleHostEligible(state))
+    }
+
+    @Test
+    fun pressureCapsuleIsTheOnlyOneAllowedDuringABossFight() {
+        val fight = FightData(
+            enemyName = "Gardien",
+            enemyIcon = "mon/dispater.png",
+            enemyLevel = 10,
+            enemyHp = 500.0,
+            enemyMaxHp = 1000.0,
+            enemyAtk = 10.0,
+            enemyIntervalMs = 900,
+            gold = 10,
+            xp = 10,
+            isBoss = true,
+            pressureTriggered = true
+        )
+        val state = GameState(mode = "boss", fight = fight)
+        assertTrue(UiState(activeCapsule = CapsuleId.PRESSURE).capsuleHostEligible(state))
+        assertTrue(UiState(activeCapsule = CapsuleId.SPELLS).capsuleHostEligible(state))
+        assertFalse(UiState(activeCapsule = CapsuleId.OATHS).capsuleHostEligible(state))
+        assertFalse(
+            UiState(activeCapsule = CapsuleId.PRESSURE).withSelectedItem(item)
+                .capsuleHostEligible(state)
+        )
+    }
+
+    @Test
+    fun capsuleWaitsForOfflineReportAndOnboardingRevision() {
+        val report = OfflineReport(
+            days = 0, steps = 0, distanceMeters = 0, minutes = 10, acknowledgedAt = 0L
+        )
+        val capsule = UiState(activeCapsule = CapsuleId.ABSENCE)
+        assertFalse(capsule.capsuleHostEligible(GameState(offlineReport = report)))
+        assertTrue(
+            capsule.capsuleHostEligible(
+                GameState(offlineReport = report.copy(acknowledgedAt = 1L))
+            )
+        )
+        assertFalse(
+            capsule.copy(onboardingRevision = true).capsuleHostEligible(GameState())
+        )
+        assertFalse(capsule.withJournalOpen().capsuleHostEligible(GameState()))
+        assertTrue(
+            capsule.withJournalOpen().capsuleHostEligible(
+                GameState(offlineReport = report.copy(acknowledgedAt = 1L))
+            ).not()
+        )
     }
 }

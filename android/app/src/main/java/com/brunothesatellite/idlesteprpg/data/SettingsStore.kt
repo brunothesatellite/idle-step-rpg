@@ -15,6 +15,19 @@ class SettingsStore(context: Context) {
 
     private val prefs = context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
 
+    init {
+        // Les capsules contextuelles deviennent interruptives : tous les installs
+        // existants rejouent les douze capsules une seule fois apres mise a jour.
+        // Le marqueur empeche de reinitialiser a chaque lancement.
+        if (!prefs.getBoolean("capsules_interruptive_reset_v1", false)) {
+            prefs.edit()
+                .remove("capsules_seen")
+                .remove("inventory_equipment_opens")
+                .putBoolean("capsules_interruptive_reset_v1", true)
+                .apply()
+        }
+    }
+
     /**
      * Échelle de référence : « Normal » = 1,35. Le minimum 1,15 remplace
      * l'ancien « Normal » à 1,0, qui rendait les petits textes illisibles.
@@ -143,7 +156,10 @@ class SettingsStore(context: Context) {
     }
 
     fun resetCapsules() {
-        prefs.edit().remove("capsules_seen").apply()
+        prefs.edit()
+            .remove("capsules_seen")
+            .remove("inventory_equipment_opens")
+            .apply()
     }
 
     /** Nombre d'ouvertures de l'inventaire (onglet Equipement) depuis la mise a jour. */

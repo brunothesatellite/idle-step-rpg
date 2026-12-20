@@ -1,5 +1,6 @@
 package com.brunothesatellite.idlesteprpg
 
+import com.brunothesatellite.idlesteprpg.data.CapsuleId
 import com.brunothesatellite.idlesteprpg.data.SaveSummary
 import com.brunothesatellite.idlesteprpg.engine.GameState
 import com.brunothesatellite.idlesteprpg.engine.GuardianVictorySummary
@@ -433,3 +434,66 @@ internal fun UiState.dismissItemDetails(): UiState =
 
 internal fun UiState.hasBlockingOverlay(): Boolean =
     nav.routes.any { it.blocking } || !onboardingDone || onboardingRevision
+
+/**
+ * Couches sur lesquelles une capsule contextuelle ne doit jamais etre rendue :
+ * dialogues systeme (`AppDialog`/`AlertDialog`), ecrans transitoires bloquants
+ * et ecrans qui ne font pas partie des hotes autorises.
+ */
+private val CAPSULE_BLOCKED_ROUTES = setOf(
+    RouteKind.Ending,
+    RouteKind.EndingPreview,
+    RouteKind.Upgrades,
+    RouteKind.StashItemDetail,
+    RouteKind.Special,
+    RouteKind.SpecialResult,
+    RouteKind.OfflineReport,
+    RouteKind.ImportPreview,
+    RouteKind.Update,
+    RouteKind.PostUpdate,
+    RouteKind.Onboarding,
+    RouteKind.Resume,
+    RouteKind.HuntBanner,
+    RouteKind.HuntAbandonConfirm,
+    RouteKind.HuntResult,
+    RouteKind.BiomeSplash,
+    RouteKind.ChapterCard,
+    RouteKind.GuardianVictory
+)
+
+/**
+ * Vrai si [capsule] peut etre rendue au premier plan pour l'etat courant.
+ * Une capsule active mais non admissible reste en pause d'interruption et
+ * redevient visible des que cette condition repasse a vrai.
+ */
+fun UiState.capsuleHostEligible(
+    state: GameState,
+    capsule: CapsuleId? = activeCapsule
+): Boolean {
+    if (capsule == null) return false
+    if (!onboardingDone || onboardingRevision || showOnboardingInvitation) return false
+    if (nav.routes.any { it.kind in CAPSULE_BLOCKED_ROUTES }) return false
+    // Fiches objet et coffre sont des Dialog systeme : leurs capsules
+    // dediees sont rendues dans le meme Dialog (voile par-dessus la fiche).
+    if (nav.has(RouteKind.ItemDetail) &&
+        capsule != CapsuleId.FUSION && capsule != CapsuleId.UNIDENTIFIED
+    ) return false
+    if (nav.has(RouteKind.Chest) && capsule != CapsuleId.CHEST) return false
+    // ABSENCE ouverte depuis le rapport vers le journal : on attend la
+    // fermeture du journal pour ne pas la poser par-dessus.
+    if (capsule == CapsuleId.ABSENCE && nav.has(RouteKind.Journal)) return false
+    if (state.guardianVictoryQueue.isNotEmpty()) return false
+    if (state.endingPending) return false
+    if (state.offlineReport?.let { it.acknowledgedAt == 0L } == true) return false
+    val fight = state.fight
+    if (fight != null) {
+        return when (capsule) {
+            CapsuleId.PRESSURE ->
+                fight.isBoss && !fight.farm && fight.pressureTriggered
+            // SORTS est contextuelle au combat (HUD des sorts visible), pas au portail.
+            CapsuleId.SPELLS -> !fight.hunt
+            else -> false
+        }
+    }
+    return true
+}
