@@ -39,7 +39,7 @@
 <body>
 <main>
   <h1>Politique de confidentialité</h1>
-  <p class="sub">DungeonStep — La Marche des Âmes · dernière mise à jour : 19 novembre 2026</p>
+  <p class="sub">DungeonStep — La Marche des Âmes · dernière mise à jour : 21 décembre 2026</p>
 
   <div class="note">
     <strong>En résumé :</strong> l'application n'envoie aucune donnée personnelle à un serveur de l'éditeur.
@@ -85,7 +85,12 @@
   <h2>Requêtes réseau</h2>
   <p>L'application contacte uniquement :</p>
   <ul>
-    <li><code>personal.connectapi.garmin.com</code> : jeton et lecture des pas, si Garmin est la source choisie ;</li>
+    <li><code>personal.connectapi.garmin.com</code>, uniquement si Garmin est la source choisie :
+    <ul>
+      <li><code>POST https://personal.connectapi.garmin.com/personalapitoken-service/personal-api/personal-api-key/token</code> : obtention du jeton OAuth2 (24 h) à partir de la clé personnelle (<code>Authorization: ApiKey &lt;clé&gt;</code>) ;</li>
+      <li><code>GET https://personal.connectapi.garmin.com/usersummary-service/stats/steps/daily/{start}/{end}</code> : lecture des pas quotidiens sur les 7 derniers jours (dates ISO <code>yyyy-MM-dd</code>, en-tête <code>Authorization: Bearer &lt;jeton&gt;</code>), réponse JSON (pas et distance).</li>
+    </ul>
+  </li>
     <li><code>api.github.com</code> et <code>github.com</code> : vérification des mises à jour et liens de licences,
         uniquement dans la version distribuée sur GitHub. La version Google Play ne vérifie pas GitHub.</li>
   </ul>
