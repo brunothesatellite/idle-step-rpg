@@ -458,7 +458,7 @@
   <p>Chaque palier se termine par un gardien. Il annonce ses capacités par des effets visibles : lisez le combat, adaptez votre stuff et n'engagez pas si votre marge est trop faible. Le portail vous laisse toujours le choix.</p>
   <div class="warn">Ce manuel ne liste pas les capacités des gardiens : les découvrir fait partie du jeu. Observez les annonces, les phases et les effets, puis ajustez votre préparation.</div>
   <div class="note"><strong>Pression :</strong> certains gardiens deviennent plus dangereux quand ils perdent des PV : soins réduits, attaques renforcées et ondes de choc télégraphiées. Cette pression monte progressivement jusqu'au <strong>palier 81</strong>, puis reste pleine. Les potions de soin restent utilisables, mais leur soin est plafonné à <strong>-40 %</strong> sous pression. Le gardien final 500 reçoit la pression aux deux paliers, mais son palier 2 n'ajoute pas les +18 % d'ATQ.</div>
-  <p><strong>Après la victoire :</strong> un écran de butin récapitule le palier gagné ou conservé, l'or, l'XP, les éclats, les rations, le butin, les consommables et un éventuel jalon. Il se ferme avec <strong>CONTINUER</strong>, ou avec <strong>DÉCOUVRIR LA FIN</strong> au premier palier 500. Si le Châtiment a foudroyé le gardien, l'écran rappelle qu'aucun butin n'a été accordé.</p>
+  <p><strong>Après la victoire :</strong> un écran de butin récapitule le palier gagné ou conservé, l'or, l'XP, les éclats, les rations, le butin, les consommables et un éventuel jalon. Il se ferme avec <strong>CONTINUER</strong>, ou avec <strong>DÉCOUVRIR LA FIN</strong> au premier palier 500. Si le Châtiment a foudroyé le gardien, l'écran rappelle qu'aucun butin n'a été accordé. Si la victoire a eu lieu hors ligne pendant une absence, l'écran de butin s'affiche après le résumé d'absence, et après le journal s'il a été ouvert depuis le résumé.</p>
 
   <h3>Le Trône des Âmes (71–100)</h3>
   <p>Dernier biome du jeu de base, il dure <strong>30 paliers</strong> et se joue en trois actes. Chaque acte possède sa propre ambiance et son rythme ; le palier 100 se conclut par un gardien de seuil et une transition vers l'extension. Aucun bonus de puissance n'est accordé au passage.</p>
@@ -524,6 +524,7 @@
     <li>aucun butin, aucune XP, aucun or, aucun palier ;</li>
     <li>les dégâts sont conservés ; une défaite ne fait pas reculer et ne coûte pas d'XP ;</li>
     <li>abandonner ou quitter l'application conserve les blessures déjà subies ;</li>
+    <li>une annexe interrompue par l'arrière-plan est abandonnée proprement, blessures conservées, avec l'entrée de journal « Annexe interrompue — les blessures restent » ;</li>
     <li>la Chasse sert à retrouver un monstre manqué, pas à farmer.</li>
   </ul>
   <h3>Les collections</h3>
@@ -542,6 +543,7 @@
 
   <h3>Le résumé d'absence</h3>
   <p>Si vous fermez l'application avec de la réserve, une simulation peut avancer le jeu à votre place : pas consommés, distance, combats, or, niveaux, coffres, réserve restante et portail éventuel. La simulation s'arrête au portail du gardien : c'est à vous de l'engager.</p>
+  <p>Un combat déjà en cours (hors gardien final) est terminé à la reprise, sans consommer de pas, même si la réserve est vide. Le combat du gardien final (palier 500) n'est jamais simulé : vous retrouvez son portail avec le même gardien à PV pleins, sans récompense ni défaite, et une synchronisation de pas en arrière-plan ne le touche pas. Un écran de butin de gardien vaincu hors ligne s'affiche après le résumé d'absence, et après le journal s'il a été ouvert depuis le résumé.</p>
   <p>Le résumé est persistant : vous pouvez le fermer et le retrouver dans le journal.</p>
 
   <figure class="shot">

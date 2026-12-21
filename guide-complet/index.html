@@ -445,7 +445,7 @@
     <li>Ensuite, elle lit les <strong>7 derniers jours</strong>, sans jamais remonter avant la <strong>date de première connexion</strong>.</li>
     <li>Chaque jour n'est compté qu'une fois : pas de double comptage.</li>
     <li>Le rattrapage est plafonné à <strong>100 000 pas</strong> par synchronisation (un marathon fait environ 45 000 pas).</li>
-    <li>Les pas récupérés peuvent être simulés hors ligne : combats, or, paliers.</li>
+    <li>Les pas récupérés peuvent être simulés hors ligne : combats, victimes, or, paliers, butin (objets, consommables, rations, éclats), rencontres spéciales et défaites. Un combat de gardien final (palier 500) en cours n'est jamais touché.</li>
     <li>La synchronisation Garmin tourne toutes les 60 minutes, à l'ouverture et manuellement. Santé Connect est lu à l'ouverture et manuellement : Android interdit sa lecture en arrière-plan sans une autorisation dédiée, donc le jeu ne la tente pas.</li>
     <li>Le <strong>diagnostic de synchronisation</strong> (Réglages) montre la source active, les 7 jours avec leur état (crédité, aujourd'hui, avant connexion, aucun pas) et les garde-fous appliqués.</li>
   </ul>
@@ -579,10 +579,11 @@
     <figcaption>Le portail : comparez les PV/ATQ du gardien et du héros, puis engagez, farmez ou campez.</figcaption>
   </figure>
   <p>Le portail affiche les <strong>PV sans adaptation</strong>, le <strong>facteur d'adaptation</strong> (par exemple ×2,28), le <strong>DPS effectif retenu</strong> et le <strong>TTK estimé</strong> en secondes, en plus des PV et de l'ATQ du gardien, des PV et de l'ATQ du héros, de la capacité et du modificateur.</p>
-  <p>Le portail est un choix, pas un combat forcé. <strong>ENGAGER</strong> lance le gardien, <strong>FARMER CE PALIER</strong> verrouille le palier et renvoie au début pour farmer, <strong>CAMPER</strong> ouvre le camp. En progression hors ligne, la simulation s'arrête au portail et ne choisit jamais à votre place.</p>
+  <p>Le portail est un choix, pas un combat forcé. <strong>ENGAGER</strong> lance le gardien, <strong>FARMER CE PALIER</strong> verrouille le palier et renvoie au début pour farmer, <strong>CAMPER</strong> ouvre le camp. En progression hors ligne, la simulation s'arrête au portail et ne choisit jamais à votre place. Un combat de gardien déjà engagé (hors gardien final) est en revanche terminé à la reprise, sans consommer de pas. Le combat du gardien final (L'Âme Première, palier 500) n'est jamais simulé hors ligne : au retour, le portail est restauré avec le même gardien à PV pleins, sans récompense ni défaite.</p>
   <h3>Écran de butin après un gardien</h3>
   <p>Après chaque victoire contre un gardien, un <strong>récapitulatif bloquant</strong> s'affiche après un bref fondu (environ 0,5 s) et ne se ferme que par le bouton principal ou le bouton Retour. Le titre est <strong>GARDIEN VAINCU</strong>, ou <strong>GARDIEN FOUDROYÉ</strong> si le Châtiment a tranché le combat. Il affiche le palier gagné (<strong>PALIER n → n+1</strong>) ou conservé en farm (<strong>PALIER n CONSERVÉ</strong>), les gains (<strong>OR</strong>, <strong>XP</strong>, montée de niveau <strong>Niveau x → y</strong>, <strong>ÉCLATS</strong> et <strong>RATIONS</strong>, avec la mention « plafond atteint » si le stock est plein ou « Récompenses de farm du jour épuisées » quand le quota de farm est atteint), puis le <strong>BUTIN DU GARDIEN</strong> (rareté, statistiques, badge <strong>NOUVEAU</strong> éventuel, mention <strong>Ajouté à l'inventaire</strong> ou <strong>Envoyé au coffre (inventaire plein)</strong>, et « À identifier au camp. » pour un objet mystérieux) et les <strong>CONSOMMABLES</strong>. Il signale aussi la mention <strong>Nouveau gardien inscrit au Codex</strong> à la première victoire et un éventuel <strong>JALON · PALIER n FRANCHI</strong> avec son or et ses éclats.</p>
   <p>En cas de Châtiment, le butin affiche <strong>Aucun butin — le Châtiment a foudroyé le gardien.</strong> et les lignes d'éclats et de rations de gardien ne sont pas affichées ; l'or, l'XP et la progression restent acquis. Au premier palier 500, le bouton principal devient <strong>DÉCOUVRIR LA FIN</strong> (il ouvre l'écran de fin) ; sinon il affiche <strong>CONTINUER</strong>.</p>
+  <p>Si la victoire a été obtenue hors ligne pendant une absence, l'écran de butin s'affiche après la fermeture du rapport d'absence, et après le journal s'il a été ouvert depuis le rapport ; le rapport d'absence et le journal masquent le butin tant qu'ils sont ouverts.</p>
   <h3>Capacités de gardien</h3>
   <figure class="shot">
     <img src="images/combat_boss.jpg" alt="Combat contre l'Hydre de Lerne avec la capacité Régénération affichée">
@@ -1236,6 +1237,7 @@
     <li><strong>Défaite</strong> : vous restez sur place (aucun recul, aucune XP perdue, aucune ténacité), mais vos PV descendent au seuil d'une défaite normale, sans jamais dépasser vos PV d'entrée.</li>
     <li><strong>Victoire</strong> : la créature entre dans le bestiaire. Aucun butin, aucune XP, aucun or, aucune progression de palier.</li>
     <li><strong>Abandon ou arrière-plan</strong> : la Chasse s'arrête, les dégâts déjà subis restent, la position ne change pas.</li>
+    <li><strong>Annexe interrompue par l'arrière-plan</strong> : comme la Chasse, une annexe ne survit pas à la mise en arrière-plan ni à la simulation d'absence. Elle est annulée proprement, les blessures déjà subies restent, l'annexe redevient lançable et une entrée de journal « Annexe interrompue — les blessures restent » est écrite.</li>
     <li>La Chasse est disponible sur le sentier, hors combat et hors portail. Elle se relance autant que nécessaire tant que la créature reste inconnue.</li>
   </ul>
   <h3>Compléter une collection</h3>
@@ -1379,8 +1381,8 @@
     <li>Le héros ne doit être ni au campement, ni sur une rencontre spéciale.</li>
     <li>L'onboarding doit être terminé ; le mode révision suspend aussi la simulation.</li>
   </ul>
-  <p>Le résumé s'affiche dès 2 minutes d'absence, <strong>même si la réserve était vide</strong> : il indique alors que rien n'a avancé. La synchronisation des pas est téléchargée en parallèle mais <strong>appliquée seulement à la fermeture</strong> du résumé : le compteur de pas et la réserve ne bougent qu'après « REPRENDRE LA MARCHE », et le message « Garmin synchronisé · +N pas » ou « Santé Connect synchronisé · +N pas » arrive à ce moment-là.</p>
-<p>Le résumé liste aussi le <strong>butin</strong> : objets récupérés pendant l'absence, consommables, rations et éclats.</p>
+  <p>Le résumé s'affiche dès 2 minutes d'absence, <strong>même si la réserve était vide</strong>. Sans pas à consommer, la marche n'avance pas, mais un combat déjà en cours (hors gardien final) est tout de même terminé à la reprise, sans consommer de pas. La synchronisation des pas est téléchargée en parallèle mais <strong>appliquée seulement à la fermeture</strong> du résumé : le compteur de pas et la réserve ne bougent qu'après « REPRENDRE LA MARCHE », et le message « Garmin synchronisé · +N pas » ou « Santé Connect synchronisé · +N pas » arrive à ce moment-là.</p>
+<p>Le résumé liste aussi le <strong>butin</strong> : objets récupérés pendant l'absence, consommables, rations et éclats. Il détaille les victimes, les rencontres spéciales et les défaites.</p>
   <h3>Consommation de la réserve</h3>
   <p>La simulation utilise le <strong>rythme actif normal</strong> (30 ou 60 pas par seconde selon la taille de la réserve), avec un budget réglable dans <strong>Réglages avancés</strong> et trois garde-fous :</p>
   <div class="kpi">
@@ -1390,13 +1392,14 @@
     <div><b>7 jours</b><span>absence maximale comptée</span></div>
   </div>
   <p>La première limite atteinte arrête la simulation. Le budget est <strong>journalier</strong> : deux absences dans la même journée partagent la même enveloppe. Elle s'arrête aussi sur un <strong>événement</strong> : rencontre spéciale, nouveau coffre, passage au camp ou <strong>portail du gardien à 100 m</strong>. Le gardien n'est jamais engagé automatiquement : le choix Engager / Farmer / Camper vous attend à la reprise. <strong>La réserve restante n'est pas détruite</strong> : elle vous attend et sera consommée normalement à votre retour.</p>
-  <div class="note"><strong>Paliers et gardiens :</strong> quand la simulation s'arrête au portail, le résumé affiche <strong>PORTAIL</strong> au lieu de « Paliers / Gardiens ». Ces deux compteurs ne peuvent être non nuls que si un combat de gardien était <strong>déjà engagé</strong> au moment de la fermeture ; dans ce cas, la simulation termine ce combat, puis s'arrête au portail suivant.</div>
+  <div class="note"><strong>Paliers et gardiens :</strong> quand la simulation s'arrête au portail, le résumé affiche <strong>PORTAIL</strong> au lieu de « Paliers / Gardiens ». Ces deux compteurs ne peuvent être non nuls que si un combat de gardien était <strong>déjà engagé</strong> au moment de la fermeture ; dans ce cas, la simulation termine ce combat, puis s'arrête au portail suivant. Tout combat déjà engagé (hors gardien final) est terminé à la reprise sans consommer de pas, même si la réserve est vide ou que le budget hors ligne est nul ou épuisé. Le combat du gardien final (L'Âme Première, palier 500) n'est jamais simulé : au retour, le portail est restauré avec le même gardien à PV pleins, sans récompense ni défaite, et l'état du héros (PV, ferveur, horloge) est conservé ; une synchronisation de pas en arrière-plan ne le touche pas. Si un gardien a été vaincu hors ligne, son écran de butin s'affiche après la fermeture du rapport d'absence, et après le journal s'il a été ouvert depuis le rapport ; le rapport et le journal masquent le butin tant qu'ils sont ouverts.</div>
   <h3>Contenu du résumé</h3>
   <ul>
     <li>durée de l'absence ;</li>
     <li>pas consommés et mètres parcourus ;</li>
-    <li>combats, paliers franchis et gardiens vaincus ;</li>
-    <li>or gagné, niveaux gagnés et coffres ouverts ;</li>
+    <li>combats, gardiens, victimes, or, paliers, niveaux et coffres ;</li>
+    <li>butin : objets, consommables, rations et éclats ;</li>
+    <li>défaites et rencontres spéciales ;</li>
     <li>réserve de pas restante.</li>
   </ul>
   <p>Deux boutons : <strong>REPRENDRE LA MARCHE</strong> ferme le résumé, <strong>VOIR LE JOURNAL</strong> ouvre directement le journal des événements.</p>
@@ -1405,7 +1408,7 @@
   <h3>Défaite contre un gardien</h3>
   <p>Si le héros est repoussé pendant la simulation, le résumé l'indique et vous retrouvez la zone de farm correspondante. Aucun combat n'est résolu automatiquement sans que vous le sachiez.</p>
   <h3>Fusion avec la synchronisation des pas</h3>
-  <p>Si une synchronisation de pas (Garmin ou Santé Connect) et une absence arrivent en même temps, les deux rapports sont <strong>fusionnés</strong> en un seul écran : les pas importés et la consommation de la réserve apparaissent ensemble, sans double comptage. Le titre devient alors « Absence et rattrapage des pas ».</p>
+  <p>Si une synchronisation de pas (Garmin ou Santé Connect) et une absence arrivent en même temps, les deux rapports sont <strong>fusionnés</strong> en un seul écran : les pas importés et la consommation de la réserve apparaissent ensemble, sans double comptage. Le rapport de synchronisation reprend combats, victimes, or, paliers, butin (objets, consommables, rations, éclats), rencontres spéciales et défaites ; un combat de gardien final en cours n'est pas touché. Le titre devient alors « Absence et rattrapage des pas ».</p>
   <h3>Rapport persistant</h3>
   <p>Le résumé reste disponible tant que vous n'avez pas appuyé sur <strong>REPRENDRE LA MARCHE</strong>. Quitter l'application ou changer d'écran ne le marque pas comme lu.</p>
   <div class="warn"><strong>Horloge modifiée.</strong> Pour éviter les abus, l'absence est bornée entre 0 et 7 jours. Un changement d'heure ou une horloge avancée ne peut pas déclencher un gain démesuré.</div>

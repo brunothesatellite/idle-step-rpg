@@ -445,7 +445,7 @@
     <li>After that, it reads the <strong>last 7 days</strong>, never going back before the <strong>first connection date</strong>.</li>
     <li>Each day is counted only once: no double counting.</li>
     <li>Catch-up is capped at <strong>100,000 steps</strong> per sync (a marathon is about 45,000 steps).</li>
-    <li>Recovered steps can be simulated offline: fights, gold, floors.</li>
+    <li>Recovered steps can be simulated offline: fights, kills, gold, floors, loot (items, consumables, rations, shards), special encounters and defeats. A final guardian (floor 500) fight in progress is never touched.</li>
     <li>Garmin sync runs every 60 minutes, at launch and manually. Health Connect is read at launch and manually: Android forbids background reading without a dedicated permission, so the game does not attempt it.</li>
     <li>The <strong>sync diagnostic</strong> (Settings) shows the active source, the 7 days with their state (credited, today, before connection, no steps) and the safeguards applied.</li>
   </ul>
@@ -579,10 +579,11 @@
     <figcaption>The gate: compare guardian and hero HP/ATK, then engage, farm or camp.</figcaption>
   </figure>
   <p>The gate shows the <strong>base HP</strong> (without scaling), the <strong>scaling factor</strong> (for example ×2.28), the <strong>effective DPS</strong> and the <strong>estimated TTK</strong> in seconds, in addition to guardian and hero HP and ATK, ability and modifier.</p>
-  <p>The gate is a choice, not a forced fight. <strong>ENGAGE</strong> starts the guardian, <strong>FARM THIS FLOOR</strong> locks the floor and returns to the start for farming, <strong>CAMP</strong> opens the camp. During offline progression, the simulation stops at the gate and never chooses for you.</p>
+  <p>The gate is a choice, not a forced fight. <strong>ENGAGE</strong> starts the guardian, <strong>FARM THIS FLOOR</strong> locks the floor and returns to the start for farming, <strong>CAMP</strong> opens the camp. During offline progression, the simulation stops at the gate and never chooses for you. A guardian fight already engaged (other than the final guardian) is however finished on return, without spending steps. The final guardian fight (The First Soul, floor 500) is never simulated offline: on return, the gate is restored with the same guardian at full HP, with no reward or defeat.</p>
   <h3>Loot screen after a guardian</h3>
   <p>After every guardian victory, a <strong>blocking summary</strong> appears after a short fade (about 0.5 s) and can only be closed with the main button or the Back button. Its title is <strong>GUARDIAN DEFEATED</strong>, or <strong>GUARDIAN SMITTEN</strong> if Smite ended the fight. It shows the gained floor (<strong>FLOOR n → n+1</strong>) or the kept floor while farming (<strong>FLOOR n KEPT</strong>), the rewards (<strong>GOLD</strong>, <strong>XP</strong>, level up <strong>Level x → y</strong>, <strong>SHARDS</strong> and <strong>RATIONS</strong>, with “cap reached” when the stock is full or “Daily farm rewards exhausted” when the farm quota is reached), then the <strong>GUARDIAN LOOT</strong> (rarity, stats, optional <strong>NEW</strong> badge, <strong>Added to inventory</strong> or <strong>Sent to stash (inventory full)</strong>, and “Identify at camp.” for a mysterious item) and the <strong>CONSUMABLES</strong>. It also announces the <strong>New guardian added to the Codex</strong> notice on the first victory and any <strong>MILESTONE · FLOOR n CLEARED</strong> with its gold and shards.</p>
   <p>On a Smite, the loot section reads <strong>No loot — the Smiting struck down the guardian.</strong> and the guardian shard and ration lines are not shown; gold, XP and progression are still kept. On the first floor 500 clear, the main button becomes <strong>DISCOVER THE ENDING</strong> (it opens the ending screen); otherwise it reads <strong>CONTINUE</strong>.</p>
+  <p>If the victory was earned offline during an absence, the loot screen appears after the absence summary is closed, and after the journal if it was opened from the summary; the absence summary and the journal hide the loot while they are open.</p>
   <h3>Guardian abilities</h3>
   <figure class="shot">
     <img src="images/combat_boss.jpg" alt="Fight against the Lernaean Hydra with the Regeneration ability displayed">
@@ -1236,6 +1237,7 @@
     <li><strong>Defeat</strong>: you stay in place (no retreat, no XP lost, no tenacity), but your HP drop to the normal defeat threshold, never above your entry HP.</li>
     <li><strong>Victory</strong>: the creature enters the bestiary. No loot, no XP, no gold, no floor progression.</li>
     <li><strong>Abandon or background</strong>: the Hunt stops, damage already taken is kept, your position does not change.</li>
+    <li><strong>Annex interrupted by background</strong>: like the Hunt, an annex does not survive going to the background or the absence simulation. It is cancelled cleanly, wounds already taken are kept, the annex can be launched again and a journal entry “Annex interrupted — wounds remain” is written.</li>
     <li>The Hunt is available on the path, outside combat and outside the gate. It can be retried as long as the creature remains unknown.</li>
   </ul>
   <h3>Completing a collection</h3>
@@ -1379,8 +1381,8 @@
     <li>The hero must not be at camp or on a special encounter.</li>
     <li>Onboarding must be finished; revision mode also suspends the simulation.</li>
   </ul>
-  <p>The summary appears from 2 minutes of absence, <strong>even if the reserve was empty</strong>: it then states that nothing advanced. Step sync is downloaded in parallel but <strong>only applied when the summary is closed</strong>: the step counter and reserve only move after “RESUME THE WALK”, and the message “Garmin synced · +N steps” or “Health Connect synced · +N steps” arrives at that moment.</p>
-  <p>The summary also lists <strong>loot</strong>: items recovered during the absence, consumables, rations and shards.</p>
+  <p>The summary appears from 2 minutes of absence, <strong>even if the reserve was empty</strong>. With no steps to spend, the walk does not advance, but a fight already in progress (other than the final guardian) is still finished on return, without spending steps. Step sync is downloaded in parallel but <strong>only applied when the summary is closed</strong>: the step counter and reserve only move after “RESUME THE WALK”, and the message “Garmin synced · +N steps” or “Health Connect synced · +N steps” arrives at that moment.</p>
+  <p>The summary also lists <strong>loot</strong>: items recovered during the absence, consumables, rations and shards. It details kills, special encounters and defeats.</p>
   <h3>Reserve consumption</h3>
   <p>The simulation uses the <strong>normal active rate</strong> (30 or 60 steps per second depending on reserve size), with a budget adjustable in <strong>Advanced settings</strong> and three safeguards:</p>
   <div class="kpi">
@@ -1390,13 +1392,14 @@
     <div><b>7 days</b><span>maximum counted absence</span></div>
   </div>
   <p>The first limit reached stops the simulation. The budget is <strong>daily</strong>: two absences on the same day share the same envelope. It also stops on an <strong>event</strong>: special encounter, new chest, camp visit or the <strong>guardian gate at 100 m</strong>. The guardian is never engaged automatically: the Engage / Farm / Camp choice waits for you on return. <strong>The remaining reserve is not destroyed</strong>: it waits for you and will be spent normally on your return.</p>
-  <div class="note"><strong>Floors and guardians:</strong> when the simulation stops at the gate, the summary shows <strong>GATE</strong> instead of “Floors / Guardians”. Those two counters can only be above zero if a guardian fight was <strong>already engaged</strong> when the app was closed; in that case the simulation finishes that fight, then stops at the next gate.</div>
+  <div class="note"><strong>Floors and guardians:</strong> when the simulation stops at the gate, the summary shows <strong>GATE</strong> instead of “Floors / Guardians”. Those two counters can only be above zero if a guardian fight was <strong>already engaged</strong> when the app was closed; in that case the simulation finishes that fight, then stops at the next gate. Any fight already engaged (other than the final guardian) is finished on return without spending steps, even if the reserve is empty or the offline budget is zero or exhausted. The final guardian fight (The First Soul, floor 500) is never simulated: on return, the gate is restored with the same guardian at full HP, with no reward or defeat, and the hero's state (HP, fervour, clock) is kept; a background step sync does not touch it. If a guardian was defeated offline, its loot screen appears after the absence summary is closed, and after the journal if it was opened from the summary; the summary and the journal hide the loot while they are open.</div>
   <h3>Summary contents</h3>
   <ul>
     <li>duration of the absence;</li>
     <li>steps used and metres travelled;</li>
-    <li>fights, floors cleared and guardians defeated;</li>
-    <li>gold gained, levels gained and chests opened;</li>
+    <li>fights, guardians, kills, gold, floors, levels and chests;</li>
+    <li>loot: items, consumables, rations and shards;</li>
+    <li>defeats and special encounters;</li>
     <li>remaining step reserve.</li>
   </ul>
   <p>Two buttons: <strong>RESUME THE WALK</strong> closes the summary, <strong>VIEW JOURNAL</strong> opens the event journal directly.</p>
@@ -1405,7 +1408,7 @@
   <h3>Defeat against a guardian</h3>
   <p>If the hero is pushed back during the simulation, the summary says so and you find the corresponding farm zone. No fight is resolved automatically without your knowledge.</p>
   <h3>Merged with step sync</h3>
-  <p>If a step sync (Garmin or Health Connect) and an absence happen at the same time, both reports are <strong>merged</strong> into a single screen: imported steps and reserve consumption appear together, with no double counting. The title then becomes “Absence and step catch-up”.</p>
+  <p>If a step sync (Garmin or Health Connect) and an absence happen at the same time, both reports are <strong>merged</strong> into a single screen: imported steps and reserve consumption appear together, with no double counting. The sync report includes fights, kills, gold, floors, loot (items, consumables, rations, shards), special encounters and defeats; a final guardian fight in progress is not touched. The title then becomes “Absence and step catch-up”.</p>
   <h3>Persistent report</h3>
   <p>The summary stays available until you tap <strong>RESUME THE WALK</strong>. Leaving the app or changing screen does not mark it as read.</p>
   <div class="warn"><strong>Changed clock.</strong> To prevent abuse, absence is bounded between 0 and 7 days. A time change or an advanced clock cannot trigger an excessive gain.</div>
