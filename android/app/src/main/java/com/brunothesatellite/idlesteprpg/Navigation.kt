@@ -250,10 +250,13 @@ fun UiState.navigationLayers(state: GameState): List<Route> {
         addAll(nav.routes)
         if (!onboardingDone || onboardingRevision) add(Route.Onboarding)
         state.special?.let { add(Route.Special) }
-        if (state.offlineReport?.acknowledgedAt == 0L && !nav.has(RouteKind.Resume)) {
+        val reportOpen = state.offlineReport?.acknowledgedAt == 0L
+        if (reportOpen && !nav.has(RouteKind.Resume)) {
             add(Route.OfflineReport)
         }
-        state.guardianVictoryQueue.firstOrNull()?.let { add(Route.GuardianVictory(it)) }
+        if (!reportOpen && !nav.has(RouteKind.Journal)) {
+            state.guardianVictoryQueue.firstOrNull()?.let { add(Route.GuardianVictory(it)) }
+        }
         state.huntResult?.let { add(Route.HuntResult) }
         if (state.endingPending && !nav.has(RouteKind.EndingPreview)) add(Route.Ending)
         if (state.mode == "hunt") add(Route.HuntBanner)

@@ -307,9 +307,17 @@ class GameRepository(
                         gold = sim.gold,
                         floors = sim.floors,
                         kills = sim.kills,
+                        bosses = sim.bosses,
                         defeats = sim.defeats,
                         stoppedOnBoss = sim.stoppedOnBoss,
-                        defeated = sim.defeats > 0,
+                        defeated = sim.defeated,
+                        levels = sim.levels,
+                        chests = sim.chests,
+                        special = sim.stoppedOnSpecial,
+                        lootItems = sim.lootItems,
+                        consumables = sim.consumables,
+                        rations = sim.rations,
+                        shards = sim.shards,
                         reason = "garmin",
                         remainingSteps = s.stepBank.toInt()
                     )
