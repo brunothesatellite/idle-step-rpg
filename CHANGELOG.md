@@ -1,5 +1,15 @@
 # Journal des versions
 
+## v0.40.0 - 21 décembre 2026
+- **Valorisation manuelle du coffre de camp** : synthèse (objets, sets, hors set, fusions possibles, valeur de vente), badges `Fusionnable ×N`, nom d'ensemble, `VERROU`, `NON IDENTIFIÉ`, `Protégé`, tri partagé, filtre **Fusion** sur le pool Inventaire + Coffre et affichage par blocs de 30 avec `AFFICHER PLUS`.
+- **Fusionner les doublons** : pool Inventaire + Coffre, hors ensembles/légendaires/verrouillés/équipés/non identifiés, tous les trios enchaînés sans quota de 8, meilleure pièce d'un groupe > 3 protégée ; résultat au coffre si les 3 pièces viennent du coffre, sinon en inventaire (24 objets max, déplacements temporaires restaurés) ; aperçu et journal groupé.
+- **Vendre / démonter** : objets affichés du coffre, sets/verrouillés/non identifiés protégés ; à 24/24 éclats tout est vendu, sinon démontage maximisant les éclats réellement encaissés puis minimisant l'or sacrifié ; garde-fou `FUSIONNER D'ABORD` / `CONTINUER LA PURGE` ; aperçu et journal groupé.
+- **Doublons de sets** : même ensemble + emplacement, toutes raretés et noms confondus ; meilleure pièce conservée parmi équipement + inventaire + coffre au score de build (départage score de tri puis id) ; fusion des trios de sets puis vente/démontage des doublons restants **du coffre uniquement**.
+- **Fusion unitaire depuis la fiche** : pool Inventaire + Coffre (même emplacement, rareté, type bouclier, identifiés, non verrouillés, non équipés), déplacement temporaire puis restauration si inventaire plein. Emplacement équipé verrouillé : badge `VERROU` et bordure orangée.
+- **Documentation** : `docs/règles.md` et `docs/règles.html` synchronisés ; `docs/spec-valorisation-coffre.md`, glossaire, guide, manuel et captures FR/EN ajoutés/mis à jour ; badges 0.40.0.
+- **Inchangés** : formules de fusion, butin, prix, plafond d'éclats, équilibrage, sauvegarde v15, télémétrie 8.
+- **Tests** : **431 / 431** (25 suites), lint Android OK, encodage propre, constantes (110 / 141) et documents alignés.
+
 ## v0.39.0 - 21 décembre 2026
 - **Auto-fusion et coffre de camp** : hors sets et légendaires, jusqu'à **8 fusions par passage**, l'auto-fusion puise dans le coffre les objets identifiés, non verrouillés et sans set nécessaires à un trio ; elle déplace d'abord au coffre le strict minimum d'objets non protégés (jamais verrouillés, communs, ni la meilleure pièce d'inventaire pour leur emplacement ou d'un groupe de plus de 3 pièces), restaure en fin de passage les objets déplacés s'il reste de la place, et arrête les envois automatiques à **500 objets** dans le coffre.
 - **Journal bilingue** : nouvelles entrées « Auto-fusion · … » (repris du coffre, déplacé(s) au coffre, restauré(s) en inventaire) et « … déplacé au coffre », traduites en anglais à l'affichage sans changer le format brut.
