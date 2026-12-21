@@ -458,6 +458,42 @@ class NavigationTest {
     }
 
     @Test
+    fun spellsCapsuleRequiresAConfirmedGuardianFight() {
+        val guardianFight = FightData(
+            enemyName = "Gardien",
+            enemyIcon = "mon/dispater.png",
+            enemyLevel = 10,
+            enemyHp = 500.0,
+            enemyMaxHp = 1000.0,
+            enemyAtk = 10.0,
+            enemyIntervalMs = 900,
+            gold = 10,
+            xp = 10,
+            isBoss = true
+        )
+        val spells = UiState(activeCapsule = CapsuleId.SPELLS)
+        val bossState = GameState(mode = "boss", fight = guardianFight)
+        assertTrue(bossState.isSpellsCapsuleFight())
+        assertTrue(spells.capsuleHostEligible(bossState))
+
+        val normalFight = guardianFight.copy(enemyName = "Loup", isBoss = false)
+        val normalState = GameState(mode = "walk", fight = normalFight)
+        assertFalse(normalState.isSpellsCapsuleFight())
+        assertFalse(spells.capsuleHostEligible(normalState))
+
+        val farmState = GameState(mode = "boss", fight = guardianFight.copy(farm = true))
+        assertFalse(farmState.isSpellsCapsuleFight())
+        assertFalse(spells.capsuleHostEligible(farmState))
+
+        val huntState = GameState(mode = "hunt", fight = guardianFight.copy(hunt = true))
+        assertFalse(huntState.isSpellsCapsuleFight())
+        assertFalse(spells.capsuleHostEligible(huntState))
+
+        assertFalse(spells.capsuleHostEligible(GameState(mode = "boss")))
+        assertFalse(spells.capsuleHostEligible(GameState(mode = "walk", fight = guardianFight)))
+    }
+
+    @Test
     fun capsuleWaitsForOfflineReportAndOnboardingRevision() {
         val report = OfflineReport(
             days = 0, steps = 0, distanceMeters = 0, minutes = 10, acknowledgedAt = 0L
