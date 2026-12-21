@@ -395,6 +395,7 @@ Le tirage contient deux entrées vides et les cinq modificateurs. Rapide et Bers
 - Farmer depuis le portail met `holdFloor` à vrai : le palier ne progresse plus, mais les gardiens de farm peuvent encore donner leurs récompenses limitées à 5 par jour.
 - Le portail affiche aussi les PV sans adaptation, le facteur d'adaptation, le DPS effectif retenu et le TTK estimé.
 - Le modificateur du gardien peut être relancé une fois par portail, avant l'engagement.
+- Hors ligne, un combat de gardien déjà engagé est terminé à la reprise sans consommer de pas. Le combat du gardien final (palier 500) n'est jamais simulé : le portail est restauré avec le même gardien à PV pleins, sans récompense ni défaite (voir 13.1).
 
 ## 6. Sorts de gardien
 
@@ -589,6 +590,8 @@ Huit annexes, débloquées par palier :
 
 Une annexe enchaîne **4 monstres** (facile, facile, moyen, difficile) puis **1 boss**. Une défaite annule l'annexe. La victoire finale donne `flatReward(300, palier) + palier de déblocage` or et **2 éclats**. Les annexes ne comptent pas comme des Chasses.
 
+Comme la Chasse, une annexe ne survit pas à la mise en arrière-plan ni à la simulation d'absence : elle est annulée proprement, les blessures déjà subies restent et l'annexe redevient lançable. Une entrée de journal « Annexe interrompue — les blessures restent » est écrite. Une sauvegarde orpheline (annexe active sans Chasse ni combat au chargement) est réparée de la même façon.
+
 ## 11. Serments du jour
 
 ### 11.1 Les 24 serments
@@ -712,8 +715,11 @@ L'écran du palier 500 agrège le nombre d'exploits, le pourcentage, les compteu
 - Budget restant = budget de la politique − pas déjà simulés aujourd'hui.
 - Simulation par pas de **500 ms**, plafonnée à **4 minutes** de temps simulé.
 - Arrêt sur portail, rencontre spéciale, camp, coffre ou fin de budget.
-- Les Chasses ne sont jamais simulées.
-- Le rapport d'absence détaille pas consommés, combats, gardiens, or, paliers, niveaux, coffres et butin.
+- Tout combat actif hors gardien final (normal, farm ou combat de gardien) est terminé à la reprise sans consommer de pas, même si la réserve est vide ou que le budget hors ligne est nul ou épuisé ; son issue (victoire, butin ou défaite) compte dans le rapport.
+- Le combat du gardien final (L'Âme Première, palier 500) n'est jamais simulé hors ligne : au retour, le portail est restauré avec le même gardien (même nom, modificateur, capacité) à PV pleins, sans récompense ni défaite, et l'état du héros (PV, ferveur, horloge) est conservé. Le rapport indique l'arrêt au portail. Une synchronisation de fond (Garmin/Santé Connect) qui simule des pas ne touche pas non plus à ce combat en cours (aucun tick, aucun butin, aucune défaite).
+- Si un gardien a été vaincu hors ligne, son résumé de victoire est mis en file et son écran de butin s'affiche après la fermeture du rapport d'absence, et après le journal si celui-ci a été ouvert depuis le rapport ; le rapport d'absence et le journal le masquent tant qu'ils sont ouverts.
+- Les Chasses et les annexes ne sont jamais simulées : elles sont annulées en conservant les blessures déjà subies et l'annexe redevient lançable.
+- Le rapport d'absence détaille pas consommés, combats, gardiens, or, paliers, niveaux, coffres, butin, consommables, rations, éclats, rencontres spéciales et défaites. Le rapport de synchronisation (Garmin/Santé Connect) reprend jours, pas, distance, combats, victimes, or, paliers, butin, rencontres spéciales et défaites.
 
 ### 13.2 Sauvegarde
 
