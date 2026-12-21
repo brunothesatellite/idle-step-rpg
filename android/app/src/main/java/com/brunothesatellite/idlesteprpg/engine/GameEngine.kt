@@ -1814,7 +1814,7 @@ object GameEngine {
             if (progress.progress < progress.target) return@forEach
             progress.claimed = true
             state.oathsCompleted++
-            val reward = OathEngine.rewardFor(def.family, state.floor)
+            val reward = OathEngine.rewardFor(def.family, state.floor, state.level)
             state.gold += reward.gold
             state.goldEarned += reward.gold
             state.goldEarnedToday += reward.gold
@@ -1825,7 +1825,7 @@ object GameEngine {
                 null
             }
             item?.let { addLoot(state, it) }
-            gainXp(state, reward.gold)
+            gainXp(state, reward.xp)
             val suffix = buildString {
                 append(" · +${reward.gold} or, +${reward.shards} éclat")
                 if (reward.shards > 1) append("s")

@@ -52,6 +52,26 @@ fun statueXp(floor: Int, playerLevel: Int): Int {
     return max(legacy, max(fromLevel, mobRef))
 }
 
+/**
+ * XP d'un serment du jour : cible 6 % du niveau courant, avec un plancher
+ * d'un monstre normal du palier courant et l'ancienne récompense conservée
+ * pour le début de partie.
+ *
+ * `legacy = flatReward(baseGold, floor)` correspond à l'ancienne XP (égale à
+ * l'or scalé du serment) ; `fromLevel = round(xpNext(playerLevel) × 0,06)`
+ * donne 6 % du niveau par serment (même part que la Statue du Serment, soit
+ * 18 % au maximum par jour pour trois serments) ; `mobRef` vaut l'XP d'un
+ * monstre normal du palier courant. Le résultat est le maximum des trois.
+ */
+fun oathXp(baseGold: Int, floor: Int, playerLevel: Int): Int {
+    val safeFloor = floor.coerceAtLeast(1)
+    val safeLevel = playerLevel.coerceAtLeast(1)
+    val legacy = flatReward(baseGold, safeFloor)
+    val mobRef = mobXpReward(safeFloor, safeFloor, safeLevel, elite = false)
+    val fromLevel = (xpNext(safeLevel) * 0.06).roundToInt()
+    return max(legacy, max(fromLevel, mobRef))
+}
+
 /** Part du niveau courant représentée par une récompense d'XP, en pourcentage arrondi. */
 fun specialXpLevelPercent(xp: Int, playerLevel: Int): Int {
     val required = xpNext(playerLevel.coerceAtLeast(1))

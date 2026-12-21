@@ -649,7 +649,7 @@ Une annexe enchaîne **4 monstres** (facile, facile, moyen, difficile) puis **1 
 | Camp | 100 | 1 | — |
 | Rencontres | 180 | 1 | 20 % inhabituel+ |
 
-L'or est multiplié par `flatReward` selon le palier. Chaque serment donne aussi de l'XP égale à l'or reçu. Les trois serments accomplis dans la journée donnent une **journée parfaite**.
+L'or est multiplié par `flatReward` selon le palier. Chaque serment donne aussi de l'XP : `max(flatReward(or de base, palier) ; 6 % de xpNext(niveau) ; XP d'un monstre normal du palier courant)`. L'ancienne XP égale à l'or reçu reste le plancher de début de partie ; un serment vaut ≈ 6 % du niveau courant (trois serments ≈ 18 % par jour). Les trois serments accomplis dans la journée donnent une **journée parfaite**.
 
 ## 12. Exploits
 
