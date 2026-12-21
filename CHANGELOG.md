@@ -1,5 +1,12 @@
 # Journal des versions
 
+## v0.40.1 - 21 décembre 2026
+- **Capsule SORTS** : elle n'est plus déclenchée au premier combat normal, de farm ou de Chasse ; elle n'est retenue que pour un **combat de gardien confirmé** (mode boss, `isBoss`, hors farm et hors Chasse), avec le combat lancé et figé puis reprise exacte à la validation.
+- **Non-régression** : les autres capsules contextuelles et leur file ordonnée sont inchangées.
+- **Documentation** : guide complet FR/EN et ADR `docs/adr/0002-capsules-contextuelles-interruptives.md` alignés ; badges 0.40.1.
+- **Inchangés** : règles de jeu, équilibrage, valorisation du coffre, sauvegarde v15, télémétrie 8.
+- **Tests** : **432 / 432** (25 suites), lint Android OK, encodage propre, constantes (110 / 141) et documents alignés.
+
 ## v0.40.0 - 21 décembre 2026
 - **Valorisation manuelle du coffre de camp** : synthèse (objets, sets, hors set, fusions possibles, valeur de vente), badges `Fusionnable ×N`, nom d'ensemble, `VERROU`, `NON IDENTIFIÉ`, `Protégé`, tri partagé, filtre **Fusion** sur le pool Inventaire + Coffre et affichage par blocs de 30 avec `AFFICHER PLUS`.
 - **Fusionner les doublons** : pool Inventaire + Coffre, hors ensembles/légendaires/verrouillés/équipés/non identifiés, tous les trios enchaînés sans quota de 8, meilleure pièce d'un groupe > 3 protégée ; résultat au coffre si les 3 pièces viennent du coffre, sinon en inventaire (24 objets max, déplacements temporaires restaurés) ; aperçu et journal groupé.

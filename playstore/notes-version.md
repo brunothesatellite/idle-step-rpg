@@ -6,11 +6,21 @@ Notes courtes « Nouveautés » à coller dans la Play Console. Une entrée par 
 
 ### FR
 
-Depuis la 0.38.1 : auto-fusion étendue au coffre (8 fusions max, coffre plafonné à 500 objets) et valorisation manuelle du coffre (synthèse, badges, tri, filtre Fusion, fusion des doublons, doublons de sets, vente/démontage avec aperçu). XP des serments alignée sur l'Autel et la Statue (≈ 6 % du niveau par serment). Journaux FR/EN traduits. Sauvegarde v15 compatible.
+Depuis la 0.38.1 : auto-fusion étendue au coffre (8 fusions max, coffre plafonné à 500 objets) et valorisation manuelle du coffre (synthèse, badges, tri, filtre Fusion, fusion des doublons, doublons de sets, vente/démontage avec aperçu). XP des serments alignée sur l'Autel et la Statue (≈ 6 % du niveau par serment). Capsule SORTS limitée au combat de gardien confirmé. Journaux FR/EN traduits. Sauvegarde v15 compatible.
 
 ### EN
 
-Since 0.38.1: auto-fusion extended to the camp stash (up to 8 fusions per pass, stash capped at 500) and manual stash valorization (summary, badges, sorting, Fusion filter, duplicate fusion, set duplicates, sell/dismantle with preview). Oath XP aligned with Altar and Statue (~6% of a level per oath). FR/EN journal lines translated. Save v15 compatible.
+Since 0.38.1: auto-fusion extended to the camp stash (up to 8 fusions per pass, stash capped at 500) and manual stash valorization (summary, badges, sorting, Fusion filter, duplicate fusion, set duplicates, sell/dismantle with preview). Oath XP aligned with Altar and Statue (~6% of a level per oath). SORTS capsule limited to confirmed guardian fights. FR/EN journal lines translated. Save v15 compatible.
+
+## v0.40.1
+
+### FR
+
+Capsule SORTS : elle ne se déclenche plus au premier combat normal, de farm ou de Chasse, mais uniquement en combat de gardien confirmé, combat lancé et figé puis reprise à la validation. Guide complet FR/EN et ADR alignés. Aucun changement de règles, d'équilibrage ni de sauvegarde v15.
+
+### EN
+
+SORTS capsule: it no longer triggers on the first normal, farm or Hunt fight, only in a confirmed guardian fight, with the combat launched and frozen then resumed on dismissal. FR/EN complete guide and ADR aligned. No rule, balance or save v15 change.
 
 ## v0.40.0
 
