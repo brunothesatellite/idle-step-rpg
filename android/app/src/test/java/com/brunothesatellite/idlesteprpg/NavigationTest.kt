@@ -198,6 +198,43 @@ class NavigationTest {
     }
 
     @Test
+    fun offlineReportIsShownBeforeGuardianVictory() {
+        val report = OfflineReport(days = 0, steps = 0, distanceMeters = 0, minutes = 10)
+        val summary = com.brunothesatellite.idlesteprpg.engine.GuardianVictorySummary(
+            id = 9L,
+            bossName = "Roi des Cryptes",
+            clearedFloor = 10,
+            resultingFloor = 11
+        )
+        val state = GameState().copy(
+            offlineReport = report,
+            guardianVictoryQueue = listOf(summary)
+        )
+        val ui = UiState()
+        val layers = ui.navigationLayers(state).map { it.kind }
+        assertTrue(RouteKind.OfflineReport in layers)
+        assertFalse(RouteKind.GuardianVictory in layers)
+        assertEquals(BackAction.OfflineReport, ui.backAction(state))
+
+        val reportDismissed = state.copy(offlineReport = null)
+        val afterLayers = ui.navigationLayers(reportDismissed).map { it.kind }
+        assertFalse(RouteKind.OfflineReport in afterLayers)
+        assertTrue(RouteKind.GuardianVictory in afterLayers)
+        assertEquals(BackAction.GuardianVictory, ui.backAction(reportDismissed))
+
+        val journalOpen = ui.withJournalOpen()
+        val journalLayers = journalOpen.navigationLayers(reportDismissed).map { it.kind }
+        assertTrue(RouteKind.Journal in journalLayers)
+        assertFalse(RouteKind.GuardianVictory in journalLayers)
+        assertEquals(BackAction.Journal, journalOpen.backAction(reportDismissed))
+
+        val journalClosed = journalOpen.copy(
+            nav = journalOpen.nav.remove(RouteKind.Journal)
+        )
+        assertTrue(RouteKind.GuardianVictory in journalClosed.navigationLayers(reportDismissed).map { it.kind })
+    }
+
+    @Test
     fun biomeSplashIsTheTopMostLayer() {
         val withPrefs = UiState().withPreferencesOpen()
         val ui = withPrefs.copy(
