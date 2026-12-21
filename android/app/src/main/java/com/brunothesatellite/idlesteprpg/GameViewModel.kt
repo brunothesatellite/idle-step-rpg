@@ -178,6 +178,8 @@ data class UiState(
     val campOpen: Boolean get() = nav.has(RouteKind.Camp)
     val codexOpen: Boolean get() = nav.has(RouteKind.Codex)
     val achievementsOpen: Boolean get() = nav.has(RouteKind.Achievements)
+    val oathsOpen: Boolean get() = nav.has(RouteKind.Oaths)
+    val endingReplay: Boolean get() = nav.has(RouteKind.EndingReplay)
     val journalOpen: Boolean get() = nav.has(RouteKind.Journal)
     val inventoryOpen: Boolean get() = nav.has(RouteKind.Inventory)
     val chestOpen: Boolean get() = nav.has(RouteKind.Chest)
@@ -1139,6 +1141,15 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         drainCapsuleQueue()
     }
 
+    fun openOaths() {
+        _ui.update { it.withOathsOpen() }
+    }
+
+    fun closeOaths() {
+        _ui.update { it.copy(nav = it.nav.remove(RouteKind.Oaths)) }
+        drainCapsuleQueue()
+    }
+
     /** Lance une Chasse depuis le Codex et referme l'overlay si elle démarre. */
     fun startHunt(mobId: String) {
         val mob = allMobTemplates().firstOrNull { it.id == mobId }
@@ -1230,6 +1241,16 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
 
     fun openEndingPreview() {
         _ui.update { it.copy(nav = it.nav.push(Route.EndingPreview)) }
+    }
+
+    fun openEndingReplay() {
+        if (game.value.endingSnapshot == null) return
+        _ui.update { it.copy(nav = it.nav.push(Route.EndingReplay)) }
+    }
+
+    fun closeEndingReplay() {
+        _ui.update { it.copy(nav = it.nav.remove(RouteKind.EndingReplay)) }
+        drainCapsuleQueue()
     }
 
     fun gateBackHint() {

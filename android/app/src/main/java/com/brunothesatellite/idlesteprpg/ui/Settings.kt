@@ -59,6 +59,7 @@ import com.brunothesatellite.idlesteprpg.R
 import com.brunothesatellite.idlesteprpg.UiState
 import com.brunothesatellite.idlesteprpg.audio.MusicPackState
 import com.brunothesatellite.idlesteprpg.audio.MusicSourceStatus
+import com.brunothesatellite.idlesteprpg.engine.Balance
 import com.brunothesatellite.idlesteprpg.engine.GameState
 import com.brunothesatellite.idlesteprpg.engine.OfflineMode
 import com.brunothesatellite.idlesteprpg.engine.OfflinePolicy
@@ -466,6 +467,50 @@ fun SettingsOverlay(vm: GameViewModel, ui: UiState, state: GameState, onClose: (
                     available = ui.autoOptimize,
                     unavailableHint = stringResource(R.string.settings_requires_auto_optimize)
                 ) { vm.setAutoHeal(it) }
+            }
+            state.endingSnapshot?.let { snapshot ->
+                Spacer(Modifier.height(10.dp))
+                PixelCard(
+                    Modifier.fillMaxWidth(),
+                    borderColor = Gold.copy(alpha = 0.35f)
+                ) {
+                    SectionLabel(stringResource(R.string.settings_ending_archive), color = Gold)
+                    Spacer(Modifier.height(5.dp))
+                    Text(
+                        stringResource(
+                            R.string.settings_ending_archive_title,
+                            Balance.Target.ENDGAME_FINAL_FLOOR
+                        ),
+                        fontFamily = Pixel,
+                        fontSize = 8.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Parchment
+                    )
+                    Text(
+                        stringResource(
+                            R.string.settings_ending_archive_sub,
+                            snapshotDateLabel(snapshot.capturedAt)
+                        ),
+                        fontFamily = Pixel,
+                        fontSize = 6.4.sp,
+                        color = Green
+                    )
+                    Spacer(Modifier.height(7.dp))
+                    OverlayAction(
+                        stringResource(R.string.settings_ending_archive_btn),
+                        Modifier.fillMaxWidth(),
+                        onClick = { vm.openEndingReplay() },
+                        primary = true
+                    )
+                    Spacer(Modifier.height(5.dp))
+                    Text(
+                        stringResource(R.string.settings_ending_archive_note),
+                        fontFamily = Pixel,
+                        fontSize = 6.2.sp,
+                        lineHeight = 9.sp,
+                        color = Muted2
+                    )
+                }
             }
             Spacer(Modifier.height(10.dp))
             PixelCard(Modifier.fillMaxWidth()) {

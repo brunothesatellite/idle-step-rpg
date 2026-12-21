@@ -18,7 +18,7 @@ What I wanted, and what I want to keep:
 
 - **No advertising.** (I really hate that!)
 - **No in-app purchases.** Everything is free, and everything will stay free. I'm an (almost) old fool who saw the dawn of the internet and still believes in sharing without payment.
-- **No AI-generated content.** The texts are written by hand; I do write part of my code and docs with AI help (VS Code / GitHub Copilot / Opencode / Orca) — like every developer in 2026, right? The visuals are pixel art, not generated images. Promotional video editing was made with the help of AI (python scripting).
+- **No AI-generated image content.** The texts are written by hand; I do write my code and docs with AI help (VS Code / Opencode / Orca) — like every developer in 2026, right? The visuals are pixel art, not generated images. Promotional video editing was made with the help of AI (python scripting). I still write my functionnal specifications and perform manual testing.
 - **No data collection.** The app has no server of its own, no account with me, no analytics. Steps are read locally on your phone (Health Connect), or through your Garmin source (your own Garmin API key, which you provide to the app) if you choose that option. Nothing is resold.
 - **The code is fully available** on GitHub. You can read it, build it, modify it, audit it (and fix my bugs!), fork it.
 
@@ -35,7 +35,7 @@ The project and the code: https://github.com/brunothesatellite/idle-step-rpg
 
 A presentation video: https://www.youtube.com/shorts/E51AA6Y6Rg8
 
-The app requires **Android 14 or later**. If you try it, tell me what you like or what blocks you. I'm especially curious whether the "I walk → my character moves" rhythm holds up over time.
+The app requires **Android 14 or later**. If you try it, tell me what you like or what blocks you. I'm especially curious whether you face a "wall" during your progress (I made a looooot of simulation and I hope you won't face a wall).
 
 Happy walking, happy running!
 

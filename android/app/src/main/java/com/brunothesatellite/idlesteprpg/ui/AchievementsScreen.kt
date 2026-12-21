@@ -1,5 +1,6 @@
 package com.brunothesatellite.idlesteprpg.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -46,6 +47,7 @@ import com.brunothesatellite.idlesteprpg.engine.AchievementCategory
 import com.brunothesatellite.idlesteprpg.engine.AchievementDef
 import com.brunothesatellite.idlesteprpg.engine.AchievementMetric
 import com.brunothesatellite.idlesteprpg.engine.Achievements
+import com.brunothesatellite.idlesteprpg.engine.EndingSnapshot
 import com.brunothesatellite.idlesteprpg.engine.GameState
 import java.time.Instant
 import java.time.LocalDate
@@ -56,11 +58,30 @@ private const val ALL = "all"
 private const val RECENT = "recent"
 private const val TODO = "todo"
 
+/** Vue des exploits : état live ou instantané figé de fin. */
+internal data class AchievementView(
+    val unlocked: Map<String, Long>,
+    val progress: Map<String, Int>
+)
+
+internal fun liveAchievementView(state: GameState): AchievementView = AchievementView(
+    unlocked = state.achievements.filterKeys { it in Achievements.byId },
+    progress = Achievements.ALL.associate { def ->
+        def.id to Achievements.progress(def, state).coerceAtLeast(0)
+    }
+)
+
+internal fun frozenAchievementView(snapshot: EndingSnapshot): AchievementView = AchievementView(
+    unlocked = snapshot.achievements,
+    progress = snapshot.achievementProgress
+)
+
 @Composable
 fun AchievementsCard(state: GameState, onOpen: () -> Unit) {
     val language = AppLocale.current.language
-    val unlocked = unlockedCount(state)
-    val recent = recentAchievements(state)
+    val view = remember(state) { liveAchievementView(state) }
+    val unlocked = unlockedCount(view)
+    val recent = recentAchievements(view)
     val fr = language == "fr"
     val fraction = unlocked.toFloat() / Achievements.ALL.size
 
@@ -121,21 +142,29 @@ fun AchievementsCard(state: GameState, onOpen: () -> Unit) {
 }
 
 @Composable
-fun AchievementsOverlay(state: GameState, onClose: () -> Unit) {
+fun AchievementsOverlay(
+    state: GameState,
+    onClose: () -> Unit,
+    frozen: EndingSnapshot? = null
+) {
+    BackHandler(onBack = onClose)
     // Le jeu est déjà figé par GAME_SCREENS ; cet instantané évite aussi que
     // la popup recalcule 120 lignes à chaque recomposition du parent.
-    val snapshot = remember { state }
+    val source = remember { state }
+    val view = remember(frozen, source) {
+        if (frozen != null) frozenAchievementView(frozen) else liveAchievementView(source)
+    }
     val language = AppLocale.current.language
     val fr = language == "fr"
     var mode by rememberSaveable { mutableStateOf(ALL) }
     var category by rememberSaveable { mutableStateOf<String?>(null) }
-    val unlocked = unlockedCount(snapshot)
+    val unlocked = unlockedCount(view)
     val now = remember { System.currentTimeMillis() }
 
-    val defs = remember(snapshot.achievements, mode, category) {
+    val defs = remember(view, mode, category) {
         val base = when (mode) {
-            RECENT -> recentAchievements(snapshot).map { it.first }
-            TODO -> Achievements.ALL.filter { it.id !in snapshot.achievements }
+            RECENT -> recentAchievements(view).map { it.first }
+            TODO -> Achievements.ALL.filter { it.id !in view.unlocked }
             else -> Achievements.ALL
         }
         base.filter { category == null || it.category.name == category }
@@ -235,7 +264,7 @@ fun AchievementsOverlay(state: GameState, onClose: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 items(defs, key = { it.id }) { def ->
-                    AchievementRow(def, snapshot, language, now)
+                    AchievementRow(def, view, language, now)
                 }
             }
         }
@@ -245,15 +274,15 @@ fun AchievementsOverlay(state: GameState, onClose: () -> Unit) {
 @Composable
 private fun AchievementRow(
     def: AchievementDef,
-    state: GameState,
+    view: AchievementView,
     language: String,
     now: Long
 ) {
     val fr = language == "fr"
-    val unlocked = def.id in state.achievements
-    val date = state.achievements[def.id] ?: 0L
+    val unlocked = def.id in view.unlocked
+    val date = view.unlocked[def.id] ?: 0L
     val hidden = def.hidden && !unlocked
-    val progress = Achievements.progress(def, state).coerceAtLeast(0)
+    val progress = (view.progress[def.id] ?: 0).coerceAtLeast(0)
     val title = if (hidden) "???" else def.title(language)
     val criterion = if (hidden) {
         if (fr) "Secret verrouillé" else "Locked secret"
@@ -393,11 +422,11 @@ private fun AchievementBar(fraction: Float) {
     }
 }
 
-private fun unlockedCount(state: GameState): Int =
-    state.achievements.keys.count { it in Achievements.byId }
+private fun unlockedCount(view: AchievementView): Int =
+    view.unlocked.keys.count { it in Achievements.byId }
 
-private fun recentAchievements(state: GameState): List<Pair<AchievementDef, Long>> =
-    state.achievements.entries
+private fun recentAchievements(view: AchievementView): List<Pair<AchievementDef, Long>> =
+    view.unlocked.entries
         .asSequence()
         .filter { it.value > 0L && it.key in Achievements.byId }
         .sortedByDescending { it.value }

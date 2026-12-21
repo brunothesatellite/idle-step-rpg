@@ -2191,7 +2191,7 @@ class GameEngineTest {
             ferveurDecayAt = gameClock - 30_000L
         }
         GameEngine.migrate(state)
-        assertEquals(15, SAVE_VERSION)
+        assertEquals(16, SAVE_VERSION)
         assertEquals(SAVE_VERSION, state.version)
         assertEquals(gameClock, state.gameClockMs)
         assertEquals(gameClock + 20_000L, state.buffs.single().expiresAt)
@@ -2839,7 +2839,7 @@ class GameEngineTest {
             )
         )
         assertTrue(reportJson.contains("telemetry"))
-        assertTrue(reportJson.contains("\"schema\":8"))
+        assertTrue(reportJson.contains("\"schema\":9"))
         assertTrue(reportJson.contains("normalTtkAvg"))
         assertTrue(reportJson.contains("challengeAlerts"))
         assertTrue(reportJson.contains("consumableStock"))

@@ -278,6 +278,7 @@ class OathEngineTest {
         assertEquals(reward.gold, state.goldEarnedToday)
         assertEquals(5 + reward.shards, state.shards)
         assertEquals(1, state.oathsCompleted)
+        assertEquals(1, state.oathsCompletedById["oath_steps_3k"])
         assertTrue(state.oaths.selected.single().claimed)
     }
 }
