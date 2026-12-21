@@ -1,6 +1,6 @@
 # Politique de confidentialité — DungeonStep
 
-Dernière mise à jour : 19 novembre 2026
+Dernière mise à jour : 21 décembre 2026
 
 Page publique : <https://brunothesatellite.github.io/idle-step-rpg/privacy/>
 
@@ -46,7 +46,9 @@ Android `android.permission.health.READ_STEPS`.
 
 L'application contacte uniquement :
 
-- `personal.connectapi.garmin.com` : jeton et lecture des pas, si Garmin est la source choisie ;
+- `personal.connectapi.garmin.com`, uniquement si Garmin est la source choisie :
+  - `POST https://personal.connectapi.garmin.com/personalapitoken-service/personal-api/personal-api-key/token` : obtention du jeton OAuth2 (24 h) à partir de la clé personnelle (`Authorization: ApiKey <clé>`) ;
+  - `GET https://personal.connectapi.garmin.com/usersummary-service/stats/steps/daily/{start}/{end}` : lecture des pas quotidiens sur les 7 derniers jours (dates ISO `yyyy-MM-dd`, en-tête `Authorization: Bearer <jeton>`), réponse JSON (pas et distance).
 - `api.github.com` et `github.com` : vérification des mises à jour et liens de licences, uniquement
   dans la version distribuée sur GitHub. La version Google Play ne vérifie pas GitHub.
 
