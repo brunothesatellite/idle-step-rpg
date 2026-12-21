@@ -76,6 +76,27 @@ class RewardsTest {
     }
 
     @Test
+    fun oathXpPreservesTheLegacyFloorInEarlyGame() {
+        assertEquals(120, oathXp(120, 1, 1))
+        assertEquals(220, oathXp(220, 1, 1))
+        assertEquals(flatReward(220, 10), oathXp(220, 10, 1))
+    }
+
+    @Test
+    fun oathXpUsesSixPercentOfLevelAndMobReferenceAtHighLevel() {
+        val cases = listOf(300 to 100, 300 to 150, 500 to 150)
+        cases.forEach { (floor, level) ->
+            val legacy = flatReward(220, floor)
+            val fromLevel = (xpNext(level) * 0.06).roundToInt()
+            val mobRef = mobXpReward(floor, floor, level, elite = false)
+            assertEquals(maxOf(legacy, fromLevel, mobRef), oathXp(220, floor, level))
+        }
+        assertTrue(oathXp(120, 300, 100) > flatReward(120, 300))
+        assertTrue(oathXp(120, 300, 150) > oathXp(120, 300, 100))
+        assertEquals(6, specialXpLevelPercent(oathXp(120, 300, 150), 150))
+    }
+
+    @Test
     fun oathGoldUsesTheSameScaleButShardsStayFixed() {
         val walk = OathEngine.rewardFor(OathFamily.WALK, 500)
         assertEquals(1_440, walk.gold)
