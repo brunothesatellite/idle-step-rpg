@@ -3929,21 +3929,63 @@ object GameEngine {
         return "$sign${"%.1f".format(abs).replace('.', ',')}"
     }
 
-    private fun candidateBuildUtility(state: GameState, item: Item): Double {
+    private fun candidateBuildUtility(
+        state: GameState,
+        item: Item,
+        utilityCache: MutableMap<String, Double>? = null
+    ): Double {
+        utilityCache?.get(item.id)?.let { return it }
         val equipment = equipmentWithReplacements(state.equipment, listOf(item))
-        return evaluateBuild(state, equipment).utility
+        val utility = evaluateBuild(state, equipment).utility
+        utilityCache?.put(item.id, utility)
+        return utility
     }
 
-    private fun bestPieceByUtility(state: GameState, items: List<Item>): Item {
+    private fun bestPieceByUtility(
+        state: GameState,
+        items: List<Item>,
+        utilityCache: MutableMap<String, Double>? = null
+    ): Item {
         var best = items.first()
-        var bestUtility = candidateBuildUtility(state, best)
+        var bestUtility = candidateBuildUtility(state, best, utilityCache)
         for (item in items.drop(1)) {
-            val utility = candidateBuildUtility(state, item)
+            val utility = candidateBuildUtility(state, item, utilityCache)
             if (utility > bestUtility + 1e-12 ||
                 (kotlin.math.abs(utility - bestUtility) <= 1e-12 && item.id < best.id)
             ) {
                 best = item
                 bestUtility = utility
+            }
+        }
+        return best
+    }
+
+    /**
+     * Meilleure pièce au score de build, départagée par le score de tri puis
+     * l'identifiant — utilisé par la gestion manuelle des doublons de sets.
+     */
+    private fun bestPieceByBuildScore(
+        state: GameState,
+        items: List<Item>,
+        utilityCache: MutableMap<String, Double>? = null
+    ): Item {
+        var best = items.first()
+        var bestUtility = candidateBuildUtility(state, best, utilityCache)
+        var bestScore = itemScore(best)
+        for (item in items.drop(1)) {
+            val utility = candidateBuildUtility(state, item, utilityCache)
+            val score = itemScore(item)
+            val better = when {
+                utility > bestUtility + 1e-12 -> true
+                utility < bestUtility - 1e-12 -> false
+                score > bestScore -> true
+                score < bestScore -> false
+                else -> item.id < best.id
+            }
+            if (better) {
+                best = item
+                bestUtility = utility
+                bestScore = score
             }
         }
         return best
@@ -4228,33 +4270,55 @@ object GameEngine {
     private fun autoFusionSlotRank(slot: String): Int =
         AUTO_FUSION_SLOT_ORDER.indexOf(slot).let { if (it >= 0) it else AUTO_FUSION_SLOT_ORDER.size }
 
+    private data class FusionBatchOutcome(
+        val fusions: Int,
+        val producedByRarity: Map<String, Int>,
+        val stashOut: Int,
+        val stashIn: Int,
+        val stashRestored: Int,
+        val lastFused: Item? = null
+    )
+
     /**
      * Fusionne les groupes éligibles de l'inventaire et, si nécessaire, du coffre.
      * Les objets du coffre peuvent être repris pour compléter un trio après avoir
      * déplacé au coffre le strict minimum d'objets non protégés ; les objets ainsi
      * déplacés sont restaurés en fin de passage s'il reste de la place.
      */
-    private fun autoFuseWithStash(state: GameState, maxFusions: Int): AutoFusionPassResult {
+    private fun applyFusionPlans(
+        state: GameState,
+        maxFusions: Int,
+        planBuilder: (GameState, MutableMap<String, Double>) -> List<AutoFusionPlan>,
+        guardLimit: Int = 20,
+        extraProtectedIdsProvider: ((GameState, MutableMap<String, Double>) -> Set<String>)? = null,
+        routeStashOnlyToStash: Boolean = false,
+        random: Random = rnd
+    ): FusionBatchOutcome {
+        val utilityCache = mutableMapOf<String, Double>()
         var fusions = 0
         var stashOut = 0
         var stashIn = 0
         var stashRestored = 0
+        var lastFused: Item? = null
+        val producedByRarity = mutableMapOf<String, Int>()
         val movedOutIds = LinkedHashSet<String>()
         var guard = 0
-        while (fusions < maxFusions && guard < 20) {
-            val plans = buildAutoFusionPlans(state)
+        while (fusions < maxFusions && guard < guardLimit) {
+            val plans = planBuilder(state, utilityCache)
             if (plans.isEmpty()) break
-            val protectedSlotIds = protectedInventorySlotIds(state)
+            val protectedSlotIds = protectedInventorySlotIds(state, utilityCache)
             val protectedGroupIds = plans.flatMapTo(mutableSetOf()) { it.protectedIds }
+            val extraProtected = extraProtectedIdsProvider?.invoke(state, utilityCache) ?: emptySet()
             var acted = false
             for (plan in plans) {
                 val needed = (plan.withdrawIds.size - freeInventorySlots(state)).coerceAtLeast(0)
                 val outgoing = selectStashOutgoingIds(
                     state,
                     plan,
-                    protectedSlotIds,
-                    protectedGroupIds,
-                    needed
+                    protectedSlotIds + extraProtected,
+                    protectedGroupIds + extraProtected,
+                    needed,
+                    utilityCache
                 ) ?: continue
                 for (id in outgoing) {
                     if (moveInventoryItemToStash(state, id)) {
@@ -4268,8 +4332,17 @@ object GameEngine {
                 val trio = plan.trioIds.mapNotNull { id -> state.inventory.firstOrNull { it.id == id } }
                 val chosen = trio.firstOrNull { it.id == plan.chosenId }
                 if (trio.size == 3 && chosen != null) {
-                    fuseChosen(state, chosen, trio)
+                    val fused = fuseChosen(
+                        state,
+                        chosen,
+                        trio,
+                        preferStash = routeStashOnlyToStash && plan.withdrawIds.size == 3 &&
+                            plan.trioIds.none { it in movedOutIds },
+                        random = random
+                    )
+                    lastFused = fused
                     fusions++
+                    producedByRarity[fused.rarity] = (producedByRarity[fused.rarity] ?: 0) + 1
                 }
                 acted = true
                 guard++
@@ -4281,7 +4354,7 @@ object GameEngine {
         val restorable = movedOutIds
             .mapNotNull { id -> state.stash.firstOrNull { it.id == id } }
             .sortedWith(
-                compareByDescending<Item> { candidateBuildUtility(state, it) }
+                compareByDescending<Item> { candidateBuildUtility(state, it, utilityCache) }
                     .thenByDescending { itemScore(it) }
                     .thenBy { it.id }
             )
@@ -4290,19 +4363,42 @@ object GameEngine {
             if (withdrawStashItem(state, item.id)) stashRestored++
         }
 
-        if (stashOut > 0 || stashIn > 0 || stashRestored > 0) {
+        return FusionBatchOutcome(
+            fusions = fusions,
+            producedByRarity = producedByRarity.toMap(),
+            stashOut = stashOut,
+            stashIn = stashIn,
+            stashRestored = stashRestored,
+            lastFused = lastFused
+        )
+    }
+
+    private fun autoFuseWithStash(state: GameState, maxFusions: Int): AutoFusionPassResult {
+        val outcome = applyFusionPlans(
+            state = state,
+            maxFusions = maxFusions,
+            planBuilder = { s, cache -> buildAutoFusionPlans(s, cache) }
+        )
+        if (outcome.stashOut > 0 || outcome.stashIn > 0 || outcome.stashRestored > 0) {
             val parts = buildList {
-                if (stashIn > 0) add("$stashIn repris du coffre")
-                if (stashOut > 0) add("$stashOut déplacé(s) au coffre")
-                if (stashRestored > 0) add("$stashRestored restauré(s) en inventaire")
+                if (outcome.stashIn > 0) add("${outcome.stashIn} repris du coffre")
+                if (outcome.stashOut > 0) add("${outcome.stashOut} déplacé(s) au coffre")
+                if (outcome.stashRestored > 0) add("${outcome.stashRestored} restauré(s) en inventaire")
             }
             state.journal = addJournal(state, "Auto-fusion · ${parts.joinToString(", ")}", "neutral")
         }
-
-        return AutoFusionPassResult(fusions, stashOut, stashIn, stashRestored)
+        return AutoFusionPassResult(
+            fusions = outcome.fusions,
+            stashOut = outcome.stashOut,
+            stashIn = outcome.stashIn,
+            stashRestored = outcome.stashRestored
+        )
     }
 
-    private fun buildAutoFusionPlans(state: GameState): List<AutoFusionPlan> {
+    private fun buildAutoFusionPlans(
+        state: GameState,
+        utilityCache: MutableMap<String, Double>? = null
+    ): List<AutoFusionPlan> {
         val pool = state.inventory + state.stash
         val stashIds = state.stash.mapTo(mutableSetOf()) { it.id }
         return pool
@@ -4311,7 +4407,7 @@ object GameEngine {
             .mapNotNull { (key, group) ->
                 if (group.size < 3) return@mapNotNull null
                 val protectedIds = if (group.size > 3) {
-                    setOf(bestPieceByUtility(state, group).id)
+                    setOf(bestPieceByUtility(state, group, utilityCache).id)
                 } else {
                     emptySet()
                 }
@@ -4346,19 +4442,23 @@ object GameEngine {
             )
     }
 
-    private fun protectedInventorySlotIds(state: GameState): Set<String> =
+    private fun protectedInventorySlotIds(
+        state: GameState,
+        utilityCache: MutableMap<String, Double>? = null
+    ): Set<String> =
         state.inventory
             .filter { it.identified && it.slot.isNotBlank() }
             .groupBy { it.slot }
             .values
-            .mapTo(mutableSetOf()) { bestPieceByUtility(state, it).id }
+            .mapTo(mutableSetOf()) { bestPieceByUtility(state, it, utilityCache).id }
 
     private fun selectStashOutgoingIds(
         state: GameState,
         plan: AutoFusionPlan,
         protectedSlotIds: Set<String>,
         protectedGroupIds: Set<String>,
-        needed: Int
+        needed: Int,
+        utilityCache: MutableMap<String, Double>? = null
     ): List<String>? {
         if (needed <= 0) return emptyList()
         if (state.stash.size + needed > AUTO_FUSION_STASH_LIMIT) return null
@@ -4369,12 +4469,479 @@ object GameEngine {
                     it.id !in trioIds && it.id !in protectedSlotIds && it.id !in protectedGroupIds
             }
             .sortedWith(
-                compareBy<Item> { candidateBuildUtility(state, it) }
+                compareBy<Item> { candidateBuildUtility(state, it, utilityCache) }
                     .thenBy { itemScore(it) }
                     .thenBy { it.id }
             )
         if (candidates.size < needed) return null
         return candidates.take(needed).map { it.id }
+    }
+
+    private fun totalPoolValue(state: GameState): Long =
+        state.inventory.sumOf { it.value.toLong() } + state.stash.sumOf { it.value.toLong() }
+
+    /** Aperçu sans mutation de la fusion manuelle de tous les doublons éligibles. */
+    fun previewManualFusion(state: GameState): StashFusionPreview {
+        val inventoryBefore = state.inventory.size
+        val stashBefore = state.stash.size
+        val valueBefore = totalPoolValue(state)
+        val copy = state.deepCopy()
+        val outcome = applyFusionPlans(
+            state = copy,
+            maxFusions = Int.MAX_VALUE,
+            planBuilder = { s, cache -> buildAutoFusionPlans(s, cache) },
+            guardLimit = 2000,
+            routeStashOnlyToStash = true,
+            random = Random(0)
+        )
+        return StashFusionPreview(
+            fusions = outcome.fusions,
+            producedByRarity = outcome.producedByRarity,
+            valueGained = totalPoolValue(copy) - valueBefore,
+            inventoryBefore = inventoryBefore,
+            inventoryAfter = copy.inventory.size,
+            stashBefore = stashBefore,
+            stashAfter = copy.stash.size
+        )
+    }
+
+    /** Fusionne tous les doublons éligibles du pool inventaire + coffre. */
+    fun fuseDuplicates(state: GameState): StashFusionPreview {
+        val inventoryBefore = state.inventory.size
+        val stashBefore = state.stash.size
+        val valueBefore = totalPoolValue(state)
+        val savedJournal = state.journal
+        val outcome = applyFusionPlans(
+            state = state,
+            maxFusions = Int.MAX_VALUE,
+            planBuilder = { s, cache -> buildAutoFusionPlans(s, cache) },
+            guardLimit = 2000,
+            routeStashOnlyToStash = true
+        )
+        state.journal = savedJournal
+        val preview = StashFusionPreview(
+            fusions = outcome.fusions,
+            producedByRarity = outcome.producedByRarity,
+            valueGained = totalPoolValue(state) - valueBefore,
+            inventoryBefore = inventoryBefore,
+            inventoryAfter = state.inventory.size,
+            stashBefore = stashBefore,
+            stashAfter = state.stash.size
+        )
+        if (preview.fusions > 0) {
+            state.journal = addJournal(
+                state,
+                "Fusion groupée · ${preview.fusions} fusions · ${preview.legendaryProduced} légendaires · " +
+                    "+${preview.valueGained} or de valeur",
+                "good"
+            )
+        }
+        return preview
+    }
+
+    /** Nombre de fusions enchaînées possibles (hors sets) pour un ensemble d'objets. */
+    fun potentialAutoFusionCount(items: List<Item>): Int {
+        val groups = mutableMapOf<Pair<String, Boolean>, MutableMap<String, Int>>()
+        for (item in items) {
+            if (!autoFusionEligible(item)) continue
+            val key = item.slot to (item.slot == "hands" && isShield(item))
+            val counts = groups.getOrPut(key) { mutableMapOf() }
+            counts[item.rarity] = (counts[item.rarity] ?: 0) + 1
+        }
+        var total = 0
+        val order = listOf("common", "uncommon", "rare", "epic")
+        for (counts in groups.values) {
+            for (rarity in order) {
+                val count = counts[rarity] ?: 0
+                val produced = count / 3
+                total += produced
+                if (rarity != "epic") {
+                    val next = nextRarity(rarity)
+                    counts[next] = (counts[next] ?: 0) + produced
+                }
+            }
+        }
+        return total
+    }
+
+    /** Groupe de fusion manuelle sur le pool inventaire + coffre. */
+    fun fusionGroupWithStash(state: GameState, item: Item): List<Item> =
+        (state.inventory + state.stash).filter {
+            it.slot == item.slot && it.rarity == item.rarity && !it.locked && it.identified &&
+                (it.slot != "hands" || isShield(it) == isShield(item))
+        }
+
+    /** Vrai si l'objet peut être fusionné avec le pool inventaire + coffre. */
+    fun canFuseWithStash(state: GameState, item: Item): Boolean =
+        !item.locked && item.identified &&
+            state.equipment.none { it.id == item.id } &&
+            fusionGroupWithStash(state, item).size >= 3
+
+    fun fusionTrioCountWithStash(state: GameState, item: Item): Int =
+        if (!item.locked && item.identified && state.equipment.none { it.id == item.id }) {
+            fusionGroupWithStash(state, item).size / 3
+        } else {
+            0
+        }
+
+    private fun buildSingleFusionPlan(
+        state: GameState,
+        itemId: String,
+        protectedIds: Set<String>
+    ): List<AutoFusionPlan> {
+        val item = (state.inventory + state.stash).firstOrNull { it.id == itemId } ?: return emptyList()
+        if (!item.identified || item.locked || item.id in protectedIds) return emptyList()
+        if (state.equipment.any { it.id == item.id }) return emptyList()
+        val group = fusionGroupWithStash(state, item)
+        val others = group
+            .asSequence()
+            .filter { it.id != item.id && it.id !in protectedIds }
+            .sortedByDescending { itemScore(it) }
+            .take(2)
+            .toList()
+        if (others.size < 2) return emptyList()
+        val trio = listOf(item) + others
+        val trioIds = trio.map { it.id }
+        val stashIds = state.stash.mapTo(mutableSetOf()) { it.id }
+        return listOf(
+            AutoFusionPlan(
+                slot = item.slot,
+                rarity = item.rarity,
+                shield = item.slot == "hands" && isShield(item),
+                poolSize = group.size,
+                protectedIds = protectedIds,
+                chosenId = item.id,
+                trioIds = trioIds,
+                withdrawIds = trioIds.filter { it in stashIds }
+            )
+        )
+    }
+
+    /**
+     * Fusion unitaire depuis la fiche d'un objet : l'objet ouvert fait partie
+     * du trio, complété par les 2 meilleurs objets du pool inventaire + coffre.
+     * L'inventaire plein est géré comme pour la fusion groupée (déplacement
+     * temporaire puis restauration).
+     */
+    fun fuseItemWithStash(
+        state: GameState,
+        itemId: String,
+        protectedIds: Set<String> = emptySet()
+    ): Item? = applyFusionPlans(
+        state = state,
+        maxFusions = 1,
+        planBuilder = { s, _ -> buildSingleFusionPlan(s, itemId, protectedIds) },
+        guardLimit = 2,
+        routeStashOnlyToStash = true
+    ).lastFused
+
+    /** Nombre de trios disponibles par identifiant d'objet dans le pool inventaire + coffre. */
+    fun fusionTrioCountsWithStash(state: GameState): Map<String, Int> {
+        val groups = (state.inventory + state.stash)
+            .filter { it.identified && !it.locked }
+            .groupBy { Triple(it.slot, it.rarity, it.slot == "hands" && isShield(it)) }
+        val counts = mutableMapOf<String, Int>()
+        for (group in groups.values) {
+            val trios = group.size / 3
+            if (trios > 0) group.forEach { counts[it.id] = trios }
+        }
+        return counts
+    }
+
+    private data class PurgePlan(
+        val dismantled: List<Item>,
+        val sold: List<Item>,
+        val goldGained: Int,
+        val dismantledGoldLost: Int,
+        val shardsBefore: Int,
+        val shardsAfter: Int
+    )
+
+    /**
+     * Choisit le sous-ensemble d'objets à démonter qui maximise les éclats
+     * réellement encaissés après plafond, puis minimise l'or de vente sacrifié.
+     */
+    private fun chooseDismantleItems(
+        state: GameState,
+        eligible: List<Item>,
+        neededShards: Int
+    ): List<Item> {
+        if (neededShards <= 0 || eligible.isEmpty()) return emptyList()
+        val items = eligible.sortedBy { it.id }
+        val n = items.size
+        val inf = Long.MAX_VALUE / 4
+        val cost = Array(n + 1) { LongArray(neededShards + 1) { inf } }
+        val from = Array(n + 1) { IntArray(neededShards + 1) { -1 } }
+        val took = Array(n + 1) { BooleanArray(neededShards + 1) }
+        cost[0][0] = 0L
+        for (i in 0 until n) {
+            val item = items[i]
+            val yield = salvageShards(item.rarity)
+            val price = itemSaleValue(item, state.floor).toLong()
+            for (shards in 0..neededShards) {
+                val base = cost[i][shards]
+                if (base >= inf) continue
+                if (base < cost[i + 1][shards]) {
+                    cost[i + 1][shards] = base
+                    from[i + 1][shards] = shards
+                    took[i + 1][shards] = false
+                }
+                val nextShards = minOf(neededShards, shards + yield)
+                val nextCost = base + price
+                if (nextCost < cost[i + 1][nextShards]) {
+                    cost[i + 1][nextShards] = nextCost
+                    from[i + 1][nextShards] = shards
+                    took[i + 1][nextShards] = true
+                }
+            }
+        }
+        var target = -1
+        for (shards in neededShards downTo 0) {
+            if (cost[n][shards] < inf) {
+                target = shards
+                break
+            }
+        }
+        if (target <= 0) return emptyList()
+        val chosen = mutableListOf<Item>()
+        var shards = target
+        for (i in n downTo 1) {
+            val prev = from[i][shards]
+            if (prev < 0) break
+            if (took[i][shards]) chosen.add(items[i - 1])
+            shards = prev
+        }
+        chosen.reverse()
+        return chosen
+    }
+
+    private fun computePurgePlan(state: GameState, eligible: List<Item>): PurgePlan {
+        val shardsBefore = state.shards
+        val needed = (MAX_SHARDS - shardsBefore).coerceAtLeast(0)
+        val dismantled = chooseDismantleItems(state, eligible, needed)
+        val dismantledIds = dismantled.mapTo(mutableSetOf()) { it.id }
+        val sold = eligible.filter { it.id !in dismantledIds }
+        val goldGained = sold.sumOf { itemSaleValue(it, state.floor) }
+        val dismantledGoldLost = dismantled.sumOf { itemSaleValue(it, state.floor) }
+        val gained = minOf(needed, dismantled.sumOf { salvageShards(it.rarity) })
+        val shardsAfter = minOf(MAX_SHARDS, shardsBefore + gained)
+        return PurgePlan(
+            dismantled = dismantled,
+            sold = sold,
+            goldGained = goldGained,
+            dismantledGoldLost = dismantledGoldLost,
+            shardsBefore = shardsBefore,
+            shardsAfter = shardsAfter
+        )
+    }
+
+    private fun applyPurgePlan(state: GameState, plan: PurgePlan) {
+        val removeIds = (plan.dismantled.map { it.id } + plan.sold.map { it.id }).toSet()
+        if (removeIds.isEmpty()) return
+        state.stash = state.stash.filterNot { it.id in removeIds }
+        state.gold += plan.goldGained
+        state.shards = plan.shardsAfter
+    }
+
+    private data class PurgeEvaluation(
+        val preview: StashPurgePreview,
+        val plan: PurgePlan
+    )
+
+    private fun evaluateStashPurge(
+        state: GameState,
+        displayedIds: Set<String>?
+    ): PurgeEvaluation {
+        val displayed = if (displayedIds == null) {
+            state.stash
+        } else {
+            state.stash.filter { it.id in displayedIds }
+        }
+        val eligible = displayed.filter { it.identified && !it.locked && it.setName.isBlank() }
+        val plan = computePurgePlan(state, eligible)
+        val preview = StashPurgePreview(
+            displayedCount = displayed.size,
+            eligibleCount = eligible.size,
+            protectedSetCount = displayed.count {
+                it.identified && !it.locked && it.setName.isNotBlank()
+            },
+            protectedLockedCount = displayed.count { it.identified && it.locked },
+            protectedUnidentifiedCount = displayed.count { !it.identified },
+            soldCount = plan.sold.size,
+            dismantledCount = plan.dismantled.size,
+            soldByRarity = plan.sold.groupingBy { it.rarity }.eachCount(),
+            dismantledByRarity = plan.dismantled.groupingBy { it.rarity }.eachCount(),
+            goldGained = plan.goldGained,
+            dismantledGoldLost = plan.dismantledGoldLost,
+            shardsBefore = plan.shardsBefore,
+            shardsAfter = plan.shardsAfter,
+            remainingFusions = potentialAutoFusionCount(displayed)
+        )
+        return PurgeEvaluation(preview, plan)
+    }
+
+    /** Aperçu sans mutation de la purge des objets affichés du coffre. */
+    fun previewStashPurge(state: GameState, displayedIds: Set<String>? = null): StashPurgePreview =
+        evaluateStashPurge(state, displayedIds).preview
+
+    /** Vend / démonte les objets affichés du coffre puis journalise en une entrée. */
+    fun purgeStash(state: GameState, displayedIds: Set<String>? = null): StashPurgePreview {
+        val evaluation = evaluateStashPurge(state, displayedIds)
+        applyPurgePlan(state, evaluation.plan)
+        val preview = evaluation.preview
+        if (preview.soldCount + preview.dismantledCount > 0) {
+            state.journal = addJournal(
+                state,
+                "Coffre purgé · ${preview.soldCount} vendu(s) · ${preview.dismantledCount} démonté(s) · " +
+                    "+${preview.goldGained} or · +${preview.shardsGained} éclat(s)",
+                "neutral"
+            )
+        }
+        return preview
+    }
+
+    private data class SetFusionGroup(
+        val setName: String,
+        val slot: String,
+        val rarity: String,
+        val shield: Boolean
+    )
+
+    private fun bestSetPieceIdsByKey(
+        state: GameState,
+        utilityCache: MutableMap<String, Double>? = null
+    ): Map<Pair<String, String>, String> =
+        (state.equipment + state.inventory + state.stash)
+            .filter { it.identified && it.setName.isNotBlank() }
+            .groupBy { it.setName to it.slot }
+            .mapValues { (_, group) -> bestPieceByBuildScore(state, group, utilityCache).id }
+
+    private fun buildSetDuplicateFusionPlans(
+        state: GameState,
+        utilityCache: MutableMap<String, Double>? = null
+    ): List<AutoFusionPlan> {
+        val bestIds = bestSetPieceIdsByKey(state, utilityCache).values.toSet()
+        val stashIds = state.stash.mapTo(mutableSetOf()) { it.id }
+        return (state.inventory + state.stash)
+            .filter {
+                it.identified && !it.locked && it.setName.isNotBlank() && it.id !in bestIds
+            }
+            .groupBy { SetFusionGroup(it.setName, it.slot, it.rarity, it.slot == "hands" && isShield(it)) }
+            .mapNotNull { (key, group) ->
+                if (group.size < 3) return@mapNotNull null
+                val chosen = group.maxWithOrNull(
+                    compareBy<Item> { itemScore(it) }.thenBy { it.id }
+                ) ?: return@mapNotNull null
+                val others = group
+                    .asSequence()
+                    .filter { it.id != chosen.id }
+                    .sortedWith(compareByDescending<Item> { itemScore(it) }.thenBy { it.id })
+                    .take(2)
+                    .toList()
+                if (others.size < 2) return@mapNotNull null
+                val trioIds = (listOf(chosen) + others).map { it.id }
+                AutoFusionPlan(
+                    slot = key.slot,
+                    rarity = key.rarity,
+                    shield = key.shield,
+                    poolSize = group.size,
+                    protectedIds = emptySet(),
+                    chosenId = chosen.id,
+                    trioIds = trioIds,
+                    withdrawIds = trioIds.filter { it in stashIds }
+                )
+            }
+            .sortedWith(
+                compareBy<AutoFusionPlan> { it.withdrawIds.size }
+                    .thenByDescending { rarityRank(it.rarity) }
+                    .thenByDescending { it.poolSize }
+                    .thenBy { autoFusionSlotRank(it.slot) }
+                    .thenBy { it.shield }
+                    .thenBy { it.trioIds.sorted().joinToString(",") }
+            )
+    }
+
+    /** Vrai si l'action « Doublons de sets » a au moins un doublon à fusionner ou à purger. */
+    fun hasSetDuplicateWork(state: GameState): Boolean {
+        val bestIds = bestSetPieceIdsByKey(state).values.toSet()
+        val stashDuplicates = state.stash.any {
+            it.identified && !it.locked && it.setName.isNotBlank() && it.id !in bestIds
+        }
+        if (stashDuplicates) return true
+        return (state.inventory + state.stash)
+            .filter {
+                it.identified && !it.locked && it.setName.isNotBlank() && it.id !in bestIds
+            }
+            .groupBy { SetFusionGroup(it.setName, it.slot, it.rarity, it.slot == "hands" && isShield(it)) }
+            .values
+            .any { it.size >= 3 }
+    }
+
+    private fun executeSetDuplicates(
+        state: GameState,
+        random: Random = rnd
+    ): SetDuplicatesPreview {
+        val inventoryBefore = state.inventory.size
+        val stashBefore = state.stash.size
+        val valueBefore = totalPoolValue(state)
+        val outcome = applyFusionPlans(
+            state = state,
+            maxFusions = Int.MAX_VALUE,
+            planBuilder = { s, cache -> buildSetDuplicateFusionPlans(s, cache) },
+            guardLimit = 2000,
+            extraProtectedIdsProvider = { s, cache ->
+                bestSetPieceIdsByKey(s, cache).values.toSet()
+            },
+            routeStashOnlyToStash = true,
+            random = random
+        )
+        val fusionPreview = StashFusionPreview(
+            fusions = outcome.fusions,
+            producedByRarity = outcome.producedByRarity,
+            valueGained = totalPoolValue(state) - valueBefore,
+            inventoryBefore = inventoryBefore,
+            inventoryAfter = state.inventory.size,
+            stashBefore = stashBefore,
+            stashAfter = state.stash.size
+        )
+        val bestIds = bestSetPieceIdsByKey(state).values.toSet()
+        val duplicates = state.stash.filter {
+            it.identified && !it.locked && it.setName.isNotBlank() && it.id !in bestIds
+        }
+        val plan = computePurgePlan(state, duplicates)
+        val shardsBefore = state.shards
+        applyPurgePlan(state, plan)
+        return SetDuplicatesPreview(
+            fusion = fusionPreview,
+            soldCount = plan.sold.size,
+            dismantledCount = plan.dismantled.size,
+            soldByRarity = plan.sold.groupingBy { it.rarity }.eachCount(),
+            dismantledByRarity = plan.dismantled.groupingBy { it.rarity }.eachCount(),
+            goldGained = plan.goldGained,
+            dismantledGoldLost = plan.dismantledGoldLost,
+            shardsBefore = shardsBefore,
+            shardsAfter = plan.shardsAfter
+        )
+    }
+
+    /** Aperçu sans mutation de l'action dédiée aux doublons de sets. */
+    fun previewSetDuplicates(state: GameState): SetDuplicatesPreview =
+        executeSetDuplicates(state.deepCopy(), random = Random(0))
+
+    /** Fusionne puis vend/démonte les doublons de sets du coffre. */
+    fun cleanSetDuplicates(state: GameState): SetDuplicatesPreview {
+        val savedJournal = state.journal
+        val result = executeSetDuplicates(state)
+        state.journal = savedJournal
+        if (result.hasWork) {
+            state.journal = addJournal(
+                state,
+                "Doublons de sets · ${result.fusion.fusions} fusion(s) · ${result.soldCount} vendu(s) · " +
+                    "+${result.goldGained} or · +${result.shardsGained} éclat(s)",
+                "good"
+            )
+        }
+        return result
     }
 
     fun autoConsumableReserve(state: GameState, reserveGold: Int = 200): Int {
@@ -4664,10 +5231,16 @@ object GameEngine {
     }
 
     /** Applique la fusion d'un trio déjà choisi (3 objets distincts de l'inventaire). */
-    private fun fuseChosen(state: GameState, item: Item, chosen: List<Item>): Item {
+    private fun fuseChosen(
+        state: GameState,
+        item: Item,
+        chosen: List<Item>,
+        preferStash: Boolean = false,
+        random: Random = rnd
+    ): Item {
         val next = nextRarity(item.rarity)
         val effect = when {
-            next == "legendary" -> ITEM_EFFECTS.random(rnd)
+            next == "legendary" -> ITEM_EFFECTS.random(random)
             else -> chosen.firstNotNullOfOrNull { it.effect.ifBlank { null } } ?: ""
         }
         val atk = (chosen.sumOf { it.atk } * Balance.Target.FUSION_RATIO).roundToInt()
@@ -4702,7 +5275,7 @@ object GameEngine {
             baseCritPct = crit
         )
         state.inventory = state.inventory.filterNot { it.id in chosen.map { c -> c.id } }
-        addLoot(state, fused)
+        addLoot(state, fused, preferStash)
         state.fusionsToday++
         state.maxFusionLevel = maxOf(state.maxFusionLevel, nextFusionLevel)
         state.journal = addJournal(state, "Fusion · ${fused.name} (${rarityLabel(next)})", "good")
@@ -4717,7 +5290,7 @@ object GameEngine {
         if (isShield(item)) state.shieldsFound = state.shieldsFound + item.id
     }
 
-    fun addLoot(state: GameState, item: Item) {
+    fun addLoot(state: GameState, item: Item, preferStash: Boolean = false) {
         // La collection d'ensembles est permanente : on l'enregistre au ramassage,
         // avant de savoir si l'objet finit au sac ou au coffre.
         if (recordSetPiece(state, item)) state.setPiecesFoundToday++
@@ -4725,6 +5298,10 @@ object GameEngine {
         val baseName = splitFusedName(item.name).first.substringBefore(" · ")
         if (baseName.isNotBlank() && baseName !in state.discoveredItems) {
             state.discoveredItems = state.discoveredItems + baseName
+        }
+        if (preferStash) {
+            state.stash = state.stash + item
+            return
         }
         if (state.inventory.size < INVENTORY_CAP) {
             state.inventory = state.inventory + item

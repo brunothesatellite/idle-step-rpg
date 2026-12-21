@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,6 +55,9 @@ import com.brunothesatellite.idlesteprpg.InventorySection
 import com.brunothesatellite.idlesteprpg.UiState
 import com.brunothesatellite.idlesteprpg.R
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
+import com.brunothesatellite.idlesteprpg.engine.SetDuplicatesPreview
+import com.brunothesatellite.idlesteprpg.engine.StashFusionPreview
+import com.brunothesatellite.idlesteprpg.engine.StashPurgePreview
 import com.brunothesatellite.idlesteprpg.engine.OathEngine
 import com.brunothesatellite.idlesteprpg.engine.OathDef
 import com.brunothesatellite.idlesteprpg.engine.OathFamily
@@ -107,6 +111,9 @@ fun Dashboard(
     onWithdrawStash: (Set<String>?) -> Unit,
     onWithdrawStashItem: (Item) -> Unit,
     onSelectStashItem: (Item) -> Unit,
+    onFuseDuplicates: () -> Unit,
+    onPurgeStash: (Set<String>) -> Unit,
+    onCleanSetDuplicates: () -> Unit,
     onUseConsumable: (String) -> Unit,
     onToggleFarm: (Boolean) -> Unit,
     onOpenCodex: () -> Unit,
@@ -145,6 +152,9 @@ fun Dashboard(
                     onWithdrawStash,
                     onWithdrawStashItem,
                     onSelectStashItem,
+                    onFuseDuplicates,
+                    onPurgeStash,
+                    onCleanSetDuplicates,
                     onUseConsumable,
                     onOpenInventoryFullscreen
                 )
@@ -938,6 +948,9 @@ private fun InventoryTab(
     onWithdrawStash: (Set<String>?) -> Unit,
     onWithdrawStashItem: (Item) -> Unit,
     onSelectStashItem: (Item) -> Unit,
+    onFuseDuplicates: () -> Unit,
+    onPurgeStash: (Set<String>) -> Unit,
+    onCleanSetDuplicates: () -> Unit,
     onUseConsumable: (String) -> Unit,
     onOpenInventoryFullscreen: (InventorySection) -> Unit
 ) {
@@ -976,7 +989,10 @@ private fun InventoryTab(
         onEquipBest = onEquipBest,
         onWithdrawStash = onWithdrawStash,
         onWithdrawStashItem = onWithdrawStashItem,
-        onSelectStashItem = onSelectStashItem
+        onSelectStashItem = onSelectStashItem,
+        onFuseDuplicates = onFuseDuplicates,
+        onPurgeStash = onPurgeStash,
+        onCleanSetDuplicates = onCleanSetDuplicates
     )
 }
 
@@ -1008,6 +1024,12 @@ private fun FullscreenButton(onClick: () -> Unit) {
     }
 }
 
+private sealed interface StashValorizeDialog {
+    data class Fuse(val preview: StashFusionPreview) : StashValorizeDialog
+    data class Purge(val preview: StashPurgePreview, val ids: Set<String>) : StashValorizeDialog
+    data class Sets(val preview: SetDuplicatesPreview) : StashValorizeDialog
+}
+
 @Composable
 internal fun EquipmentSection(
     state: GameState,
@@ -1017,9 +1039,24 @@ internal fun EquipmentSection(
     onEquipBest: () -> Unit,
     onWithdrawStash: (Set<String>?) -> Unit,
     onWithdrawStashItem: (Item) -> Unit,
-    onSelectStashItem: (Item) -> Unit
+    onSelectStashItem: (Item) -> Unit,
+    onFuseDuplicates: () -> Unit,
+    onPurgeStash: (Set<String>) -> Unit,
+    onCleanSetDuplicates: () -> Unit
 ) {
     var setPickerOpen by remember { mutableStateOf(false) }
+    var valorizeDialog by remember { mutableStateOf<StashValorizeDialog?>(null) }
+    var stashRowLimit by remember { mutableStateOf(30) }
+    LaunchedEffect(
+        inventoryState.stashOpen,
+        inventoryState.slotFilter,
+        inventoryState.rarityFilter,
+        inventoryState.setFilter,
+        inventoryState.fusionOnly,
+        inventoryState.sort
+    ) {
+        stashRowLimit = 30
+    }
     val unidentifiedOnly = inventoryState.rarityFilter == "unidentified"
     val freeSlots = GameEngine.freeInventorySlots(state)
     val emptySlot = stringResource(R.string.dashboard_empty_slot)
@@ -1027,6 +1064,7 @@ internal fun EquipmentSection(
     // Au-delà de 1,6, on réduit le nombre de colonnes pour laisser respirer
     // les noms d'objets et les libellés d'emplacement.
     val largeText = LocalDensity.current.fontScale > 1.6f
+    val fusionOnlyActive = inventoryState.fusionOnly && !unidentifiedOnly
 
     fun matchesFilters(item: Item): Boolean {
         if (unidentifiedOnly && item.identified) return false
@@ -1037,25 +1075,46 @@ internal fun EquipmentSection(
         return true
     }
 
-    val filtered = state.inventory
-        .filter(::matchesFilters)
-        .filter { unidentifiedOnly || !inventoryState.fusionOnly || GameEngine.canFuse(state, it) }
-        .sortedWith(
-            when (inventoryState.sort) {
-                "rarity" -> compareByDescending<Item> { rarityRank(it.rarity) }
-                    .thenByDescending { itemScore(it) }
-                "level" -> compareByDescending<Item> { it.level }
-                    .thenByDescending { itemScore(it) }
-                "name" -> compareBy<Item> { itemName(res, it).lowercase() }
-                    .thenByDescending { itemScore(it) }
-                "set" -> compareBy<Item> { setLabelRes(res, it.setName).ifBlank { "zzz" } }
-                    .thenBy { itemName(res, it).lowercase() }
-                else -> compareByDescending { itemScore(it) }
-            }
-        )
-    val visibleStash = state.stash.filter(::matchesFilters)
+    fun sortedForDisplay(items: List<Item>): List<Item> = items.sortedWith(
+        when (inventoryState.sort) {
+            "rarity" -> compareByDescending<Item> { rarityRank(it.rarity) }
+                .thenByDescending { itemScore(it) }
+            "level" -> compareByDescending<Item> { it.level }
+                .thenByDescending { itemScore(it) }
+            "name" -> compareBy<Item> { itemName(res, it).lowercase() }
+                .thenByDescending { itemScore(it) }
+            "set" -> compareBy<Item> { setLabelRes(res, it.setName).ifBlank { "zzz" } }
+                .thenBy { itemName(res, it).lowercase() }
+            else -> compareByDescending { itemScore(it) }
+        }
+    )
+
+    val filtered = sortedForDisplay(
+        state.inventory
+            .filter(::matchesFilters)
+            .filter { !fusionOnlyActive || GameEngine.canFuseWithStash(state, it) }
+    )
+    val visibleStash = sortedForDisplay(
+        state.stash
+            .filter(::matchesFilters)
+            .filter { !fusionOnlyActive || GameEngine.canFuseWithStash(state, it) }
+    )
     val stashFiltered = unidentifiedOnly || inventoryState.slotFilter != "all" ||
-        inventoryState.rarityFilter != "all" || inventoryState.setFilter != "all"
+        inventoryState.rarityFilter != "all" || inventoryState.setFilter != "all" ||
+        fusionOnlyActive
+    val fusionTrios = remember(state.inventory, state.stash) {
+        GameEngine.fusionTrioCountsWithStash(state)
+    }
+    val stashFusionsPossible = remember(state.stash) {
+        GameEngine.potentialAutoFusionCount(state.stash)
+    }
+    val stashSaleValue = remember(state.stash, state.floor) {
+        state.stash.sumOf { GameEngine.itemSaleValue(it, state.floor) }
+    }
+    val stashSetCount = remember(state.stash) {
+        state.stash.count { it.setName.isNotBlank() }
+    }
+    val stashNonSetCount = state.stash.size - stashSetCount
     val availableSets = (state.inventory + state.stash)
         .asSequence()
         .filter { it.identified && it.setName.isNotBlank() }
@@ -1239,12 +1298,28 @@ internal fun EquipmentSection(
                         fontSize = 6.sp,
                         color = if (freeSlots == 0) Ember else Muted2
                     )
+                    Text(
+                        stringResource(
+                            R.string.dashboard_stash_summary,
+                            state.stash.size,
+                            stashSetCount,
+                            stashNonSetCount,
+                            stashFusionsPossible,
+                            formatInt(stashSaleValue)
+                        ),
+                        fontSize = 5.8.sp,
+                        color = Muted2,
+                        lineHeight = 8.sp
+                    )
                 }
                 Spacer(Modifier.width(6.dp))
                 SmallAction(
                     if (inventoryState.stashOpen) stringResource(R.string.dashboard_close) else stringResource(R.string.dashboard_view),
                     Modifier.widthIn(min = 70.dp),
-                    onClick = { inventoryState.stashOpen = !inventoryState.stashOpen }
+                    onClick = {
+                        stashRowLimit = 30
+                        inventoryState.stashOpen = !inventoryState.stashOpen
+                    }
                 )
             }
             if (inventoryState.stashOpen) {
@@ -1267,6 +1342,58 @@ internal fun EquipmentSection(
                         )
                     }
                 }
+                val canFuseAll = GameEngine.potentialAutoFusionCount(state.inventory + state.stash) > 0
+                val canPurgeVisible = visibleStash.any {
+                    it.identified && !it.locked && it.setName.isBlank()
+                }
+                val canCleanSets = remember(
+                    state.equipment,
+                    state.inventory,
+                    state.stash,
+                    state.floor,
+                    state.level,
+                    state.upgrades
+                ) {
+                    GameEngine.hasSetDuplicateWork(state)
+                }
+                Spacer(Modifier.height(5.dp))
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    SmallAction(
+                        stringResource(R.string.dashboard_stash_action_fuse),
+                        Modifier.weight(1.05f),
+                        onClick = {
+                            valorizeDialog = StashValorizeDialog.Fuse(
+                                GameEngine.previewManualFusion(state)
+                            )
+                        },
+                        enabled = canFuseAll
+                    )
+                    SmallAction(
+                        stringResource(R.string.dashboard_stash_action_sets),
+                        Modifier.weight(1f),
+                        onClick = {
+                            valorizeDialog = StashValorizeDialog.Sets(
+                                GameEngine.previewSetDuplicates(state)
+                            )
+                        },
+                        enabled = canCleanSets
+                    )
+                    SmallAction(
+                        stringResource(R.string.dashboard_stash_action_purge),
+                        Modifier.weight(1f),
+                        onClick = {
+                            val ids = visibleStash.map { it.id }.toSet()
+                            valorizeDialog = StashValorizeDialog.Purge(
+                                preview = GameEngine.previewStashPurge(state, ids),
+                                ids = ids
+                            )
+                        },
+                        enabled = canPurgeVisible
+                    )
+                }
                 Spacer(Modifier.height(6.dp))
                 if (visibleStash.isEmpty()) {
                     Text(
@@ -1277,7 +1404,9 @@ internal fun EquipmentSection(
                         textAlign = TextAlign.Center
                     )
                 } else {
-                    visibleStash.forEach { item ->
+                    val shownStash = visibleStash.take(stashRowLimit)
+                    val remainingStash = (visibleStash.size - shownStash.size).coerceAtLeast(0)
+                    shownStash.forEach { item ->
                         Row(
                             Modifier
                                 .fillMaxWidth()
@@ -1296,7 +1425,7 @@ internal fun EquipmentSection(
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    stashMeta(item, res),
+                                    stashMeta(item, res, fusionTrios[item.id] ?: 0),
                                     fontSize = 6.sp,
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis
@@ -1309,6 +1438,14 @@ internal fun EquipmentSection(
                                 enabled = freeSlots > 0
                             )
                         }
+                    }
+                    if (remainingStash > 0) {
+                        Spacer(Modifier.height(4.dp))
+                        SmallAction(
+                            stringResource(R.string.dashboard_stash_show_more, remainingStash),
+                            Modifier.fillMaxWidth(),
+                            onClick = { stashRowLimit += 30 }
+                        )
                     }
                 }
                 if (freeSlots == 0) {
@@ -1364,6 +1501,42 @@ internal fun EquipmentSection(
         color = Muted2
     )
     Spacer(Modifier.height(8.dp))
+
+    when (val dialog = valorizeDialog) {
+        is StashValorizeDialog.Fuse -> StashFusionDialog(
+            preview = dialog.preview,
+            onDismiss = { valorizeDialog = null },
+            onConfirm = {
+                valorizeDialog = null
+                onFuseDuplicates()
+            }
+        )
+
+        is StashValorizeDialog.Purge -> StashPurgeDialog(
+            preview = dialog.preview,
+            onDismiss = { valorizeDialog = null },
+            onConfirm = {
+                valorizeDialog = null
+                onPurgeStash(dialog.ids)
+            },
+            onFuseFirst = {
+                valorizeDialog = StashValorizeDialog.Fuse(
+                    GameEngine.previewManualFusion(state)
+                )
+            }
+        )
+
+        is StashValorizeDialog.Sets -> SetDuplicatesDialog(
+            preview = dialog.preview,
+            onDismiss = { valorizeDialog = null },
+            onConfirm = {
+                valorizeDialog = null
+                onCleanSetDuplicates()
+            }
+        )
+
+        null -> Unit
+    }
 }
 
 private fun rarityRank(rarity: String): Int = when (rarity) {
@@ -1561,9 +1734,16 @@ private fun SetOptionRow(
 }
 
 @Composable
-private fun stashMeta(item: Item, res: Resources): AnnotatedString {
+private fun stashMeta(item: Item, res: Resources, fusionTrios: Int = 0): AnnotatedString {
     val unidentified = stringResource(R.string.dashboard_unidentified_tag)
     val lockedSuffix = stringResource(R.string.dashboard_locked_suffix)
+    val fusableTag = if (fusionTrios > 0) {
+        stringResource(R.string.dashboard_stash_badge_fusable, fusionTrios)
+    } else {
+        ""
+    }
+    val protectedTag = stringResource(R.string.dashboard_stash_badge_protected)
+    val isProtected = !item.identified || item.setName.isNotBlank() || item.locked
     return buildAnnotatedString {
         if (!item.identified) {
             withStyle(SpanStyle(color = Ember)) { append(unidentified) }
@@ -1578,6 +1758,14 @@ private fun stashMeta(item: Item, res: Resources): AnnotatedString {
             if (item.locked) {
                 withStyle(SpanStyle(color = Ember)) { append(lockedSuffix) }
             }
+        }
+        if (fusionTrios > 0) {
+            withStyle(SpanStyle(color = Muted2)) { append(" · ") }
+            withStyle(SpanStyle(color = Green)) { append(fusableTag) }
+        }
+        if (isProtected) {
+            withStyle(SpanStyle(color = Muted2)) { append(" · ") }
+            withStyle(SpanStyle(color = Muted)) { append(protectedTag) }
         }
     }
 }
@@ -1651,7 +1839,11 @@ private fun EquippedSlotCell(
             .background(Panel)
             .border(
                 1.dp,
-                if (item != null) rarityColor(item.rarity).copy(alpha = 0.65f) else Line,
+                when {
+                    item == null -> Line
+                    item.locked -> Ember.copy(alpha = 0.7f)
+                    else -> rarityColor(item.rarity).copy(alpha = 0.65f)
+                },
                 RoundedCornerShape(4.dp)
             )
             .clickable(enabled = item != null, onClick = onClick)
@@ -1670,11 +1862,24 @@ private fun EquippedSlotCell(
         Text(
             displayLabel,
             fontSize = 6.sp,
+            lineHeight = 7.sp,
             color = Muted,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center
         )
+        if (item?.locked == true) {
+            Text(
+                stringResource(R.string.dashboard_lock_tag),
+                fontSize = 6.sp,
+                lineHeight = 7.sp,
+                color = Ember,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }
 

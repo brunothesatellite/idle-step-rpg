@@ -161,7 +161,7 @@ fun ItemDialog(
     val equippedItem = equipped(state, item.slot)
     val equippedHere = state.equipment.any { it.id == item.id }
     val replacesLocked = GameEngine.equipWouldReplaceLocked(state, item)
-    val fusionCount = GameEngine.fusionGroup(state, item).size
+    val fusionCount = GameEngine.fusionGroupWithStash(state, item).size
     val upgradePrice = GameEngine.upgradeCost(item)
     val missingGold = (upgradePrice - state.gold).coerceAtLeast(0)
     val missingShards = (1 - state.shards).coerceAtLeast(0)
@@ -437,7 +437,7 @@ fun ItemDialog(
                             if (fusionCount >= 3) stringResource(R.string.overlay_fuse) else stringResource(R.string.overlay_fuse_count, fusionCount),
                             Modifier.weight(1f),
                             onFuse,
-                            enabled = GameEngine.canFuse(state, item)
+                            enabled = GameEngine.canFuseWithStash(state, item)
                         )
                     }
                     if (state.bosses > 0) {
@@ -3733,6 +3733,9 @@ fun InventoryOverlay(
     onWithdrawStash: (Set<String>?) -> Unit,
     onWithdrawStashItem: (Item) -> Unit,
     onSelectStashItem: (Item) -> Unit,
+    onFuseDuplicates: () -> Unit,
+    onPurgeStash: (Set<String>) -> Unit,
+    onCleanSetDuplicates: () -> Unit,
     onClose: () -> Unit
 ) {
     val clock = rememberGameClock(state)
@@ -3825,7 +3828,10 @@ fun InventoryOverlay(
                         onEquipBest = onEquipBest,
                         onWithdrawStash = onWithdrawStash,
                         onWithdrawStashItem = onWithdrawStashItem,
-                        onSelectStashItem = onSelectStashItem
+                        onSelectStashItem = onSelectStashItem,
+                        onFuseDuplicates = onFuseDuplicates,
+                        onPurgeStash = onPurgeStash,
+                        onCleanSetDuplicates = onCleanSetDuplicates
                     )
                 } else {
                     ConsumablesContent(state, onUseConsumable, overlay = true, clock = clock)
