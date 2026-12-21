@@ -485,15 +485,20 @@ fun UiState.capsuleHostEligible(
     if (state.guardianVictoryQueue.isNotEmpty()) return false
     if (state.endingPending) return false
     if (state.offlineReport?.let { it.acknowledgedAt == 0L } == true) return false
+    // SORTS n'apparait que pendant un combat de gardien confirme (hors Chasse et farm).
+    if (capsule == CapsuleId.SPELLS) return state.isSpellsCapsuleFight()
     val fight = state.fight
     if (fight != null) {
         return when (capsule) {
             CapsuleId.PRESSURE ->
                 fight.isBoss && !fight.farm && fight.pressureTriggered
-            // SORTS est contextuelle au combat (HUD des sorts visible), pas au portail.
-            CapsuleId.SPELLS -> !fight.hunt
             else -> false
         }
     }
     return true
+}
+
+internal fun GameState.isSpellsCapsuleFight(): Boolean {
+    val fight = fight ?: return false
+    return mode == "boss" && fight.isBoss && !fight.hunt && !fight.farm
 }

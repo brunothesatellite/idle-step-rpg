@@ -339,7 +339,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                         // Pression et mort du gardien dans le meme tick : repli non modal.
                         onPressureTriggered(combatStillActive = false)
                     } else if (beforeFight == null && afterFight != null) {
-                        // Premiere entree en combat (marche, farm) : SORTS sur le HUD de combat.
+                        // Première entrée en combat : SORTS n'est retenue que pour un combat de gardien confirmé.
                         maybeInterruptForSpellsCapsule()
                     }
                     // Sauvegarde périodique pendant le jeu : une mise à jour d'APK
@@ -862,15 +862,14 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     /**
-     * SORTS apparait au premier combat (hors Chasse), pile d'engagement :
-     * le combat est deja lance et fige, la capsule est rendue par-dessus le
-     * HUD de combat puis la reprise repart exactement de cet etat.
+     * SORTS apparait au premier combat de gardien confirme (hors Chasse et farm),
+     * pile d'engagement : le combat est deja lance et fige, la capsule est rendue
+     * par-dessus le HUD de combat puis la reprise repart exactement de cet etat.
      */
     private fun maybeInterruptForSpellsCapsule() {
         if (onboardingBusy() || _ui.value.showOnboardingInvitation) return
         if (container.settings.hasSeenCapsule(CapsuleId.SPELLS)) return
-        val fight = game.value.fight ?: return
-        if (fight.hunt) return
+        if (!game.value.isSpellsCapsuleFight()) return
         enqueueCapsule(CapsuleId.SPELLS)
     }
 
