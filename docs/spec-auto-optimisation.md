@@ -61,7 +61,7 @@ Départage déterministe si deux builds ont une utilité égale à 0,1 % près :
 - **Stabilité** : un second appel sans changement d'état ne doit rien remplacer (idempotence).
 - **Boucliers** : les candidats boucliers sont exclus ; la logique existante « déjà un bouclier équipé → l'auto ne touche pas mains » est conservée.
 - **Objets non identifiés / verrouillés** : jamais candidats. L'identification reste dans la limite de la réserve d'éclats existante.
-- **Stash** : comportement existant conservé (sortie du stash si tout le stash tient dans l'inventaire libre) ; pas de nouvelle logique de choix dans le stash.
+- **Coffre de camp (stash)** : le retrait global du coffre en début de passage est conservé (sortie du coffre si tout le coffre tient dans l'inventaire libre). En plus, `autoFuseWithStash` calcule les plans de fusion sur le pool **inventaire + coffre** (objets identifiés, non verrouillés, hors set, raretés commune à épique), avec chaînage et un quota de **8 fusions par passage**. Pour compléter un trio, il reprend les objets nécessaires depuis le coffre ; si l'inventaire est plein, il déplace d'abord au coffre le strict minimum d'objets non protégés (identifiés, non verrouillés, non communs, hors trio, hors meilleure pièce de leur emplacement et hors meilleure pièce d'un groupe de plus de 3). En fin de passage, les objets déplacés par la passe sont restaurés en inventaire selon les places disponibles. Les envois automatiques au coffre s'arrêtent quand celui-ci atteint **500 objets**. `AutoOptimizeResult` expose les compteurs `stashOut`, `stashIn` et `stashRestored`. La sauvegarde v15 et la télémétrie schéma 8 sont inchangées.
 - **Statistiques de rapport** : après l'optimisation, les champs `statCapsOverflow` du rapport doivent refléter le build équipé (voir `docs/spec-telemetrie-consommables.md`).
 
 ## 4. Journal et lisibilité
@@ -79,7 +79,7 @@ Départage déterministe si deux builds ont une utilité égale à 0,1 % près :
 
 ## 6. Améliorations, camp et réserves
 
-- L'ordre global existant de `autoOptimize` est conservé : retrait du stash → identification → fusions → améliorations des objets équipés → achats de camp → équipement par build → soins automatiques → ouverture de coffre.
+- L'ordre global existant de `autoOptimize` est conservé : retrait du stash → identification → fusions (avec mouvements internes au coffre : reprise du trio, déplacements au coffre puis restauration des objets déplacés en fin de passe) → améliorations des objets équipés → achats de camp → équipement par build → soins automatiques → ouverture de coffre.
 - Les réserves existantes (`reserveShards`, `reserveGold`, règle des 3× coût pour le camp) sont conservées.
 - L'auto-optimisation ne doit jamais dépenser sous la réserve d'éclats ou d'or existante. Le nouvel achat de consommables est soumis à sa propre réserve définie en 6.1.
 
