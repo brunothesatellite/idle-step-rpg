@@ -1,5 +1,6 @@
 package com.brunothesatellite.idlesteprpg
 
+import com.brunothesatellite.idlesteprpg.engine.ANNEXES
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
 import com.brunothesatellite.idlesteprpg.engine.GameState
 import com.brunothesatellite.idlesteprpg.engine.allMobTemplates
@@ -151,5 +152,53 @@ class HuntTest {
         assertNull(state.fight)
         assertEquals(maxHp * 0.4, state.hp, 0.01)
         assertTrue(isMobDiscovered(state, "vampire").not())
+    }
+
+    @Test
+    fun annexIsCancelledCleanlyOnPause() {
+        val state = walkState()
+        state.floor = 100
+        val annex = ANNEXES.first()
+        val maxHp = statsOf(state).maxHp.toDouble()
+        assertTrue(GameEngine.startAnnex(state, annex.key))
+        assertEquals("hunt", state.mode)
+        assertEquals(annex.key, state.annexActive)
+        state.hp = maxHp * 0.4
+
+        GameEngine.cancelHuntOnPause(state)
+
+        assertEquals("walk", state.mode)
+        assertNull(state.hunt)
+        assertNull(state.fight)
+        assertNull(state.annexActive)
+        assertEquals(0, state.annexStep)
+        assertNull(state.huntResult)
+        assertEquals(maxHp * 0.4, state.hp, 0.01)
+        assertEquals(false, annex.key in state.annexCleared)
+        assertEquals(0, state.huntsCompleted)
+        assertTrue(state.journal.any { it.text.contains("Annexe interrompue") })
+        assertTrue(GameEngine.canStartAnnex(state, annex.key))
+    }
+
+    @Test
+    fun orphanAnnexIsRepairedOnLoad() {
+        val state = walkState()
+        state.floor = 100
+        val annex = ANNEXES.first()
+        state.annexActive = annex.key
+        state.annexStep = 2
+        state.mode = "walk"
+        state.hunt = null
+        state.fight = null
+        state.hp = 77.0
+
+        GameEngine.migrate(state)
+
+        assertEquals("walk", state.mode)
+        assertNull(state.annexActive)
+        assertEquals(0, state.annexStep)
+        assertEquals(77.0, state.hp, 0.01)
+        assertTrue(state.journal.any { it.text.contains("Annexe interrompue") })
+        assertTrue(GameEngine.canStartAnnex(state, annex.key))
     }
 }
