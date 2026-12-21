@@ -430,14 +430,16 @@ internal fun UiState.withUpgradesOpen(keepCamp: Boolean = false): UiState =
 internal fun UiState.withCodexOpen(): UiState =
     copy(nav = nav.openPrimary(Route.Codex))
 
-private fun NavState.keepPreferencesUnderEndingReplay(): Set<RouteKind> =
-    if (has(RouteKind.EndingReplay)) setOf(RouteKind.Preferences) else emptySet()
+private fun NavState.keepUnderEndingDetails(): Set<RouteKind> = buildSet {
+    if (has(RouteKind.EndingReplay)) add(RouteKind.Preferences)
+    if (has(RouteKind.EndingPreview)) add(RouteKind.EndingPreview)
+}
 
 internal fun UiState.withAchievementsOpen(): UiState =
-    copy(nav = nav.openPrimary(Route.Achievements, keep = nav.keepPreferencesUnderEndingReplay()))
+    copy(nav = nav.openPrimary(Route.Achievements, keep = nav.keepUnderEndingDetails()))
 
 internal fun UiState.withOathsOpen(): UiState =
-    copy(nav = nav.openPrimary(Route.Oaths, keep = nav.keepPreferencesUnderEndingReplay()))
+    copy(nav = nav.openPrimary(Route.Oaths, keep = nav.keepUnderEndingDetails()))
 
 internal fun UiState.withChestOpen(): UiState =
     copy(nav = nav.openPrimary(Route.Chest))

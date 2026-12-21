@@ -514,6 +514,24 @@ class NavigationTest {
         )
         assertEquals(BackAction.Oaths, withOaths.backAction(endingState))
 
+        val preview = base.copy(nav = NavState().push(Route.EndingPreview))
+        val previewOaths = preview.withOathsOpen()
+        assertEquals(
+            listOf(RouteKind.EndingPreview, RouteKind.Oaths),
+            previewOaths.navigationLayers(endingState).map { it.kind }
+        )
+        assertEquals(BackAction.Oaths, previewOaths.backAction(endingState))
+        assertEquals(
+            listOf(RouteKind.EndingPreview),
+            previewOaths.nav.remove(RouteKind.Oaths).routes.map { it.kind }
+        )
+        val previewAchievements = preview.withAchievementsOpen()
+        assertEquals(
+            listOf(RouteKind.EndingPreview, RouteKind.Achievements),
+            previewAchievements.navigationLayers(endingState).map { it.kind }
+        )
+        assertEquals(BackAction.Achievements, previewAchievements.backAction(endingState))
+
         val replay = base
             .withPreferencesOpen()
             .let { it.copy(nav = it.nav.push(Route.EndingReplay)) }

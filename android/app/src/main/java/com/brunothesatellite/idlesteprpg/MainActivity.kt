@@ -464,14 +464,20 @@ private fun GameRoot(vm: GameViewModel) {
                         Route.Achievements -> AchievementsOverlay(
                             state = state,
                             onClose = vm::closeAchievements,
-                            frozen = if (ui.nav.has(RouteKind.EndingReplay)) state.endingSnapshot else null
+                            frozen = when {
+                                ui.nav.has(RouteKind.EndingReplay) -> state.endingSnapshot
+                                ui.nav.has(RouteKind.EndingPreview) ->
+                                    EndingSnapshotBuilder.build(endingPreviewState(state))
+                                else -> null
+                            }
                         )
 
                         Route.Oaths -> {
-                            val snapshot = state.endingSnapshot ?: if (ui.nav.has(RouteKind.EndingPreview)) {
-                                EndingSnapshotBuilder.build(endingPreviewState(state))
-                            } else {
-                                EndingSnapshotBuilder.build(state)
+                            val snapshot = when {
+                                ui.nav.has(RouteKind.EndingPreview) ->
+                                    EndingSnapshotBuilder.build(endingPreviewState(state))
+                                state.endingSnapshot != null -> state.endingSnapshot!!
+                                else -> EndingSnapshotBuilder.build(state)
                             }
                             OathsOverlay(snapshot = snapshot, onClose = vm::closeOaths)
                         }
