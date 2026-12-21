@@ -8,7 +8,7 @@
 
 Salut,
 
-Je suis quelqu'un qui marche (un peu) et surtout qui court (beaucoup). Ancien développeur, je continue à bricoler diverses applications et jeux sur mon temps libre. Depuis un moment je cherchais un truc mélant course à pied / marche et jeu (genre Stepcraft pour les connaisseurs mais en moins usine à gaz). Genre un jeu de rôle basé sur les pas que je fais chaque jour. J'ai fini par coder **La Marche des Âmes** (DungeonStep) : un RPG pixel art un peu (carrément) old-school où vous suivez un héro (Kaelen) qui combat dans un donjon infini. Sauf que sa seule ressource, ce sont **vos pas** !
+Je suis quelqu'un qui marche (un peu) et surtout qui court (beaucoup). Ancien développeur, je continue à bricoler diverses applications et jeux sur mon temps libre. Depuis un moment je cherchais un truc mélant course à pied / marche et jeu (genre Stepcraft pour les connaisseurs). Une sorte de jeu de rôle basé sur les pas que je fais chaque jour. J'ai fini par coder **La Marche des Âmes** (DungeonStep) : un RPG pixel art un peu (carrément) old-school où vous suivez un héro (Kaelen) qui combat dans un donjon infini. Sauf que sa seule ressource, ce sont **vos pas** !
 
 Le principe est simple : **pas de pas, pas de progression**. Pas de pub, d'achat, de partage Instagram ou je ne sais quoi pour récupérer des pas. Le seul moyen ce sont vos vrais pas, dans votre vraie vie, même s'il fait moche dehors. Kaelen avance quand vous marchez, court quand vous courez, et s'arrête quand vous vous arrêtez. Les pas remplissent une réserve ; cette réserve sert à marcher dans le donjon, à lancer les combats, à ouvrir des coffres, à farmer. Quand la réserve est vide, Kaelen finit par s'arrêter.
 
@@ -18,11 +18,11 @@ Ce que je voulais, et ce que je veux garder :
 
 - **Pas de publicité.** (bien que Franck Leboeuf qui veut vendre votre voiture m'aurait fait marrer dans le jeu)
 - **Pas d'achats in-app.** Tout est gratuit, et tout le restera, je suis un (presque) vieil imbécile qui a connu l'aube d'internet et qui croit encore au partage sans rémunération.
-- **Pas de contenu généré par IA.** Les textes sont écrits à la main, j'écris tout de même une partie de mon code et de la doc en m'aidant d'IA (VS Code / Github Copilot / Opencode / Orca) - comme tout développeur en 2026, non ? Les visuels sont du pixel art, pas des images générées par IA. L'IA a servi au montage de la vidéo de présentation.
+- **Pas de contenu visuel généré par IA.** Les textes sont écrits à la main, j'écris mon code et la doc en m'aidant d'IA (VS Code / Opencode / Orca) - comme tout développeur en 2026, non ? Les visuels sont du pixel art, pas des images générées par IA. L'IA a servi au montage de la vidéo de présentation. En complément des travaux réalisés par l'IA, j'écris mes spécifications fonctionnelles et je déroule mes tests manuellement.
 - **Pas de collecte de données.** L'appli n'a pas de serveur à elle, pas de compte chez moi, pas d'analytics. Les pas sont lus localement sur votre téléphone (Santé Connect), ou via votre source Garmin (clé API Garmin personnelle à fournir à l'application) si vous choisissez cette option. Rien n'est revendu.
 - **Le code est entièrement disponible** sur GitHub. Vous pouvez lire, compiler, modifier, auditer (et corriger mes bugs !), forker.
 
-Au départ, c'était un projet perso pour moi pour me marrer et quelques amis coureurs. Ça a bien grandi, et je suis content de pouvoir le partager plus largement. Je ne gagne rien dessus (je ne suis pas prêt de rembourser les 25€ nécessaire à l'ouverture du compte Google Play Store); si ça vous amuse, c'est déjà beaucoup.
+Au départ, c'était un projet perso pour moi pour me marrer et quelques amis coureurs. Ça a bien grandi, et je suis content de pouvoir le partager plus largement. Je ne gagne rien dessus (je ne suis pas prêt de rembourser les 25€ nécessaires à l'ouverture du compte Google Play Store); si ça vous amuse, c'est déjà beaucoup.
 
 Deux façons de l'installer :
 
@@ -35,7 +35,7 @@ Le projet et le code : https://github.com/brunothesatellite/idle-step-rpg
 
 Une vidéo de présentation : https://www.youtube.com/shorts/E51AA6Y6Rg8
 
-L'appli demande **Android 14 ou plus**. Si vous testez, n'hésitez pas à me dire ce qui vous plaît ou ce qui vous bloque. Je suis surtout curieux de savoir si le rythme « je marche → mon perso avance » tient sur la durée.
+L'appli demande **Android 14 ou plus**. Si vous testez, n'hésitez pas à me dire ce qui vous plaît ou ce qui vous bloque. Je suis surtout curieux de savoir si la difficulté est bien dosée et que vous ne rencontrez pas de mur (j'ai fait de loooooongues simulations...)
 
 Bonnes marches, bonnes courses !
 

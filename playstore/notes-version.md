@@ -6,11 +6,31 @@ Notes courtes « Nouveautés » à coller dans la Play Console. Une entrée par 
 
 ### FR
 
-Depuis la 0.38.1 : auto-fusion étendue au coffre de camp (jusqu'à 8 fusions par passage, transferts strictement nécessaires puis restaurés si de la place se libère, coffre plafonné à 500 objets). XP des serments alignée sur l'Autel et la Statue : max(or indexé, 6 % du niveau courant, XP d'un monstre normal), soit environ 18 % de niveau par jour pour trois serments. Journaux d'auto-fusion et de dépôt traduits FR/EN. Sauvegarde v15 compatible.
+Depuis la 0.38.1 : auto-fusion étendue au coffre (8 fusions max, coffre plafonné à 500 objets) et valorisation manuelle du coffre (synthèse, badges, tri, filtre Fusion, fusion des doublons, doublons de sets, vente/démontage avec aperçu). XP des serments alignée sur l'Autel et la Statue (≈ 6 % du niveau par serment). Capsule SORTS limitée au combat de gardien confirmé. Journaux FR/EN traduits. Sauvegarde v15 compatible.
 
 ### EN
 
-Since 0.38.1: auto-fusion now draws from the camp stash (up to 8 fusions per pass, only the strictly necessary items moved then restored if room frees up, stash capped at 500 items). Oath XP aligned with Altar and Statue: max(indexed gold, 6% of current level, one normal monster XP), about 18% of a level per day for three oaths. Auto-fusion and stash-move journal lines translated FR/EN. Save v15 compatible.
+Since 0.38.1: auto-fusion extended to the camp stash (up to 8 fusions per pass, stash capped at 500) and manual stash valorization (summary, badges, sorting, Fusion filter, duplicate fusion, set duplicates, sell/dismantle with preview). Oath XP aligned with Altar and Statue (~6% of a level per oath). SORTS capsule limited to confirmed guardian fights. FR/EN journal lines translated. Save v15 compatible.
+
+## v0.40.1
+
+### FR
+
+Capsule SORTS : elle ne se déclenche plus au premier combat normal, de farm ou de Chasse, mais uniquement en combat de gardien confirmé, combat lancé et figé puis reprise à la validation. Guide complet FR/EN et ADR alignés. Aucun changement de règles, d'équilibrage ni de sauvegarde v15.
+
+### EN
+
+SORTS capsule: it no longer triggers on the first normal, farm or Hunt fight, only in a confirmed guardian fight, with the combat launched and frozen then resumed on dismissal. FR/EN complete guide and ADR aligned. No rule, balance or save v15 change.
+
+## v0.40.0
+
+### FR
+
+Coffre valorisable à la main : synthèse, badges Fusionnable/Protégé, tri, filtre Fusion inventaire+coffre, blocs de 30. Actions avec aperçu/confirmation : Fusionner les doublons (inventaire+coffre, sans quota de 8), Doublons de sets (meilleure pièce conservée, purge du coffre seul) et Vendre / démonter (sets/verrouillés/non identifiés protégés, éclats optimisés, garde-fou FUSIONNER D'ABORD). Fusion unitaire depuis la fiche élargie au coffre. Règles et docs à jour ; sauvegarde v15 inchangée.
+
+### EN
+
+Manual camp stash valorization: summary, Fusionnable/Protected badges, sorting, Fusion filter on inventory+stash, 30-item paging. Preview-and-confirm actions: Fuse duplicates (inventory+stash pool, no quota of 8), Set duplicates (best piece kept, stash-only purge) and Sell / dismantle (sets/locked/unidentified protected, optimized shards, FUSE FIRST guard). Single-item fusion from the item sheet now uses the stash too. Rules, guide and manual updated; save v15 unchanged.
 
 ## v0.39.0
 
