@@ -233,8 +233,51 @@ class OathEngineTest {
 
     @Test
     fun rewardsFollowTheFamilyTable() {
-        assertEquals(OathReward(120, 1), OathEngine.rewardFor(OathFamily.WALK))
-        assertEquals(OathReward(220, 2), OathEngine.rewardFor(OathFamily.GUARDIANS))
+        assertEquals(OathReward(120, 1, xp = 120), OathEngine.rewardFor(OathFamily.WALK))
+        assertEquals(OathReward(220, 2, xp = 220), OathEngine.rewardFor(OathFamily.GUARDIANS))
         assertEquals(0.25, OathEngine.rewardFor(OathFamily.CHESTS).itemChance, 0.0001)
+    }
+
+    @Test
+    fun rewardForComputesXpFromPlayerLevelWithoutChangingGoldOrShards() {
+        val floor = 300
+        val reward = OathEngine.rewardFor(OathFamily.GUARDIANS, floor, 150)
+        assertEquals(1_870, reward.gold)
+        assertEquals(2, reward.shards)
+        assertEquals(oathXp(220, floor, 150), reward.xp)
+        assertTrue(reward.xp > 1_870)
+
+        val higher = OathEngine.rewardFor(OathFamily.GUARDIANS, floor, 160)
+        assertTrue(higher.xp > reward.xp)
+        assertEquals(reward.gold, higher.gold)
+        assertEquals(reward.shards, higher.shards)
+    }
+
+    @Test
+    fun checkOathsCreditsRewardXpAndKeepsGoldShardsAndCounters() {
+        val state = GameState(
+            day = "2026-11-16",
+            floor = 300,
+            level = 100,
+            stepsToday = 3_000,
+            gold = 10,
+            shards = 5
+        )
+        state.oaths = OathsState(
+            date = "2026-11-16",
+            selected = listOf(OathProgress("oath_steps_3k", 3_000, 3_000, false))
+        )
+        val reward = OathEngine.rewardFor(OathFamily.WALK, state.floor, state.level)
+
+        GameEngine.checkOaths(state)
+
+        assertEquals(reward.xp, state.xp)
+        assertEquals(100, state.level)
+        assertEquals(10 + reward.gold, state.gold)
+        assertEquals(reward.gold, state.goldEarned)
+        assertEquals(reward.gold, state.goldEarnedToday)
+        assertEquals(5 + reward.shards, state.shards)
+        assertEquals(1, state.oathsCompleted)
+        assertTrue(state.oaths.selected.single().claimed)
     }
 }

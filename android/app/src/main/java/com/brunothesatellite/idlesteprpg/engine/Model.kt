@@ -120,7 +120,13 @@ data class AutoOptimizeResult(
     val equips: Int = 0,
     val chests: Int = 0,
     val heals: Int = 0,
-    val consumableBuys: Int = 0
+    val consumableBuys: Int = 0,
+    /** Transferts automatiques inventaire → coffre pour libérer de la place. */
+    val stashOut: Int = 0,
+    /** Reprises du coffre pour compléter un trio de fusion. */
+    val stashIn: Int = 0,
+    /** Objets déplacés au coffre puis restaurés en inventaire en fin de passage. */
+    val stashRestored: Int = 0
 ) {
     val total: Int
         get() = identifications + fusions + upgrades + campBuys + equips + chests +

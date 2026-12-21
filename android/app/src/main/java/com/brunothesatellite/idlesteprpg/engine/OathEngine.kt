@@ -53,7 +53,8 @@ data class OathDef(
 data class OathReward(
     val gold: Int,
     val shards: Int,
-    val itemChance: Double = 0.0
+    val itemChance: Double = 0.0,
+    val xp: Int = 0
 )
 
 /**
@@ -140,9 +141,12 @@ object OathEngine {
         OathMetric.SET_PIECES -> state.setPiecesFoundToday
     }
 
-    fun rewardFor(family: OathFamily, floor: Int = 1): OathReward {
+    fun rewardFor(family: OathFamily, floor: Int = 1, playerLevel: Int = 1): OathReward {
         val base = baseRewardFor(family)
-        return base.copy(gold = flatReward(base.gold, floor))
+        return base.copy(
+            gold = flatReward(base.gold, floor),
+            xp = oathXp(base.gold, floor, playerLevel)
+        )
     }
 
     private fun baseRewardFor(family: OathFamily): OathReward = when (family) {

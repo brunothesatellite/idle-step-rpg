@@ -936,6 +936,11 @@
     <string name="journal_stash_kept">Inventory full · %1$s to stash, %2$s kept</string>
     <string name="journal_stash_full">Inventory full · %1$s to stash</string>
     <string name="journal_stash_taken">%1$d item(s) taken from camp stash</string>
+    <string name="journal_auto_fusion">Auto-fusion · %1$s</string>
+    <string name="journal_auto_fusion_taken">%1$d taken from stash</string>
+    <string name="journal_auto_fusion_moved">%1$d moved to stash</string>
+    <string name="journal_auto_fusion_restored">%1$d restored to inventory</string>
+    <string name="journal_sent_to_stash">%1$s moved to stash</string>
     <string name="journal_free_vigil">Free vigil (+%1$d HP)</string>
     <string name="journal_campfire">Rest at the fire (+%1$d HP)</string>
     <string name="journal_shard_heal">Soul shard — full heal</string>

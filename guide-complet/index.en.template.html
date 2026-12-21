@@ -658,7 +658,7 @@
 <li>A <strong>perfect day</strong> = all 3 oaths claimed on the same day.</li>
 </ul>
 <h3>Rewards by family</h3>
-<p>Gold scales with the floor; values below are the floor 1 base.</p>
+<p>Gold scales with the floor; values below are the floor 1 base. Each oath also grants XP: <code>max(flatReward(base gold, floor) ; 6 % of xpNext(level) ; XP of a normal monster on the current floor)</code>. The legacy XP equal to the gold received remains the early-game floor; each oath is worth ≈ 6 % of the current level (three oaths ≈ 18 % per day).</p>
 <table>
 <tr><th>Family</th><th>Base gold</th><th>Shards</th><th>Item</th></tr>
 <tr><td>Walk</td><td>120</td><td>1</td><td>—</td></tr>
@@ -789,7 +789,7 @@
   <h3>Actions</h3>
   <ul>
     <li><strong>Equip best:</strong> compares the six slots and equips every improvement.</li>
-    <li><strong>Automatic optimization:</strong> disabled by default; enable it in <strong>Settings → Inventory</strong>. It identifies items, fuses non-set duplicates, forges with reserves, buys camp upgrades, equips gear, opens chests and heals automatically. It never touches locked items or set pieces: a locked equipped item keeps its slot, including with <strong>Equip best</strong>. The chest and healing options are greyed out while optimization is disabled.</li>
+    <li><strong>Automatic optimization:</strong> disabled by default; enable it in <strong>Settings → Inventory</strong>. It identifies items, fuses non-set duplicates, forges with reserves, buys camp upgrades, equips gear, opens chests and heals automatically. Auto-fusion also uses items from the camp stash (up to 8 fusions per pass): it moves the minimum needed unprotected items to the stash, then puts moved items back in the inventory if space frees up; the stash is capped at 500 items. It never touches locked items or set pieces: a locked equipped item keeps its slot, including with <strong>Equip best</strong>. The chest and healing options are greyed out while optimization is disabled.</li>
     <li><strong>Sell commons:</strong> converts unlocked common items into gold.</li>
     <li><strong>Lock:</strong> protects an item from selling, fusion and dismantling; a locked equipped item also protects its slot (never replaced by auto-optimization or <strong>Equip best</strong>). Replacing it manually asks for confirmation, and the old item returns to your inventory, still locked. A locked item in the inventory cannot be equipped until it is unlocked.</li>
     <li><strong>Fuse:</strong> the open item and the <strong>two best</strong> identified, unlocked items of the same slot and rarity give an item of higher rarity. Three legendaries give a fused legendary. The result keeps <strong>90%</strong> of the summed stats, along with the effect and set. The button shows <strong>FUSE</strong> when all three are gathered, otherwise <strong>FUSE 2/3</strong> and stays greyed out.</li>

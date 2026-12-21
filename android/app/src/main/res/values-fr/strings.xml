@@ -935,6 +935,11 @@
     <string name="journal_stash_kept">Inventaire plein · %1$s au coffre, %2$s conservé</string>
     <string name="journal_stash_full">Inventaire plein · %1$s au coffre</string>
     <string name="journal_stash_taken">%1$d objet(s) repris au coffre de camp</string>
+    <string name="journal_auto_fusion">Auto-fusion · %1$s</string>
+    <string name="journal_auto_fusion_taken">%1$d repris du coffre</string>
+    <string name="journal_auto_fusion_moved">%1$d déplacé(s) au coffre</string>
+    <string name="journal_auto_fusion_restored">%1$d restauré(s) en inventaire</string>
+    <string name="journal_sent_to_stash">%1$s déplacé au coffre</string>
     <string name="journal_free_vigil">Veillée gratuite (+%1$d PV)</string>
     <string name="journal_campfire">Repos au feu (+%1$d PV)</string>
     <string name="journal_shard_heal">Éclat d\'âme — soin complet</string>

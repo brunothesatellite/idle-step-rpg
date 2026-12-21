@@ -447,6 +447,7 @@ Le Châtiment conserve la progression, l'or et l'XP, mais ne donne ni objet, ni 
 - Nom de base conservé ; rang `Fusion I`, `Fusion II`, etc.
 - Effet : légendaire aléatoire, sinon premier effet disponible.
 - Valeur = somme des valeurs + `flatReward(120, palier)`.
+- Auto-fusion (hors sets et légendaires, 8 fusions max par passage) : puise aussi dans le coffre de camp les objets identifiés, non verrouillés et sans set nécessaires à un trio, en déplaçant d'abord au coffre le strict minimum d'objets non protégés (jamais verrouillés, communs, ni la meilleure pièce d'inventaire pour leur emplacement ou d'un groupe de fusion de plus de 3 pièces) ; les objets déplacés par le passage sont restaurés en fin de passage s'il reste de la place ; les envois automatiques s'arrêtent quand le coffre atteint 500 objets.
 
 ### 7.4 Forge
 
@@ -649,7 +650,7 @@ Une annexe enchaîne **4 monstres** (facile, facile, moyen, difficile) puis **1 
 | Camp | 100 | 1 | — |
 | Rencontres | 180 | 1 | 20 % inhabituel+ |
 
-L'or est multiplié par `flatReward` selon le palier. Chaque serment donne aussi de l'XP égale à l'or reçu. Les trois serments accomplis dans la journée donnent une **journée parfaite**.
+L'or est multiplié par `flatReward` selon le palier. Chaque serment donne aussi de l'XP : `max(flatReward(or de base, palier) ; 6 % de xpNext(niveau) ; XP d'un monstre normal du palier courant)`. L'ancienne XP égale à l'or reçu reste le plancher de début de partie ; un serment vaut ≈ 6 % du niveau courant (trois serments ≈ 18 % par jour). Les trois serments accomplis dans la journée donnent une **journée parfaite**.
 
 ## 12. Exploits
 

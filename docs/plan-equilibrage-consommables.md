@@ -198,5 +198,6 @@ Validation : 120/120 runs finis, séries ≤3 (24/24 par profil), 0 déficit 7 j
 | 17/12/2026 | 0.37.13 | Téléphone | APK release/debug installés sur Pixel 7a (versionCode 111, données conservées) ; lancement sans crash ; rapports réels à exporter |
 | 18/12/2026 | 0.37.14 | Verrouillage | Objet équipé verrouillé protégé d'« Équiper le meilleur » et de l'auto-optimisation ; remplacement manuel sous confirmation, ancien objet verrouillé conservé ; objet verrouillé non équipable depuis l'inventaire |
 | 18/12/2026 | 0.37.15 | Cadre haute puissance | Zone normale mesurée (ratios EHP p99 : `optimise` 3,41, `passif_auto_game` 3,35, `hyper` 4,69 ; debug 1,81 ; release 3,81) ; garde-fou ATQ au-delà du genou 3,5 (pente douce ×1,40 → ×2,0 à ratio 4,0), paliers 81-499 uniquement ; `--max-fusion-level` ajouté |
+| 21/12/2026 | fix-auto-fusion | Auto-fusion coffre | Auto-fusion étendue au coffre de camp : déplacement minimal d'objets non protégés pour libérer de la place, reprise du trio (1–3 objets) et chaînage jusqu'à 8 fusions par passage, restauration des objets déplacés en fin de passage, plafond 500 au coffre, journal compact, télémétrie 8 inchangée ; 412/412 tests unitaires et lint OK |
 | | | Lot 3 | Validation réelle de l'économie et des sorts à faire |
 | | | Validation finale | Après rapports réels et validation du ressenti |
