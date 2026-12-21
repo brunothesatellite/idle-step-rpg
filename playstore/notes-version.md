@@ -6,11 +6,21 @@ Notes courtes « Nouveautés » à coller dans la Play Console. Une entrée par 
 
 ### FR
 
-Depuis la 0.38.1 : auto-fusion étendue au coffre (8 fusions max, coffre plafonné à 500 objets) et valorisation manuelle du coffre (synthèse, badges, tri, filtre Fusion, fusion des doublons, doublons de sets, vente/démontage avec aperçu). XP des serments alignée sur l'Autel et la Statue (≈ 6 % du niveau par serment). Capsule SORTS limitée au combat de gardien confirmé. Journaux FR/EN traduits. Sauvegarde v15 compatible.
+Depuis la 0.38.1 : auto-fusion au coffre et valorisation manuelle (fusion, doublons de sets, vente/démontage), XP des serments alignée sur l'Autel/Statue, capsule SORTS limitée au combat de gardien. Écran de fin enrichi (instantané figé, paper doll, serments détaillés, rejeu depuis Réglages) ; reprise après absence fiabilisée ; sauvegarde v16 migrée automatiquement.
 
 ### EN
 
-Since 0.38.1: auto-fusion extended to the camp stash (up to 8 fusions per pass, stash capped at 500) and manual stash valorization (summary, badges, sorting, Fusion filter, duplicate fusion, set duplicates, sell/dismantle with preview). Oath XP aligned with Altar and Statue (~6% of a level per oath). SORTS capsule limited to confirmed guardian fights. FR/EN journal lines translated. Save v15 compatible.
+Since 0.38.1: stash auto-fusion and manual valorization (duplicate fusion, set duplicates, sell/dismantle), oath XP aligned with Altar/Statue, SORTS capsule limited to guardian fights. Enriched ending screen (frozen snapshot, paper doll, detailed oaths, replay from Settings); offline resume fixes; save v16 migrates automatically.
+
+## v0.41.0
+
+### FR
+
+Écran de fin enrichi : instantané figé de la victoire (paper doll de Kaelen, grande traversée, télémétrie, serments détaillés, exploits, gardiens 481-500, butin), écran Serments et écrans de détail au-dessus du bilan, rejeu depuis Réglages → Bilan de la Marche (sans modifier la partie). Reprise après absence : combats actifs résolus, gardien final restauré au portail, annexes annulées proprement. Sauvegarde v16 (migration auto), télémétrie 9.
+
+### EN
+
+Enriched ending screen: frozen victory snapshot (Kaelen paper doll, great crossing, telemetry, detailed oaths, achievements, guardians 481-500, loot), Oaths screen and detail screens above the report, replay from Settings → March Report (no save change). Offline resume: active fights settled, final boss restored at the gate, annexes cleanly cancelled. Save v16 (auto migration), telemetry 9.
 
 ## v0.40.1
 

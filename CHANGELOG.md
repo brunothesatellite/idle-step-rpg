@@ -1,5 +1,16 @@
 # Journal des versions
 
+## v0.41.0 - 21 décembre 2026
+- **Écran de fin enrichi** : instantané figé `endingSnapshot` capturé une seule fois à la victoire du palier 500 (paper doll de Kaelen et équipement figé, dossier du héros, grande traversée, télémétrie et carnet de route, premier essai exact `bossFirstTryFloors`, serments détaillés, exploits, gardiens 481-500, butin & reliques, jalons, export HTML depuis l'instantané). Reste figé après CONTINUER SANS FIN.
+- **Écrans de détail** : **Serments** plein écran (3 indicateurs, top 3, 24 serments par famille avec `× N`) et **Exploits** s'ouvrent au-dessus du bilan sans le fermer ; en rejeu, ils lisent la vue figée.
+- **Rejeu** : section **Bilan de la Marche** dans Réglages si `endingSnapshot != null`, bouton **REVOIR L'ÉCRAN DE FIN** (Bilan figé · date, RETOUR AUX RÉGLAGES, export HTML) sans modifier la sauvegarde ; anciennes sauvegardes sans instantané rétroactif.
+- **Reprise après absence** : combats actifs hors gardien final résolus sans consommer de pas ; gardien final 500 restauré au portail (même gardien, PV pleins, sans récompense ni défaite) ; résumé de victoire de gardien mis en file derrière rapport d'absence/journal ; Chasses et annexes annulées proprement en conservant les blessures ; rapports absence/gain détaillés (victimes, butin, rencontres, défaites).
+- **Sauvegarde v16** : migration automatique v15 → v16 (nouveaux champs `endingSnapshot`, `oathsCompletedById` ; total historique conservé). **Télémétrie schéma 9** (`bossFirstTryFloors`).
+- **Règles et documentation** : `docs/règles.md` et `docs/règles.html` mis à jour (absence, annexes, serments §11.5, exploits, écran de fin §14, sauvegarde v16) ; guide, manuel, captures AVD et `docs/telemetrie.md` alignés ; badges 0.41.0.
+- **Correctif CI** : le butin hors ligne (`simulateAbsence`) est suivi par identifiant d'objet au lieu du nom, supprimant l'échec aléatoire de `offlineSimulationCarriesLootAndDefeatMetrics`.
+- **Inchangés** : équilibrage, butin, prix, formules de fusion, gardiens, consommables.
+- **Tests** : **454 / 454** (26 suites), lint Android OK, encodage propre, constantes (110 / 141) et documents alignés.
+
 ## v0.40.1 - 21 décembre 2026
 - **Capsule SORTS** : elle n'est plus déclenchée au premier combat normal, de farm ou de Chasse ; elle n'est retenue que pour un **combat de gardien confirmé** (mode boss, `isBoss`, hors farm et hors Chasse), avec le combat lancé et figé puis reprise exacte à la validation.
 - **Non-régression** : les autres capsules contextuelles et leur file ordonnée sont inchangées.
