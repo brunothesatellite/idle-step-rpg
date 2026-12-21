@@ -1055,7 +1055,7 @@ object GameEngine {
         val startChests = state.chestsOpened
         val startRetreats = state.retreats
         val startChest = state.chest
-        val namesBefore = (state.inventory + state.stash).map { it.name }.toSet()
+        val idsBefore = (state.inventory + state.stash).map { it.id }.toSet()
         val consumablesBefore = state.consumables.values.sum()
         val rationsBefore = state.rations
         val shardsBefore = state.shards
@@ -1070,8 +1070,8 @@ object GameEngine {
             stoppedOnChest: Boolean
         ): AbsenceSim {
             val loot = (state.inventory + state.stash)
+                .filterNot { it.id in idsBefore }
                 .map { it.name }
-                .filterNot { it in namesBefore }
                 .distinct()
                 .take(12)
             return AbsenceSim(
