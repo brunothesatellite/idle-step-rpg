@@ -19,7 +19,7 @@ What I wanted, and what I want to keep:
 - **No advertising.** (I really hate that!)
 - **No in-app purchases.** Everything is free, and everything will stay free. I'm an (almost) old fool who saw the dawn of the internet and still believes in sharing without payment.
 - **No AI-generated image content.** The texts are written by hand; I do write my code and docs with AI help (VS Code / Opencode / Orca) — like every developer in 2026, right? The visuals are pixel art, not generated images. Promotional video editing was made with the help of AI (python scripting). I still write my functionnal specifications and perform manual testing.
-- **No data collection.** The app has no server of its own, no account with me, no analytics. Steps are read locally on your phone (Health Connect), or through your Garmin source (your own Garmin API key, which you provide to the app) if you choose that option. Nothing is resold.
+- **No data collection.** The app has no server of its own, no account with me, no analytics. Steps are read locally on your phone (Health Connect), or through your Garmin source (your own Garmin API key, which you provide to the app) if you choose that option. Nothing is resold. Statement regarding (non) usage of your personnal data (in French sorry): [Politique de confidentialité — DungeonStep)](https://brunothesatellite.github.io/idle-step-rpg/privacy/)
 - **The code is fully available** on GitHub. You can read it, build it, modify it, audit it (and fix my bugs!), fork it.
 
 At first it was a personal project for me and a few runner friends. It has grown a lot, and I'm happy to share it more widely. I make nothing from it (I'm not about to repay the €25 needed to open the Google Play Store account); if it entertains you, that's already a lot.
@@ -46,6 +46,8 @@ Hi,
 I'm sharing a personal project: **DungeonStep** (The March of Souls), a pixel-art RPG where your steps are the only resource. No steps, no progress; to move Kaelen (the hero) forward, you have to walk or run. It's free, **no ads, no in-app purchases, no AI-generated content (but dev assisted by AI: Opencode/Orca) and no data collection**. The code is open source.
 
 It runs on Android 14+. You can install it from the Play Store (https://play.google.com/store/apps/details?id=com.brunothesatellite.idlesteprpg) or from GitHub by sideloading (https://github.com/brunothesatellite/idle-step-rpg/releases/latest). The GitHub version is updated more often. The project: https://github.com/brunothesatellite/idle-step-rpg
+
+Statement regarding (non) usage of your personnal data (in French sorry): [Politique de confidentialité — DungeonStep)](https://brunothesatellite.github.io/idle-step-rpg/privacy/)
 
 Presentation video: https://www.youtube.com/shorts/E51AA6Y6Rg8
 

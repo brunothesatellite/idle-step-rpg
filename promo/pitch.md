@@ -19,7 +19,7 @@ Ce que je voulais, et ce que je veux garder :
 - **Pas de publicité.** (bien que Franck Leboeuf qui veut vendre votre voiture m'aurait fait marrer dans le jeu)
 - **Pas d'achats in-app.** Tout est gratuit, et tout le restera, je suis un (presque) vieil imbécile qui a connu l'aube d'internet et qui croit encore au partage sans rémunération.
 - **Pas de contenu visuel généré par IA.** Les textes sont écrits à la main, j'écris mon code et la doc en m'aidant d'IA (VS Code / Opencode / Orca) - comme tout développeur en 2026, non ? Les visuels sont du pixel art, pas des images générées par IA. L'IA a servi au montage de la vidéo de présentation. En complément des travaux réalisés par l'IA, j'écris mes spécifications fonctionnelles et je déroule mes tests manuellement.
-- **Pas de collecte de données.** L'appli n'a pas de serveur à elle, pas de compte chez moi, pas d'analytics. Les pas sont lus localement sur votre téléphone (Santé Connect), ou via votre source Garmin (clé API Garmin personnelle à fournir à l'application) si vous choisissez cette option. Rien n'est revendu.
+- **Pas de collecte de données.** L'appli n'a pas de serveur à elle, pas de compte chez moi, pas d'analytics. Les pas sont lus localement sur votre téléphone (Santé Connect), ou via votre source Garmin (clé API Garmin personnelle à fournir à l'application) si vous choisissez cette option. Rien n'est revendu (mentions complètes ici : [Politique de confidentialité — DungeonStep).](https://brunothesatellite.github.io/idle-step-rpg/privacy/)
 - **Le code est entièrement disponible** sur GitHub. Vous pouvez lire, compiler, modifier, auditer (et corriger mes bugs !), forker.
 
 Au départ, c'était un projet perso pour moi pour me marrer et quelques amis coureurs. Ça a bien grandi, et je suis content de pouvoir le partager plus largement. Je ne gagne rien dessus (je ne suis pas prêt de rembourser les 25€ nécessaires à l'ouverture du compte Google Play Store); si ça vous amuse, c'est déjà beaucoup.
@@ -46,6 +46,8 @@ Salut,
 Je vous partage un projet perso : **La Marche des Âmes**, un RPG pixel art où vos pas sont la seule ressource. Pas de pas, pas de progression ; pour faire avancer Kaelen (le héro), il faut marcher ou courir. C'est gratuit, **sans pub, sans achat in-app, sans contenu généré par IA (mais le dev a été assisté par IA : Opencode/Orca) et sans collecte de données**. Le code est open source.
 
 Ca fonctionne sous Android 14+. Vous pouvez l'installer depuis le Play Store (https://play.google.com/store/apps/details?id=com.brunothesatellite.idlesteprpg) ou depuis GitHub en sideloading (https://github.com/brunothesatellite/idle-step-rpg/releases/latest). La version GitHub est mise à jour plus souvent. Le projet : https://github.com/brunothesatellite/idle-step-rpg
+
+La déclaration concernant la (non) utilisation de vos données : [Politique de confidentialité — DungeonStep).](https://brunothesatellite.github.io/idle-step-rpg/privacy/)
 
 Vidéo de présentation : https://www.youtube.com/shorts/E51AA6Y6Rg8
 
