@@ -27,7 +27,7 @@ Dans le panneau **Coffre de camp** (onglet Inventaire et Inventaire plein écran
 - **Badges** sur les lignes du coffre :
   - `Fusionnable ×N` si le groupe de fusion du pool **Inventaire + Coffre de camp** (même emplacement, même rareté, même type bouclier, identifiés, non verrouillés, non équipés) permet `N = taille du groupe / 3` trios ;
   - nom d'ensemble pour une pièce de set ;
-  - `Verrouillé`, `Non identifié`, `Protégé`.
+  - `VERROU`, `NON IDENTIFIÉ`, `Protégé` (EN : `LOCKED`, `UNIDENTIFIED`, `Protected`).
 - **Tri** : les chips Score / Rareté / Niveau / Nom / Ensemble s'appliquent aussi à la liste du coffre.
 - **Filtre « Fusion »** : utilise le pool Inventaire + Coffre de camp, pas seulement l'inventaire.
 - **Pistes de performance** : la liste du coffre est affichée par blocs de 30 objets avec un bouton **« Afficher plus (N restants) »**, afin d'éviter de composer les 250+ lignes du coffre à l'ouverture.
