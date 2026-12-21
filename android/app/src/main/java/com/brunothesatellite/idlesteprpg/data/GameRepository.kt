@@ -11,6 +11,7 @@ import com.brunothesatellite.idlesteprpg.engine.FightSample
 import com.brunothesatellite.idlesteprpg.engine.OfflineReport
 import com.brunothesatellite.idlesteprpg.engine.OfflineSim
 import com.brunothesatellite.idlesteprpg.engine.ReportStats
+import com.brunothesatellite.idlesteprpg.engine.EndingSnapshotBuilder
 import com.brunothesatellite.idlesteprpg.engine.SAVE_VERSION
 import com.brunothesatellite.idlesteprpg.engine.STEPS_PER_METER
 import com.brunothesatellite.idlesteprpg.engine.TELEMETRY_SCHEMA
@@ -120,6 +121,7 @@ class GameRepository(
             loaded.bosses > 0 || loaded.day.isNotBlank()
         GameEngine.ensureDay(loaded)
         Achievements.initialize(loaded, backfill = existing)
+        EndingSnapshotBuilder.captureIfNeeded(loaded)
         applyAutomation(loaded, force = true)
         if (loaded.lastActiveAt <= 0L) loaded.lastActiveAt = System.currentTimeMillis()
         return loaded
@@ -136,6 +138,7 @@ class GameRepository(
             GameEngine.tick(s, dtMs)
             applyAutomation(s)
             unlocked = Achievements.check(s)
+            EndingSnapshotBuilder.captureIfNeeded(s)
             warnings = GameEngine.chestWarnings(s)
             _state.value = s
             after = s
@@ -157,6 +160,7 @@ class GameRepository(
             block(s)
             if (automation) applyAutomation(s)
             unlocked = Achievements.check(s)
+            EndingSnapshotBuilder.captureIfNeeded(s)
             _state.value = s
             after = s
         }
@@ -235,6 +239,8 @@ class GameRepository(
                 report = existing
             }
             applyAutomation(s, force = true)
+            Achievements.check(s)
+            EndingSnapshotBuilder.captureIfNeeded(s)
             _state.value = s
             after = s
             saveLocked(s)
@@ -307,9 +313,17 @@ class GameRepository(
                         gold = sim.gold,
                         floors = sim.floors,
                         kills = sim.kills,
+                        bosses = sim.bosses,
                         defeats = sim.defeats,
                         stoppedOnBoss = sim.stoppedOnBoss,
-                        defeated = sim.defeats > 0,
+                        defeated = sim.defeated,
+                        levels = sim.levels,
+                        chests = sim.chests,
+                        special = sim.stoppedOnSpecial,
+                        lootItems = sim.lootItems,
+                        consumables = sim.consumables,
+                        rations = sim.rations,
+                        shards = sim.shards,
                         reason = "garmin",
                         remainingSteps = s.stepBank.toInt()
                     )

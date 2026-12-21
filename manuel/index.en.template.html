@@ -458,7 +458,7 @@
   <p>Each floor ends with a guardian. It announces its abilities through visible effects: read the fight, adapt your gear and do not engage if your margin is too thin. The gate always leaves you the choice.</p>
   <div class="warn">This manual does not list guardian abilities: discovering them is part of the game. Watch the warnings, phases and effects, then adjust your preparation.</div>
   <div class="note"><strong>Pressure:</strong> some guardians become more dangerous as they lose HP: reduced healing, stronger attacks and telegraphed shockwaves. This pressure ramps up to <strong>floor 81</strong>, then stays at full strength. Healing potions remain usable, but their healing is capped at <strong>-40%</strong> under pressure. The final guardian at 500 receives pressure at both stages, but its stage 2 adds no +18% ATK bonus.</div>
-  <p><strong>After victory:</strong> a loot screen summarises the floor gained or kept, gold, XP, shards, rations, loot, consumables and any milestone. It closes with <strong>CONTINUE</strong>, or with <strong>DISCOVER THE ENDING</strong> on the first floor 500 clear. If Smite struck the guardian down, the screen reminds you that no loot was granted.</p>
+  <p><strong>After victory:</strong> a loot screen summarises the floor gained or kept, gold, XP, shards, rations, loot, consumables and any milestone. It closes with <strong>CONTINUE</strong>, or with <strong>DISCOVER THE ENDING</strong> on the first floor 500 clear. If Smite struck the guardian down, the screen reminds you that no loot was granted. If the victory took place offline during an absence, the loot screen appears after the absence summary, and after the journal if it was opened from the summary.</p>
 
   <h3>The Throne of Souls (71–100)</h3>
   <p>The last biome of the base game lasts <strong>30 floors</strong> and is played in three acts. Each act has its own atmosphere and rhythm; floor 100 ends with a threshold guardian and a transition to the extension. No extra power is granted on the way.</p>
@@ -505,7 +505,12 @@
   <p>Three oaths are drawn each day from eight families: walking, distance, guardians, Hunt, chests, forge, camp and encounters. They come from three different families, including at least one walking or chests oath. The target and reward are fixed for the day; a completed oath is claimed automatically. An encounter is guaranteed on the day the encounter oath is drawn.</p>
 
   <h3>Feats</h3>
-  <p>The <strong>120 feats</strong> track real progress: floors, combat, loot, exploration, oaths and secrets. They are grouped by category and show their criterion, progress and date. Old feats already completed before tracking display “earned before tracking”. The floor 500 summary repeats the total, categories and capstones, and the HTML export contains the full list.</p>
+  <p>The <strong>120 feats</strong> track real progress: floors, combat, loot, exploration, oaths and secrets. They are grouped by category and show their criterion, progress and date. Old feats already completed before tracking display “earned before tracking”. The frozen floor 500 summary repeats the total, categories and capstones; the full detail opens in the Feats screen (<strong>VIEW ALL FEATS</strong> button) and in the HTML export.</p>
+
+  <h3>The ending summary</h3>
+  <p>On the first floor 500 victory, an ending screen summarises the Walk: the journey, telemetry and road log, oaths, feats, the 20 guardians of floors 481–500, loot and relics, and Kaelen as he stood at victory with his worn equipment. This summary is <strong>frozen at the moment of victory</strong>: it no longer changes, even if you continue in endless mode, and the paper doll keeps the equipment and stats from victory.</p>
+  <p>The summary offers <strong>VIEW ALL 24 OATHS</strong> (the 24 oaths of the Walk, grouped by family, with their completion counts) and <strong>VIEW ALL FEATS · 120</strong> (the full list of 120 feats). You can export it as HTML with <strong>EXPORT STATS · HTML</strong>. After victory, in <strong>Settings → March Record</strong>, the <strong>REVIEW ENDING SCREEN</strong> button replays this frozen summary, with the victory equipment and stats, without changing your endless progression.</p>
+  <div class="note">Saves finished before the update have no frozen summary and no replay. Per-oath detail is tracked from the update onward: the historical total remains shown, and per-oath counters appear as oaths are kept.</div>
 
   <figure class="shot">
     <img src="images/chest.jpg" alt="Pending chest with the button to open it">
@@ -524,6 +529,7 @@
     <li>no loot, no XP, no gold, no floor progression;</li>
     <li>damage is kept; a defeat causes no retreat and no XP loss;</li>
     <li>abandoning or closing the app keeps the wounds already taken;</li>
+    <li>an annex interrupted by the background is abandoned cleanly, wounds kept, with the journal entry “Annex interrupted — wounds remain”;</li>
     <li>the Hunt helps recover a missed monster; it is not a farming loop.</li>
   </ul>
   <h3>Collections</h3>
@@ -542,6 +548,7 @@
 
   <h3>The absence summary</h3>
   <p>If you close the app with reserve left, a simulation can advance the game for you: steps consumed, distance, fights, gold, levels, chests, remaining reserve and any gate. The simulation stops at the guardian gate: engaging it is up to you.</p>
+  <p>A fight already in progress (other than the final guardian) is finished on return, without spending steps, even if the reserve is empty. The final guardian fight (floor 500) is never simulated: you find its gate again with the same guardian at full HP, with no reward or defeat, and a background step sync does not touch it. A loot screen for a guardian defeated offline appears after the absence summary, and after the journal if it was opened from the summary.</p>
   <p>The summary is persistent: you can close it and find it again in the journal.</p>
 
   <figure class="shot">
@@ -563,6 +570,7 @@
     <li><strong>Language:</strong> French or English; English is the fallback.</li>
     <li><strong>Offline:</strong> percentage and cap for the absence simulation.</li>
     <li><strong>Replay onboarding:</strong> button in the Help card, replays the 8 screens in revision mode without changing the game.</li>
+    <li><strong>March Record:</strong> visible after a floor 500 victory, with the <strong>REVIEW ENDING SCREEN</strong> button replaying the frozen victory summary (equipment and stats preserved) without affecting endless progression.</li>
   </ul>
 
   <h3>Updates</h3>

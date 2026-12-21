@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Marche des Âmes — Maquette écran de fin (actuel / proposé)</title>
+<style>
+@font-face{font-family:'Pixelify Sans';src:url('../android/app/src/main/res/font/pixelify_sans.ttf') format('truetype');font-weight:400 700;font-display:swap}
+:root{
+  --ink:#0B0810;--ink2:#15101F;--panel:#171121;--panel2:#21182D;--panel3:#2A1F3A;
+  --line:#33263F;--line2:#443153;--gold:#E8C27A;--gold-light:#F6DDA6;--gold-deep:#A9793C;
+  --parchment:#F0E2C4;--muted:#9587A8;--muted2:#6E617F;--ember:#FF9448;--blood:#D15458;
+  --green:#8ED39B;--blue:#6FA8FF;--epic:#B57BFF;--legendary:#FFC857;
+  --page-ink:#f0e9dc;--page-muted:#a99db8;--page-line:rgba(216,180,106,.18);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;color:var(--page-ink);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.55;
+  background:
+    radial-gradient(1100px 540px at 12% -10%,rgba(139,123,184,.18),transparent 62%),
+    radial-gradient(900px 480px at 96% 4%,rgba(216,180,106,.11),transparent 56%),
+    #0d0a14;
+  -webkit-font-smoothing:antialiased;
+}
+.page{max-width:1280px;margin:0 auto;padding:34px 22px 64px}
+.page-head{padding:20px 0 28px;border-bottom:1px solid var(--page-line)}
+.eyebrow-top{display:flex;flex-wrap:wrap;align-items:center;gap:9px;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.eyebrow-top i{width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.75}
+.page-head h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:clamp(2.1rem,4.8vw,3.9rem);line-height:1.02;letter-spacing:-.025em;margin:14px 0 12px;max-width:980px}
+.page-head h1 span{background:linear-gradient(100deg,var(--gold-light),var(--gold) 48%,#a98a4f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.page-head p{max-width:880px;color:var(--page-muted);margin:0;font-size:1rem}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:18px;font-size:.8rem;color:var(--page-muted)}
+.meta-row b{color:var(--page-ink);font-weight:600}
+.meta-row .pill{border:1px solid var(--page-line);border-radius:999px;padding:3px 10px;background:rgba(255,255,255,.025)}
+
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:22px 0 18px}
+.seg{display:inline-flex;background:#15101f;border:1px solid var(--page-line);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--page-muted);font:inherit;font-size:.8rem;font-weight:600;padding:6px 13px;border-radius:999px;cursor:pointer}
+.seg button.active{background:linear-gradient(180deg,var(--gold-light),var(--gold));color:#1a1220}
+.hint{font-size:.8rem;color:var(--page-muted)}
+.hint b{color:var(--page-ink)}
+
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start;justify-items:center;margin-top:8px}
+.compare.only-current,.compare.only-proposed{grid-template-columns:minmax(0,1fr)}
+.compare.only-current .col-proposed,.compare.only-proposed .col-current{display:none}
+@media(max-width:900px){.compare{grid-template-columns:minmax(0,1fr)}}
+.col{width:min(100%,412px)}
+.col-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:0 4px 10px;padding:0 2px}
+.col-head .kicker{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.col-head h2{font-family:Georgia,serif;font-weight:500;font-size:1.45rem;line-height:1.1;margin:2px 0 0}
+.col-head .tag{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--page-line);border-radius:999px;padding:3px 8px;color:var(--page-muted);white-space:nowrap}
+.col-proposed .col-head .tag{border-color:rgba(142,211,155,.35);color:var(--green);background:rgba(142,211,155,.07)}
+
+/* Téléphone */
+.phone{width:390px;max-width:100%;height:844px;padding:7px;border-radius:36px;background:#020105;border:1px solid rgba(246,221,166,.18);box-shadow:0 30px 70px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.03)}
+.phone-inner{width:100%;height:100%;border-radius:29px;overflow:hidden;background:#040308;display:flex;flex-direction:column;position:relative}
+.statusbar{height:26px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#040308;color:#c8bca8;font-size:10px;letter-spacing:.03em;z-index:6}
+.statusbar .icons{display:flex;align-items:center;gap:3px}
+.statusbar .sig{display:flex;align-items:flex-end;gap:1px;height:8px}
+.statusbar .sig i{width:2px;background:#c8bca8;border-radius:1px}
+.statusbar .sig i:nth-child(1){height:3px}.statusbar .sig i:nth-child(2){height:5px}.statusbar .sig i:nth-child(3){height:7px}.statusbar .sig i:nth-child(4){height:8px}
+.statusbar .bat{width:15px;height:7px;border:1px solid #c8bca8;border-radius:1.5px;padding:1px;margin-left:3px}
+.statusbar .bat i{display:block;height:100%;width:75%;background:#c8bca8;border-radius:.5px}
+.screen{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#4b3b5b #0b0810;background:linear-gradient(180deg,#040308 0%,#0D0716 34%,#1B0F08 68%,#07060B 100%)}
+.screen::-webkit-scrollbar{width:5px}
+.screen::-webkit-scrollbar-track{background:#0b0810}
+.screen::-webkit-scrollbar-thumb{background:#4b3b5b;border-radius:99px}
+.end-wrap{width:100%;padding:12px 16px 18px;display:flex;flex-direction:column;align-items:center;font-family:'Pixelify Sans',Georgia,serif;color:var(--parchment)}
+
+/* Scène de fin, calquée sur Ending.kt */
+.scene{position:relative;width:100%;height:280px;border-radius:6px;overflow:hidden;flex:none;background:linear-gradient(180deg,#05040B 0%,#080610 35%,#140C18 70%,#1E1218 100%)}
+.stars{position:absolute;inset:0;background-image:
+  radial-gradient(1.5px 1.5px at 10% 12%,rgba(217,207,182,.55),transparent 100%),
+  radial-gradient(1px 1px at 22% 28%,rgba(217,207,182,.35),transparent 100%),
+  radial-gradient(1.5px 1.5px at 37% 9%,rgba(217,207,182,.45),transparent 100%),
+  radial-gradient(1px 1px at 49% 22%,rgba(217,207,182,.38),transparent 100%),
+  radial-gradient(1.6px 1.6px at 62% 14%,rgba(217,207,182,.55),transparent 100%),
+  radial-gradient(1px 1px at 71% 34%,rgba(217,207,182,.32),transparent 100%),
+  radial-gradient(1.5px 1.5px at 84% 8%,rgba(217,207,182,.5),transparent 100%),
+  radial-gradient(1px 1px at 93% 26%,rgba(217,207,182,.36),transparent 100%),
+  radial-gradient(1px 1px at 6% 44%,rgba(217,207,182,.28),transparent 100%),
+  radial-gradient(1.4px 1.4px at 30% 49%,rgba(217,207,182,.34),transparent 100%),
+  radial-gradient(1px 1px at 57% 42%,rgba(217,207,182,.25),transparent 100%),
+  radial-gradient(1.4px 1.4px at 78% 51%,rgba(217,207,182,.3),transparent 100%)}
+.stone{position:absolute;top:96px;bottom:0;width:24px;background:rgba(42,36,51,.5)}
+.stone::before{content:"";position:absolute;left:3px;top:6px;width:18px;height:3px;background:rgba(74,64,88,.45)}
+.stone.l{left:8px}.stone.r{right:34px;top:82px}
+.moon{position:absolute;top:40px;right:34px;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#F9EDCB 0%,#E9D9B0 55%,#C9B98E 100%);box-shadow:0 0 22px rgba(249,237,203,.16)}
+.scene-badge{position:absolute;top:10px;right:10px;z-index:5;font-size:9.6px;letter-spacing:1.75px;color:var(--gold);border:1px solid rgba(51,38,63,.7);background:rgba(7,6,11,.55);border-radius:3px;padding:3px 5px;line-height:1.2}
+.statue-main{position:absolute;left:50%;top:23px;width:116px;height:174px;transform:translateX(-50%);opacity:.62;z-index:2;image-rendering:pixelated;object-fit:contain}
+.statue-small{position:absolute;left:4px;bottom:18px;width:56px;height:84px;opacity:.62;z-index:1;image-rendering:pixelated;object-fit:contain}
+.hero-wrap{position:absolute;left:50%;top:96px;width:172px;height:172px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;justify-content:center}
+.aura{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(246,221,166,.42) 0%,rgba(232,194,122,.24) 38%,rgba(232,194,122,.07) 62%,transparent 74%)}
+.hero-wrap img{position:relative;width:88px;height:88px;image-rendering:pixelated;object-fit:contain;filter:drop-shadow(0 4px 7px rgba(0,0,0,.45))}
+.paper-doll{position:relative;width:88px;height:88px;flex:none;filter:drop-shadow(0 4px 7px rgba(0,0,0,.45))}
+.hero-wrap .paper-doll img,.paper-doll img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;object-fit:contain;filter:none}
+.paper-doll.doll-card{width:104px;height:104px}
+.doll-panel{display:flex;align-items:center;gap:10px;margin-top:5px;padding:7px;border:1px solid rgba(51,38,63,.65);border-radius:4px;background:rgba(0,0,0,.16)}
+.doll-title{font-size:11.4px;font-weight:700;line-height:1.25;color:var(--parchment)}
+.doll-sub{font-size:9.2px;line-height:1.35;letter-spacing:.55px;text-transform:uppercase;color:var(--gold);margin-top:2px}
+.doll-note{font-size:8.8px;line-height:1.35;color:var(--muted);margin-top:4px}
+.boss{position:absolute;right:2px;bottom:8px;width:124px;height:82px;opacity:.86;z-index:2;image-rendering:pixelated;object-fit:contain}
+
+.legend{width:100%;display:flex;justify-content:space-between;gap:6px;margin-top:8px}
+.legend span{display:flex;align-items:center;gap:4px;font-size:9.9px;letter-spacing:1.25px;color:var(--muted2);text-transform:uppercase;line-height:1.2;min-width:0}
+.legend span:nth-child(1){justify-content:flex-start;flex:1}
+.legend span:nth-child(2){justify-content:center;flex:1;text-align:center}
+.legend span:nth-child(3){justify-content:flex-end;flex:1;text-align:right}
+.legend i{flex:none;width:4px;height:4px;transform:rotate(45deg);background:currentColor;opacity:.75}
+.legend .l1{color:var(--gold)}.legend .l2{color:var(--gold-light)}.legend .l3{color:var(--ember)}
+
+.ending-head{display:flex;flex-direction:column;align-items:center;margin-top:14px;width:100%}
+.ending-eyebrow{font-size:10.4px;letter-spacing:2.6px;color:var(--gold);text-align:center;text-transform:uppercase;line-height:1.3}
+.ending-title{margin-top:8px;font-size:36.8px;line-height:41.6px;letter-spacing:1.6px;font-weight:700;text-align:center;text-transform:uppercase;
+  background:linear-gradient(180deg,#FFF4D0 0%,#F6DDA6 38%,#E8C27A 68%,#8B6122 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ending-subtitle{margin-top:6px;font-size:12.8px;line-height:1.3;letter-spacing:1.9px;color:var(--gold);text-align:center;text-transform:uppercase}
+.ending-epilogue{margin-top:10px;font-size:12.8px;line-height:19.2px;color:var(--parchment);text-align:center;text-wrap:balance}
+.after-head{height:18px;flex:none}
+
+/* Cartes */
+.card{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:12px;color:var(--parchment)}
+.card + .card{margin-top:10px}
+.card.accent{border-color:rgba(232,194,122,.35)}
+.card-head{display:flex;align-items:center;gap:6px;margin-bottom:6px;min-height:14px}
+.section-label{font-size:11.2px;line-height:1.2;letter-spacing:1.6px;color:var(--gold);text-transform:uppercase}
+.new-tag{margin-left:auto;font-size:8.2px;line-height:1.1;letter-spacing:.8px;padding:2px 4px;border-radius:3px;color:var(--gold-light);border:1px solid rgba(232,194,122,.36);background:rgba(232,194,122,.09);white-space:nowrap;text-transform:uppercase}
+.new-tag.green{color:var(--green);border-color:rgba(142,211,155,.35);background:rgba(142,211,155,.08)}
+.new-tag.ember{color:var(--ember);border-color:rgba(255,148,72,.35);background:rgba(255,148,72,.08)}
+
+.hero-row{display:flex;align-items:center;gap:9px}
+.level-badge{flex:none;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#F6DDA6,#E8C27A 55%,#A9793C);display:flex;align-items:center;justify-content:center;color:var(--ink);font-weight:700;font-size:24px;line-height:1;text-shadow:0 1px 0 rgba(255,255,255,.25)}
+.hero-name{font-size:22.4px;line-height:1.15;font-weight:700;color:var(--parchment)}
+.hero-sub{font-size:11.2px;line-height:1.3;color:var(--muted)}
+.hero-right{margin-left:auto;text-align:right;flex:none}
+.hero-right .k{font-size:9.6px;letter-spacing:1.6px;color:var(--gold);text-transform:uppercase}
+.hero-right .v{font-size:9.6px;color:var(--muted2)}
+.stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.stat-box{background:rgba(0,0,0,.18);border:1px solid rgba(51,38,63,.65);border-radius:4px;padding:5px 6px;min-width:0}
+.stat-box .k{font-size:9.4px;line-height:1.25;letter-spacing:.75px;color:var(--muted2);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat-box .v{font-size:14.4px;line-height:1.2;font-weight:700;color:var(--gold-light);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;margin-top:7px}
+.rank-name{font-size:11.2px;color:var(--gold-light)}
+.rank-note{font-size:10px;color:var(--muted)}
+
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3.2px 0;line-height:1.25}
+.line .l{font-size:12px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.line .v{font-size:12.5px;font-weight:700;color:var(--parchment);text-align:right;white-space:nowrap}
+.meter{width:100%;margin-bottom:6px}
+.meter:last-child{margin-bottom:0}
+.meter-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.meter-top .l{font-size:12px;color:var(--muted);line-height:1.25;min-width:0}
+.meter-top .v{font-size:11.2px;font-weight:700;color:var(--gold-light);text-align:right;white-space:nowrap}
+.meter-track{height:4px;border-radius:50px;background:rgba(51,38,63,.65);overflow:hidden;margin-top:3px}
+.meter-fill{height:100%;border-radius:50px;background:var(--gold)}
+.note{font-size:9.9px;line-height:1.35;color:var(--muted2);margin-top:5px}
+.subhead{font-size:11.2px;letter-spacing:1.6px;color:var(--gold);text-transform:uppercase;margin:8px 0 4px}
+.subhead.tight{margin-top:7px}
+
+/* Cartes actuelle */
+.ach-top{display:flex;justify-content:space-between;align-items:center;margin:6px 0 4px}
+.ach-top .big{font-size:17.6px;font-weight:700;color:var(--gold-light);line-height:1.15}
+.ach-top .big.done{color:var(--green)}
+.ach-top .pct{font-size:12.8px;color:var(--muted)}
+.ach-cat-meters .meter{margin-bottom:4px}
+.capstone-row{display:flex;align-items:center;gap:0;padding:2.4px 0;line-height:1.3}
+.capstone-row .mark{width:16px;flex:none;font-size:12px;color:var(--muted2)}
+.capstone-row.on .mark{color:var(--green)}
+.capstone-row .t{font-size:10.6px;color:var(--muted2);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.capstone-row.on .t{color:var(--parchment)}
+.ach-unlocked-title{font-size:11.2px;letter-spacing:1.6px;color:var(--gold);text-transform:uppercase;margin-top:8px}
+.ach-cat-title{font-size:9.6px;letter-spacing:1.3px;text-transform:uppercase;margin-top:6px}
+.ach-row{display:flex;align-items:center;gap:0;padding:2.2px 0;line-height:1.25}
+.ach-row img{width:13px;height:13px;object-fit:contain;image-rendering:pixelated;margin-right:0;flex:none}
+.ach-row .t{font-size:10.2px;color:var(--parchment);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:4px}
+.ach-row .date{font-size:9.6px;color:var(--green);padding-left:5px;white-space:nowrap}
+
+.coin-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:7px}
+.coin-row.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.coin-row.four .coin{padding-left:4px;padding-right:4px}
+.coin-row.four .coin .k{letter-spacing:.25px;font-size:8.8px}
+.coin{background:rgba(0,0,0,.18);border:1px solid rgba(51,38,63,.65);border-radius:4px;padding:5px 6px;text-align:center;min-width:0}
+.coin .k{font-size:9.4px;letter-spacing:.7px;color:var(--muted2);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coin .v{font-size:14.4px;font-weight:700;color:var(--gold-light);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coin .s{font-size:8.6px;color:var(--muted);line-height:1.2}
+
+.guardians{margin-top:0}
+.g-row{display:flex;align-items:center;gap:0;min-height:22px;padding:1.5px 0}
+.g-floor{font-size:10.4px;color:var(--muted2);width:34px;flex:none}
+.g-name{font-size:11.2px;color:var(--parchment);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g-bar{flex:none;width:40px;height:3px;border-radius:50px;background:rgba(51,38,63,.65);overflow:hidden}
+.g-bar i{display:block;height:100%;background:rgba(255,148,72,.8)}
+.g-val{font-size:9.9px;color:var(--muted);text-align:right;width:46px;flex:none}
+.g-row.last .g-floor{color:var(--gold)}
+.g-row.last .g-name{color:var(--gold-light)}
+.g-row.last .g-bar i{background:var(--gold)}
+
+.gear-list{display:flex;flex-direction:column;gap:5px;margin-top:5px}
+.gear-item{display:flex;gap:6px;align-items:flex-start;padding:4px 0}
+.gear-dot{width:5px;height:5px;transform:rotate(45deg);margin-top:4px;flex:none;background:var(--legendary)}
+.gear-dot.epic{background:var(--epic)}.gear-dot.rare{background:var(--blue)}
+.gear-body{min-width:0;flex:1}
+.gear-slot{font-size:9.6px;letter-spacing:1px;color:var(--muted2);text-transform:uppercase;line-height:1.15}
+.gear-name{font-size:11.5px;color:var(--parchment);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gear-stats{font-size:9.9px;line-height:1.35;color:var(--muted);padding-left:0;margin-top:1px}
+.gear-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:5px}
+.gear-grid .gear-card{min-width:0;background:rgba(0,0,0,.15);border:1px solid rgba(51,38,63,.65);border-radius:4px;padding:5px 6px;display:flex;gap:5px;align-items:flex-start}
+.gear-grid .gear-dot{margin-top:3px}
+.gear-grid .gear-name{font-size:10.4px}
+.gear-grid .gear-stats{font-size:8.8px;line-height:1.3}
+
+.milestone{display:flex;align-items:center;gap:6px;padding:2.6px 0;line-height:1.3}
+.milestone i{flex:none;width:5px;height:5px;transform:rotate(45deg);background:rgba(232,194,122,.8)}
+.milestone span{font-size:11.2px;color:var(--parchment)}
+
+.btn{width:100%;min-height:38px;border-radius:4px;border:1px solid var(--line2);background:var(--panel2);color:var(--parchment);font-family:'Pixelify Sans',Georgia,serif;font-size:11.2px;font-weight:700;letter-spacing:.2px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:default;padding:4px}
+.btn.primary{background:var(--gold);border-color:var(--gold-light);color:var(--ink)}
+.actions{margin-top:20px;width:100%;display:flex;flex-direction:column;gap:8px}
+.telemetry-foot{margin-top:8px;font-size:10px;line-height:1.3;color:var(--muted2);text-align:center}
+
+/* Blocs proposés */
+.kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.kpi{background:rgba(0,0,0,.18);border:1px solid rgba(51,38,63,.75);border-radius:4px;padding:5px 6px;min-width:0;position:relative}
+.kpi .k{font-size:8.5px;line-height:1.2;letter-spacing:.55px;color:var(--muted2);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v{font-size:14.4px;line-height:1.2;font-weight:700;color:var(--gold-light);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v small{font-size:9.5px;font-weight:400;color:var(--muted);letter-spacing:0}
+.kpi .s{font-size:8.5px;line-height:1.25;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.good .v{color:var(--green)}
+.collection-bars{margin-top:8px}
+
+.big-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.big-three .b{background:rgba(0,0,0,.18);border:1px solid rgba(51,38,63,.75);border-radius:4px;padding:6px 5px;text-align:center;min-width:0}
+.big-three .v{font-size:18px;line-height:1.1;font-weight:700;color:var(--gold-light);white-space:nowrap}
+.big-three .k{font-size:8.2px;line-height:1.25;letter-spacing:.45px;color:var(--muted2);text-transform:uppercase}
+.big-three .b.hot .v{color:var(--ember)}
+.big-three .b.green .v{color:var(--green)}
+
+.oath-rank{display:flex;flex-direction:column;gap:5px;margin-top:2px}
+.oath-rank-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;align-items:center;gap:7px}
+.oath-rank-row .name{font-size:10.4px;color:var(--parchment);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oath-rank-row .bar{height:4px;border-radius:50px;background:rgba(51,38,63,.65);overflow:hidden}
+.oath-rank-row .bar i{display:block;height:100%;border-radius:50px;background:var(--ember)}
+.oath-rank-row .n{font-size:10px;color:var(--gold-light);font-weight:700;white-space:nowrap}
+.family-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:2px}
+.family{background:rgba(0,0,0,.15);border:1px solid rgba(51,38,63,.65);border-radius:4px;padding:4px 3px;text-align:center;min-width:0}
+.family .n{font-size:8px;letter-spacing:.35px;color:var(--muted2);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.family .v{font-size:13px;line-height:1.15;font-weight:700;color:var(--gold-light)}
+.family .u{font-size:7.6px;color:var(--muted2)}
+.oath-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:7px;font-size:9.2px;line-height:1.3;color:var(--muted)}
+.oath-foot b{color:var(--green);font-weight:700}
+
+.cat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin-top:2px}
+.cat-cell .top{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.cat-cell .name{font-size:9.6px;letter-spacing:.35px;color:var(--muted);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-cell .val{font-size:9.8px;font-weight:700;color:var(--parchment);white-space:nowrap}
+.cat-cell .track{height:4px;border-radius:50px;background:rgba(51,38,63,.65);overflow:hidden;margin-top:2px}
+.cat-cell .fill{height:100%;border-radius:50px}
+.cat-cell.full .val{color:var(--green)}
+.cat-cell.empty .val{color:var(--muted2)}
+
+.near-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;margin-bottom:5px}
+.near-row:last-child{margin-bottom:0}
+.near-row .name{font-size:10.2px;color:var(--parchment);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.near-row .val{font-size:9.8px;color:var(--gold-light);font-weight:700;white-space:nowrap;text-align:right}
+.near-row .track{grid-column:1 / -1;height:4px;border-radius:50px;background:rgba(51,38,63,.65);overflow:hidden}
+.near-row .fill{height:100%;border-radius:50px;background:linear-gradient(90deg,rgba(232,194,122,.7),var(--gold-light))}
+.cap-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}
+.cap-grid .cap{display:flex;align-items:center;gap:4px;min-width:0;padding:1px 0}
+.cap-grid .mark{flex:none;width:11px;font-size:10px;color:var(--muted2);line-height:1}
+.cap-grid .cap.on .mark{color:var(--green)}
+.cap-grid .t{font-size:9.3px;color:var(--muted2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.cap-grid .cap.on .t{color:var(--parchment)}
+
+.recap-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:5px 6px;border:1px solid rgba(51,38,63,.65);border-radius:4px;background:rgba(0,0,0,.15)}
+.recap-banner .a{font-size:10px;color:var(--parchment);line-height:1.25}
+.recap-banner .b{font-size:10px;font-weight:700;color:var(--ember);white-space:nowrap}
+.recap-banner .b.good{color:var(--green)}
+.tiny-note{font-size:8.6px;line-height:1.3;color:var(--muted2);margin-top:5px}
+
+/* Après la victoire : réglages + navigation */
+.extras{margin-top:42px;padding-top:26px;border-top:1px solid var(--page-line)}
+.extras-head{max-width:900px}
+.extras-head .kicker{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.extras-head h2{font-family:Georgia,serif;font-weight:500;font-size:1.8rem;line-height:1.1;margin:6px 0 6px}
+.extras-head p{color:var(--page-muted);margin:0 0 18px}
+.extras-grid{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.extras-grid{grid-template-columns:minmax(0,1fr)}}
+.settings-mock{width:390px;max-width:100%;border-radius:18px;border:1px solid var(--page-line);background:linear-gradient(180deg,#0b0810,#171121 55%,#0b0810);padding:14px 14px 16px;color:var(--parchment);font-family:'Pixelify Sans',Georgia,serif;box-shadow:0 18px 44px rgba(0,0,0,.35)}
+.settings-mock .sm-head{font-size:16px;letter-spacing:2.2px;color:var(--gold-light);text-transform:uppercase;font-weight:700}
+.settings-mock .sm-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.settings-mock .sm-line{height:1px;background:var(--line);margin:10px 0}
+.settings-mock .sm-section{font-size:10px;letter-spacing:1.5px;color:var(--gold);text-transform:uppercase;margin-bottom:5px}
+.settings-mock .sm-card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px}
+.settings-mock .sm-title{font-size:15px;font-weight:700;color:var(--parchment);line-height:1.2}
+.settings-mock .sm-date{font-size:10.5px;color:var(--green);margin-top:2px}
+.settings-mock .sm-mini,.replay-mock .sm-mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:9px}
+.settings-mock .sm-mini .box,.replay-mock .sm-mini .box{background:rgba(0,0,0,.18);border:1px solid rgba(51,38,63,.65);border-radius:4px;padding:5px 6px;text-align:center}
+.settings-mock .sm-mini .k,.replay-mock .sm-mini .k{font-size:8.6px;letter-spacing:.5px;color:var(--muted2);text-transform:uppercase}
+.settings-mock .sm-mini .v,.replay-mock .sm-mini .v{font-size:13px;font-weight:700;color:var(--gold-light);line-height:1.2}
+.settings-mock .btn{margin-top:10px}
+.settings-mock .sm-note{font-size:9.6px;line-height:1.4;color:var(--muted2);margin-top:7px}
+.settings-mock .sm-other{display:flex;justify-content:space-between;gap:8px;margin-top:12px;font-size:10px;color:var(--muted2)}
+.flow-card{background:rgba(255,255,255,.025);border:1px solid var(--page-line);border-radius:14px;padding:16px 18px}
+.flow-card h3{margin:0 0 8px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.flow-list{display:flex;flex-direction:column;gap:9px;margin:0;padding:0;list-style:none}
+.flow-list li{position:relative;padding-left:18px;color:var(--page-muted);font-size:.9rem;line-height:1.5}
+.flow-list li::before{content:"";position:absolute;left:2px;top:.55em;width:6px;height:6px;transform:rotate(45deg);background:var(--gold);opacity:.75}
+.flow-list b{color:var(--page-ink);font-weight:600}
+.flow-list code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.82em;color:#f0d79a;background:rgba(216,180,106,.09);padding:1px 4px;border-radius:3px}
+.flow-warning{margin-top:12px;padding:9px 10px;border:1px solid rgba(255,148,72,.3);border-radius:8px;background:rgba(255,148,72,.06);font-size:.84rem;color:#f0c9a8}
+.flow-warning b{color:#ffd0a6}
+
+
+/* Écrans de détail et rejeu */
+.detail-grid{display:grid;grid-template-columns:minmax(0,410px) minmax(0,1fr);gap:26px;margin-top:26px;align-items:start}
+@media(max-width:980px){.detail-grid{grid-template-columns:minmax(0,1fr)}}
+.detail-caption .kicker{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.detail-caption h3{font-family:Georgia,serif;font-weight:500;font-size:1.55rem;line-height:1.12;margin:5px 0 5px}
+.detail-caption p{color:var(--page-muted);margin:0 0 12px;font-size:.9rem;max-width:780px}
+.detail-phone{width:390px;max-width:100%;border-radius:22px;border:1px solid rgba(246,221,166,.18);background:linear-gradient(180deg,#0b0810,#171121 55%,#0b0810);box-shadow:0 24px 56px rgba(0,0,0,.45);overflow:hidden;font-family:'Pixelify Sans',Georgia,serif;color:var(--parchment)}
+.dp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 14px 10px;background:#0b0810}
+.dp-eyebrow{font-size:14px;letter-spacing:2.2px;color:var(--gold-light);font-weight:700}
+.dp-sub{font-size:10.5px;color:var(--muted);margin-top:1px}
+.dp-close{width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:var(--panel2);display:flex;align-items:center;justify-content:center;color:var(--parchment);font-size:14px;flex:none}
+.dp-body{padding:8px 14px 16px}
+.dp-body .subhead{margin-top:11px}
+.family-block{border:1px solid rgba(51,38,63,.75);border-radius:5px;background:rgba(0,0,0,.14);padding:7px 8px;margin-bottom:6px}
+.family-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
+.family-head .name{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--ember)}
+.family-head .total{font-size:9.2px;color:var(--gold-light);font-weight:700;white-space:nowrap}
+.oath-line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 0;line-height:1.25}
+.oath-line .t{font-size:10.2px;color:var(--parchment);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oath-line .n{font-size:10px;color:var(--gold-light);font-weight:700;white-space:nowrap}
+.dp-note{margin-top:8px;padding:8px 9px;border:1px solid rgba(255,148,72,.28);border-radius:6px;background:rgba(255,148,72,.06);font-size:9.2px;line-height:1.45;color:#e7c5ac}
+.detail-side{display:flex;flex-direction:column;min-width:0}
+.replay-mock{width:390px;max-width:100%;border-radius:18px;border:1px solid var(--page-line);background:linear-gradient(180deg,#0b0810,#171121 55%,#0b0810);padding:14px;font-family:'Pixelify Sans',Georgia,serif;color:var(--parchment);box-shadow:0 18px 44px rgba(0,0,0,.35)}
+.rm-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.rm-badge{font-size:8.8px;letter-spacing:1.1px;color:var(--gold);border:1px solid rgba(51,38,63,.8);border-radius:3px;padding:3px 5px;background:rgba(7,6,11,.55)}
+.rm-title{font-size:25px;line-height:1.05;font-weight:700;text-align:center;letter-spacing:1px;text-transform:uppercase;background:linear-gradient(180deg,#FFF4D0,#F6DDA6 40%,#E8C27A 70%,#8B6122);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rm-sub{font-size:9px;line-height:1.3;letter-spacing:1.2px;text-align:center;color:var(--gold);text-transform:uppercase;margin-top:4px}
+.rm-card{background:var(--panel);border:1px solid rgba(232,194,122,.35);border-radius:6px;padding:8px;margin-top:10px}
+.rm-row{display:flex;align-items:center;gap:8px}
+.rm-level{width:40px;height:40px;flex:none;border-radius:50%;background:radial-gradient(circle at 34% 28%,#F6DDA6,#E8C27A 55%,#A9793C);display:flex;align-items:center;justify-content:center;color:var(--ink);font-weight:700;font-size:21px}
+.rm-name{font-size:17px;font-weight:700;line-height:1.15;color:var(--parchment)}
+.rm-meta{font-size:10px;color:var(--muted);margin-top:1px}
+.rm-right{margin-left:auto;text-align:right;font-size:9px;line-height:1.3;color:var(--green)}
+.rm-right b{display:block;font-size:9.4px;letter-spacing:.5px;color:var(--gold);text-transform:uppercase}
+.rm-note{font-size:9.2px;line-height:1.4;color:var(--muted);margin-top:8px}
+.replay-mock .btn{margin-top:8px}
+.rm-foot{font-size:8.8px;line-height:1.35;color:var(--muted2);text-align:center;margin-top:7px}
+.sm-context{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--muted);padding:5px 2px;border-bottom:1px solid rgba(51,38,63,.55)}
+.detail-side .flow-card{margin-top:12px}
+
+/* Notes sous la maquette */
+.notes{margin-top:44px;padding-top:26px;border-top:1px solid var(--page-line)}
+.notes h2{font-family:Georgia,serif;font-weight:500;font-size:1.8rem;margin:0 0 6px}
+.notes > p{color:var(--page-muted);margin:0 0 18px;max-width:900px}
+.notes-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.notes-grid{grid-template-columns:1fr}}
+.note-card{background:rgba(255,255,255,.025);border:1px solid var(--page-line);border-radius:14px;padding:16px 16px 14px}
+.note-card h3{margin:0 0 8px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.note-card ul{margin:0;padding-left:18px;color:var(--page-muted);font-size:.9rem}
+.note-card li{margin:0 0 7px}
+.note-card li b{color:var(--page-ink);font-weight:600}
+.note-card code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.82em;color:#f0d79a;background:rgba(216,180,106,.09);padding:1px 4px;border-radius:3px}
+.disclaimer{margin-top:18px;padding:12px 14px;border:1px solid rgba(216,180,106,.16);border-radius:12px;background:rgba(216,180,106,.045);color:var(--page-muted);font-size:.85rem}
+.disclaimer b{color:var(--gold-light)}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="page-head">
+    <div class="eyebrow-top"><i></i>Maquette UI · écran de fin · palier 500<i></i>proposition de contenu</div>
+    <h1>Le Trône brisé — <span>avant / après</span></h1>
+    <p>Comparaison de l’écran de fin actuel et d’une version enrichie exploitant la télémétrie, les serments et les exploits. Les deux écrans sont défilables dans leur cadre. Les chiffres sont un jeu d’exemple cohérent avec l’aperçu debug du palier 500.</p>
+    <div class="meta-row">
+      <span class="pill">Sauvegarde <b>v15</b></span>
+      <span class="pill">Télémétrie <b>schéma 8</b></span>
+      <span class="pill"><b>120</b> exploits · <b>24</b> serments · <b>48</b> biomes</span>
+      <span class="pill">Données <b>100 % locales</b></span>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="seg" role="group" aria-label="Affichage">
+      <button type="button" class="active" data-view="both">Côte à côte</button>
+      <button type="button" data-view="current">Actuel</button>
+      <button type="button" data-view="proposed">Proposé</button>
+    </div>
+    <span class="hint"><b>Astuce :</b> faites défiler l’intérieur de chaque téléphone. Les blocs marqués <b>NOUVEAU</b> sont ajoutés ; les autres sont enrichis ou réorganisés.</span>
+  </div>
+
+  <section class="compare" id="compare">
+    <div class="col col-current">
+      <div class="col-head">
+        <div><div class="kicker">Aujourd’hui</div><h2>Écran actuel</h2></div>
+        <span class="tag">v0.40.1</span>
+      </div>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="statusbar"><span>21:47</span><span class="icons"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="bat"><i></i></span></span></div>
+          <div class="screen">
+            <div class="end-wrap">
+              <div class="scene" aria-hidden="true">
+                <div class="stars"></div>
+                <div class="stone l"></div><div class="stone r"></div>
+                <div class="moon"></div>
+                <div class="scene-badge">FIN · PALIER 500</div>
+                <img class="statue-main" src="../android/app/src/main/assets/env/statue_hero.png" alt="">
+                <img class="statue-small" src="../android/app/src/main/assets/env/statue_hero.png" alt="">
+                <div class="hero-wrap"><div class="aura"></div><img src="../android/app/src/main/assets/hero/human.png" alt=""></div>
+                <img class="boss" src="../android/app/src/main/assets/mon/cerebov.png" alt="">
+              </div>
+              <div class="legend"><span class="l1"><i></i>Statue · 500</span><span class="l2"><i></i>Le Marcheur</span><span class="l3"><i></i>L’Âme Première</span></div>
+              <div class="ending-head">
+                <div class="ending-eyebrow">Fin du sentier · palier 500</div>
+                <div class="ending-title">Le Trône est brisé</div>
+                <div class="ending-subtitle">L’Âme Première est tombée</div>
+                <div class="ending-epilogue">500 paliers, 48 biomes, une âme première. La statue s’élève au camp, le halo ne s’éteint plus, et le sentier continue.</div>
+              </div>
+              <div class="after-head"></div>
+
+              <div class="card accent">
+                <div class="hero-row">
+                  <div class="level-badge">200</div>
+                  <div><div class="hero-name">Le Marcheur</div><div class="hero-sub">42 jours · 1,3 M pas</div></div>
+                  <div class="hero-right"><div class="k">Dossier du héros</div><div class="v">Sauvegarde v15</div></div>
+                </div>
+                <div class="stat-grid">
+                  <div class="stat-box"><div class="k">PV max</div><div class="v">12,4 k</div></div>
+                  <div class="stat-box"><div class="k">ATQ</div><div class="v">3 210</div></div>
+                  <div class="stat-box"><div class="k">VIT</div><div class="v">3,72</div></div>
+                  <div class="stat-box"><div class="k">Critique</div><div class="v">62 %</div></div>
+                  <div class="stat-box"><div class="k">Régén.</div><div class="v">148 PV/s</div></div>
+                  <div class="stat-box"><div class="k">Ferveur</div><div class="v">74</div></div>
+                </div>
+                <div class="rank-line"><span class="rank-name">Légende des Âmes</span></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head"><div class="section-label">Progression</div></div>
+                <div class="line"><span class="l">Paliers franchis</span><span class="v">500</span></div>
+                <div class="line"><span class="l">Biomes traversés</span><span class="v">48 / 48</span></div>
+                <div class="line"><span class="l">Ennemis vaincus</span><span class="v">3 482</span></div>
+                <div class="line"><span class="l">Gardiens vaincus</span><span class="v">124</span></div>
+                <div class="line"><span class="l">Série active</span><span class="v">11 j</span></div>
+                <div class="line"><span class="l">Pas totaux</span><span class="v">1,3 M</span></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head"><div class="section-label">Télémétrie</div></div>
+                <div class="meter"><div class="meter-top"><span class="l">Combats normaux</span><span class="v">3 356 victoires / 3 412</span></div><div class="meter-track"><div class="meter-fill" style="width:98.4%;background:var(--ember)"></div></div></div>
+                <div class="meter"><div class="meter-top"><span class="l">Gardiens</span><span class="v">124 victoires / 151</span></div><div class="meter-track"><div class="meter-fill" style="width:82.1%"></div></div></div>
+                <div class="meter"><div class="meter-top"><span class="l">Palier 500</span><span class="v">3 tentative(s) · 1 victoire(s)</span></div><div class="meter-track"><div class="meter-fill" style="width:33.3%;background:var(--blue)"></div></div></div>
+                <div class="line"><span class="l">Durée moyenne</span><span class="v">38,4 s · 3 563 combats</span></div>
+                <div class="note">Données locales, hors farm, sans réseau.</div>
+              </div>
+
+              <div class="card">
+                <div class="card-head"><div class="section-label">Gardiens · paliers 481-500</div></div>
+                <div class="guardians" id="current-guardians"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head"><div class="section-label">Économie</div></div>
+                <div class="coin-row">
+                  <div class="coin"><div class="k">Or</div><div class="v">18,4 k</div></div>
+                  <div class="coin"><div class="k">Éclats</div><div class="v">22 / 30</div></div>
+                  <div class="coin"><div class="k">Rations</div><div class="v">3 / 5</div></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head"><div class="section-label">Équipement porté</div></div>
+                <div class="gear-list">
+                  <div class="gear-item"><span class="gear-dot" style="background:var(--legendary)"></span><div class="gear-body"><div class="gear-slot">Arme</div><div class="gear-name">Hache de guerre · Fusion IV</div><div class="gear-stats">+412 ATQ · +18 % critique · +12 % dégâts gardiens</div></div></div>
+                  <div class="gear-item"><span class="gear-dot" style="background:var(--epic)"></span><div class="gear-body"><div class="gear-slot">Tête</div><div class="gear-name">Heaume d’art</div><div class="gear-stats">+184 PV · +2,4 VIT · +38 régén.</div></div></div>
+                  <div class="gear-item"><span class="gear-dot" style="background:var(--legendary)"></span><div class="gear-body"><div class="gear-slot">Corps</div><div class="gear-name">Harnois du Trône</div><div class="gear-stats">+520 PV · +6 % réduction · +120 PV</div></div></div>
+                  <div class="gear-item"><span class="gear-dot" style="background:var(--legendary)"></span><div class="gear-body"><div class="gear-slot">Mains</div><div class="gear-name">Gantelets de braise</div><div class="gear-stats">+96 ATQ · +8 % dégâts gardiens · +2 VIT</div></div></div>
+                  <div class="gear-item"><span class="gear-dot" style="background:var(--epic)"></span><div class="gear-body"><div class="gear-slot">Pieds</div><div class="gear-name">Bottes des Cimes</div><div class="gear-stats">+3,1 VIT · +64 PV · +22 régén.</div></div></div>
+                  <div class="gear-item"><span class="gear-dot" style="background:var(--legendary)"></span><div class="gear-body"><div class="gear-slot">Talisman</div><div class="gear-name">Anneau des âmes I</div><div class="gear-stats">+4 % vol de vie · +12 % dégâts critiques</div></div></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head"><div class="section-label">Collections</div></div>
+                <div class="coin-row">
+                  <div class="coin"><div class="k">Créatures</div><div class="v">397 / 438</div></div>
+                  <div class="coin"><div class="k">Gardiens</div><div class="v">143 / 201</div></div>
+                  <div class="coin"><div class="k">Ensembles</div><div class="v">7 / 26</div></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head"><div class="section-label">Jalons</div></div>
+                <div class="milestone"><i></i><span>Palier 500 · +8 éclats · Légende des âmes</span></div>
+                <div class="milestone"><i></i><span>L’Âme Première tombe · titre, aura et statue</span></div>
+                <div class="milestone"><i></i><span>Le Trône est brisé · mode sans fin au palier 501</span></div>
+              </div>
+
+              <div class="card" id="current-achievements-card">
+                <div class="card-head"><div class="section-label">Exploits</div></div>
+                <div id="current-achievements-body"></div>
+              </div>
+
+              <div class="actions">
+                <div class="btn primary">CONTINUER SANS FIN</div>
+                <div class="btn">EXPORTER LES STATS · HTML</div>
+                <div class="telemetry-foot">Données locales, hors farm, sans réseau.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col col-proposed">
+      <div class="col-head">
+        <div><div class="kicker">Proposition</div><h2>Écran enrichi</h2></div>
+        <span class="tag">Contenu + hiérarchie</span>
+      </div>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="statusbar"><span>21:47</span><span class="icons"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="bat"><i></i></span></span></div>
+          <div class="screen">
+            <div class="end-wrap">
+              <div class="scene" aria-hidden="true">
+                <div class="stars"></div>
+                <div class="stone l"></div><div class="stone r"></div>
+                <div class="moon"></div>
+                <div class="scene-badge">FIN · PALIER 500</div>
+                <img class="statue-main" src="../android/app/src/main/assets/env/statue_hero.png" alt="">
+                <img class="statue-small" src="../android/app/src/main/assets/env/statue_hero.png" alt="">
+                <div class="hero-wrap"><div class="aura"></div>
+                  <div class="paper-doll" title="Kaelen avec l’équipement porté à la victoire" aria-label="Paper doll de Kaelen équipé au moment de la victoire">
+                    <img src="../android/app/src/main/assets/hero/human_m.png" alt="">
+                    <img src="../android/app/src/main/assets/hero/items/harnois_du_trone_gold_dragon_armour_body_legendary.png" alt="">
+                    <img src="../android/app/src/main/assets/hero/items/bottes_des_cimes_boots1_brown_feet_epic.png" alt="">
+                    <img src="../android/app/src/main/assets/hero/items/heaume_d_art_helmet_art1_head_epic.png" alt="">
+                    <img src="../android/app/src/main/assets/hero/items/gantelets_de_braise_glove1_hands_legendary.png" alt="">
+                    <img src="../android/app/src/main/assets/hero/items/hache_de_guerre_hand_axe2_weapon_legendary.png" alt="">
+                    <img src="../android/app/src/main/assets/hero/items/anneau_des_ames_i-slaying_talisman_legendary.png" alt="">
+                  </div>
+                </div>
+                <img class="boss" src="../android/app/src/main/assets/mon/cerebov.png" alt="">
+              </div>
+              <div class="legend"><span class="l1"><i></i>Statue · 500</span><span class="l2"><i></i>Le Marcheur</span><span class="l3"><i></i>L’Âme Première</span></div>
+              <div class="ending-head">
+                <div class="ending-eyebrow">Fin du sentier · palier 500</div>
+                <div class="ending-title">Le Trône est brisé</div>
+                <div class="ending-subtitle">L’Âme Première est tombée</div>
+                <div class="ending-epilogue">500 paliers, 48 biomes, une âme première. La statue s’élève au camp, le halo ne s’éteint plus, et le sentier continue.</div>
+              </div>
+              <div class="after-head"></div>
+
+              <!-- 1. Héros enrichi -->
+              <div class="card accent">
+                <div class="hero-row">
+                  <div class="level-badge">200</div>
+                  <div><div class="hero-name">Le Marcheur</div><div class="hero-sub">42 jours · 1,3 M pas</div></div>
+                  <div class="hero-right"><div class="k">Dossier du héros</div><div class="v">Sauvegarde v15</div></div>
+                </div>
+                <div class="stat-grid">
+                  <div class="stat-box"><div class="k">PV max</div><div class="v">12,4 k</div></div>
+                  <div class="stat-box"><div class="k">ATQ</div><div class="v">3 210</div></div>
+                  <div class="stat-box"><div class="k">VIT</div><div class="v">3,72</div></div>
+                  <div class="stat-box"><div class="k">Critique</div><div class="v">62 %</div></div>
+                  <div class="stat-box"><div class="k">Régén.</div><div class="v">148 PV/s</div></div>
+                  <div class="stat-box"><div class="k">Ferveur</div><div class="v">74</div></div>
+                </div>
+                <div class="rank-line"><span class="rank-name">Légende des Âmes</span><span class="rank-note">77 % des exploits · 5/12 grands objectifs</span></div>
+              </div>
+
+              <!-- 2. Grande traversée -->
+              <div class="card">
+                <div class="card-head"><div class="section-label">La grande traversée</div><span class="new-tag">Enrichi</span></div>
+                <div class="kpi-grid">
+                  <div class="kpi"><div class="k">Paliers</div><div class="v">500 <small>/ 500</small></div></div>
+                  <div class="kpi"><div class="k">Biomes</div><div class="v">48 <small>/ 48</small></div></div>
+                  <div class="kpi"><div class="k">Ennemis</div><div class="v">3 482</div></div>
+                  <div class="kpi"><div class="k">Gardiens</div><div class="v">124</div></div>
+                  <div class="kpi"><div class="k">Pas</div><div class="v">1,3 M</div></div>
+                  <div class="kpi"><div class="k">Jours</div><div class="v">42</div><div class="s">Série active : 11 j</div></div>
+                </div>
+                <div class="collection-bars">
+                  <div class="meter"><div class="meter-top"><span class="l">Créatures découvertes</span><span class="v">397 / 438</span></div><div class="meter-track"><div class="meter-fill" style="width:90.6%;background:var(--green)"></div></div></div>
+                  <div class="meter"><div class="meter-top"><span class="l">Gardiens au Codex</span><span class="v">143 / 201</span></div><div class="meter-track"><div class="meter-fill" style="width:71.1%;background:var(--gold)"></div></div></div>
+                  <div class="meter"><div class="meter-top"><span class="l">Ensembles complétés</span><span class="v">7 / 26</span></div><div class="meter-track"><div class="meter-fill" style="width:26.9%;background:var(--epic)"></div></div></div>
+                </div>
+              </div>
+
+              <!-- 3. Télémétrie de combat -->
+              <div class="card">
+                <div class="card-head"><div class="section-label">Télémétrie de combat</div><span class="new-tag">Enrichi</span></div>
+                <div class="meter"><div class="meter-top"><span class="l">Combats normaux</span><span class="v">3 356 / 3 412 · 98,4 %</span></div><div class="meter-track"><div class="meter-fill" style="width:98.4%;background:var(--ember)"></div></div></div>
+                <div class="meter"><div class="meter-top"><span class="l">Gardiens</span><span class="v">124 / 151 · 82,1 %</span></div><div class="meter-track"><div class="meter-fill" style="width:82.1%"></div></div></div>
+                <div class="meter"><div class="meter-top"><span class="l">Palier 500</span><span class="v">3 tentatives · 1 victoire</span></div><div class="meter-track"><div class="meter-fill" style="width:33.3%;background:var(--blue)"></div></div></div>
+                <div class="kpi-grid" style="margin-top:8px">
+                  <div class="kpi"><div class="k">Premier essai</div><div class="v">71 %</div><div class="s">88 / 124 gardiens</div></div>
+                  <div class="kpi"><div class="k">Temps de combat</div><div class="v">38 h 00</div><div class="s">3 563 combats</div></div>
+                  <div class="kpi"><div class="k">Durée moyenne</div><div class="v">38,4 s</div><div class="s">tous combats</div></div>
+                </div>
+                <div class="subhead tight">Carnet de route</div>
+                <div class="kpi-grid">
+                  <div class="kpi"><div class="k">Élites vaincues</div><div class="v">67</div></div>
+                  <div class="kpi"><div class="k">Coffres ouverts</div><div class="v">318</div></div>
+                  <div class="kpi"><div class="k">Chasses</div><div class="v">18</div></div>
+                  <div class="kpi"><div class="k">Rencontres</div><div class="v">41</div></div>
+                  <div class="kpi"><div class="k">Replis</div><div class="v">7</div></div>
+                  <div class="kpi"><div class="k">Or amassé</div><div class="v">184,5 k</div></div>
+                </div>
+                <div class="note">Données locales, hors farm, sans réseau. Premier essai = victoire sans défaite préalable sur ce palier (compteur exact ; repli approximatif sur anciennes sauvegardes).</div>
+              </div>
+
+              <!-- 4. Serments -->
+              <div class="card">
+                <div class="card-head"><div class="section-label">Serments</div><span class="new-tag ember">Nouveau</span></div>
+                <div class="big-three">
+                  <div class="b hot"><div class="v">107</div><div class="k">Serments tenus</div></div>
+                  <div class="b green"><div class="v">29</div><div class="k">Journées parfaites</div></div>
+                  <div class="b"><div class="v">11 j</div><div class="k">Série active</div></div>
+                </div>
+                <div class="meter" style="margin-top:7px"><div class="meter-top"><span class="l">Journées parfaites (3/3)</span><span class="v">29 / 42 jours · 69 %</span></div><div class="meter-track"><div class="meter-fill" style="width:69%;background:var(--ember)"></div></div></div>
+                <div class="subhead tight">Les plus souvent tenus</div>
+                <div class="oath-rank">
+                  <div class="oath-rank-row"><span class="name">3 000 pas</span><span class="bar"><i style="width:100%"></i></span><span class="n">× 12</span></div>
+                  <div class="oath-rank-row"><span class="name">Gagner 1 palier</span><span class="bar"><i style="width:75%"></i></span><span class="n">× 9</span></div>
+                  <div class="oath-rank-row"><span class="name">5 000 pas</span><span class="bar"><i style="width:67%"></i></span><span class="n">× 8</span></div>
+                </div>
+                <div class="subhead tight">Répartition par famille</div>
+                <div class="family-grid">
+                  <div class="family"><div class="n">Marche</div><div class="v">24</div><div class="u">fois</div></div>
+                  <div class="family"><div class="n">Distance</div><div class="v">15</div><div class="u">fois</div></div>
+                  <div class="family"><div class="n">Gardiens</div><div class="v">12</div><div class="u">fois</div></div>
+                  <div class="family"><div class="n">Chasse</div><div class="v">14</div><div class="u">fois</div></div>
+                  <div class="family"><div class="n">Coffres</div><div class="v">13</div><div class="u">fois</div></div>
+                  <div class="family"><div class="n">Forge</div><div class="v">11</div><div class="u">fois</div></div>
+                  <div class="family"><div class="n">Camp</div><div class="v">9</div><div class="u">fois</div></div>
+                  <div class="family"><div class="n">Rencontres</div><div class="v">9</div><div class="u">fois</div></div>
+                </div>
+                <div class="oath-foot"><span><b>✓ 24 / 24</b> serments tenus au moins une fois</span><span>× N = nombre de réussites</span></div>
+                <div class="actions" style="margin-top:8px"><div class="btn">VOIR LES 24 SERMENTS</div></div>
+                <div class="tiny-note">Total, journées parfaites et série : disponibles aujourd’hui. Détail × N par serment : suivi depuis la mise à jour (compteur <b>oathsCompletedById</b>).</div>
+              </div>
+
+              <!-- 5. Exploits -->
+              <div class="card">
+                <div class="card-head"><div class="section-label">Exploits</div><span class="new-tag">Nouveau</span></div>
+                <div id="proposed-achievements-body"></div>
+              </div>
+
+              <!-- 6. Gardiens du Trône -->
+              <div class="card">
+                <div class="card-head"><div class="section-label">Gardiens du Trône · 481-500</div><span class="new-tag">Compacté</span></div>
+                <div class="recap-banner"><span class="a">6 / 20 au premier essai</span><span class="b">L’Âme Première : 3 essais</span></div>
+                <div class="guardians" id="proposed-guardians" style="margin-top:6px"></div>
+                <div class="actions" style="margin-top:8px"><div class="btn">REPLIER LES 20 GARDIENS</div></div>
+              </div>
+
+              <!-- 7. Butin et reliques -->
+              <div class="card">
+                <div class="card-head"><div class="section-label">Butin & reliques</div><span class="new-tag">Réorganisé</span></div>
+                <div class="coin-row four">
+                  <div class="coin"><div class="k">Or gardé</div><div class="v">18,4 k</div></div>
+                  <div class="coin"><div class="k">Or gagné</div><div class="v">184,5 k</div></div>
+                  <div class="coin"><div class="k">Éclats</div><div class="v">22 / 30</div></div>
+                  <div class="coin"><div class="k">Rations</div><div class="v">3 / 5</div></div>
+                </div>
+                <div class="coin-row four" style="margin-top:5px">
+                  <div class="coin"><div class="k">Légend.</div><div class="v">38</div></div>
+                  <div class="coin"><div class="k">Fusion max</div><div class="v">IV</div></div>
+                  <div class="coin"><div class="k">Amélior.</div><div class="v">73</div></div>
+                  <div class="coin"><div class="k">Camp</div><div class="v">142 niv.</div></div>
+                </div>
+                <div class="subhead tight">Équipement porté</div>
+                <div class="doll-panel">
+                  <div class="paper-doll doll-card" title="Kaelen avec l’équipement porté à la victoire" aria-label="Paper doll de Kaelen équipé au moment de la victoire">
+                    <img src="../android/app/src/main/assets/hero/human_m.png" alt="">
+                    <img src="../android/app/src/main/assets/hero/items/harnois_du_trone_gold_dragon_armour_body_legendary.png" alt="">
+                    <img src="../android/app/src/main/assets/hero/items/bottes_des_cimes_boots1_brown_feet_epic.png" alt="">
+                    <img src="../android/app/src/main/assets/hero/items/heaume_d_art_helmet_art1_head_epic.png" alt="">
+                    <img src="../android/app/src/main/assets/hero/items/gantelets_de_braise_glove1_hands_legendary.png" alt="">
+                    <img src="../android/app/src/main/assets/hero/items/hache_de_guerre_hand_axe2_weapon_legendary.png" alt="">
+                    <img src="../android/app/src/main/assets/hero/items/anneau_des_ames_i-slaying_talisman_legendary.png" alt="">
+                  </div>
+                  <div>
+                    <div class="doll-title">Kaelen au moment de la victoire</div>
+                    <div class="doll-sub">Paper doll figé · 6 pièces portées</div>
+                    <div class="doll-note">Rendu depuis l’instantané de victoire : l’équipement gagné ensuite en mode sans fin n’apparaît pas ici.</div>
+                  </div>
+                </div>
+                <div class="gear-grid">
+                  <div class="gear-card"><span class="gear-dot" style="background:var(--legendary)"></span><div class="gear-body"><div class="gear-slot">Arme</div><div class="gear-name">Hache de guerre · Fusion IV</div><div class="gear-stats">+412 ATQ · +18 % crit. · +12 % gardiens</div></div></div>
+                  <div class="gear-card"><span class="gear-dot" style="background:var(--epic)"></span><div class="gear-body"><div class="gear-slot">Tête</div><div class="gear-name">Heaume d’art</div><div class="gear-stats">+184 PV · +2,4 VIT · +38 régén.</div></div></div>
+                  <div class="gear-card"><span class="gear-dot" style="background:var(--legendary)"></span><div class="gear-body"><div class="gear-slot">Corps</div><div class="gear-name">Harnois du Trône</div><div class="gear-stats">+520 PV · +6 % réduc. · +120 PV</div></div></div>
+                  <div class="gear-card"><span class="gear-dot" style="background:var(--legendary)"></span><div class="gear-body"><div class="gear-slot">Mains</div><div class="gear-name">Gantelets de braise</div><div class="gear-stats">+96 ATQ · +8 % gardiens · +2 VIT</div></div></div>
+                  <div class="gear-card"><span class="gear-dot" style="background:var(--epic)"></span><div class="gear-body"><div class="gear-slot">Pieds</div><div class="gear-name">Bottes des Cimes</div><div class="gear-stats">+3,1 VIT · +64 PV · +22 régén.</div></div></div>
+                  <div class="gear-card"><span class="gear-dot" style="background:var(--legendary)"></span><div class="gear-body"><div class="gear-slot">Talisman</div><div class="gear-name">Anneau des âmes I</div><div class="gear-stats">+4 % vol de vie · +12 % crit.</div></div></div>
+                </div>
+              </div>
+
+              <!-- 8. Jalons -->
+              <div class="card">
+                <div class="card-head"><div class="section-label">Jalons</div></div>
+                <div class="milestone"><i></i><span>Palier 500 · +8 éclats · Légende des âmes</span></div>
+                <div class="milestone"><i></i><span>L’Âme Première tombe · titre, aura et statue</span></div>
+                <div class="milestone"><i></i><span>Le Trône est brisé · mode sans fin au palier 501</span></div>
+              </div>
+
+              <div class="actions">
+                <div class="btn primary">CONTINUER SANS FIN</div>
+                <div class="btn">EXPORTER LES STATS · HTML</div>
+                <div class="telemetry-foot">Données locales, hors farm, sans réseau.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="extras">
+    <div class="extras-head">
+      <div class="kicker">Après la victoire</div>
+      <h2>Réglages, rejeu figé et écrans de détail</h2>
+      <p>Décisions validées : plein écran pour les serments et les exploits, toujours au-dessus de l’écran de fin ; rejeu figé accessible depuis les réglages ; instantané complet capturé après tous les effets de la victoire ; détails eux aussi figés quand on les ouvre depuis un rejeu.</p>
+    </div>
+    <div class="extras-grid">
+      <div class="settings-mock" aria-label="Aperçu du bouton dans les réglages">
+        <div class="sm-head">Réglages</div>
+        <div class="sm-sub">Confort, données et compte</div>
+        <div class="sm-line"></div>
+        <div class="sm-context"><span>Inventaire</span><span>›</span></div>
+        <div class="sm-section" style="margin-top:11px">Bilan de la Marche</div>
+        <div class="sm-card">
+          <div class="sm-title">Palier 500 · L’Âme Première</div>
+          <div class="sm-date">Victoire enregistrée le 21/12/2026 · statistiques figées</div>
+          <div class="sm-mini">
+            <div class="box"><div class="k">Exploits</div><div class="v">92 / 120</div></div>
+            <div class="box"><div class="k">Serments</div><div class="v">107</div></div>
+            <div class="box"><div class="k">Combat</div><div class="v">38 h 00</div></div>
+          </div>
+          <div class="btn primary">REVOIR L’ÉCRAN DE FIN</div>
+          <div class="sm-note">Rejoue le bilan tel qu’il était au moment de la victoire. La progression sans fin n’est pas affectée.</div>
+        </div>
+        <div class="sm-context" style="margin-top:11px"><span>Sauvegarde</span><span>›</span></div>
+        <div class="sm-other" style="margin-top:10px"><span>Visible uniquement si un instantané existe</span><span>Aperçu debug à part</span></div>
+      </div>
+      <div class="flow-card">
+        <h3>Navigation, retour et instantané</h3>
+        <ul class="flow-list">
+          <li><b>Voir tous les exploits</b> → plein écran <b>Exploits</b> au-dessus de l’écran de fin. Croix ou Retour → revient à l’écran de fin, à la même position de défilement. Ouvert depuis un rejeu, l’écran montre l’état <b>figé</b>.</li>
+          <li><b>Voir les 24 serments</b> → plein écran <b>Serments</b> au-dessus de l’écran de fin : 3 indicateurs, top 3, puis les 24 serments groupés par 8 familles avec compteurs × N et totaux de famille. Croix ou Retour → revient à l’écran de fin.</li>
+          <li><b>Continuer sans fin</b> → ferme l’écran de fin et conserve l’instantané. La section <b>Bilan de la Marche</b> reste disponible dans les réglages, entre Inventaire et Sauvegarde.</li>
+          <li><b>Écran rejoué</b> : en-tête « Bilan figé · 21/12/2026 », bouton principal <b>RETOUR AUX RÉGLAGES</b>, bouton secondaire <b>EXPORTER LES STATS · HTML</b> (export figé). Pas de bouton « Continuer sans fin ».</li>
+          <li><b>Instantané complet</b> : capturé après la résolution complète de la victoire (butin, niveau, serments validés, PV plafonnés). Héros, stats, jours, télémétrie, carnet de route, collections, économie, équipement + paper doll, gardiens 481–500, exploits, serments et date sont figés.</li>
+          <li><b>Paper doll de Kaelen</b> : rendu depuis l’équipement copié dans l’instantané, dans la scène et dans « Butin &amp; reliques ».</li>
+          <li><b>Anciennes sauvegardes</b> : sans instantané, pas de section « Bilan de la Marche ». Pour les serments, le total historique reste affiché et le détail par serment est marqué « suivi depuis la mise à jour ».</li>
+        </ul>
+        <div class="flow-warning"><b>Attention à l’ordre des couches et au Retour :</b> les écrans plein écran Exploits et Serments doivent être rendus <b>au-dessus</b> de <code>Ending</code> et <code>EndingPreview</code>, avec leur propre gestion du Retour. Ouvrir un détail ne doit jamais appeler <code>dismissEnding()</code> ni effacer <code>endingPending</code>.</div>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <div>
+        <div class="detail-caption">
+          <div class="kicker">Écran plein écran · nouveau</div>
+          <h3>Serments · les 24 serments</h3>
+          <p>En-tête à 3 indicateurs, top 3 des plus souvent tenus, puis les 24 serments regroupés par famille avec compteur individuel × N et total de famille.</p>
+        </div>
+        <div class="detail-phone" aria-label="Maquette de l’écran plein écran Serments">
+          <div class="dp-head">
+            <div><div class="dp-eyebrow">SERMENTS</div><div class="dp-sub">Les 24 serments de la Marche</div></div>
+            <div class="dp-close" aria-hidden="true">✕</div>
+          </div>
+          <div class="dp-body">
+            <div class="big-three">
+              <div class="b hot"><div class="v">107</div><div class="k">Serments tenus</div></div>
+              <div class="b green"><div class="v">29</div><div class="k">Journées parfaites</div></div>
+              <div class="b"><div class="v">11 j</div><div class="k">Série active</div></div>
+            </div>
+            <div class="subhead">Les plus souvent tenus</div>
+            <div class="oath-rank">
+              <div class="oath-rank-row"><span class="name">3 000 pas</span><span class="bar"><i style="width:100%"></i></span><span class="n">× 12</span></div>
+              <div class="oath-rank-row"><span class="name">Gagner 1 palier</span><span class="bar"><i style="width:75%"></i></span><span class="n">× 9</span></div>
+              <div class="oath-rank-row"><span class="name">5 000 pas</span><span class="bar"><i style="width:67%"></i></span><span class="n">× 8</span></div>
+            </div>
+            <div class="subhead">Par famille</div>
+            <div class="family-block">
+              <div class="family-head"><span class="name">Marche</span><span class="total">24 fois</span></div>
+              <div class="oath-line"><span class="t">3 000 pas</span><span class="n">× 12</span></div>
+              <div class="oath-line"><span class="t">5 000 pas</span><span class="n">× 8</span></div>
+              <div class="oath-line"><span class="t">8 000 pas</span><span class="n">× 4</span></div>
+            </div>
+            <div class="family-block">
+              <div class="family-head"><span class="name">Distance</span><span class="total">15 fois</span></div>
+              <div class="oath-line"><span class="t">Gagner 1 palier</span><span class="n">× 9</span></div>
+              <div class="oath-line"><span class="t">Gagner 2 paliers</span><span class="n">× 4</span></div>
+              <div class="oath-line"><span class="t">Gagner 3 paliers</span><span class="n">× 2</span></div>
+            </div>
+            <div class="family-block">
+              <div class="family-head"><span class="name">Gardiens</span><span class="total">12 fois</span></div>
+              <div class="oath-line"><span class="t">Vaincre 1 gardien</span><span class="n">× 7</span></div>
+              <div class="oath-line"><span class="t">Vaincre 2 gardiens</span><span class="n">× 3</span></div>
+              <div class="oath-line"><span class="t">Vaincre 3 gardiens</span><span class="n">× 2</span></div>
+            </div>
+            <div class="family-block">
+              <div class="family-head"><span class="name">Chasse</span><span class="total">14 fois</span></div>
+              <div class="oath-line"><span class="t">Réussir 1 Chasse</span><span class="n">× 6</span></div>
+              <div class="oath-line"><span class="t">Vaincre 3 élites</span><span class="n">× 5</span></div>
+              <div class="oath-line"><span class="t">Vaincre 5 élites</span><span class="n">× 3</span></div>
+            </div>
+            <div class="family-block">
+              <div class="family-head"><span class="name">Coffres</span><span class="total">13 fois</span></div>
+              <div class="oath-line"><span class="t">Ouvrir 1 coffre</span><span class="n">× 7</span></div>
+              <div class="oath-line"><span class="t">Ouvrir 2 coffres</span><span class="n">× 4</span></div>
+              <div class="oath-line"><span class="t">Ouvrir 3 coffres</span><span class="n">× 2</span></div>
+            </div>
+            <div class="family-block">
+              <div class="family-head"><span class="name">Forge</span><span class="total">11 fois</span></div>
+              <div class="oath-line"><span class="t">Fusionner 1 objet</span><span class="n">× 5</span></div>
+              <div class="oath-line"><span class="t">Fusionner 2 objets</span><span class="n">× 3</span></div>
+              <div class="oath-line"><span class="t">Améliorer 1 pièce</span><span class="n">× 3</span></div>
+            </div>
+            <div class="family-block">
+              <div class="family-head"><span class="name">Camp</span><span class="total">9 fois</span></div>
+              <div class="oath-line"><span class="t">Se reposer 1 fois</span><span class="n">× 4</span></div>
+              <div class="oath-line"><span class="t">Gagner 500 or</span><span class="n">× 3</span></div>
+              <div class="oath-line"><span class="t">Dépenser 300 or</span><span class="n">× 2</span></div>
+            </div>
+            <div class="family-block">
+              <div class="family-head"><span class="name">Rencontres</span><span class="total">9 fois</span></div>
+              <div class="oath-line"><span class="t">Résoudre 1 rencontre</span><span class="n">× 3</span></div>
+              <div class="oath-line"><span class="t">Découvrir 1 créature</span><span class="n">× 3</span></div>
+              <div class="oath-line"><span class="t">Trouver 1 pièce de set</span><span class="n">× 3</span></div>
+            </div>
+            <div class="dp-note"><b>Ancienne sauvegarde :</b> le total historique (107) reste affiché. Tant qu’aucune réussite n’est suivie, cet écran montre un message explicatif au lieu de 24 lignes à 0. Ensuite, les compteurs par serment sont présentés comme « suivis depuis la mise à jour ».</div>
+          </div>
+        </div>
+      </div>
+      <div class="detail-side">
+        <div class="detail-caption">
+          <div class="kicker">Rejeu · depuis les réglages</div>
+          <h3>Écran de fin figé</h3>
+          <p>Même écran que la première fin, mais alimenté uniquement par l’instantané. Le bouton principal ramène aux réglages ; l’export produit le rapport figé.</p>
+        </div>
+        <div class="replay-mock" aria-label="Aperçu de l’écran de fin rejoué">
+          <div class="rm-top"><span class="rm-badge">REJEU · BILAN FIGÉ</span><span class="rm-badge">PALIER 500</span></div>
+          <div class="rm-title">Le Trône est brisé</div>
+          <div class="rm-sub">L’Âme Première est tombée</div>
+          <div class="rm-card">
+            <div class="rm-row">
+              <div class="rm-level">200</div>
+              <div><div class="rm-name">Le Marcheur</div><div class="rm-meta">42 jours · 1,3 M pas</div></div>
+              <div class="rm-right"><b>Bilan figé</b>21/12/2026</div>
+            </div>
+            <div class="sm-mini">
+              <div class="box"><div class="k">Exploits</div><div class="v">92 / 120</div></div>
+              <div class="box"><div class="k">Serments</div><div class="v">107</div></div>
+              <div class="box"><div class="k">Combat</div><div class="v">38 h 00</div></div>
+            </div>
+            <div class="rm-note">Tous les blocs de l’écran de fin sont identiques à la victoire : télémétrie, carnet de route, collections, paper doll et équipement figés, gardiens 481–500, exploits et serments. Les détails ouverts depuis ce rejeu montrent eux aussi l’état figé.</div>
+          </div>
+          <div class="btn primary">RETOUR AUX RÉGLAGES</div>
+          <div class="btn">EXPORTER LES STATS · HTML</div>
+          <div class="rm-foot">Croix ou Retour → réglages, à la même position · aucun « Continuer sans fin »</div>
+        </div>
+        <div class="flow-card">
+          <h3>Précisions validées</h3>
+          <ul class="flow-list">
+            <li><b>Instantané complet</b> : capturé après la résolution complète de la victoire (butin, niveau, serments validés, PV plafonnés). Date de victoire figée.</li>
+            <li><b>Détails figés</b> : ouverts depuis un rejeu, Exploits et Serments lisent l’instantané, pas la progression sans fin.</li>
+            <li><b>Premier essai</b> : compteur exact ajouté au moment de la première victoire (résiste au farm ultérieur) ; repli approximatif sur les anciennes sauvegardes.</li>
+            <li><b>Anciennes sauvegardes</b> : total des serments conservé, détail par serment suivi depuis la mise à jour ; pas de section de rejeu sans instantané.</li>
+            <li><b>Réglages</b> : section « Bilan de la Marche » entre Inventaire et Sauvegarde, visible seulement avec un instantané.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes">
+    <h2>Lecture de la proposition</h2>
+    <p>Le nouvel écran garde intacte la mise en scène d’ouverture, puis transforme les données existantes en récit de fin : ce qui a été traversé, ce qui a été tenu, ce qui a été accompli, ce qui reste à faire. Les décisions issues du grillage sont intégrées ci-dessous.</p>
+    <div class="notes-grid">
+      <article class="note-card">
+        <h3>Déjà disponible dans la sauvegarde</h3>
+        <ul>
+          <li><b>Télémétrie</b> : <code>combatMs</code>, <code>combatCount</code>, <code>normalWins/Fights</code>, <code>bossWins/Fights</code>, <code>bossAttempts</code>, <code>bossWinsByFloor</code>, <code>floorStats</code>, <code>days</code>, <code>recentFights</code>.</li>
+          <li><b>Exploits</b> : <code>achievements</code> (dates), <code>Achievements.progress()</code> et <code>target</code> → atteints, restants, presque atteints, catégories, grands objectifs.</li>
+          <li><b>Serments</b> : <code>oathsCompleted</code>, <code>perfectDays</code>, <code>streak</code>, et les exploits de la catégorie Serments.</li>
+          <li><b>Carnet de route</b> : <code>elitesKilled</code>, <code>chestsOpened</code>, <code>huntsCompleted</code>, <code>specialsResolved</code>, <code>retreats</code>, <code>goldEarned</code>, <code>legendaryDrops</code>, <code>upgradesTotal</code>, <code>maxFusionLevel</code>.</li>
+          <li><b>Paper doll</b> : <code>heroLookLayersNew()</code> et les 315 sprites <code>hero/items/</code> existent déjà ; il faut une variante prenant l’équipement de l’instantané plutôt que l’état courant.</li>
+        </ul>
+      </article>
+      <article class="note-card">
+        <h3>À ajouter / faire évoluer</h3>
+        <ul>
+          <li><b>Compteur par serment</b> : <code>oathsCompletedById: Map&lt;String, Int&gt;</code>, incrémenté dans <code>checkOaths()</code> avec <code>oathsCompleted++</code>. Anciennes sauvegardes : total historique conservé, détail marqué « suivi depuis la mise à jour », message explicatif tant que la map est vide.</li>
+          <li><b>Premier essai exact</b> : suivi dédié au moment de la première victoire (par ex. <code>bossFirstTryFloors</code>), pour ne pas être faussé par un farm ultérieur ; repli sur <code>bossAttempts == 1</code> pour les anciennes sauvegardes.</li>
+          <li><b>Instantané complet</b> : <code>endingSnapshot</code> séparé, versionné, stockant héros, stats, jours, télémétrie, carnet de route, collections, économie, équipement copié, gardiens 481–500, exploits (y compris détail verrouillé pour l’écran plein écran), serments par famille/serment, date. Capturé après tous les effets de la victoire.</li>
+          <li><b>Navigation</b> : Exploits et Serments plein écran rendus au-dessus de <code>Ending</code> / <code>EndingPreview</code>, avec gestion propre du Retour ; route de rejeu distincte de <code>EndingPreview</code> (debug).</li>
+          <li><b>Réglages</b> : section « Bilan de la Marche » entre Inventaire et Sauvegarde, visible seulement si <code>endingSnapshot</code> existe ; ouverture directe du rejeu ; retour au même endroit.</li>
+        </ul>
+      </article>
+      <article class="note-card">
+        <h3>Règles de présentation validées</h3>
+        <ul>
+          <li><b>Atteints / restants</b> : « 92 atteints · 28 restants » ; les secrets non débloqués restent « ??? » et n’entrent pas dans « À deux doigts ».</li>
+          <li><b>Presque atteints</b> : top 3 des exploits restants non secrets, triés par progression relative.</li>
+          <li><b>Serments plein écran</b> : 3 indicateurs + top 3 + 24 serments groupés par 8 familles avec × N et totaux de famille ; pas de taux de réussite ni de « ratés ».</li>
+          <li><b>Rejeu</b> : bouton principal « RETOUR AUX RÉGLAGES », export HTML du bilan figé, pas de « Continuer sans fin » ; en-tête « Bilan figé · date » ; détails ouverts depuis le rejeu figés eux aussi.</li>
+          <li><b>Fusion des cartes</b> : Progression + Collections → « La grande traversée » ; Économie + Équipement → « Butin &amp; reliques », avec paper doll et équipement porté en grille 2 colonnes.</li>
+          <li><b>Gardiens du Trône</b> : synthèse en tête, liste des 20 repliable pour raccourcir l’écran.</li>
+        </ul>
+      </article>
+    </div>
+    <div class="disclaimer"><b>Note :</b> cette page est une maquette de contenu, sans modification du jeu. Les chiffres sont fictifs mais cohérents (42 jours, 500 paliers, 120 exploits, 24 serments) ; les blocs « Nouveau / Enrichi / Compacté » indiquent la nature de chaque évolution.</div>
+  </section>
+
+<script>
+/* Données d'exploits extraites de Achievements.kt (120 définitions). */
+const ACH = [{"id":"ach_floor_02","cat":"FLOOR","fr":"Premier palier franchi","en":"First floor cleared","metric":"FLOOR","target":2,"capstone":false,"hidden":false},{"id":"ach_floor_10","cat":"FLOOR","fr":"Palier 10","en":"Floor 10","metric":"FLOOR","target":10,"capstone":false,"hidden":false},{"id":"ach_floor_25","cat":"FLOOR","fr":"Palier 25","en":"Floor 25","metric":"FLOOR","target":25,"capstone":false,"hidden":false},{"id":"ach_floor_50","cat":"FLOOR","fr":"Palier 50","en":"Floor 50","metric":"FLOOR","target":50,"capstone":false,"hidden":false},{"id":"ach_floor_100","cat":"FLOOR","fr":"Palier 100","en":"Floor 100","metric":"FLOOR","target":100,"capstone":false,"hidden":false},{"id":"ach_floor_150","cat":"FLOOR","fr":"Palier 150","en":"Floor 150","metric":"FLOOR","target":150,"capstone":false,"hidden":false},{"id":"ach_floor_200","cat":"FLOOR","fr":"Palier 200","en":"Floor 200","metric":"FLOOR","target":200,"capstone":false,"hidden":false},{"id":"ach_floor_250","cat":"FLOOR","fr":"Palier 250","en":"Floor 250","metric":"FLOOR","target":250,"capstone":false,"hidden":false},{"id":"ach_floor_300","cat":"FLOOR","fr":"Palier 300","en":"Floor 300","metric":"FLOOR","target":300,"capstone":false,"hidden":false},{"id":"ach_floor_350","cat":"FLOOR","fr":"Palier 350","en":"Floor 350","metric":"FLOOR","target":350,"capstone":false,"hidden":false},{"id":"ach_floor_400","cat":"FLOOR","fr":"Palier 400","en":"Floor 400","metric":"FLOOR","target":400,"capstone":false,"hidden":false},{"id":"ach_floor_450","cat":"FLOOR","fr":"Palier 450","en":"Floor 450","metric":"FLOOR","target":450,"capstone":false,"hidden":false},{"id":"ach_floor_500","cat":"FLOOR","fr":"Palier 500","en":"Floor 500","metric":"FLOOR","target":500,"capstone":true,"hidden":false},{"id":"ach_biome_08","cat":"FLOOR","fr":"Huit biomes","en":"Eight biomes","metric":"BIOMES","target":8,"capstone":false,"hidden":false},{"id":"ach_biome_16","cat":"FLOOR","fr":"Seize biomes","en":"Sixteen biomes","metric":"BIOMES","target":16,"capstone":false,"hidden":false},{"id":"ach_biome_24","cat":"FLOOR","fr":"Vingt-quatre biomes","en":"Twenty-four biomes","metric":"BIOMES","target":24,"capstone":false,"hidden":false},{"id":"ach_biome_32","cat":"FLOOR","fr":"Trente-deux biomes","en":"Thirty-two biomes","metric":"BIOMES","target":32,"capstone":false,"hidden":false},{"id":"ach_biome_40","cat":"FLOOR","fr":"Quarante biomes","en":"Forty biomes","metric":"BIOMES","target":40,"capstone":false,"hidden":false},{"id":"ach_biome_48","cat":"FLOOR","fr":"Tous les biomes","en":"All biomes","metric":"BIOMES","target":48,"capstone":true,"hidden":false},{"id":"ach_steps_50k","cat":"FLOOR","fr":"50 000 pas","en":"50,000 steps","metric":"TOTAL_STEPS","target":50000,"capstone":false,"hidden":false},{"id":"ach_steps_100k","cat":"FLOOR","fr":"100 000 pas","en":"100,000 steps","metric":"TOTAL_STEPS","target":100000,"capstone":false,"hidden":false},{"id":"ach_steps_250k","cat":"FLOOR","fr":"250 000 pas","en":"250,000 steps","metric":"TOTAL_STEPS","target":250000,"capstone":false,"hidden":false},{"id":"ach_steps_500k","cat":"FLOOR","fr":"500 000 pas","en":"500,000 steps","metric":"TOTAL_STEPS","target":500000,"capstone":false,"hidden":false},{"id":"ach_steps_1m","cat":"FLOOR","fr":"Un million de pas","en":"One million steps","metric":"TOTAL_STEPS","target":1000000,"capstone":true,"hidden":false},{"id":"ach_boss_01","cat":"COMBAT","fr":"Premier gardien vaincu","en":"First guardian defeated","metric":"BOSSES","target":1,"capstone":false,"hidden":false},{"id":"ach_boss_10","cat":"COMBAT","fr":"Dix gardiens vaincus","en":"Ten guardians defeated","metric":"BOSSES","target":10,"capstone":false,"hidden":false},{"id":"ach_boss_25","cat":"COMBAT","fr":"Vingt-cinq gardiens vaincus","en":"Twenty-five guardians defeated","metric":"BOSSES","target":25,"capstone":false,"hidden":false},{"id":"ach_boss_50","cat":"COMBAT","fr":"Cinquante gardiens vaincus","en":"Fifty guardians defeated","metric":"BOSSES","target":50,"capstone":false,"hidden":false},{"id":"ach_boss_100","cat":"COMBAT","fr":"Cent gardiens vaincus","en":"One hundred guardians defeated","metric":"BOSSES","target":100,"capstone":false,"hidden":false},{"id":"ach_boss_150","cat":"COMBAT","fr":"Cent cinquante gardiens vaincus","en":"One hundred fifty guardians defeated","metric":"BOSSES","target":150,"capstone":false,"hidden":false},{"id":"ach_boss_195","cat":"COMBAT","fr":"195 gardiens vaincus","en":"195 guardians defeated","metric":"BOSSES","target":195,"capstone":false,"hidden":false},{"id":"ach_kills_100","cat":"COMBAT","fr":"Cent créatures","en":"One hundred creatures","metric":"KILLS","target":100,"capstone":false,"hidden":false},{"id":"ach_kills_1000","cat":"COMBAT","fr":"Mille créatures","en":"One thousand creatures","metric":"KILLS","target":1000,"capstone":false,"hidden":false},{"id":"ach_kills_5000","cat":"COMBAT","fr":"Cinq mille créatures","en":"Five thousand creatures","metric":"KILLS","target":5000,"capstone":false,"hidden":false},{"id":"ach_kills_10000","cat":"COMBAT","fr":"Dix mille créatures","en":"Ten thousand creatures","metric":"KILLS","target":10000,"capstone":true,"hidden":false},{"id":"ach_elites_25","cat":"COMBAT","fr":"Vingt-cinq élites","en":"Twenty-five elites","metric":"ELITES","target":25,"capstone":false,"hidden":false},{"id":"ach_elites_100","cat":"COMBAT","fr":"Cent élites","en":"One hundred elites","metric":"ELITES","target":100,"capstone":false,"hidden":false},{"id":"ach_no_retreat_50","cat":"COMBAT","fr":"Cinquante paliers sans repli","en":"Fifty floors without retreat","metric":"FLOORS_SINCE_RETREAT","target":50,"capstone":false,"hidden":false},{"id":"ach_boss_low_hp","cat":"COMBAT","fr":"Dernier souffle","en":"Last breath","metric":"BOSS_LOW_HP","target":1,"capstone":false,"hidden":false},{"id":"ach_boss_no_potion","cat":"COMBAT","fr":"Sans potion","en":"No potion","metric":"BOSS_NO_POTION","target":1,"capstone":false,"hidden":false},{"id":"ach_boss_underlevel","cat":"COMBAT","fr":"Défi de niveau","en":"Underleveled","metric":"BOSS_UNDERLEVEL","target":1,"capstone":false,"hidden":false},{"id":"ach_tenacity_max","cat":"COMBAT","fr":"Ténacité maximale","en":"Max tenacity","metric":"TENACITY_MAX","target":5,"capstone":false,"hidden":false},{"id":"ach_smite_10","cat":"COMBAT","fr":"Dix châtiments","en":"Ten smites","metric":"TOTAL_SMITES","target":10,"capstone":false,"hidden":false},{"id":"ach_boss_speed","cat":"COMBAT","fr":"Exécution rapide","en":"Quick kill","metric":"BOSS_UNDER_10S","target":1,"capstone":false,"hidden":false},{"id":"ach_rarity_uncommon","cat":"LOOT","fr":"Premier inhabituel","en":"First uncommon","metric":"RARITY_RANK","target":2,"capstone":false,"hidden":false},{"id":"ach_rarity_rare","cat":"LOOT","fr":"Premier rare","en":"First rare","metric":"RARITY_RANK","target":3,"capstone":false,"hidden":false},{"id":"ach_rarity_epic","cat":"LOOT","fr":"Premier épique","en":"First epic","metric":"RARITY_RANK","target":4,"capstone":false,"hidden":false},{"id":"ach_rarity_legendary","cat":"LOOT","fr":"Premier légendaire","en":"First legendary","metric":"RARITY_RANK","target":5,"capstone":false,"hidden":false},{"id":"ach_legendary_10","cat":"LOOT","fr":"Dix légendaires","en":"Ten legendaries","metric":"LEGENDARY_DROPS","target":10,"capstone":false,"hidden":false},{"id":"ach_legendary_50","cat":"LOOT","fr":"Cinquante légendaires","en":"Fifty legendaries","metric":"LEGENDARY_DROPS","target":50,"capstone":false,"hidden":false},{"id":"ach_sets_complete_1","cat":"LOOT","fr":"Premier set complet","en":"First complete set","metric":"SETS_COMPLETE","target":1,"capstone":false,"hidden":false},{"id":"ach_sets_complete_5","cat":"LOOT","fr":"Cinq sets complets","en":"Five complete sets","metric":"SETS_COMPLETE","target":5,"capstone":false,"hidden":false},{"id":"ach_sets_complete_10","cat":"LOOT","fr":"Dix sets complets","en":"Ten complete sets","metric":"SETS_COMPLETE","target":10,"capstone":false,"hidden":false},{"id":"ach_shields_3","cat":"LOOT","fr":"Trois boucliers","en":"Three shields","metric":"SHIELDS_FOUND","target":3,"capstone":false,"hidden":false},{"id":"ach_shields_9","cat":"LOOT","fr":"Neuf boucliers","en":"Nine shields","metric":"SHIELDS_FOUND","target":9,"capstone":false,"hidden":false},{"id":"ach_fusion_1","cat":"LOOT","fr":"Première fusion","en":"First fusion","metric":"MAX_FUSION_LEVEL","target":1,"capstone":false,"hidden":false},{"id":"ach_fusion_2","cat":"LOOT","fr":"Fusion II","en":"Fusion II","metric":"MAX_FUSION_LEVEL","target":2,"capstone":false,"hidden":false},{"id":"ach_fusion_3","cat":"LOOT","fr":"Fusion III","en":"Fusion III","metric":"MAX_FUSION_LEVEL","target":3,"capstone":false,"hidden":false},{"id":"ach_fusion_5","cat":"LOOT","fr":"Fusion V","en":"Fusion V","metric":"MAX_FUSION_LEVEL","target":5,"capstone":true,"hidden":false},{"id":"ach_upgrade_max","cat":"LOOT","fr":"Pièce au maximum","en":"Maxed item","metric":"ITEM_MAX_LEVEL","target":1,"capstone":false,"hidden":false},{"id":"ach_upgrades_50","cat":"LOOT","fr":"Cinquante améliorations","en":"Fifty upgrades","metric":"UPGRADES_TOTAL","target":50,"capstone":false,"hidden":false},{"id":"ach_gold_10k","cat":"LOOT","fr":"10 000 or gagné","en":"10,000 gold earned","metric":"GOLD_EARNED","target":10000,"capstone":false,"hidden":false},{"id":"ach_gold_100k","cat":"LOOT","fr":"100 000 or gagné","en":"100,000 gold earned","metric":"GOLD_EARNED","target":100000,"capstone":true,"hidden":false},{"id":"ach_full_legendary","cat":"LOOT","fr":"Équipement légendaire complet","en":"Full legendary gear","metric":"LEGENDARY_EQUIPPED","target":6,"capstone":false,"hidden":false},{"id":"ach_camp_10","cat":"LOOT","fr":"Camp : 10 niveaux","en":"Camp: 10 levels","metric":"CAMP_LEVELS","target":10,"capstone":false,"hidden":false},{"id":"ach_sets_started_10","cat":"LOOT","fr":"Dix sets entamés","en":"Ten sets started","metric":"SETS_STARTED","target":10,"capstone":false,"hidden":false},{"id":"ach_chests_10","cat":"EXPLORE","fr":"Dix coffres","en":"Ten chests","metric":"CHESTS_OPENED","target":10,"capstone":false,"hidden":false},{"id":"ach_chests_50","cat":"EXPLORE","fr":"Cinquante coffres","en":"Fifty chests","metric":"CHESTS_OPENED","target":50,"capstone":false,"hidden":false},{"id":"ach_chests_100","cat":"EXPLORE","fr":"Cent coffres","en":"One hundred chests","metric":"CHESTS_OPENED","target":100,"capstone":false,"hidden":false},{"id":"ach_chests_250","cat":"EXPLORE","fr":"Deux cent cinquante coffres","en":"Two hundred fifty chests","metric":"CHESTS_OPENED","target":250,"capstone":false,"hidden":false},{"id":"ach_chests_500","cat":"EXPLORE","fr":"Cinq cents coffres","en":"Five hundred chests","metric":"CHESTS_OPENED","target":500,"capstone":false,"hidden":false},{"id":"ach_specials_10","cat":"EXPLORE","fr":"Dix rencontres","en":"Ten encounters","metric":"SPECIALS_RESOLVED","target":10,"capstone":false,"hidden":false},{"id":"ach_specials_25","cat":"EXPLORE","fr":"Vingt-cinq rencontres","en":"Twenty-five encounters","metric":"SPECIALS_RESOLVED","target":25,"capstone":false,"hidden":false},{"id":"ach_specials_50","cat":"EXPLORE","fr":"Cinquante rencontres","en":"Fifty encounters","metric":"SPECIALS_RESOLVED","target":50,"capstone":false,"hidden":false},{"id":"ach_hunts_1","cat":"EXPLORE","fr":"Première proie","en":"First prey","metric":"HUNTS_COMPLETED","target":1,"capstone":false,"hidden":false},{"id":"ach_hunts_10","cat":"EXPLORE","fr":"Dix proies","en":"Ten prey","metric":"HUNTS_COMPLETED","target":10,"capstone":false,"hidden":false},{"id":"ach_hunts_20","cat":"EXPLORE","fr":"Vingt proies","en":"Twenty prey","metric":"HUNTS_COMPLETED","target":20,"capstone":false,"hidden":false},{"id":"ach_annex_1","cat":"EXPLORE","fr":"Première annexe","en":"First annex","metric":"ANNEX_CLEARED","target":1,"capstone":false,"hidden":false},{"id":"ach_annex_4","cat":"EXPLORE","fr":"Quatre annexes","en":"Four annexes","metric":"ANNEX_CLEARED","target":4,"capstone":false,"hidden":false},{"id":"ach_annex_8","cat":"EXPLORE","fr":"Huit annexes","en":"Eight annexes","metric":"ANNEX_CLEARED","target":8,"capstone":true,"hidden":false},{"id":"ach_creatures_50","cat":"EXPLORE","fr":"50 créatures","en":"50 creatures","metric":"CREATURES_FOUND","target":50,"capstone":false,"hidden":false},{"id":"ach_creatures_150","cat":"EXPLORE","fr":"150 créatures","en":"150 creatures","metric":"CREATURES_FOUND","target":150,"capstone":false,"hidden":false},{"id":"ach_creatures_300","cat":"EXPLORE","fr":"300 créatures","en":"300 creatures","metric":"CREATURES_FOUND","target":300,"capstone":false,"hidden":false},{"id":"ach_creatures_430","cat":"EXPLORE","fr":"Toutes les créatures","en":"All creatures","metric":"CREATURES_FOUND","target":438,"capstone":true,"hidden":false},{"id":"ach_codex_guardians_25","cat":"EXPLORE","fr":"25 gardiens au Codex","en":"25 guardians in the Codex","metric":"GUARDIANS_FOUND","target":25,"capstone":false,"hidden":false},{"id":"ach_codex_guardians_75","cat":"EXPLORE","fr":"75 gardiens au Codex","en":"75 guardians in the Codex","metric":"GUARDIANS_FOUND","target":75,"capstone":false,"hidden":false},{"id":"ach_codex_guardians_150","cat":"EXPLORE","fr":"150 gardiens au Codex","en":"150 guardians in the Codex","metric":"GUARDIANS_FOUND","target":150,"capstone":false,"hidden":false},{"id":"ach_codex_guardians_195","cat":"EXPLORE","fr":"Tous les gardiens","en":"All guardians","metric":"GUARDIANS_FOUND","target":201,"capstone":true,"hidden":false},{"id":"ach_streak_3","cat":"OATH","fr":"Série de 3 jours","en":"3-day streak","metric":"STREAK","target":3,"capstone":false,"hidden":false},{"id":"ach_streak_7","cat":"OATH","fr":"Série de 7 jours","en":"7-day streak","metric":"STREAK","target":7,"capstone":false,"hidden":false},{"id":"ach_streak_14","cat":"OATH","fr":"Série de 14 jours","en":"14-day streak","metric":"STREAK","target":14,"capstone":false,"hidden":false},{"id":"ach_streak_30","cat":"OATH","fr":"Série de 30 jours","en":"30-day streak","metric":"STREAK","target":30,"capstone":false,"hidden":false},{"id":"ach_streak_60","cat":"OATH","fr":"Série de 60 jours","en":"60-day streak","metric":"STREAK","target":60,"capstone":false,"hidden":false},{"id":"ach_oaths_10","cat":"OATH","fr":"Dix serments","en":"Ten oaths","metric":"OATHS_COMPLETED","target":10,"capstone":false,"hidden":false},{"id":"ach_oaths_50","cat":"OATH","fr":"Cinquante serments","en":"Fifty oaths","metric":"OATHS_COMPLETED","target":50,"capstone":false,"hidden":false},{"id":"ach_oaths_100","cat":"OATH","fr":"Cent serments","en":"One hundred oaths","metric":"OATHS_COMPLETED","target":100,"capstone":false,"hidden":false},{"id":"ach_oaths_250","cat":"OATH","fr":"Deux cent cinquante serments","en":"Two hundred fifty oaths","metric":"OATHS_COMPLETED","target":250,"capstone":false,"hidden":false},{"id":"ach_perfect_1","cat":"OATH","fr":"Journée parfaite","en":"Perfect day","metric":"PERFECT_DAYS","target":1,"capstone":false,"hidden":false},{"id":"ach_perfect_10","cat":"OATH","fr":"Dix journées parfaites","en":"Ten perfect days","metric":"PERFECT_DAYS","target":10,"capstone":false,"hidden":false},{"id":"ach_steps_day_10k","cat":"OATH","fr":"10 000 pas en un jour","en":"10,000 steps in a day","metric":"MAX_DAILY_STEPS","target":10000,"capstone":false,"hidden":false},{"id":"ach_steps_day_20k","cat":"OATH","fr":"20 000 pas en un jour","en":"20,000 steps in a day","metric":"MAX_DAILY_STEPS","target":20000,"capstone":false,"hidden":false},{"id":"ach_weekly_70k","cat":"OATH","fr":"70 000 pas en une semaine","en":"70,000 steps in a week","metric":"BEST_WEEKLY_STEPS","target":70000,"capstone":false,"hidden":false},{"id":"ach_story_end","cat":"SECRET","fr":"La fin du chemin","en":"The end of the road","metric":"ENDING_SEEN","target":1,"capstone":true,"hidden":false},{"id":"ach_no_retreat_100","cat":"SECRET","fr":"Cent paliers sans repli","en":"One hundred floors without retreat","metric":"FLOORS_SINCE_RETREAT","target":100,"capstone":false,"hidden":false},{"id":"ach_no_retreat_200","cat":"SECRET","fr":"Deux cents paliers sans repli","en":"Two hundred floors without retreat","metric":"FLOORS_SINCE_RETREAT","target":200,"capstone":false,"hidden":false},{"id":"ach_one_hp_win","cat":"SECRET","fr":"À un souffle","en":"One breath left","metric":"ONE_HP_WIN","target":1,"capstone":false,"hidden":false},{"id":"ach_boss_no_ration","cat":"SECRET","fr":"Sans ration","en":"No ration","metric":"BOSS_NO_RATION","target":1,"capstone":false,"hidden":false},{"id":"ach_boss_no_consumable_10","cat":"SECRET","fr":"Dix gardiens sans soin","en":"Ten guardians without healing","metric":"BOSS_NO_CONSUMABLE","target":10,"capstone":false,"hidden":false},{"id":"ach_boss_low_hp_10","cat":"SECRET","fr":"Dix victoires à un souffle","en":"Ten last-breath wins","metric":"BOSS_LOW_HP","target":10,"capstone":false,"hidden":false},{"id":"ach_no_potion_100","cat":"SECRET","fr":"Cent paliers sans potion","en":"One hundred floors without potions","metric":"FLOORS_NO_POTION","target":100,"capstone":false,"hidden":false},{"id":"ach_no_ration_100","cat":"SECRET","fr":"Cent paliers sans ration","en":"One hundred floors without rations","metric":"FLOORS_NO_RATION","target":100,"capstone":false,"hidden":false},{"id":"ach_retreat_10","cat":"SECRET","fr":"Dix replis","en":"Ten retreats","metric":"RETREATS","target":10,"capstone":false,"hidden":false},{"id":"ach_special_types","cat":"SECRET","fr":"Les cinq rencontres","en":"All five encounters","metric":"SPECIAL_TYPES","target":5,"capstone":false,"hidden":false},{"id":"ach_boss_no_weapon","cat":"SECRET","fr":"Mains nues","en":"Bare hands","metric":"BOSS_NO_WEAPON","target":1,"capstone":false,"hidden":false},{"id":"ach_secret_chests_750","cat":"SECRET","fr":"Le gardien des coffres","en":"The chest keeper","metric":"CHESTS_OPENED","target":750,"capstone":false,"hidden":true},{"id":"ach_secret_gold_300k","cat":"SECRET","fr":"Fortune de la Marche","en":"Fortune of the March","metric":"GOLD_EARNED","target":300000,"capstone":false,"hidden":true},{"id":"ach_secret_kills_15k","cat":"SECRET","fr":"Moissonneur d'âmes","en":"Soul harvester","metric":"KILLS","target":15000,"capstone":false,"hidden":true},{"id":"ach_secret_steps_1_2m","cat":"SECRET","fr":"Marcheur d'éternité","en":"Eternal walker","metric":"TOTAL_STEPS","target":1200000,"capstone":false,"hidden":true},{"id":"ach_secret_all_sets","cat":"SECRET","fr":"Maître des ensembles","en":"Master of sets","metric":"SETS_COMPLETE","target":26,"capstone":true,"hidden":true},{"id":"ach_meta_100","cat":"SECRET","fr":"Légende de la Marche","en":"Legend of the March","metric":"OTHER_ACHIEVEMENTS","target":119,"capstone":true,"hidden":true}];
+const CAT_META = {
+  FLOOR:   { label: "Marche",      short: "Marche",      icon: "floor",   color: "#E8C27A" },
+  COMBAT:  { label: "Combat",      short: "Combat",      icon: "combat",  color: "#D15458" },
+  LOOT:    { label: "Butin",       short: "Butin",       icon: "loot",    color: "#F6DDA6" },
+  EXPLORE: { label: "Exploration", short: "Exploration", icon: "explore", color: "#8ED39B" },
+  OATH:    { label: "Serments",    short: "Serments",    icon: "oath",    color: "#FF9448" },
+  SECRET:  { label: "Défis",       short: "Défis",       icon: "secret",  color: "#9587A8" }
+};
+const LOCKED_PROGRESS = {
+  ach_boss_150: 124, ach_kills_5000: 3482, ach_kills_10000: 3482, ach_elites_100: 67,
+  ach_legendary_50: 38, ach_sets_complete_10: 7, ach_fusion_5: 4, ach_full_legendary: 5, ach_shields_9: 6,
+  ach_chests_500: 318, ach_specials_50: 41, ach_annex_8: 6, ach_creatures_430: 397, ach_codex_guardians_195: 143,
+  ach_streak_30: 14, ach_streak_60: 14, ach_oaths_250: 107,
+  ach_no_retreat_200: 101, ach_boss_low_hp_10: 6, ach_boss_no_consumable_10: 4, ach_no_potion_100: 88,
+  ach_no_ration_100: 61, ach_retreat_10: 7, ach_secret_chests_750: 612, ach_secret_gold_300k: 184500,
+  ach_secret_kills_15k: 3482, ach_secret_all_sets: 7, ach_meta_100: 92
+};
+const RECENT_DAYS = { ach_floor_500: 0, ach_story_end: 0, ach_steps_1m: 2, ach_gold_100k: 5, ach_biome_48: 9, ach_secret_steps_1_2m: 2 };
+const GUARDIANS = [
+  [481,"Sentinelle du Trône"],[482,"Héraut des Cendres"],[483,"Gardien du Sceau"],[484,"Chevalier de l’Abîme"],
+  [485,"Colosse d’Os"],[486,"Écho du Trône"],[487,"Veilleur du Seuil"],[488,"Lame du Crépuscule"],
+  [489,"Spectre couronné"],[490,"Gargouille du Trône"],[491,"Prêtre des Serments"],[492,"Chevalier noir"],
+  [493,"Muraille vivante"],[494,"Œil du Trône"],[495,"Bourreau des Cimes"],[496,"Dragon de givre"],
+  [497,"Juge des Âmes"],[498,"Gardien du Voile"],[499,"Avant-garde de l’Âme"],[500,"L’Âme Première"]
+];
+
+const byId = Object.fromEntries(ACH.map(a => [a.id, a]));
+const isUnlocked = a => !(a.id in LOCKED_PROGRESS);
+const progressOf = a => isUnlocked(a) ? a.target : (LOCKED_PROGRESS[a.id] || 0);
+const pct = (v, t) => t > 0 ? Math.max(0, Math.min(100, v / t * 100)) : 0;
+const fmt = n => Math.round(n).toLocaleString("fr-FR").replace(/\u202f/g, " ");
+const daysFor = (a, idx) => {
+  if (a.id in RECENT_DAYS) return RECENT_DAYS[a.id];
+  if (!isUnlocked(a)) return null;
+  return idx % 3 === 0 ? null : ((idx * 5) % 36) + 1;
+};
+const dateLabel = d => d === null ? "Acquis avant le suivi" : d === 0 ? "Aujourd’hui" : d === 1 ? "Hier" : "Il y a " + d + " j";
+const titleOf = a => (a.hidden && !isUnlocked(a)) ? "???" : a.fr;
+
+function guardianRowsHtml() {
+  return GUARDIANS.map(([floor, name]) => {
+    const attempts = floor === 500 ? 3 : 1 + floor % 3;
+    const wins = floor === 500 ? 1 : (floor % 5 === 0 ? attempts : Math.max(1, attempts - 1));
+    const last = floor === 500 ? " last" : "";
+    return '<div class="g-row' + last + '"><span class="g-floor">' + floor + '</span><span class="g-name">' + name + '</span><span class="g-bar"><i style="width:' + pct(wins, attempts).toFixed(1) + '%"></i></span><span class="g-val">' + wins + '/' + attempts + '</span></div>';
+  }).join("");
+}
+document.getElementById("current-guardians").innerHTML = guardianRowsHtml();
+document.getElementById("proposed-guardians").innerHTML = guardianRowsHtml();
+
+function stats() {
+  const catRows = Object.keys(CAT_META).map(cat => {
+    const defs = ACH.filter(a => a.cat === cat);
+    const unlocked = defs.filter(isUnlocked).length;
+    return { cat, unlocked, total: defs.length, defs };
+  });
+  const total = ACH.length;
+  const unlocked = ACH.filter(isUnlocked).length;
+  const capstones = ACH.filter(a => a.capstone);
+  const capstonesUnlocked = capstones.filter(isUnlocked).length;
+  const locked = ACH.filter(a => !isUnlocked(a));
+  const near = locked.filter(a => !a.hidden)
+    .map(a => ({ a, ratio: progressOf(a) / a.target }))
+    .sort((x, y) => y.ratio - x.ratio)
+    .slice(0, 3);
+  const recent = ACH.map((a, idx) => ({ a, days: daysFor(a, idx) }))
+    .filter(x => x.days !== null)
+    .sort((x, y) => x.days - y.days || x.a.id.localeCompare(y.a.id))
+    .slice(0, 3);
+  return { catRows, total, unlocked, capstones, capstonesUnlocked, locked, near, recent };
+}
+const S = stats();
+
+/* ---------- Carte Exploits : version actuelle ---------- */
+(function renderCurrentAchievements() {
+  const s = S;
+  let h = "";
+  h += '<div class="ach-top"><span class="big' + (s.unlocked === s.total ? ' done' : '') + '">' + s.unlocked + ' / ' + s.total + '</span><span class="pct">' + Math.round(s.unlocked / s.total * 100) + ' %</span></div>';
+  h += '<div class="meter"><div class="meter-top"><span class="l">Exploits</span><span class="v">' + s.unlocked + ' / ' + s.total + '</span></div><div class="meter-track"><div class="meter-fill" style="width:' + pct(s.unlocked, s.total).toFixed(1) + '%"></div></div></div>';
+  h += '<div class="ach-cat-meters" style="margin-top:9px">';
+  s.catRows.forEach(r => {
+    h += '<div class="meter"><div class="meter-top"><span class="l">' + CAT_META[r.cat].label + '</span><span class="v">' + r.unlocked + ' / ' + r.total + '</span></div><div class="meter-track"><div class="meter-fill" style="width:' + pct(r.unlocked, r.total).toFixed(1) + '%;background:' + CAT_META[r.cat].color + '"></div></div></div>';
+  });
+  h += '</div>';
+  h += '<div class="subhead">Grands objectifs</div>';
+  s.capstones.forEach(a => {
+    const on = isUnlocked(a);
+    h += '<div class="capstone-row' + (on ? ' on' : '') + '"><span class="mark">' + (on ? '✓' : '◇') + '</span><span class="t">' + titleOf(a) + '</span></div>';
+  });
+  h += '<div class="ach-unlocked-title">Exploits débloqués</div>';
+  s.catRows.forEach(r => {
+    const defs = r.defs.filter(isUnlocked);
+    if (!defs.length) return;
+    h += '<div class="ach-cat-title" style="color:' + CAT_META[r.cat].color + '">' + CAT_META[r.cat].label + '</div>';
+    defs.forEach(a => {
+      const idx = ACH.indexOf(a);
+      h += '<div class="ach-row"><img src="../android/app/src/main/assets/ach/' + CAT_META[r.cat].icon + '.png" alt=""><span class="t">' + titleOf(a) + '</span><span class="date">' + dateLabel(daysFor(a, idx)) + '</span></div>';
+    });
+  });
+  h += '<div class="actions" style="margin-top:10px"><div class="btn">VOIR TOUS LES EXPLOITS</div></div>';
+  document.getElementById("current-achievements-body").innerHTML = h;
+})();
+
+/* ---------- Carte Exploits : version proposée ---------- */
+(function renderProposedAchievements() {
+  const s = S;
+  let h = "";
+  h += '<div class="ach-top" style="margin-top:0"><span class="big">' + s.unlocked + ' / ' + s.total + '</span><span class="pct">' + Math.round(s.unlocked / s.total * 100) + ' %</span></div>';
+  h += '<div style="display:flex;justify-content:space-between;gap:8px;font-size:9.8px;color:var(--muted);line-height:1.3;margin-bottom:4px"><span><b style="color:var(--gold-light)">' + s.locked.length + ' restants</b> · ' + s.unlocked + ' atteints</span><span>' + s.capstonesUnlocked + ' / ' + s.capstones.length + ' grands objectifs</span></div>';
+  h += '<div class="meter"><div class="meter-top"><span class="l">Progression globale</span><span class="v">' + s.unlocked + ' / ' + s.total + '</span></div><div class="meter-track"><div class="meter-fill" style="width:' + pct(s.unlocked, s.total).toFixed(1) + '%"></div></div></div>';
+  h += '<div class="cat-grid">';
+  s.catRows.forEach(r => {
+    const p = pct(r.unlocked, r.total);
+    h += '<div class="cat-cell' + (p >= 100 ? ' full' : '') + '"><div class="top"><span class="name">' + CAT_META[r.cat].label + '</span><span class="val">' + r.unlocked + ' / ' + r.total + '</span></div><div class="track"><div class="fill" style="width:' + p.toFixed(1) + '%;background:' + CAT_META[r.cat].color + '"></div></div></div>';
+  });
+  h += '</div>';
+  h += '<div class="subhead">À deux doigts</div>';
+  s.near.forEach(({ a }) => {
+    const v = progressOf(a);
+    h += '<div class="near-row"><span class="name">' + a.fr + '</span><span class="val">' + fmt(v) + ' / ' + fmt(a.target) + '</span><div class="track"><div class="fill" style="width:' + pct(v, a.target).toFixed(1) + '%"></div></div></div>';
+  });
+  h += '<div class="subhead">Grands objectifs · ' + s.capstonesUnlocked + ' / ' + s.capstones.length + '</div>';
+  h += '<div class="cap-grid">';
+  s.capstones.forEach(a => {
+    const on = isUnlocked(a);
+    h += '<div class="cap' + (on ? ' on' : '') + '"><span class="mark">' + (on ? '✓' : '◇') + '</span><span class="t">' + titleOf(a) + '</span></div>';
+  });
+  h += '</div>';
+  h += '<div class="subhead">Derniers exploits débloqués</div>';
+  s.recent.forEach(({ a, days }) => {
+    h += '<div class="ach-row"><img src="../android/app/src/main/assets/ach/' + CAT_META[a.cat].icon + '.png" alt=""><span class="t">' + titleOf(a) + '</span><span class="date">' + dateLabel(days) + '</span></div>';
+  });
+  h += '<div class="actions" style="margin-top:9px"><div class="btn">VOIR TOUS LES EXPLOITS · ' + s.total + '</div></div>';
+  document.getElementById("proposed-achievements-body").innerHTML = h;
+})();
+
+/* ---------- Bascule d'affichage ---------- */
+document.querySelectorAll(".seg button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".seg button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const cmp = document.getElementById("compare");
+    cmp.classList.remove("only-current", "only-proposed");
+    if (btn.dataset.view === "current") cmp.classList.add("only-current");
+    if (btn.dataset.view === "proposed") cmp.classList.add("only-proposed");
+  });
+});
+</script>
+</body>
+</html>

@@ -379,7 +379,7 @@ class GameEngineTest {
     }
 
     @Test
-    fun offlineAbsenceDoesNotQueueGuardianSummary() {
+    fun offlineAbsenceQueuesGuardianSummary() {
         val state = GameState().apply {
             floor = 10
             mode = "boss"
@@ -405,7 +405,8 @@ class GameEngineTest {
         val beforeBosses = state.bosses
         GameEngine.simulateAbsence(state, elapsedMs = 5_000L)
         assertTrue(state.bosses > beforeBosses)
-        assertTrue(state.guardianVictoryQueue.isEmpty())
+        assertEquals(1, state.guardianVictoryQueue.size)
+        assertEquals(bossFor(10).name, state.guardianVictoryQueue.single().bossName)
     }
 
     @Test
@@ -603,6 +604,394 @@ class GameEngineTest {
         assertEquals(1, state.retreats - retreatsBefore)
         // La prolongation de combat ne consomme pas de pas.
         assertEquals(0, sim.stepsConsumed)
+    }
+
+    @Test
+    fun earlyReturnSettlesActiveBossFightWithoutSteps() {
+        val state = GameState().apply {
+            floor = 10
+            level = 10
+            day = LocalDate.now().toString()
+            mode = "boss"
+            stepsToday = 100
+            stepBank = 0.0
+            hp = 10_000.0
+            oaths.bossesClaimed = true
+            distance = GATE_METERS
+            fight = FightData(
+                enemyName = "Roi des Cryptes",
+                enemyIcon = "mon/lich.png",
+                enemyLevel = 12,
+                enemyHp = 0.5,
+                enemyMaxHp = 100.0,
+                enemyAtk = 0.0,
+                enemyIntervalMs = 60_000L,
+                gold = 100,
+                xp = 100,
+                isBoss = true,
+                heroTimerMs = 0.0,
+                enemyTimerMs = 60_000.0
+            )
+        }
+        val sim = GameEngine.simulateAbsence(state, elapsedMs = 10L * 60L * 1000L)
+        assertNull(state.fight)
+        assertEquals("walk", state.mode)
+        assertEquals(11, state.floor)
+        assertEquals(0, sim.stepsConsumed)
+        assertEquals(0, state.offlineStepsToday)
+        assertEquals(1, sim.bosses)
+        assertEquals(1, sim.floors)
+        assertTrue(sim.gold > 0)
+        assertTrue(sim.combats > 0)
+        assertTrue(sim.simulatedMs > 0L)
+        assertFalse(sim.stoppedOnBoss)
+        assertEquals(1, state.guardianVictoryQueue.size)
+        assertTrue(state.recentHits.isEmpty())
+    }
+
+    @Test
+    fun earlyReturnSettlesActiveBossFightAsDefeat() {
+        val state = GameState().apply {
+            floor = 10
+            level = 1
+            day = LocalDate.now().toString()
+            mode = "boss"
+            stepsToday = 100
+            stepBank = 0.0
+            hp = 10.0
+            distance = GATE_METERS
+            fight = FightData(
+                enemyName = "Roi des Cryptes",
+                enemyIcon = "mon/lich.png",
+                enemyLevel = 12,
+                enemyHp = 1_000_000.0,
+                enemyMaxHp = 1_000_000.0,
+                enemyAtk = 1_000_000_000.0,
+                enemyIntervalMs = 500L,
+                gold = 100,
+                xp = 100,
+                isBoss = true,
+                heroTimerMs = 60_000.0,
+                enemyTimerMs = 0.0
+            )
+        }
+        val sim = GameEngine.simulateAbsence(state, elapsedMs = 10L * 60L * 1000L)
+        assertNull(state.fight)
+        assertEquals("farmWait", state.mode)
+        assertNull(state.pendingBoss)
+        assertEquals(1, sim.defeats)
+        assertTrue(sim.defeated)
+        assertEquals(1, state.retreats)
+        assertEquals(0, sim.stepsConsumed)
+        assertEquals(80.0, state.distance, 0.001)
+        assertEquals(90, state.nextFight)
+        assertTrue(state.guardianVictoryQueue.isEmpty())
+        assertTrue(state.recentHits.isEmpty())
+    }
+
+    @Test
+    fun earlyReturnSettlesFightEvenWithZeroOfflinePolicy() {
+        val state = GameState().apply {
+            floor = 5
+            level = 10
+            day = LocalDate.now().toString()
+            mode = "fight"
+            stepsToday = 1_000
+            stepBank = 1_000.0
+            hp = 10_000.0
+            fight = FightData(
+                enemyName = "Loup",
+                enemyIcon = "mon/wolf.png",
+                enemyLevel = 5,
+                enemyHp = 0.5,
+                enemyMaxHp = 100.0,
+                enemyAtk = 0.0,
+                enemyIntervalMs = 60_000L,
+                gold = 10,
+                xp = 10,
+                heroTimerMs = 0.0,
+                enemyTimerMs = 60_000.0
+            )
+        }
+        val sim = GameEngine.simulateAbsence(
+            state,
+            elapsedMs = 60_000L,
+            policy = OfflinePolicy(percent = 0)
+        )
+        assertNull(state.fight)
+        assertEquals("walk", state.mode)
+        assertEquals(1_000.0, state.stepBank, 0.001)
+        assertEquals(0, sim.stepsConsumed)
+        assertEquals(0, state.offlineStepsToday)
+        assertEquals(1, sim.kills)
+        assertTrue(sim.gold > 0)
+    }
+
+    @Test
+    fun earlyReturnSettlesFightWithFractionalBank() {
+        val state = GameState().apply {
+            floor = 5
+            level = 10
+            day = LocalDate.now().toString()
+            mode = "fight"
+            stepsToday = 1_000
+            stepBank = 0.5
+            hp = 10_000.0
+            fight = FightData(
+                enemyName = "Loup",
+                enemyIcon = "mon/wolf.png",
+                enemyLevel = 5,
+                enemyHp = 0.5,
+                enemyMaxHp = 100.0,
+                enemyAtk = 0.0,
+                enemyIntervalMs = 60_000L,
+                gold = 10,
+                xp = 10,
+                heroTimerMs = 0.0,
+                enemyTimerMs = 60_000.0
+            )
+        }
+        val sim = GameEngine.simulateAbsence(state, elapsedMs = 60_000L)
+        assertNull(state.fight)
+        assertEquals("walk", state.mode)
+        assertEquals(0.5, state.stepBank, 0.001)
+        assertEquals(0, sim.stepsConsumed)
+        assertEquals(1, sim.combats)
+    }
+
+    @Test
+    fun earlyReturnAtGateReportsStoppedOnBoss() {
+        val state = GameState().apply {
+            floor = 7
+            day = LocalDate.now().toString()
+            mode = "gate"
+            stepsToday = 1_000
+            stepBank = 0.0
+            pendingBoss = FightData(
+                enemyName = "Gardien",
+                enemyIcon = "mon/boss.png",
+                enemyLevel = 10,
+                enemyHp = 100.0,
+                enemyMaxHp = 100.0,
+                enemyAtk = 10.0,
+                enemyIntervalMs = 900L,
+                gold = 10,
+                xp = 10,
+                isBoss = true
+            )
+        }
+        val sim = GameEngine.simulateAbsence(state, elapsedMs = 10L * 60L * 1000L)
+        assertEquals("gate", state.mode)
+        assertNotNull(state.pendingBoss)
+        assertNull(state.fight)
+        assertTrue(sim.stoppedOnBoss)
+        assertEquals(0, sim.stepsConsumed)
+    }
+
+    @Test
+    fun earlyReturnNormalizesOrphanFightMode() {
+        val state = GameState().apply {
+            floor = 5
+            day = LocalDate.now().toString()
+            mode = "boss"
+            stepsToday = 1_000
+            stepBank = 0.0
+            fight = null
+        }
+        val sim = GameEngine.simulateAbsence(state, elapsedMs = 60_000L)
+        assertEquals("walk", state.mode)
+        assertNull(state.fight)
+        assertEquals(0, sim.stepsConsumed)
+        assertFalse(sim.stoppedOnBoss)
+    }
+
+    @Test
+    fun finalBossFightIsRestoredToGateWithoutOfflineResolution() {
+        val state = GameState().apply {
+            floor = Balance.Target.ENDGAME_FINAL_FLOOR
+            level = 100
+            day = LocalDate.now().toString()
+            mode = "boss"
+            stepsToday = 5_000
+            stepBank = 5_000.0
+            hp = 777.0
+            ferveur = 42
+            gameClockMs = 12_345L
+            distance = GATE_METERS
+            fight = FightData(
+                enemyName = "L'Âme Première · BLINDÉ",
+                enemyIcon = "mon/cerebov.png",
+                enemyId = "cerebov",
+                enemyLevel = 502,
+                enemyHp = 100.0,
+                enemyMaxHp = 1_000.0,
+                enemyAtk = 25.0,
+                enemyIntervalMs = 900L,
+                gold = 1_000,
+                xp = 1_000,
+                isBoss = true,
+                modifier = "BLINDÉ",
+                ability = "jugement",
+                abilityLabel = "Jugement",
+                heroTimerMs = 12.0,
+                enemyTimerMs = 34.0,
+                elapsedMs = 5_000.0,
+                pressureTriggered = true,
+                pressureStage2 = true,
+                burstPending = true,
+                finalPhase = 2,
+                phase2 = true,
+                healCut = 0.3,
+                usedRation = true,
+                heroHits = 7,
+                enemyHits = 4
+            )
+        }
+        val sim = GameEngine.simulateAbsence(state, elapsedMs = 10L * 60L * 1000L)
+        assertEquals("gate", state.mode)
+        assertNull(state.fight)
+        val pending = state.pendingBoss
+        assertNotNull(pending)
+        assertEquals("L'Âme Première · BLINDÉ", pending!!.enemyName)
+        assertEquals("BLINDÉ", pending.modifier)
+        assertEquals("jugement", pending.ability)
+        assertEquals(502, pending.enemyLevel)
+        assertEquals(1_000.0, pending.enemyHp, 0.001)
+        assertEquals(1_000.0, pending.enemyMaxHp, 0.001)
+        assertEquals(25.0, pending.enemyAtk, 0.001)
+        assertEquals(0.0, pending.elapsedMs, 0.001)
+        assertEquals(0, pending.finalPhase)
+        assertFalse(pending.pressureTriggered)
+        assertFalse(pending.burstPending)
+        assertFalse(pending.usedRation)
+        assertEquals(380.0, pending.heroTimerMs, 0.001)
+        assertEquals(900.0, pending.enemyTimerMs, 0.001)
+        assertEquals(777.0, state.hp, 0.001)
+        assertEquals(42, state.ferveur)
+        assertEquals(12_345L, state.gameClockMs)
+        assertEquals(0, state.retreats)
+        assertEquals(0, state.bosses)
+        assertEquals(Balance.Target.ENDGAME_FINAL_FLOOR, state.floor)
+        assertFalse(state.endingPending)
+        assertFalse(state.endingSeen)
+        assertTrue(state.guardianVictoryQueue.isEmpty())
+        assertEquals(5_000.0, state.stepBank, 0.001)
+        assertEquals(0, sim.stepsConsumed)
+        assertEquals(0, state.offlineStepsToday)
+        assertEquals(0L, sim.simulatedMs)
+        assertTrue(sim.stoppedOnBoss)
+        assertFalse(sim.defeated)
+        assertEquals(0, sim.bosses)
+        assertEquals(0, sim.floors)
+    }
+
+    @Test
+    fun offlineSimulationLeavesFinalBossFightUntouched() {
+        val state = GameState().apply {
+            floor = Balance.Target.ENDGAME_FINAL_FLOOR
+            day = LocalDate.now().toString()
+            mode = "boss"
+            stepsToday = 5_000
+            stepBank = 0.0
+            hp = 777.0
+            fight = FightData(
+                enemyName = "L'Âme Première",
+                enemyIcon = "mon/cerebov.png",
+                enemyId = "cerebov",
+                enemyLevel = 502,
+                enemyHp = 100.0,
+                enemyMaxHp = 1_000.0,
+                enemyAtk = 25.0,
+                enemyIntervalMs = 900L,
+                gold = 1_000,
+                xp = 1_000,
+                isBoss = true
+            )
+        }
+        val sim = GameEngine.simulateOffline(state, maxIterations = 100)
+        assertEquals("boss", state.mode)
+        assertNotNull(state.fight)
+        assertEquals(100.0, state.fight!!.enemyHp, 0.001)
+        assertEquals(777.0, state.hp, 0.001)
+        assertNull(state.pendingBoss)
+        assertEquals(0, sim.combats)
+        assertEquals(0, sim.gold)
+        assertEquals(0, sim.floors)
+        assertEquals(0, sim.kills)
+        assertTrue(state.guardianVictoryQueue.isEmpty())
+    }
+
+    @Test
+    fun offlineSimulationCarriesLootAndDefeatMetrics() {
+        val state = GameState().apply {
+            floor = 10
+            level = 10
+            day = LocalDate.now().toString()
+            mode = "boss"
+            stepsToday = 100
+            stepBank = 0.0
+            hp = 10_000.0
+            oaths.bossesClaimed = true
+            fight = FightData(
+                enemyName = "Roi des Cryptes",
+                enemyIcon = "mon/lich.png",
+                enemyLevel = 12,
+                enemyHp = 0.5,
+                enemyMaxHp = 100.0,
+                enemyAtk = 0.0,
+                enemyIntervalMs = 60_000L,
+                gold = 100,
+                xp = 100,
+                isBoss = true,
+                heroTimerMs = 0.0,
+                enemyTimerMs = 60_000.0
+            )
+        }
+        val sim = GameEngine.simulateOffline(state, maxIterations = 100)
+        assertNull(state.fight)
+        assertEquals(1, sim.bosses)
+        assertEquals(1, sim.floors)
+        assertTrue(sim.gold > 0)
+        assertTrue(sim.lootItems.isNotEmpty())
+        assertEquals(1, state.guardianVictoryQueue.size)
+    }
+
+    @Test
+    fun earlySettlementAppliesDayRollover() {
+        val yesterday = LocalDate.now().minusDays(1).toString()
+        val state = GameState().apply {
+            floor = 5
+            level = 10
+            day = yesterday
+            lastActiveDay = yesterday
+            mode = "fight"
+            stepsToday = 1_000
+            offlineStepsToday = 500
+            stepBank = 0.0
+            ferveur = 40
+            hp = 10_000.0
+            fight = FightData(
+                enemyName = "Loup",
+                enemyIcon = "mon/wolf.png",
+                enemyLevel = 5,
+                enemyHp = 0.5,
+                enemyMaxHp = 100.0,
+                enemyAtk = 0.0,
+                enemyIntervalMs = 60_000L,
+                gold = 10,
+                xp = 10,
+                heroTimerMs = 0.0,
+                enemyTimerMs = 60_000.0
+            )
+        }
+        val sim = GameEngine.simulateAbsence(state, elapsedMs = 60_000L)
+        assertEquals(LocalDate.now().toString(), state.day)
+        assertEquals(0, state.stepsToday)
+        assertEquals(0, state.offlineStepsToday)
+        assertEquals(0, state.ferveur)
+        assertNull(state.fight)
+        assertEquals(0, sim.stepsConsumed)
+        assertTrue(sim.kills >= 1)
     }
 
     @Test
@@ -1802,7 +2191,7 @@ class GameEngineTest {
             ferveurDecayAt = gameClock - 30_000L
         }
         GameEngine.migrate(state)
-        assertEquals(15, SAVE_VERSION)
+        assertEquals(16, SAVE_VERSION)
         assertEquals(SAVE_VERSION, state.version)
         assertEquals(gameClock, state.gameClockMs)
         assertEquals(gameClock + 20_000L, state.buffs.single().expiresAt)
@@ -2450,7 +2839,7 @@ class GameEngineTest {
             )
         )
         assertTrue(reportJson.contains("telemetry"))
-        assertTrue(reportJson.contains("\"schema\":8"))
+        assertTrue(reportJson.contains("\"schema\":9"))
         assertTrue(reportJson.contains("normalTtkAvg"))
         assertTrue(reportJson.contains("challengeAlerts"))
         assertTrue(reportJson.contains("consumableStock"))

@@ -17,8 +17,18 @@ data class OfflineSim(
     val gold: Int,
     val floors: Int,
     val kills: Int,
+    val bosses: Int = 0,
     val defeats: Int = 0,
-    val stoppedOnBoss: Boolean = false
+    val stoppedOnBoss: Boolean = false,
+    val levels: Int = 0,
+    val chests: Int = 0,
+    val stoppedOnSpecial: Boolean = false,
+    val stoppedOnChest: Boolean = false,
+    val lootItems: List<String> = emptyList(),
+    val consumables: Int = 0,
+    val rations: Int = 0,
+    val shards: Int = 0,
+    val defeated: Boolean = false
 )
 
 /**
@@ -91,7 +101,7 @@ object GameEngine {
         val now = System.currentTimeMillis()
         if (state.gameClockMs <= 0L) {
             state.gameClockMs = now
-        } else if (state.version in 14 until SAVE_VERSION) {
+        } else if (state.version == 14) {
             // v14 → v15 : lastStepAt/ferveurDecayAt avaient été écrits sur
             // l'horloge de jeu (qui peut retarder sur le temps réel après une
             // pause ou une absence peu simulée). On les ramène en temps réel
@@ -212,6 +222,7 @@ object GameEngine {
         normalizeFusedItems(state)
         normalizePercentCaps(state)
         normalizeEquipmentSlots(state)
+        repairOrphanAnnex(state)
         return state
     }
 
@@ -900,6 +911,11 @@ object GameEngine {
         dtMs: Double = 500.0,
         policy: OfflinePolicy = OfflinePolicy.Default
     ): OfflineSim {
+        // Un combat de gardien final ne se simule jamais hors ligne : le sync
+        // de fond ne doit pas interrompre un combat en cours.
+        if (isFinalBossFightActive(state)) {
+            return OfflineSim(combats = 0, gold = 0, floors = 0, kills = 0)
+        }
         // La synchro de fond partage le budget hors ligne de la reprise.
         val cap = min(maxIterations * dtMs.toLong(), OFFLINE_SIM_MAX_MS)
         val sim = simulateAbsence(state, elapsedMs = cap, capMs = cap, dtMs = dtMs, policy = policy)
@@ -908,9 +924,105 @@ object GameEngine {
             gold = sim.gold,
             floors = sim.floors,
             kills = sim.kills,
+            bosses = sim.bosses,
             defeats = sim.defeats,
-            stoppedOnBoss = sim.stoppedOnBoss
+            stoppedOnBoss = sim.stoppedOnBoss,
+            levels = sim.levels,
+            chests = sim.chests,
+            stoppedOnSpecial = sim.stoppedOnSpecial,
+            stoppedOnChest = sim.stoppedOnChest,
+            lootItems = sim.lootItems,
+            consumables = sim.consumables,
+            rations = sim.rations,
+            shards = sim.shards,
+            defeated = sim.defeated
         )
+    }
+
+    private fun isFinalBossFightActive(state: GameState): Boolean =
+        state.floor == Balance.Target.ENDGAME_FINAL_FLOOR &&
+            (state.mode == "fight" || state.mode == "boss") &&
+            state.fight?.isBoss == true
+
+    private fun bossFightForGate(f: FightData): FightData = f.copy(
+        enemyHp = f.enemyMaxHp,
+        heroTimerMs = 380.0,
+        enemyTimerMs = 900.0,
+        elapsedMs = 0.0,
+        specialMs = Balance.BOSS_ABILITY_FIRST_MS,
+        usedRation = false,
+        lastCrit = false,
+        abilityFlashMs = 0.0,
+        shieldMs = 0.0,
+        phase2 = false,
+        pressureTriggered = false,
+        pressureAtMs = 0.0,
+        healCut = 0.0,
+        pressureStage2 = false,
+        pressureStage2AtMs = 0.0,
+        burstPending = false,
+        burstDelayMs = 0.0,
+        burstPct = 0.0,
+        burstAtMs = 0.0,
+        burstDamage = 0.0,
+        healLockMs = 0.0,
+        healCooldownUntil = 0L,
+        elixirCooldownUntil = 0L,
+        finalPhase = 0,
+        freezeMs = 0.0,
+        iceUsed = false,
+        fireUsed = false,
+        smiteUsed = false,
+        spellEffect = "",
+        spellEffectMs = 0.0,
+        smiteMs = 0.0,
+        smiteWin = false,
+        startHp = 0.0,
+        startFerveur = 0,
+        tenacityStacks = 0,
+        bossPity = 0.0,
+        damageTaken = 0.0,
+        healLifesteal = 0.0,
+        lifestealBudget = 0.0,
+        healRegen = 0.0,
+        healRation = 0.0,
+        healPotion = 0.0,
+        heroHits = 0,
+        enemyHits = 0,
+        potionsUsed = emptyList(),
+        consumableUses = emptyMap(),
+        spellsUsed = emptyList(),
+        buffsAtStart = emptyList(),
+        heroAtStart = ReportStats()
+    )
+
+    /**
+     * Quitte un combat de gardien final sans le résoudre : le joueur retrouve
+     * le portail avec le même gardien remis à PV pleins, sans récompense ni
+     * défaite hors ligne.
+     */
+    private fun restoreFinalBossGate(state: GameState) {
+        if (!isFinalBossFightActive(state)) return
+        val fight = state.fight ?: return
+        state.pendingBoss = bossFightForGate(fight)
+        state.fight = null
+        state.mode = "gate"
+        state.lastFightWon = null
+    }
+
+    private fun settleActiveFight(state: GameState, dtMs: Double): Int {
+        if (state.mode != "fight" && state.mode != "boss") return 0
+        if (state.fight == null) return 0
+        var extraIterations = 0
+        val extraMax = (FIGHT_RESOLVE_MAX_MS / dtMs.toLong()).toInt().coerceAtLeast(1)
+        while (state.fight != null && extraIterations < extraMax) {
+            tick(state, dtMs)
+            extraIterations++
+        }
+        // Combat anormalement long : on le clôt proprement en défaite plutôt
+        // que de laisser un état intermédiaire à l'écran.
+        state.fight?.let { defeat(state, it) }
+        return extraIterations
     }
 
     /** Nombre de pas encore autorisés à être consommés hors ligne aujourd'hui. */
@@ -934,9 +1046,6 @@ object GameEngine {
         // Une Chasse ne se simule jamais hors ligne : on rend le sentier avant
         // de calculer le budget de pas, en conservant les blessures déjà subies.
         cancelHuntOnPause(state)
-        // Les victoires simulées restent agrégées dans le rapport hors ligne :
-        // elles ne doivent pas ouvrir l'écran de butin en file.
-        val guardianSummariesBefore = state.guardianVictoryQueue
         val startBank = state.stepBank.toInt()
         val startGold = state.gold
         val startFloor = state.floor
@@ -950,26 +1059,122 @@ object GameEngine {
         val consumablesBefore = state.consumables.values.sum()
         val rationsBefore = state.rations
         val shardsBefore = state.shards
+        val wasGate = state.mode == "gate"
 
-        val budget = min(offlineBudget(state, policy), startBank)
-        if (elapsedMs <= 0L || startBank <= 0 || budget <= 0 ||
-            state.mode == "camp" || state.mode == "special"
-        ) {
+        fun result(
+            simulatedMs: Long,
+            stepsConsumed: Int,
+            stoppedOnSpecial: Boolean,
+            skippedCamp: Boolean,
+            stoppedOnBoss: Boolean,
+            stoppedOnChest: Boolean
+        ): AbsenceSim {
+            val loot = (state.inventory + state.stash)
+                .map { it.name }
+                .filterNot { it in namesBefore }
+                .distinct()
+                .take(12)
             return AbsenceSim(
                 elapsedMs = elapsedMs,
+                simulatedMs = simulatedMs,
+                stepsConsumed = stepsConsumed,
+                remainingBank = state.stepBank.toInt(),
+                combats = (state.kills - startKills) + (state.bosses - startBosses),
+                bosses = state.bosses - startBosses,
+                gold = max(0, state.gold - startGold),
+                floors = max(0, state.floor - startFloor),
+                kills = state.kills - startKills,
+                levels = (state.level - startLevel).coerceAtLeast(0),
+                chests = (state.chestsOpened - startChests).coerceAtLeast(0),
+                stoppedOnSpecial = stoppedOnSpecial,
+                skippedCamp = skippedCamp,
+                defeated = state.retreats > startRetreats,
+                stoppedOnBoss = stoppedOnBoss,
+                stoppedOnChest = stoppedOnChest || (startChest == null && state.chest != null),
+                lootItems = loot,
+                consumables = (state.consumables.values.sum() - consumablesBefore).coerceAtLeast(0),
+                rations = (state.rations - rationsBefore).coerceAtLeast(0),
+                shards = (state.shards - shardsBefore).coerceAtLeast(0),
+                defeats = (state.retreats - startRetreats).coerceAtLeast(0)
+            )
+        }
+
+        fun finish(
+            iterations: Int,
+            extraIterations: Int,
+            stoppedOnSpecial: Boolean,
+            skippedCamp: Boolean,
+            stoppedOnBoss: Boolean,
+            stoppedOnChest: Boolean
+        ): AbsenceSim {
+            val consumed = (startBank - state.stepBank).toInt().coerceAtLeast(0)
+            state.offlineStepsToday += consumed
+            state.recentHits = emptyList()
+            return result(
+                simulatedMs = ((iterations + extraIterations) * dtMs).toLong(),
+                stepsConsumed = consumed,
+                stoppedOnSpecial = stoppedOnSpecial,
+                skippedCamp = skippedCamp,
+                stoppedOnBoss = stoppedOnBoss,
+                stoppedOnChest = stoppedOnChest
+            )
+        }
+
+        if (elapsedMs <= 0L) {
+            state.recentHits = emptyList()
+            return result(
                 simulatedMs = 0L,
                 stepsConsumed = 0,
-                remainingBank = startBank,
-                combats = 0,
-                bosses = 0,
-                gold = 0,
-                floors = 0,
-                kills = 0,
-                levels = 0,
-                chests = 0,
                 stoppedOnSpecial = state.mode == "special",
                 skippedCamp = state.mode == "camp",
-                defeated = false
+                stoppedOnBoss = wasGate,
+                stoppedOnChest = false
+            )
+        }
+
+        // Le gardien final ne se résout jamais hors ligne : on rend le portail
+        // avec le même gardien, sans tick ni récompense.
+        if (isFinalBossFightActive(state)) {
+            restoreFinalBossGate(state)
+            state.recentHits = emptyList()
+            return result(
+                simulatedMs = 0L,
+                stepsConsumed = 0,
+                stoppedOnSpecial = false,
+                skippedCamp = false,
+                stoppedOnBoss = true,
+                stoppedOnChest = false
+            )
+        }
+
+        if (state.mode == "camp" || state.mode == "special") {
+            state.recentHits = emptyList()
+            return result(
+                simulatedMs = 0L,
+                stepsConsumed = 0,
+                stoppedOnSpecial = state.mode == "special",
+                skippedCamp = state.mode == "camp",
+                stoppedOnBoss = wasGate,
+                stoppedOnChest = false
+            )
+        }
+
+        val budget = min(offlineBudget(state, policy), startBank)
+        if (startBank <= 0 || budget <= 0) {
+            var extraIterations = 0
+            if ((state.mode == "fight" || state.mode == "boss") && state.fight != null) {
+                extraIterations = settleActiveFight(state, dtMs)
+            }
+            if (state.fight == null && (state.mode == "fight" || state.mode == "boss")) {
+                state.mode = "walk"
+            }
+            return finish(
+                iterations = 0,
+                extraIterations = extraIterations,
+                stoppedOnSpecial = false,
+                skippedCamp = false,
+                stoppedOnBoss = wasGate,
+                stoppedOnChest = false
             )
         }
 
@@ -1012,52 +1217,17 @@ object GameEngine {
         // combat. On termine alors ce combat sans consommer de pas : sinon
         // l'interface rouvrirait un combat déjà entamé hors écran (monstre
         // affiché sans attaque, puis repli immédiat).
-        var extraIterations = 0
-        if (state.mode == "fight" || state.mode == "boss") {
-            val extraMax = (FIGHT_RESOLVE_MAX_MS / dtMs.toLong()).toInt().coerceAtLeast(1)
-            while (state.fight != null && extraIterations < extraMax) {
-                tick(state, dtMs)
-                extraIterations++
-            }
-            // Combat anormalement long : on le clôt proprement en défaite plutôt
-            // que de laisser un état intermédiaire à l'écran.
-            state.fight?.let { defeat(state, it) }
-        }
+        val extraIterations = settleActiveFight(state, dtMs)
         if (state.fight == null && (state.mode == "fight" || state.mode == "boss")) {
             state.mode = "walk"
         }
-        val consumed = (startBank - state.stepBank).toInt().coerceAtLeast(0)
-        state.offlineStepsToday += consumed
-        val loot = (state.inventory + state.stash)
-            .map { it.name }
-            .filterNot { it in namesBefore }
-            .distinct()
-            .take(12)
-        // Les coups simulés ne doivent pas produire de float à la reprise.
-        state.recentHits = emptyList()
-        state.guardianVictoryQueue = guardianSummariesBefore
-        return AbsenceSim(
-            elapsedMs = elapsedMs,
-            simulatedMs = ((iterations + extraIterations) * dtMs).toLong(),
-            stepsConsumed = consumed,
-            remainingBank = state.stepBank.toInt(),
-            combats = (state.kills - startKills) + (state.bosses - startBosses),
-            bosses = state.bosses - startBosses,
-            gold = max(0, state.gold - startGold),
-            floors = max(0, state.floor - startFloor),
-            kills = state.kills - startKills,
-            levels = (state.level - startLevel).coerceAtLeast(0),
-            chests = (state.chestsOpened - startChests).coerceAtLeast(0),
+        return finish(
+            iterations = iterations,
+            extraIterations = extraIterations,
             stoppedOnSpecial = stoppedOnSpecial,
             skippedCamp = stoppedOnCamp,
-            defeated = state.retreats > startRetreats,
             stoppedOnBoss = stoppedOnBoss,
-            stoppedOnChest = stoppedOnChest,
-            lootItems = loot,
-            consumables = (state.consumables.values.sum() - consumablesBefore).coerceAtLeast(0),
-            rations = (state.rations - rationsBefore).coerceAtLeast(0),
-            shards = (state.shards - shardsBefore).coerceAtLeast(0),
-            defeats = (state.retreats - startRetreats).coerceAtLeast(0)
+            stoppedOnChest = stoppedOnChest
         )
     }
 
@@ -1206,6 +1376,7 @@ object GameEngine {
         // Sauvegarde héritée : le reset de minuit a pu vider `special` sans
         // quitter le mode. On répare l'invariant avant toute marche.
         repairOrphanSpecial(state)
+        repairOrphanAnnex(state)
         if (state.mode != "walk") return
         val gate = GATE_METERS.toInt()
         if (state.nextFight <= 0 || state.nextFight > gate) {
@@ -1224,6 +1395,20 @@ object GameEngine {
      * héritée). Le point d'étape déjà consommé est sauté, comme après une
      * rencontre résolue, pour que la marche reprenne immédiatement.
      */
+    /**
+     * Répare une annexe restée marquée active sans combat ni Chasse en cours
+     * (ancien `cancelHuntOnPause` ou sauvegarde interrompue).
+     */
+    private fun repairOrphanAnnex(state: GameState) {
+        if (state.annexActive == null) return
+        if (state.hunt != null || state.mode == "hunt") return
+        if (state.mode != "walk") return
+        cancelAnnex(state)
+        state.huntResult = null
+        state.lastFightWon = false
+        state.journal = addJournal(state, "Annexe interrompue — les blessures restent", "neutral")
+    }
+
     private fun repairOrphanSpecial(state: GameState) {
         if (state.mode != "special" || state.special != null) return
         state.mode = "walk"
@@ -1814,6 +1999,9 @@ object GameEngine {
             if (progress.progress < progress.target) return@forEach
             progress.claimed = true
             state.oathsCompleted++
+            state.oathsCompletedById = state.oathsCompletedById + (
+                progress.id to ((state.oathsCompletedById[progress.id] ?: 0) + 1)
+                )
             val reward = OathEngine.rewardFor(def.family, state.floor, state.level)
             state.gold += reward.gold
             state.goldEarned += reward.gold
@@ -2162,6 +2350,13 @@ object GameEngine {
 
     /** Annulation silencieuse (arrière-plan, absence) : les blessures restent. */
     fun cancelHuntOnPause(state: GameState) {
+        if (state.annexActive != null) {
+            cancelAnnex(state)
+            state.huntResult = null
+            state.lastFightWon = false
+            state.journal = addJournal(state, "Annexe interrompue — les blessures restent", "neutral")
+            return
+        }
         val h = state.hunt ?: return
         if (state.mode != "hunt") return
         state.fight = null
@@ -3392,6 +3587,10 @@ object GameEngine {
             state.telemetry.bossWinsByFloor = state.telemetry.bossWinsByFloor + (
                 clearedFloor to ((state.telemetry.bossWinsByFloor[clearedFloor] ?: 0) + 1)
                 )
+            if ((state.telemetry.bossAttempts[clearedFloor] ?: 0) == 1) {
+                state.telemetry.bossFirstTryFloors =
+                    state.telemetry.bossFirstTryFloors + clearedFloor
+            }
             state.bossKills = state.bossKills + (
                 baseBoss to ((state.bossKills[baseBoss] ?: 0) + 1)
                 )

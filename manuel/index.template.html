@@ -458,7 +458,7 @@
   <p>Chaque palier se termine par un gardien. Il annonce ses capacités par des effets visibles : lisez le combat, adaptez votre stuff et n'engagez pas si votre marge est trop faible. Le portail vous laisse toujours le choix.</p>
   <div class="warn">Ce manuel ne liste pas les capacités des gardiens : les découvrir fait partie du jeu. Observez les annonces, les phases et les effets, puis ajustez votre préparation.</div>
   <div class="note"><strong>Pression :</strong> certains gardiens deviennent plus dangereux quand ils perdent des PV : soins réduits, attaques renforcées et ondes de choc télégraphiées. Cette pression monte progressivement jusqu'au <strong>palier 81</strong>, puis reste pleine. Les potions de soin restent utilisables, mais leur soin est plafonné à <strong>-40 %</strong> sous pression. Le gardien final 500 reçoit la pression aux deux paliers, mais son palier 2 n'ajoute pas les +18 % d'ATQ.</div>
-  <p><strong>Après la victoire :</strong> un écran de butin récapitule le palier gagné ou conservé, l'or, l'XP, les éclats, les rations, le butin, les consommables et un éventuel jalon. Il se ferme avec <strong>CONTINUER</strong>, ou avec <strong>DÉCOUVRIR LA FIN</strong> au premier palier 500. Si le Châtiment a foudroyé le gardien, l'écran rappelle qu'aucun butin n'a été accordé.</p>
+  <p><strong>Après la victoire :</strong> un écran de butin récapitule le palier gagné ou conservé, l'or, l'XP, les éclats, les rations, le butin, les consommables et un éventuel jalon. Il se ferme avec <strong>CONTINUER</strong>, ou avec <strong>DÉCOUVRIR LA FIN</strong> au premier palier 500. Si le Châtiment a foudroyé le gardien, l'écran rappelle qu'aucun butin n'a été accordé. Si la victoire a eu lieu hors ligne pendant une absence, l'écran de butin s'affiche après le résumé d'absence, et après le journal s'il a été ouvert depuis le résumé.</p>
 
   <h3>Le Trône des Âmes (71–100)</h3>
   <p>Dernier biome du jeu de base, il dure <strong>30 paliers</strong> et se joue en trois actes. Chaque acte possède sa propre ambiance et son rythme ; le palier 100 se conclut par un gardien de seuil et une transition vers l'extension. Aucun bonus de puissance n'est accordé au passage.</p>
@@ -505,7 +505,12 @@
   <p>Trois serments sont tirés chaque jour dans huit familles : marche, distance, gardiens, Chasse, coffres, forge, camp et rencontres. Ils appartiennent à trois familles différentes, dont au moins une marche ou un coffre. La cible et la récompense sont figées pour la journée ; un serment accompli est réclamé automatiquement. Une rencontre est garantie le jour où le serment de rencontre est tiré.</p>
 
   <h3>Exploits</h3>
-  <p>Les <strong>120 exploits</strong> suivent la progression réelle : paliers, combats, butin, exploration, serments et secrets. Ils sont regroupés par catégorie et affichent leur critère, leur progression et leur date. Les anciens exploits déjà remplis avant le suivi portent la mention « acquis avant le suivi ». Le bilan du palier 500 reprend le total, les catégories et les grands objectifs, et l'export HTML contient la liste complète.</p>
+  <p>Les <strong>120 exploits</strong> suivent la progression réelle : paliers, combats, butin, exploration, serments et secrets. Ils sont regroupés par catégorie et affichent leur critère, leur progression et leur date. Les anciens exploits déjà remplis avant le suivi portent la mention « acquis avant le suivi ». Le bilan figé du palier 500 reprend le total, les catégories et les grands objectifs ; le détail complet s'ouvre dans l'écran Exploits (bouton <strong>VOIR TOUS LES EXPLOITS</strong>) et dans l'export HTML.</p>
+
+  <h3>Le bilan de fin</h3>
+  <p>Au premier palier 500, un écran de fin récapitule la Marche : la traversée, la télémétrie et le carnet de route, les serments, les exploits, les 20 gardiens des paliers 481–500, le butin et les reliques, ainsi que Kaelen tel qu'il était à la victoire avec son équipement porté. Ce bilan est <strong>figé au moment de la victoire</strong> : il ne change plus, même si vous continuez en mode sans fin, et le paper doll conserve l'équipement et les statistiques de la victoire.</p>
+  <p>Le bilan propose <strong>VOIR LES 24 SERMENTS</strong> (les 24 serments de la Marche, groupés par famille, avec leur nombre de réussites) et <strong>VOIR TOUS LES EXPLOITS</strong> (la liste complète des 120 exploits). Vous pouvez l'exporter en HTML avec <strong>EXPORTER LES STATS · HTML</strong>. Après la victoire, dans <strong>Réglages → Bilan de la Marche</strong>, le bouton <strong>REVOIR L'ÉCRAN DE FIN</strong> rejoue ce bilan figé, avec l'équipement et les statistiques de la victoire, sans modifier votre progression sans fin.</p>
+  <div class="note">Les sauvegardes terminées avant la mise à jour n'ont pas de bilan figé ni de rejeu. Le détail par serment y est suivi depuis la mise à jour : le total historique reste affiché, et les compteurs par serment apparaissent au fil des serments tenus.</div>
 
   <figure class="shot">
     <img src="images/chest.jpg" alt="Coffre en attente avec le bouton pour l'ouvrir">
@@ -524,6 +529,7 @@
     <li>aucun butin, aucune XP, aucun or, aucun palier ;</li>
     <li>les dégâts sont conservés ; une défaite ne fait pas reculer et ne coûte pas d'XP ;</li>
     <li>abandonner ou quitter l'application conserve les blessures déjà subies ;</li>
+    <li>une annexe interrompue par l'arrière-plan est abandonnée proprement, blessures conservées, avec l'entrée de journal « Annexe interrompue — les blessures restent » ;</li>
     <li>la Chasse sert à retrouver un monstre manqué, pas à farmer.</li>
   </ul>
   <h3>Les collections</h3>
@@ -542,6 +548,7 @@
 
   <h3>Le résumé d'absence</h3>
   <p>Si vous fermez l'application avec de la réserve, une simulation peut avancer le jeu à votre place : pas consommés, distance, combats, or, niveaux, coffres, réserve restante et portail éventuel. La simulation s'arrête au portail du gardien : c'est à vous de l'engager.</p>
+  <p>Un combat déjà en cours (hors gardien final) est terminé à la reprise, sans consommer de pas, même si la réserve est vide. Le combat du gardien final (palier 500) n'est jamais simulé : vous retrouvez son portail avec le même gardien à PV pleins, sans récompense ni défaite, et une synchronisation de pas en arrière-plan ne le touche pas. Un écran de butin de gardien vaincu hors ligne s'affiche après le résumé d'absence, et après le journal s'il a été ouvert depuis le résumé.</p>
   <p>Le résumé est persistant : vous pouvez le fermer et le retrouver dans le journal.</p>
 
   <figure class="shot">
@@ -563,6 +570,7 @@
     <li><strong>Langue :</strong> français ou anglais ; l'anglais sert de secours.</li>
     <li><strong>Hors ligne :</strong> pourcentage et plafond de la simulation d'absence.</li>
     <li><strong>Revoir l'onboarding :</strong> bouton de la carte Aide, rejoue les 8 écrans en mode révision sans modifier la partie.</li>
+    <li><strong>Bilan de la Marche :</strong> visible après une victoire au palier 500, avec le bouton <strong>REVOIR L'ÉCRAN DE FIN</strong> qui rejoue le bilan figé de la victoire (équipement et statistiques conservés) sans affecter la progression sans fin.</li>
   </ul>
 
   <h3>Mises à jour</h3>

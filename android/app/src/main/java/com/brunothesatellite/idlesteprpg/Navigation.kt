@@ -20,11 +20,13 @@ enum class RouteKind(val blocking: Boolean = true) {
     Preferences,
     Garmin,
     Codex,
-    Achievements,
     Camp,
     Gate,
     Ending,
     EndingPreview,
+    EndingReplay,
+    Achievements,
+    Oaths,
     Chest,
     Inventory,
     Upgrades,
@@ -93,6 +95,14 @@ sealed interface Route {
 
     data object EndingPreview : Route {
         override val kind = RouteKind.EndingPreview
+    }
+
+    data object EndingReplay : Route {
+        override val kind = RouteKind.EndingReplay
+    }
+
+    data object Oaths : Route {
+        override val kind = RouteKind.Oaths
     }
 
     data object Chest : Route {
@@ -224,6 +234,7 @@ data class NavState(val routes: List<Route> = emptyList()) {
             RouteKind.Journal,
             RouteKind.Inventory,
             RouteKind.Upgrades,
+            RouteKind.Oaths,
             RouteKind.Chest,
             RouteKind.ItemDetail,
             RouteKind.StashItemDetail,
@@ -239,7 +250,9 @@ data class NavState(val routes: List<Route> = emptyList()) {
             RouteKind.Journal,
             RouteKind.Inventory,
             RouteKind.Upgrades,
-            RouteKind.EndingPreview
+            RouteKind.EndingPreview,
+            RouteKind.EndingReplay,
+            RouteKind.Oaths
         )
     }
 }
@@ -250,10 +263,13 @@ fun UiState.navigationLayers(state: GameState): List<Route> {
         addAll(nav.routes)
         if (!onboardingDone || onboardingRevision) add(Route.Onboarding)
         state.special?.let { add(Route.Special) }
-        if (state.offlineReport?.acknowledgedAt == 0L && !nav.has(RouteKind.Resume)) {
+        val reportOpen = state.offlineReport?.acknowledgedAt == 0L
+        if (reportOpen && !nav.has(RouteKind.Resume)) {
             add(Route.OfflineReport)
         }
-        state.guardianVictoryQueue.firstOrNull()?.let { add(Route.GuardianVictory(it)) }
+        if (!reportOpen && !nav.has(RouteKind.Journal)) {
+            state.guardianVictoryQueue.firstOrNull()?.let { add(Route.GuardianVictory(it)) }
+        }
         state.huntResult?.let { add(Route.HuntResult) }
         if (state.endingPending && !nav.has(RouteKind.EndingPreview)) add(Route.Ending)
         if (state.mode == "hunt") add(Route.HuntBanner)
@@ -323,11 +339,13 @@ enum class BackAction {
     ItemDetail,
     Chest,
     EndingPreview,
+    EndingReplay,
     Ending,
     Hunt,
     Camp,
     Codex,
     Achievements,
+    Oaths,
     Garmin,
     Preferences,
     Gate,
@@ -357,6 +375,8 @@ fun UiState.backAction(state: GameState): BackAction {
         is Route.ItemDetail -> BackAction.ItemDetail
         Route.Chest -> BackAction.Chest
         Route.EndingPreview -> BackAction.EndingPreview
+        Route.EndingReplay -> BackAction.EndingReplay
+        Route.Oaths -> BackAction.Oaths
         Route.Ending -> BackAction.Ending
         Route.HuntBanner -> BackAction.Hunt
         Route.Camp -> BackAction.Camp
@@ -413,8 +433,16 @@ internal fun UiState.withUpgradesOpen(keepCamp: Boolean = false): UiState =
 internal fun UiState.withCodexOpen(): UiState =
     copy(nav = nav.openPrimary(Route.Codex))
 
+private fun NavState.keepUnderEndingDetails(): Set<RouteKind> = buildSet {
+    if (has(RouteKind.EndingReplay)) add(RouteKind.Preferences)
+    if (has(RouteKind.EndingPreview)) add(RouteKind.EndingPreview)
+}
+
 internal fun UiState.withAchievementsOpen(): UiState =
-    copy(nav = nav.openPrimary(Route.Achievements))
+    copy(nav = nav.openPrimary(Route.Achievements, keep = nav.keepUnderEndingDetails()))
+
+internal fun UiState.withOathsOpen(): UiState =
+    copy(nav = nav.openPrimary(Route.Oaths, keep = nav.keepUnderEndingDetails()))
 
 internal fun UiState.withChestOpen(): UiState =
     copy(nav = nav.openPrimary(Route.Chest))
@@ -443,6 +471,8 @@ internal fun UiState.hasBlockingOverlay(): Boolean =
 private val CAPSULE_BLOCKED_ROUTES = setOf(
     RouteKind.Ending,
     RouteKind.EndingPreview,
+    RouteKind.EndingReplay,
+    RouteKind.Oaths,
     RouteKind.Upgrades,
     RouteKind.StashItemDetail,
     RouteKind.Special,

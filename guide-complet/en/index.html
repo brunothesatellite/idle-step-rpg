@@ -445,7 +445,7 @@
     <li>After that, it reads the <strong>last 7 days</strong>, never going back before the <strong>first connection date</strong>.</li>
     <li>Each day is counted only once: no double counting.</li>
     <li>Catch-up is capped at <strong>100,000 steps</strong> per sync (a marathon is about 45,000 steps).</li>
-    <li>Recovered steps can be simulated offline: fights, gold, floors.</li>
+    <li>Recovered steps can be simulated offline: fights, gold, floors, loot (items, consumables, rations, shards), special encounters and defeats, and only the sync report adds kills. A final guardian (floor 500) fight in progress is never touched.</li>
     <li>Garmin sync runs every 60 minutes, at launch and manually. Health Connect is read at launch and manually: Android forbids background reading without a dedicated permission, so the game does not attempt it.</li>
     <li>The <strong>sync diagnostic</strong> (Settings) shows the active source, the 7 days with their state (credited, today, before connection, no steps) and the safeguards applied.</li>
   </ul>
@@ -579,10 +579,11 @@
     <figcaption>The gate: compare guardian and hero HP/ATK, then engage, farm or camp.</figcaption>
   </figure>
   <p>The gate shows the <strong>base HP</strong> (without scaling), the <strong>scaling factor</strong> (for example ×2.28), the <strong>effective DPS</strong> and the <strong>estimated TTK</strong> in seconds, in addition to guardian and hero HP and ATK, ability and modifier.</p>
-  <p>The gate is a choice, not a forced fight. <strong>ENGAGE</strong> starts the guardian, <strong>FARM THIS FLOOR</strong> locks the floor and returns to the start for farming, <strong>CAMP</strong> opens the camp. During offline progression, the simulation stops at the gate and never chooses for you.</p>
+  <p>The gate is a choice, not a forced fight. <strong>ENGAGE</strong> starts the guardian, <strong>FARM THIS FLOOR</strong> locks the floor and returns to the start for farming, <strong>CAMP</strong> opens the camp. During offline progression, the simulation stops at the gate and never chooses for you. A guardian fight already engaged (other than the final guardian) is however finished on return, without spending steps. The final guardian fight (The First Soul, floor 500) is never simulated offline: on return, the gate is restored with the same guardian at full HP, with no reward or defeat.</p>
   <h3>Loot screen after a guardian</h3>
   <p>After every guardian victory, a <strong>blocking summary</strong> appears after a short fade (about 0.5 s) and can only be closed with the main button or the Back button. Its title is <strong>GUARDIAN DEFEATED</strong>, or <strong>GUARDIAN SMITTEN</strong> if Smite ended the fight. It shows the gained floor (<strong>FLOOR n → n+1</strong>) or the kept floor while farming (<strong>FLOOR n KEPT</strong>), the rewards (<strong>GOLD</strong>, <strong>XP</strong>, level up <strong>Level x → y</strong>, <strong>SHARDS</strong> and <strong>RATIONS</strong>, with “cap reached” when the stock is full or “Daily farm rewards exhausted” when the farm quota is reached), then the <strong>GUARDIAN LOOT</strong> (rarity, stats, optional <strong>NEW</strong> badge, <strong>Added to inventory</strong> or <strong>Sent to stash (inventory full)</strong>, and “Identify at camp.” for a mysterious item) and the <strong>CONSUMABLES</strong>. It also announces the <strong>New guardian added to the Codex</strong> notice on the first victory and any <strong>MILESTONE · FLOOR n CLEARED</strong> with its gold and shards.</p>
   <p>On a Smite, the loot section reads <strong>No loot — the Smiting struck down the guardian.</strong> and the guardian shard and ration lines are not shown; gold, XP and progression are still kept. On the first floor 500 clear, the main button becomes <strong>DISCOVER THE ENDING</strong> (it opens the ending screen); otherwise it reads <strong>CONTINUE</strong>.</p>
+  <p>If the victory was earned offline during an absence, the loot screen appears after the absence summary is closed, and after the journal if it was opened from the summary; the absence summary and the journal hide the loot while they are open.</p>
   <h3>Guardian abilities</h3>
   <figure class="shot">
     <img src="images/combat_boss.jpg" alt="Fight against the Lernaean Hydra with the Regeneration ability displayed">
@@ -647,6 +648,7 @@
   <h2>8. Daily oaths</h2>
   <!-- OATHS-START -->
 <p>Each day, <strong>3 oaths</strong> are drawn from a pool of <strong>24</strong> across 8 families. The draw is deterministic: the same day gives the same trio, even after a restart. Targets are frozen at draw time and rewards are automatic.</p>
+<p>From the ending screen (or its replay), the <strong>VIEW ALL 24 OATHS</strong> button opens the full-screen <strong>OATHS — The 24 oaths of the March</strong> screen: three indicators (oaths kept, perfect days, active streak), top 3 most often kept oaths with <code>× N</code>, then the 24 oaths grouped by the 8 families (3 per family) with <code>× N</code> per oath and a family total. Opened from a replay, it reads the frozen victory snapshot. On old saves, the historical total, perfect days and streak remain shown, but per-oath detail is only tracked from the update onward (“Per-oath detail available after the update” with no <code>24 × 0</code> rows, then the “tracked since the update” note).</p>
 <h3>Draw rules</h3>
 <ul>
 <li>Three <strong>distinct</strong> oaths, in three <strong>different families</strong>.</li>
@@ -1134,9 +1136,24 @@
   <p>Floors 481-500 use the <strong>Far March</strong> rule: rising enemy HP and ATK with empowered guardians. Floors 81-90 use <strong>Broken Throne — Echoes</strong>; floors 91-100 use <strong>The Threshold</strong>.</p>
   <ul>
     <li><strong>Floor 500:</strong> <strong>The First Soul</strong> becomes a final boss whose HP adapts to the hero's DPS to target a <strong>20–30 s</strong> fight (base ×1.35, multiplier 0.40–9.00 depending on power), with ATK ×0.70 × EHP ratio capped at <strong>×2.50</strong>. Three phases: 100–66%, 66–33%, 33–0%; the ability speeds up and ATK rises by <strong>+8%</strong> then <strong>+12%</strong>. It casts <strong>THRONE RUPTURE</strong>: 230% of its ATK, −20 fervour and 3% HP restored.</li>
-    <li><strong>Victory:</strong> an ending screen appears <strong>once</strong>: hero stats, progression, telemetry, guardians 481-500, economy, worn equipment, collections and milestones. A button exports this report as HTML. A legend entry is added to the journal.</li>
+    <li><strong>Victory:</strong> an ending screen appears <strong>once</strong> and freezes the record of the March (see <em>The ending screen and its replay</em> below). A legend entry is added to the journal.</li>
     <li><strong>CONTINUE ENDLESS:</strong> play resumes on floor 501. Difficulty stays capped; guardians and milestones continue (125, 150, 200…).</li>
     <li><strong>At camp:</strong> the golden aura and the hero statue remain visible after floor 500.</li>
+  </ul>
+  <h3>The ending screen and its replay</h3>
+  <p>The floor 500 record is a <strong>frozen snapshot</strong> (<code>EndingSnapshot</code>) captured once when the ending becomes visible, then kept unchanged after <strong>CONTINUE ENDLESS</strong>: endless progression no longer alters it. It copies the hero's stats, days, floors, biomes, enemies, guardians, streak, telemetry, road log, collections, economy, worn equipment, guardians 481–500, achievements with their progress, oaths and capture date. Saves won before v16 have neither snapshot nor replay.</p>
+  <ul>
+    <li><strong>Scene and hero:</strong> Kaelen's paper doll at victory with frozen equipment, title and epilogue; hero card with level, rank, days, steps, six stats and rank at the moment of victory. In replay, the header reads “Frozen record · &lt;date&gt;” instead of “Save vN”.</li>
+    <li><strong>The great crossing:</strong> floors, biomes, enemies, guardians, steps, days, active streak and three collection bars (creatures discovered, guardians in the Codex, sets completed).</li>
+    <li><strong>Telemetry and road log:</strong> normal and guardian fights and wins, final guardian 500 attempts and wins, <em>First try</em> rate, total combat time and fight count, average duration, elites defeated, chests opened, Hunts, special encounters, retreats and gold earned.</li>
+    <li><strong>First try:</strong> a floor counts as first try when its first victory happens without any prior defeat on that floor (<code>bossAttempts[floor] == 1</code>); <code>bossFirstTryFloors</code> records this exact counter on victory, and it stays true even if the floor is farmed later. On old saves without that field, the approximate fallback keeps <code>bossAttempts[floor] == 1 &amp;&amp; bossWinsByFloor[floor] &gt; 0</code>.</li>
+    <li><strong>Oaths:</strong> oaths kept, perfect days, active streak, “Perfect days (3/3)” gauge, top 3 “Most often kept” with <code>× N</code>, breakdown by family, total <code>x / 24</code> oaths kept at least once and <strong>VIEW ALL 24 OATHS</strong> button opening the full-screen Oaths screen (24 oaths grouped by 8 families, 3 per family). On old saves without <code>oathsCompletedById</code>, the historical total stays shown but per-oath detail is marked “tracked since the update” (or “Per-oath detail available after the update” with no counters), with no <code>24 × 0</code> rows; no success rate or failed-oath counter is computed.</li>
+    <li><strong>Achievements:</strong> reached and remaining, global progress, per-category and capstone counters, “Almost there” (two fingers), latest unlocked achievements and <strong>VIEW ALL FEATS · 120</strong> button. The view is frozen on the snapshot; opened from a replay, it reads the unlocked achievements and locked progress from victory.</li>
+    <li><strong>Guardians of the Throne 481–500:</strong> first-try recap (<code>x / 20 on first try</code>), “The First Soul: N attempts” and a compact list of the 20 guardians with wins/attempts, collapsible with <strong>SHOW THE 20 GUARDIANS</strong> / <strong>HIDE THE 20 GUARDIANS</strong>.</li>
+    <li><strong>Loot &amp; relics:</strong> gold kept and earned, shards <code>/24</code>, rations <code>/30</code>, legendaries, max fusion, upgrades and camp levels, then a “Kaelen at the moment of victory” panel with frozen paper doll and copied worn equipment; gear earned later in endless mode does not appear there.</li>
+    <li><strong>Milestones and exits:</strong> floor 100, The First Soul and endless mode milestones; main button <strong>CONTINUE ENDLESS</strong> on the first ending (or <strong>BACK TO SETTINGS</strong> in replay) and <strong>EXPORT STATS · HTML</strong> button, which generates a complete report from the frozen record (oaths by family and the list of 120 achievements with their status).</li>
+    <li><strong>Details over the ending:</strong> the Achievements and Oaths screens open over the ending screen; back or close returns to the ending screen at the same scroll position without closing the ending.</li>
+    <li><strong>Replay from settings:</strong> after a victory, the <strong>March Record</strong> card in settings (“Floor 500 · The First Soul”, “Victory recorded on &lt;date&gt; · frozen stats”) offers <strong>REVIEW ENDING SCREEN</strong>. This replay reads the frozen snapshot, changes neither the game nor the pending ending, and keeps the HTML export of the victory record.</li>
   </ul>
   <h3>Biome gallery</h3>
   <p>Each biome has its decor, weather and creatures. The hero's paper doll reflects worn equipment.</p>
@@ -1206,6 +1223,7 @@
     <li>Saves made before tracking show <em>“earned before tracking”</em>.</li>
     <li>The <strong>6 secrets</strong> stay <code>???</code> until unlocked; the <strong>12 capstones</strong> are marked ★.</li>
     <li>The full list of 120 achievements is in the <a href="#exploits-annexe">Achievements appendix</a>.</li>
+    <li>From the ending screen or its replay, the <strong>VIEW ALL FEATS · 120</strong> button opens the full screen on the frozen snapshot view: achievements unlocked and progress locked at the moment of victory; back returns to the ending screen at the same scroll position.</li>
   </ul>
   <h3>Codex</h3>
   <p>The Codex lives in <code>Stats → CODEX card → OPEN CODEX</code>. It tracks the collection across three tabs.</p>
@@ -1236,6 +1254,7 @@
     <li><strong>Defeat</strong>: you stay in place (no retreat, no XP lost, no tenacity), but your HP drop to the normal defeat threshold, never above your entry HP.</li>
     <li><strong>Victory</strong>: the creature enters the bestiary. No loot, no XP, no gold, no floor progression.</li>
     <li><strong>Abandon or background</strong>: the Hunt stops, damage already taken is kept, your position does not change.</li>
+    <li><strong>Annex interrupted by background</strong>: like the Hunt, an annex does not survive going to the background or the absence simulation. It is cancelled cleanly, wounds already taken are kept, the annex can be launched again and a journal entry “Annex interrupted — wounds remain” is written.</li>
     <li>The Hunt is available on the path, outside combat and outside the gate. It can be retried as long as the creature remains unknown.</li>
   </ul>
   <h3>Completing a collection</h3>
@@ -1297,6 +1316,7 @@
     <li><strong>Check for updates:</strong> dedicated card, with an optional daily automatic check.</li>
     <li><strong>Game manual:</strong> opens this guide inside the app.</li>
     <li><strong>Replay onboarding:</strong> the <code>REPLAY ONBOARDING</code> button in the Help card (“Review the 8 screens without changing your game”); opens revision mode without touching the save.</li>
+    <li><strong>March Record:</strong> card visible only when a victory snapshot exists (absent from saves won before v16), placed between the inventory settings and the Save card. It shows “Floor 500 · The First Soul”, “Victory recorded on &lt;date&gt; · frozen stats”, the <code>REVIEW ENDING SCREEN</code> button and the note “Replays the record as it was at victory. Endless progression is not affected.”. The replay reads the frozen snapshot, changes neither the game nor <code>endingPending</code>, offers <code>BACK TO SETTINGS</code> as the main button and keeps the HTML export of the frozen record.</li>
     <li><strong>Licences and privacy:</strong> links to the repository documents.</li>
   </ul>
   <h3>Ambient music</h3>
@@ -1379,8 +1399,8 @@
     <li>The hero must not be at camp or on a special encounter.</li>
     <li>Onboarding must be finished; revision mode also suspends the simulation.</li>
   </ul>
-  <p>The summary appears from 2 minutes of absence, <strong>even if the reserve was empty</strong>: it then states that nothing advanced. Step sync is downloaded in parallel but <strong>only applied when the summary is closed</strong>: the step counter and reserve only move after “RESUME THE WALK”, and the message “Garmin synced · +N steps” or “Health Connect synced · +N steps” arrives at that moment.</p>
-  <p>The summary also lists <strong>loot</strong>: items recovered during the absence, consumables, rations and shards.</p>
+  <p>The summary appears from 2 minutes of absence, <strong>even if the reserve was empty</strong>. With no steps to spend, the walk does not advance, but a fight already in progress (other than the final guardian) is still finished on return, without spending steps. Step sync is downloaded in parallel but <strong>only applied when the summary is closed</strong>: the step counter and reserve only move after “RESUME THE WALK”, and the message “Garmin synced · +N steps” or “Health Connect synced · +N steps” arrives at that moment.</p>
+  <p>The summary also lists <strong>loot</strong>: items recovered during the absence, consumables, rations and shards. It mentions special encounters and defeats; only the sync report (Garmin or Health Connect) adds kills.</p>
   <h3>Reserve consumption</h3>
   <p>The simulation uses the <strong>normal active rate</strong> (30 or 60 steps per second depending on reserve size), with a budget adjustable in <strong>Advanced settings</strong> and three safeguards:</p>
   <div class="kpi">
@@ -1390,13 +1410,14 @@
     <div><b>7 days</b><span>maximum counted absence</span></div>
   </div>
   <p>The first limit reached stops the simulation. The budget is <strong>daily</strong>: two absences on the same day share the same envelope. It also stops on an <strong>event</strong>: special encounter, new chest, camp visit or the <strong>guardian gate at 100 m</strong>. The guardian is never engaged automatically: the Engage / Farm / Camp choice waits for you on return. <strong>The remaining reserve is not destroyed</strong>: it waits for you and will be spent normally on your return.</p>
-  <div class="note"><strong>Floors and guardians:</strong> when the simulation stops at the gate, the summary shows <strong>GATE</strong> instead of “Floors / Guardians”. Those two counters can only be above zero if a guardian fight was <strong>already engaged</strong> when the app was closed; in that case the simulation finishes that fight, then stops at the next gate.</div>
+  <div class="note"><strong>Floors and guardians:</strong> when the simulation stops at the gate, the summary shows <strong>GATE</strong> instead of “Floors / Guardians”. Those two counters can only be above zero if a guardian fight was <strong>already engaged</strong> when the app was closed; in that case the simulation finishes that fight, then stops at the next gate. Any fight already engaged (other than the final guardian) is finished on return without spending steps, even if the reserve is empty or the offline budget is zero or exhausted. The final guardian fight (The First Soul, floor 500) is never simulated: on return, the gate is restored with the same guardian at full HP, with no reward or defeat, and the hero's state (HP, fervour, clock) is kept; a background step sync does not touch it. If a guardian was defeated offline, its loot screen appears after the absence summary is closed, and after the journal if it was opened from the summary; the summary and the journal hide the loot while they are open.</div>
   <h3>Summary contents</h3>
   <ul>
     <li>duration of the absence;</li>
     <li>steps used and metres travelled;</li>
-    <li>fights, floors cleared and guardians defeated;</li>
-    <li>gold gained, levels gained and chests opened;</li>
+    <li>fights, guardians, gold, floors, levels and chests;</li>
+    <li>loot: items, consumables, rations and shards;</li>
+    <li>defeats and special encounters;</li>
     <li>remaining step reserve.</li>
   </ul>
   <p>Two buttons: <strong>RESUME THE WALK</strong> closes the summary, <strong>VIEW JOURNAL</strong> opens the event journal directly.</p>
@@ -1405,7 +1426,7 @@
   <h3>Defeat against a guardian</h3>
   <p>If the hero is pushed back during the simulation, the summary says so and you find the corresponding farm zone. No fight is resolved automatically without your knowledge.</p>
   <h3>Merged with step sync</h3>
-  <p>If a step sync (Garmin or Health Connect) and an absence happen at the same time, both reports are <strong>merged</strong> into a single screen: imported steps and reserve consumption appear together, with no double counting. The title then becomes “Absence and step catch-up”.</p>
+  <p>If a step sync (Garmin or Health Connect) and an absence happen at the same time, both reports are <strong>merged</strong> into a single screen: imported steps and reserve consumption appear together, with no double counting. The sync report includes fights, kills, gold, floors, loot, special encounters and defeats; a final guardian fight in progress is not touched. The title then becomes “Absence and step catch-up”.</p>
   <h3>Persistent report</h3>
   <p>The summary stays available until you tap <strong>RESUME THE WALK</strong>. Leaving the app or changing screen does not mark it as read.</p>
   <div class="warn"><strong>Changed clock.</strong> To prevent abuse, absence is bounded between 0 and 7 days. A time change or an advanced clock cannot trigger an excessive gain.</div>
