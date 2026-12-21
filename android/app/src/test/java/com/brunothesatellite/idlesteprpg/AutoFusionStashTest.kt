@@ -92,7 +92,11 @@ class AutoFusionStashTest {
         assertTrue(state.inventory.any { it.slot == "talisman" && it.rarity == "epic" && it.fusionLevel == 1 })
         assertTrue(state.inventory.none { it.id == talismanInv.id || it.id == "stash_talisman_1" || it.id == "stash_talisman_2" })
         assertEquals(futureFeet.map { it.id }.toSet(), state.stash.map { it.id }.toSet())
-        assertTrue(state.journal.any { it.text.startsWith("Auto-fusion · ") })
+        assertTrue(
+            state.journal.any {
+                it.text == "Auto-fusion · 2 repris du coffre, 2 déplacé(s) au coffre, 2 restauré(s) en inventaire"
+            }
+        )
         assertTrue(state.journal.any { it.text.startsWith("Fusion · ") })
     }
 

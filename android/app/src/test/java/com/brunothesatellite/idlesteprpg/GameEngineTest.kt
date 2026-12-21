@@ -2287,6 +2287,7 @@ class GameEngineTest {
         assertTrue(GameEngine.sendToStash(state, item.id))
         assertTrue(state.inventory.isEmpty())
         assertEquals(1, state.stash.size)
+        assertEquals("Objet déplacé au coffre", state.journal.first().text)
 
         val locked = item.copy(id = "stash_locked", locked = true)
         state.inventory = listOf(locked)

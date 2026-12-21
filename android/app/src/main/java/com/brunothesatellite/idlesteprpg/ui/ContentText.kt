@@ -58,6 +58,55 @@ private val FRENCH_RARITIES = mapOf(
     "LÉGENDAIRE" to R.string.dashboard_rarity_legendary,
 )
 
+internal enum class AutoFusionSummaryPart {
+    TAKEN_FROM_STASH,
+    MOVED_TO_STASH,
+    RESTORED_TO_INVENTORY
+}
+
+internal data class AutoFusionSummaryEntry(
+    val count: Int,
+    val part: AutoFusionSummaryPart
+)
+
+private const val AUTO_FUSION_SUMMARY_PREFIX = "Auto-fusion · "
+private val AUTO_FUSION_PART_REGEX = Regex("""^(\d+) (.+)$""")
+
+/** Décompose le résumé français d'auto-fusion conservé dans le journal. */
+internal fun parseAutoFusionSummary(raw: String): List<AutoFusionSummaryEntry>? {
+    if (!raw.startsWith(AUTO_FUSION_SUMMARY_PREFIX)) return null
+    val body = raw.removePrefix(AUTO_FUSION_SUMMARY_PREFIX)
+    if (body.isBlank()) return null
+    return body.split(", ").map { rawPart ->
+        val match = AUTO_FUSION_PART_REGEX.matchEntire(rawPart) ?: return null
+        val count = match.groupValues[1].toIntOrNull()?.takeIf { it > 0 } ?: return null
+        val part = when (match.groupValues[2]) {
+            "repris du coffre" -> AutoFusionSummaryPart.TAKEN_FROM_STASH
+            "déplacé(s) au coffre" -> AutoFusionSummaryPart.MOVED_TO_STASH
+            "restauré(s) en inventaire" -> AutoFusionSummaryPart.RESTORED_TO_INVENTORY
+            else -> return null
+        }
+        AutoFusionSummaryEntry(count, part)
+    }
+}
+
+/** Traduit le résumé d'auto-fusion sans changer le format brut du journal. */
+internal fun formatAutoFusionSummary(
+    raw: String,
+    getString: (Int, Any) -> String
+): String? {
+    val entries = parseAutoFusionSummary(raw) ?: return null
+    val parts = entries.joinToString(", ") { entry ->
+        val resource = when (entry.part) {
+            AutoFusionSummaryPart.TAKEN_FROM_STASH -> R.string.journal_auto_fusion_taken
+            AutoFusionSummaryPart.MOVED_TO_STASH -> R.string.journal_auto_fusion_moved
+            AutoFusionSummaryPart.RESTORED_TO_INVENTORY -> R.string.journal_auto_fusion_restored
+        }
+        getString(resource, entry.count)
+    }
+    return getString(R.string.journal_auto_fusion, parts)
+}
+
 private val FRENCH_SPECIALS = mapOf(
     "AUTEL DE BRAISE" to "autel",
     "SOURCE CLAIRE" to "source",
@@ -450,6 +499,9 @@ private val RULES: List<Rule> = listOf(
         val rarity = FRENCH_RARITIES[m.groupValues[2]]?.let { r.getString(it) } ?: m.groupValues[2]
         r.getString(R.string.journal_fused, itemNameFrom(r, m.groupValues[1]), rarity)
     },
+    Rule(Regex("""^Auto-fusion · .+$""")) rule@{ r, m ->
+        formatAutoFusionSummary(m.value) { id, arg -> r.getString(id, arg) } ?: m.value
+    },
     Rule(Regex("""^Inventaire plein · (.+) au coffre, (.+) conservé$""")) { r, m ->
         r.getString(
             R.string.journal_stash_kept,
@@ -459,6 +511,15 @@ private val RULES: List<Rule> = listOf(
     },
     Rule(Regex("""^Inventaire plein · (.+) au coffre$""")) { r, m ->
         r.getString(R.string.journal_stash_full, itemNameFrom(r, m.groupValues[1]))
+    },
+    Rule(Regex("""^(.+) déplacé au coffre$""")) { r, m ->
+        val rawName = m.groupValues[1]
+        val name = if (rawName == "Objet mystérieux") {
+            r.getString(R.string.overlay_mysterious_item)
+        } else {
+            itemNameFrom(r, rawName)
+        }
+        r.getString(R.string.journal_sent_to_stash, name)
     },
     Rule(Regex("""^(\d+) objet\(s\) repris au coffre de camp$""")) { r, m ->
         r.getString(R.string.journal_stash_taken, m.groupValues[1].toInt())
