@@ -15,6 +15,7 @@ Index des documents de référence conservés au HEAD. Les anciens plans, analys
 - [`spec-valorisation-coffre.md`](spec-valorisation-coffre.md) - spécification de la valorisation manuelle du coffre de camp.
 - [`consommables.md`](consommables.md) — effets et usages des consommables.
 - [`telemetrie.md`](telemetrie.md) — télémétrie locale et rapport d’équilibrage.
+- [`proposition-ecran-fin.md`](proposition-ecran-fin.md) et [`mockup-ecran-fin.html`](mockup-ecran-fin.html) — proposition et maquette de l’écran de fin enrichi.
 
 ## Application, publication et langue
 
@@ -29,6 +30,8 @@ Index des documents de référence conservés au HEAD. Les anciens plans, analys
 
 - [`historique-releases.md`](historique-releases.md) — archive des releases GitHub retirées.
 - `release-notes-v*.md` — notes de version (toutes conservées).
+- [`release-notes-v0.40.1.md`](release-notes-v0.40.1.md) — notes de version 0.40.1 (capsule SORTS limitée aux combats de gardien confirmés).
+- [`release-notes-v0.40.0.md`](release-notes-v0.40.0.md) — notes de version 0.40.0 (valorisation manuelle du coffre de camp).
 - [`release-notes-v0.38.0.md`](release-notes-v0.38.0.md) — notes de version 0.38.0 (onboarding 8 écrans, capsules contextuelles, mode révision).
 - [`release-notes-v0.37.16.md`](release-notes-v0.37.16.md) — notes de version 0.37.16 (inventaire plein écran à deux onglets).
 - [`release-notes-v0.37.15.md`](release-notes-v0.37.15.md) — notes de version 0.37.15 (garde-fou scaling haut EHP).

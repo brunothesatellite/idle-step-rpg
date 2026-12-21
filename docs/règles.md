@@ -660,6 +660,12 @@ Comme la Chasse, une annexe ne survit pas à la mise en arrière-plan ni à la s
 
 L'or est multiplié par `flatReward` selon le palier. Chaque serment donne aussi de l'XP : `max(flatReward(or de base, palier) ; 6 % de xpNext(niveau) ; XP d'un monstre normal du palier courant)`. L'ancienne XP égale à l'or reçu reste le plancher de début de partie ; un serment vaut ≈ 6 % du niveau courant (trois serments ≈ 18 % par jour). Les trois serments accomplis dans la journée donnent une **journée parfaite**.
 
+### 11.5 Suivi par serment et écran Serments
+
+- Les réussites sont comptées par serment dans `oathsCompletedById` depuis la sauvegarde **v16** : chaque serment coché incrémente le total historique `oathsCompleted` et l'entrée correspondante (`GameEngine.kt`).
+- Les sauvegardes antérieures ne conservent que le total `oathsCompleted` : le détail par serment est affiché comme « suivi depuis la mise à jour » et n'est pas reconstitué. Dès que des compteurs existent, la vue signale un historique partiel (`oathsPartialHistory`) ; tant qu'aucun n'est suivi, elle affiche « Détail par serment disponible après la mise à jour » sans lignes `24 × 0`. Aucun taux de réussite ni compteur de serments ratés n'est calculé.
+- Depuis l'écran de fin (ou son rejeu), le bouton **VOIR LES 24 SERMENTS** ouvre l'écran plein écran **Serments — Les 24 serments de la Marche** : trois indicateurs (serments tenus, journées parfaites, série active), top 3 « Les plus souvent tenus » avec `× N`, puis les 24 serments groupés par les 8 familles (3 par famille) avec `× N` par serment et total par famille. Le retour ou la croix referme l'écran sur le bilan de fin.
+
 ## 12. Exploits
 
 ### 12.1 Structure
@@ -705,7 +711,15 @@ L'or est multiplié par `flatReward` selon le palier. Chaque serment donne aussi
 
 ### 12.5 Écran de fin
 
-L'écran du palier 500 agrège le nombre d'exploits, le pourcentage, les compteurs par catégorie, les capstones, la liste des acquis et l'accès à la liste complète. Le rapport HTML reprend ces données avec les statistiques de fin de jeu.
+L'écran du palier 500 affiche une carte **Exploits** construite depuis l'instantané de victoire (voir §14) :
+
+- total des exploits atteints et restants (`x / 120`) avec pourcentage et barre de progression globale ;
+- compteurs par catégorie et compteurs de grands objectifs (capstones) ;
+- « À deux doigts » : les trois exploits verrouillés visibles les plus proches de leur cible, avec progression ;
+- « Derniers exploits débloqués » : les trois plus récents avec leur date ;
+- bouton **VOIR TOUS LES EXPLOITS · 120** ouvrant l'écran complet des exploits (filtres Récents, Tous, À faire et catégories).
+
+Ouvert depuis un rejeu de l'écran de fin, l'écran des exploits lit la vue figée de l'instantané : exploits débloqués et progression verrouillée au moment de la victoire. Le retour ou la croix ramène à l'écran de fin sans le fermer. Le rapport HTML reprend le total, la complétion, les catégories, les capstones et la liste complète des 120 exploits avec leur état.
 
 ## 13. Absence et sauvegarde
 
@@ -723,7 +737,10 @@ L'écran du palier 500 agrège le nombre d'exploits, le pourcentage, les compteu
 
 ### 13.2 Sauvegarde
 
-- Version actuelle : **v15**.
+- Version actuelle : **v16**.
+- Champs v16 : `endingSnapshot` (bilan figé de la victoire, `null` par défaut sur les sauvegardes antérieures) et `oathsCompletedById` (compteur par serment, vide par défaut ; le total historique `oathsCompleted` reste conservé). Les anciennes sauvegardes migrent vers `SAVE_VERSION` sans rétro-créer l'instantané ni le détail des serments.
+- Télémétrie **schéma 9** (`TELEMETRY_SCHEMA = 9`) : nouveau champ `bossFirstTryFloors` (ensemble des paliers gagnés au premier essai, vide par défaut sur les anciennes sauvegardes).
+- La migration d'horloge v14→v15 ne s'applique qu'aux sauvegardes dont `version == 14` (elle ne vise plus les versions 14 à `SAVE_VERSION`).
 - Une copie `game_state.pre_migration_vN.json` est créée avant migration.
 - Les imports de pas sont idempotents par jour ; un retour d'horloge ne rejoue pas le reset quotidien.
 - Les anciens noms fusionnés sont normalisés au chargement.
@@ -731,13 +748,39 @@ L'écran du palier 500 agrège le nombre d'exploits, le pourcentage, les compteu
 
 ## 14. Écran de fin et statistiques
 
-L'écran final affiche notamment :
+### Instantané figé
 
-- jours depuis le début, paliers, biomes, ennemis, gardiens, série, pas ;
-- combats normaux et de gardiens, victoires, tentatives du boss final, durée moyenne ;
-- or, éclats, rations ;
-- équipement et collections : créatures, gardiens, sets ;
-- exploits : total, pourcentage, catégories, capstones, liste des acquis.
+- Le bilan de fin est un instantané (`EndingSnapshot`, `engine/EndingSnapshot.kt`) capturé **une seule fois** par `EndingSnapshotBuilder.captureIfNeeded` au moment où `endingPending` devient vrai (au chargement, au tick et après les actions, y compris après une simulation d'absence). Il n'est plus recalculé : il reste figé après **CONTINUER SANS FIN**, même si la progression sans fin continue.
+- Il copie l'état au moment de la victoire : statistiques du héros, jours, paliers, biomes, ennemis, gardiens, série, télémétrie, carnet de route, collections, économie, équipement porté (copie de la liste d'objets), gardiens 481–500, exploits avec leur progression, serments (totaux et détail par serment) et date de capture.
+- Les sauvegardes vaincues avant la v16 n'ont pas d'instantané (`endingSnapshot == null`) et la migration ne le rétro-crée pas : elles n'ont ni carte de rejeu dans les réglages ni bilan figé.
+
+### Contenu de l'écran enrichi
+
+- **Scène et titre** : paper doll de Kaelen à la victoire avec l'équipement figé, légende, titre, sous-titre et épilogue.
+- **Carte héros** : niveau, rang, jours, pas, PV max, ATQ, VIT (vitesse avec ferveur), critique, régénération et ferveur au moment de la victoire ; mention « Sauvegarde vN » sur l'écran de victoire, remplacée en rejeu par l'en-tête « Bilan figé · <date> ».
+- **La grande traversée** : paliers, biomes, ennemis, gardiens, pas, jours et série active ; trois barres de collections (créatures découvertes, gardiens au Codex, ensembles complétés).
+- **Télémétrie et carnet de route** : combats et victoires normaux, combats et victoires de gardiens, tentatives et victoires du gardien final 500, taux de **Premier essai**, temps de combat total et nombre de combats, durée moyenne, élites vaincues, coffres ouverts, Chasses, rencontres spéciales, replis et or gagné.
+- **Premier essai** : un palier est compté au premier essai quand sa première victoire survient sans défaite préalable sur ce palier (`bossAttempts[palier] == 1`), ce que `bossFirstTryFloors` enregistre à la victoire ; le compteur exact reste vrai même si le palier est farmé ensuite. Sur les anciennes sauvegardes sans `bossFirstTryFloors`, le repli approximatif retient `bossAttempts[palier] == 1 && bossWinsByFloor[palier] > 0`. L'écran affiche `x / y` gardiens et un pourcentage.
+- **Serments** : serments tenus, journées parfaites, série active, jauge « Journées parfaites (3/3) » (`x / y` jours et pourcentage), top 3 « Les plus souvent tenus » avec `× N`, répartition par famille, total `x / 24 serments tenus au moins une fois` et bouton **VOIR LES 24 SERMENTS** ouvrant l'écran plein écran Serments (voir §11.5). Anciennes sauvegardes : total historique, journées parfaites et série restent affichés, mais le détail par serment est marqué « suivi depuis la mise à jour » (ou « Détail par serment disponible après la mise à jour » sans compteurs) sans lignes `24 × 0`.
+- **Exploits** : atteints et restants, progression globale, compteurs par catégorie et grands objectifs (capstones), « À deux doigts », derniers exploits débloqués et bouton **VOIR TOUS LES EXPLOITS · 120** ouvrant l'écran complet.
+- **Gardiens du Trône 481–500** : récapitulatif des premiers essais (`x / 20 au premier essai`), « L'Âme Première : N essais », liste compacte des 20 gardiens avec victoires/essais, dépliable via **VOIR LES 20 GARDIENS** / **REPLIER LES 20 GARDIENS** (dépliée par défaut).
+- **Butin & reliques** : or gardé et gagné, éclats `/24`, rations `/30`, légendaires, fusion maximale, améliorations et niveaux de camp ; panneau « Kaelen au moment de la victoire » avec paper doll figé et nombre de pièces portées, équipement porté figé, et note indiquant que l'équipement gagné ensuite en mode sans fin n'apparaît pas.
+- **Jalons** : jalon du palier 100, chute de L'Âme Première et passage au mode sans fin au palier 501.
+- **Boutons principaux** : **CONTINUER SANS FIN** à la première fin, **RETOUR AUX RÉGLAGES** en rejeu, et dans les deux cas **EXPORTER LES STATS · HTML**.
+
+### Détails par-dessus l'écran de fin
+
+- Le bouton des exploits ouvre l'écran **Exploits** au-dessus de l'écran de fin ; ouvert depuis un rejeu, il lit la vue figée de l'instantané. Retour ou croix rend l'écran de fin sans le fermer.
+- Le bouton des serments ouvre l'écran plein écran **Serments** décrit au §11.5, alimenté par l'instantané (ou la vue figée du rejeu).
+
+### Rejeu depuis les réglages
+
+- La carte **Bilan de la Marche** des réglages (entre les réglages d'inventaire et la carte Sauvegarde) n'est visible que si `endingSnapshot != null`, donc absente des sauvegardes vaincues avant la v16. Elle affiche « Palier 500 · L'Âme Première », « Victoire enregistrée le <date> · statistiques figées », le bouton **REVOIR L'ÉCRAN DE FIN** et la note « Rejoue le bilan tel qu'il était au moment de la victoire. La progression sans fin n'est pas affectée. ».
+- **REVOIR L'ÉCRAN DE FIN** ouvre la route `EndingReplay` avec l'instantané figé ; le rejeu ne modifie ni la partie ni `endingPending`. Les écrans Exploits et Serments y lisent aussi l'instantané.
+
+### Export HTML
+
+- Depuis l'écran de fin ou son rejeu, **EXPORTER LES STATS · HTML** génère `marche-fin-palier-500.html` à partir du bilan figé : héros, traversée, télémétrie (dont Premier essai), serments par famille et détail `× N`, butin et équipement, 20 gardiens, collections, catégories, capstones et liste complète des 120 exploits. En rejeu, le rapport exporté reste celui de l'instantané de victoire.
 
 ## 15. Plafonds et valeurs de référence
 
