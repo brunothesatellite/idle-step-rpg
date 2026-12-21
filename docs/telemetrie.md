@@ -237,6 +237,17 @@ valeurs par défaut (jours legacy non couverts).
 - `auto-optimisation : stats gaspillées` quand l'auto-optimisation est active et
   qu'un dépassement significatif est détecté.
 
+## Schéma 9 — fin figée, serments par identifiant et premier essai
+
+Le schéma 9 accompagne l’écran de fin enrichi et son rejeu depuis les réglages.
+
+### Rapport racine / sauvegarde
+
+- `endingSnapshot` : bilan complet figé capturé après la résolution de la victoire au palier 500 (héros, stats, jours, télémétrie, carnet de route, collections, économie, équipement copié, gardiens 481–500, exploits avec progression verrouillée, serments, date). Il est conservé après « Continuer sans fin » et alimente le rejeu depuis les réglages ainsi que l’export HTML figé.
+- `oathsCompletedById` : nombre de réussites par identifiant de serment, suivi à partir de la sauvegarde v16. Les anciennes sauvegardes conservent `oathsCompleted` (total historique) et affichent un détail partiel marqué « suivi depuis la mise à jour ».
+- `telemetry.bossFirstTryFloors` : ensemble des paliers dont la première victoire a été obtenue sans défaite préalable (compteur exact posé à la première victoire, conservé même si le palier est farmé ensuite). Pour les anciennes sauvegardes, repli sur `bossAttempts[floor] == 1 && bossWinsByFloor[floor] > 0`.
+- `telemetry.schema` passe à **9** et la version de sauvegarde à **16** ; les champs absents des anciens rapports prennent des valeurs par défaut.
+
 ## Confidentialité
 
 - Tout est **local** : aucun réseau, aucune permission supplémentaire.
@@ -245,9 +256,10 @@ valeurs par défaut (jours legacy non couverts).
 
 ## Compatibilité
 
-- Schéma de télémétrie : **8**.
-- Version de sauvegarde : **15**.
+- Schéma de télémétrie : **9**.
+- Version de sauvegarde : **16**.
 - Ajouts schéma 7 : `baseStats` vs `stats` (buffs actifs), `bossDpsRatio`, `bossHpPower`, `bossAtkPower`, `bossBaseHp`, `bossEstimatedTtk`, `guardianDpsRatioAvg`, `guardianHpPowerAvg`, `guardianEffectiveDpsGainPct`, `bossRecentCount`.
 - Ajouts schéma 8 : `autoHeal`, `autoRerolls`, `autoReserveGold`, `autoConsumableBuyBlockedByReserve`, `autoRerollBlockedByReserve`, `DayTelemetry.consumablesTracked`.
+- Ajouts schéma 9 : `endingSnapshot`, `oathsCompletedById`, `telemetry.bossFirstTryFloors` (valeurs par défaut sur les anciennes sauvegardes).
 - Les anciennes sauvegardes sont complétées avec des champs vides ; les nouvelles
   sauvegardes restent lisibles par les versions qui ignorent les champs inconnus.

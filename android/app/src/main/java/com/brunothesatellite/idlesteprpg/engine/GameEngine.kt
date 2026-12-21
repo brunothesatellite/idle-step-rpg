@@ -91,7 +91,7 @@ object GameEngine {
         val now = System.currentTimeMillis()
         if (state.gameClockMs <= 0L) {
             state.gameClockMs = now
-        } else if (state.version in 14 until SAVE_VERSION) {
+        } else if (state.version == 14) {
             // v14 → v15 : lastStepAt/ferveurDecayAt avaient été écrits sur
             // l'horloge de jeu (qui peut retarder sur le temps réel après une
             // pause ou une absence peu simulée). On les ramène en temps réel
@@ -1814,6 +1814,9 @@ object GameEngine {
             if (progress.progress < progress.target) return@forEach
             progress.claimed = true
             state.oathsCompleted++
+            state.oathsCompletedById = state.oathsCompletedById + (
+                progress.id to ((state.oathsCompletedById[progress.id] ?: 0) + 1)
+                )
             val reward = OathEngine.rewardFor(def.family, state.floor, state.level)
             state.gold += reward.gold
             state.goldEarned += reward.gold
@@ -3392,6 +3395,10 @@ object GameEngine {
             state.telemetry.bossWinsByFloor = state.telemetry.bossWinsByFloor + (
                 clearedFloor to ((state.telemetry.bossWinsByFloor[clearedFloor] ?: 0) + 1)
                 )
+            if ((state.telemetry.bossAttempts[clearedFloor] ?: 0) == 1) {
+                state.telemetry.bossFirstTryFloors =
+                    state.telemetry.bossFirstTryFloors + clearedFloor
+            }
             state.bossKills = state.bossKills + (
                 baseBoss to ((state.bossKills[baseBoss] ?: 0) + 1)
                 )

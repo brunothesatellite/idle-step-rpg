@@ -64,6 +64,8 @@ import com.brunothesatellite.idlesteprpg.ui.Dashboard
 import com.brunothesatellite.idlesteprpg.ui.DayBanner
 import com.brunothesatellite.idlesteprpg.ui.DialogFrame
 import com.brunothesatellite.idlesteprpg.ui.EndingOverlay
+import com.brunothesatellite.idlesteprpg.engine.EndingSnapshotBuilder
+import com.brunothesatellite.idlesteprpg.ui.OathsOverlay
 import com.brunothesatellite.idlesteprpg.ui.endingPreviewState
 import com.brunothesatellite.idlesteprpg.ui.GarminScreen
 import com.brunothesatellite.idlesteprpg.ui.GoldButton
@@ -273,11 +275,13 @@ private fun GameRoot(vm: GameViewModel) {
             BackAction.ItemDetail -> vm.dismissItem()
             BackAction.Chest -> vm.closeChest()
             BackAction.EndingPreview -> vm.closeEndingPreview()
+            BackAction.EndingReplay -> vm.closeEndingReplay()
             BackAction.Ending -> vm.dismissEnding()
             BackAction.Hunt -> vm.requestHuntAbandon()
             BackAction.Camp -> vm.closeCamp()
             BackAction.Codex -> vm.closeCodex()
             BackAction.Achievements -> vm.closeAchievements()
+            BackAction.Oaths -> vm.closeOaths()
             BackAction.Garmin -> vm.backFromSettings()
             BackAction.Preferences -> vm.closePreferences()
             BackAction.Gate -> {
@@ -459,8 +463,18 @@ private fun GameRoot(vm: GameViewModel) {
 
                         Route.Achievements -> AchievementsOverlay(
                             state = state,
-                            onClose = vm::closeAchievements
+                            onClose = vm::closeAchievements,
+                            frozen = if (ui.nav.has(RouteKind.EndingReplay)) state.endingSnapshot else null
                         )
+
+                        Route.Oaths -> {
+                            val snapshot = state.endingSnapshot ?: if (ui.nav.has(RouteKind.EndingPreview)) {
+                                EndingSnapshotBuilder.build(endingPreviewState(state))
+                            } else {
+                                EndingSnapshotBuilder.build(state)
+                            }
+                            OathsOverlay(snapshot = snapshot, onClose = vm::closeOaths)
+                        }
 
                         Route.Camp -> CampOverlay(
                             state = state,
@@ -499,15 +513,30 @@ private fun GameRoot(vm: GameViewModel) {
                             state = state,
                             onContinue = vm::dismissEnding,
                             reducedMotion = ui.reducedMotion,
-                            onOpenAchievements = vm::openAchievements
+                            onOpenAchievements = vm::openAchievements,
+                            onOpenOaths = vm::openOaths
                         )
 
                         Route.EndingPreview -> EndingOverlay(
                             state = endingPreviewState(state),
                             onContinue = vm::closeEndingPreview,
                             reducedMotion = ui.reducedMotion,
-                            onOpenAchievements = vm::openAchievements
+                            onOpenAchievements = vm::openAchievements,
+                            onOpenOaths = vm::openOaths,
+                            forceLive = true
                         )
+
+                        Route.EndingReplay -> state.endingSnapshot?.let { snapshot ->
+                            EndingOverlay(
+                                state = state,
+                                frozen = snapshot,
+                                replay = true,
+                                onContinue = vm::closeEndingReplay,
+                                reducedMotion = ui.reducedMotion,
+                                onOpenAchievements = vm::openAchievements,
+                                onOpenOaths = vm::openOaths
+                            )
+                        }
 
                         Route.Chest -> state.chest?.let { chest ->
                             ChestDialog(

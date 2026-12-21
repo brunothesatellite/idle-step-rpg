@@ -81,7 +81,7 @@ const val MAX_RATIONS = Balance.Target.RATIONS_CAP
 const val FERVEUR_GRACE_MS = 2L * 60L * 60L * 1000L
 const val FERVEUR_DECAY_STEP_MS = 180_000.0
 const val MAX_STEPS_PER_MINUTE = 250
-const val SAVE_VERSION = 15
+const val SAVE_VERSION = 16
 
 @Serializable
 data class Upgrades(
@@ -254,7 +254,7 @@ data class JournalEntry(
     val type: String = "neutral"
 )
 
-const val TELEMETRY_SCHEMA = 8
+const val TELEMETRY_SCHEMA = 9
 const val TELEMETRY_FIGHTS = 100
 const val TELEMETRY_DAYS = 60
 const val TELEMETRY_LEVELS = 200
@@ -399,6 +399,8 @@ data class BalanceTelemetry(
     var tenacityMax: Int = 0,
     var bossAttempts: Map<Int, Int> = emptyMap(),
     var bossWinsByFloor: Map<Int, Int> = emptyMap(),
+    /** Paliers dont la première victoire a été obtenue au premier essai (compteur exact schéma 9+). */
+    var bossFirstTryFloors: Set<Int> = emptySet(),
     var recentFights: List<FightSample> = emptyList(),
     var floorStats: Map<Int, FloorTelemetry> = emptyMap(),
     var levelHistory: List<LevelTelemetry> = emptyList(),
@@ -960,6 +962,8 @@ data class GameState(
     var telemetry: BalanceTelemetry = BalanceTelemetry(),
     var endingSeen: Boolean = false,
     var endingPending: Boolean = false,
+    /** Bilan figé capturé à la victoire du palier 500, réutilisé par le rejeu. */
+    var endingSnapshot: EndingSnapshot? = null,
     /** Cartes de chapitre déjà lues (actes, boss, cap 100), pour ne les montrer qu'une fois. */
     var chapterCardsSeen: Set<String> = emptySet(),
     var mobsSinceRare: Int = 0,
@@ -1011,6 +1015,8 @@ data class GameState(
     var floorsNoPotion: Int = 0,
     var floorsNoRation: Int = 0,
     var oathsCompleted: Int = 0,
+    /** Réussites par serment suivies à partir de la sauvegarde v16 (détail historique non reconstituable). */
+    var oathsCompletedById: Map<String, Int> = emptyMap(),
     var perfectDays: Int = 0,
     var maxDailySteps: Int = 0,
     var bestWeeklySteps: Int = 0,

@@ -1,5 +1,9 @@
 package com.brunothesatellite.idlesteprpg.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import com.brunothesatellite.idlesteprpg.engine.GameState
 import com.brunothesatellite.idlesteprpg.engine.Item
 import com.brunothesatellite.idlesteprpg.engine.equipped
@@ -189,13 +193,17 @@ internal fun heroLookLayers(state: GameState): List<String> {
 }
 
 /** Rendu par objet : sprites portables pré-générés, un par objet et rareté. */
-internal fun heroLookLayersNew(state: GameState): List<String> {
-    val weapon = equipped(state, "weapon")
-    val body = equipped(state, "body")
-    val head = equipped(state, "head")
-    val feet = equipped(state, "feet")
-    val hands = equipped(state, "hands")
-    val talisman = equipped(state, "talisman")
+internal fun heroLookLayersNew(state: GameState): List<String> =
+    heroLookLayersFor(state.equipment)
+
+/** Variante utilisable avec un équipement figé (instantané de fin, aperçu). */
+internal fun heroLookLayersFor(equipment: List<Item>): List<String> {
+    val weapon = equipment.firstOrNull { it.slot == "weapon" }
+    val body = equipment.firstOrNull { it.slot == "body" }
+    val head = equipment.firstOrNull { it.slot == "head" }
+    val feet = equipment.firstOrNull { it.slot == "feet" }
+    val hands = equipment.firstOrNull { it.slot == "hands" }
+    val talisman = equipment.firstOrNull { it.slot == "talisman" }
     return buildList {
         add("hero/human_m.png")
         if (body == null) {
@@ -210,5 +218,15 @@ internal fun heroLookLayersNew(state: GameState): List<String> {
         }
         heroItemSprite(weapon)?.let(::add)
         heroItemSprite(talisman)?.let(::add)
+    }
+}
+
+/** Affiche le paper doll de Kaelen pour une liste de couches donnée. */
+@Composable
+internal fun HeroPaperDoll(layers: List<String>, modifier: Modifier = Modifier) {
+    Box(modifier) {
+        layers.forEach { layer ->
+            AssetImage(layer, Modifier.fillMaxSize(), fallback = false)
+        }
     }
 }

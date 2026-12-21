@@ -357,11 +357,13 @@ class NavigationTest {
                 "Preferences",
                 "Garmin",
                 "Codex",
-                "Achievements",
                 "Camp",
                 "Gate",
                 "Ending",
                 "EndingPreview",
+                "EndingReplay",
+                "Achievements",
+                "Oaths",
                 "Chest",
                 "Inventory",
                 "Upgrades",
@@ -491,6 +493,54 @@ class NavigationTest {
 
         assertFalse(spells.capsuleHostEligible(GameState(mode = "boss")))
         assertFalse(spells.capsuleHostEligible(GameState(mode = "walk", fight = guardianFight)))
+    }
+
+    @Test
+    fun endingDetailsAndReplaySitAboveEndingAndCloseBackToIt() {
+        val endingState = GameState(endingPending = true)
+        val base = UiState()
+
+        val withAchievements = base.withAchievementsOpen()
+        assertEquals(
+            listOf(RouteKind.Ending, RouteKind.Achievements),
+            withAchievements.navigationLayers(endingState).map { it.kind }
+        )
+        assertEquals(BackAction.Achievements, withAchievements.backAction(endingState))
+
+        val withOaths = base.withOathsOpen()
+        assertEquals(
+            listOf(RouteKind.Ending, RouteKind.Oaths),
+            withOaths.navigationLayers(endingState).map { it.kind }
+        )
+        assertEquals(BackAction.Oaths, withOaths.backAction(endingState))
+
+        val replay = base
+            .withPreferencesOpen()
+            .let { it.copy(nav = it.nav.push(Route.EndingReplay)) }
+        assertEquals(
+            listOf(RouteKind.Preferences, RouteKind.EndingReplay),
+            replay.navigationLayers(GameState()).map { it.kind }
+        )
+        assertEquals(BackAction.EndingReplay, replay.backAction(GameState()))
+
+        val replayOaths = replay.withOathsOpen()
+        assertEquals(
+            listOf(RouteKind.Preferences, RouteKind.EndingReplay, RouteKind.Oaths),
+            replayOaths.navigationLayers(GameState()).map { it.kind }
+        )
+        assertEquals(BackAction.Oaths, replayOaths.backAction(GameState()))
+
+        val replayAchievements = replay.withAchievementsOpen()
+        assertEquals(
+            listOf(RouteKind.Preferences, RouteKind.EndingReplay, RouteKind.Achievements),
+            replayAchievements.navigationLayers(GameState()).map { it.kind }
+        )
+        assertEquals(BackAction.Achievements, replayAchievements.backAction(GameState()))
+        assertTrue(replayAchievements.nav.hasGameScreens())
+        val afterBack = replayAchievements.nav
+            .remove(RouteKind.Achievements)
+            .remove(RouteKind.EndingReplay)
+        assertEquals(listOf(RouteKind.Preferences), afterBack.routes.map { it.kind })
     }
 
     @Test
