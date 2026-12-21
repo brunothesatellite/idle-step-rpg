@@ -350,6 +350,9 @@ private fun GameRoot(vm: GameViewModel) {
                             onWithdrawStash = vm::withdrawStash,
                             onWithdrawStashItem = vm::withdrawStashItem,
                             onSelectStashItem = vm::selectStashItem,
+                            onFuseDuplicates = vm::fuseDuplicates,
+                            onPurgeStash = vm::purgeStash,
+                            onCleanSetDuplicates = vm::cleanSetDuplicates,
                             onUseConsumable = vm::useConsumable,
                             onToggleFarm = vm::setHoldFloor,
                             onOpenCodex = vm::openCodex,
@@ -406,6 +409,9 @@ private fun GameRoot(vm: GameViewModel) {
                             onWithdrawStash = vm::withdrawStash,
                             onWithdrawStashItem = vm::withdrawStashItem,
                             onSelectStashItem = vm::selectStashItem,
+                            onFuseDuplicates = vm::fuseDuplicates,
+                            onPurgeStash = vm::purgeStash,
+                            onCleanSetDuplicates = vm::cleanSetDuplicates,
                             onUseConsumable = vm::useConsumable,
                             onToggleFarm = vm::setHoldFloor,
                             onOpenCodex = vm::openCodex,
@@ -558,6 +564,9 @@ private fun GameRoot(vm: GameViewModel) {
                             onWithdrawStash = vm::withdrawStash,
                             onWithdrawStashItem = vm::withdrawStashItem,
                             onSelectStashItem = vm::selectStashItem,
+                            onFuseDuplicates = vm::fuseDuplicates,
+                            onPurgeStash = vm::purgeStash,
+                            onCleanSetDuplicates = vm::cleanSetDuplicates,
                             onClose = vm::closeInventory
                         )
 

@@ -502,6 +502,32 @@ private val RULES: List<Rule> = listOf(
     Rule(Regex("""^Auto-fusion · .+$""")) rule@{ r, m ->
         formatAutoFusionSummary(m.value) { id, arg -> r.getString(id, arg) } ?: m.value
     },
+    Rule(Regex("""^Fusion groupée · (\d+) fusions · (\d+) légendaires · \+(\d+) or de valeur$""")) { r, m ->
+        r.getString(
+            R.string.journal_grouped_fusion,
+            m.groupValues[1].toInt(),
+            m.groupValues[2].toInt(),
+            m.groupValues[3].toInt()
+        )
+    },
+    Rule(Regex("""^Coffre purgé · (\d+) vendu\(s\) · (\d+) démonté\(s\) · \+(\d+) or · \+(\d+) éclat\(s\)$""")) { r, m ->
+        r.getString(
+            R.string.journal_stash_purged,
+            m.groupValues[1].toInt(),
+            m.groupValues[2].toInt(),
+            m.groupValues[3].toInt(),
+            m.groupValues[4].toInt()
+        )
+    },
+    Rule(Regex("""^Doublons de sets · (\d+) fusion\(s\) · (\d+) vendu\(s\) · \+(\d+) or · \+(\d+) éclat\(s\)$""")) { r, m ->
+        r.getString(
+            R.string.journal_set_duplicates,
+            m.groupValues[1].toInt(),
+            m.groupValues[2].toInt(),
+            m.groupValues[3].toInt(),
+            m.groupValues[4].toInt()
+        )
+    },
     Rule(Regex("""^Inventaire plein · (.+) au coffre, (.+) conservé$""")) { r, m ->
         r.getString(
             R.string.journal_stash_kept,

@@ -2,25 +2,45 @@
 
 Notes courtes « Nouveautés » à coller dans la Play Console. Une entrée par version depuis la **0.29.0**. Limite Google Play : **500 caractères par langue**.
 
-## Résumé depuis la 0.37.17
+## Résumé depuis la 0.38.1
 
 ### FR
 
-Depuis la 0.37.17 : onboarding refondu en 8 écrans (pas, confort, source, équipement, consommables, gardien, camp, Codex), capsules contextuelles affichées une seule fois par sauvegarde et mode révision sans modifier la partie. Invitation unique à revoir l'accueil pour les joueurs existants. Glyphes 2 et 5 de Pixelify Sans redessinés. Règles, équilibrage et sauvegarde v15 inchangés.
+Depuis la 0.38.1 : auto-fusion étendue au coffre de camp (jusqu'à 8 fusions par passage, transferts strictement nécessaires puis restaurés si de la place se libère, coffre plafonné à 500 objets). XP des serments alignée sur l'Autel et la Statue : max(or indexé, 6 % du niveau courant, XP d'un monstre normal), soit environ 18 % de niveau par jour pour trois serments. Journaux d'auto-fusion et de dépôt traduits FR/EN. Sauvegarde v15 compatible.
 
 ### EN
 
-Since 0.37.17: reworked 8-screen onboarding (steps, comfort, source, gear, consumables, guardian, camp, Codex), one-time contextual capsules per save, and a revision mode that leaves your game untouched. Existing players get a one-time invitation to review the intro. Pixelify Sans glyphs 2 and 5 redrawn. Rules, balance and save v15 unchanged.
+Since 0.38.1: auto-fusion now draws from the camp stash (up to 8 fusions per pass, only the strictly necessary items moved then restored if room frees up, stash capped at 500 items). Oath XP aligned with Altar and Statue: max(indexed gold, 6% of current level, one normal monster XP), about 18% of a level per day for three oaths. Auto-fusion and stash-move journal lines translated FR/EN. Save v15 compatible.
+
+## v0.39.0
+
+### FR
+
+Auto-fusion étendue au coffre de camp : elle puise les objets identifiés, non verrouillés et sans set nécessaires à un trio (8 fusions max par passage) et déplace au coffre le strict minimum d'objets non protégés, restaurés en fin de passage s'il reste de la place. XP des serments alignée sur l'Autel et la Statue (≈ 6 % du niveau par serment). Journaux FR/EN traduits. Règles et guide mis à jour ; sauvegarde v15 inchangée.
+
+### EN
+
+Auto-fusion now draws from the camp stash: it takes identified, unlocked, non-set items needed for a trio (up to 8 fusions per pass) and moves the strict minimum of unprotected items to the stash, restored at the end of the pass if room frees up. Oath XP aligned with Altar and Statue (~6% of a level per oath). FR/EN journal lines translated. Rules and guide updated; save v15 unchanged.
+
+## v0.38.1
+
+### FR
+
+Notes du veilleur : les capsules contextuelles deviennent interruptives (voile, pause du jeu, COMPRIS ou Retour) et n'apparaissent qu'une fois par mécanique et par partie active. Déclencheurs corrigés (portail, sorts, fusion, objet non identifié, coffre, chasse, pression, absence…), file ordonnée et suivi réinitialisé sur nouvelle partie ou import. Dépendance Play androidx.fragment 1.8.9. Règles, équilibrage et sauvegarde v15 inchangés.
+
+### EN
+
+Watcher's notes: contextual capsules are now interruptive (backdrop, game pause, GOT IT or Back) and appear only once per mechanic and per active game. Fixed triggers (gate, spells, fusion, unidentified item, chest, hunt, pressure, absence…), ordered queue and tracking reset on new game or import. Play androidx.fragment 1.8.9 dependency. Rules, balance and save v15 unchanged.
 
 ## v0.38.0
 
 ### FR
 
-Onboarding refondu en 8 écrans avec étape Confort (texte, notifications) et Source de pas (Garmin, Santé Connect), PASSER confirmé. Capsules contextuelles : 12 aides courtes, une fois par sauvegarde, non bloquantes. Joueurs existants : invitation unique à revoir l'accueil et mode révision dans Réglages → Aide, sans modifier la sauvegarde. Police Pixelify Sans : glyphes 2 et 5 redessinés. Règles, équilibrage et sauvegarde v15 inchangés.
+Onboarding refondu en 8 écrans avec étape Confort (texte, notifications) et Source de pas (Garmin, Santé Connect), PASSER confirmé. Capsules contextuelles : 12 notes du veilleur interruptives, une fois par mécanique et par partie. Joueurs existants : invitation unique à revoir l'accueil et mode révision dans Réglages → Aide, sans modifier la sauvegarde. Police Pixelify Sans : glyphes 2 et 5 redessinés. Règles, équilibrage et sauvegarde v15 inchangés.
 
 ### EN
 
-Reworked 8-screen onboarding with Comfort (text size, notifications) and Step source (Garmin, Health Connect) steps and confirmed SKIP. Contextual capsules: 12 short non-blocking tips, once per save. Existing players: one-time invitation to review the intro and a revision mode in Settings → Help that leaves the save untouched. Pixelify Sans glyphs 2 and 5 redrawn. Rules, balance and save v15 unchanged.
+Reworked 8-screen onboarding with Comfort (text size, notifications) and Step source (Garmin, Health Connect) steps and confirmed SKIP. Contextual capsules: 12 interruptive Watcher's notes, once per mechanic and per active game. Existing players: one-time invitation to review the intro and a revision mode in Settings → Help that leaves the save untouched. Pixelify Sans glyphs 2 and 5 redrawn. Rules, balance and save v15 unchanged.
 
 ## v0.37.17
 

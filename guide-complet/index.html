@@ -311,7 +311,7 @@
   <h1>LA MARCHE DES ÂMES</h1>
   <p>Guide complet (spoilers) - mécaniques, biomes, bestiaire et fin du jeu.</p>
   <p class="lang"><strong>Français</strong> · <a href="en/index.html">English</a></p>
-  <span class="badge">Version 0.38.0 · Android 14+ · Garmin ou Santé Connect</span>
+  <span class="badge">Version 0.39.0 · Android 14+ · Garmin ou Santé Connect</span>
 </header>
 
 <div class="spoiler-banner"><strong>SPOILERS.</strong> Ce guide révèle les biomes, les règles, le bestiaire et la fin du jeu. Ne le lisez que si vous voulez tout savoir. Les formules, plafonds et événements détaillés sont dans <a href="../docs/règles.html">les règles complètes</a>.</div>
@@ -791,8 +791,8 @@
     <li><strong>Équiper le meilleur :</strong> compare les six emplacements et équipe chaque amélioration.</li>
     <li><strong>Optimisation automatique :</strong> désactivée par défaut ; activez-la dans <strong>Réglages → Inventaire</strong>. Le mode identifie, fusionne les doublons non-set, forge avec réserves, achète le camp, équipe, ouvre les coffres et soigne automatiquement. L'auto-fusion prend aussi les objets du coffre de camp (jusqu'à 8 fusions par passage) : elle déplace au coffre le strict nécessaire d'objets non protégés, puis remet en inventaire les objets déplacés si de la place se libère ; le coffre est plafonné à 500 objets. Il ne touche jamais aux objets verrouillés ni aux pièces de set : un objet équipé verrouillé garde son emplacement, y compris avec « Équiper le meilleur ». Les options « coffres » et « soins » sont grisées tant que l'optimisation est désactivée.</li>
     <li><strong>Vendre les communs :</strong> convertit les objets communs non verrouillés en or.</li>
-    <li><strong>Verrouiller :</strong> protège un objet de la vente, de la fusion et du démontage ; un objet équipé verrouillé protège aussi son emplacement (jamais remplacé par l'auto-optimisation ni par « Équiper le meilleur »). Le remplacer manuellement demande une confirmation, et l'ancien objet reste dans l'inventaire, verrouillé. Un objet verrouillé de l'inventaire ne peut pas être équipé : déverrouillez-le d'abord.</li>
-    <li><strong>Fusionner :</strong> l'objet ouvert et les <strong>deux meilleurs</strong> objets identifiés et non verrouillés du même emplacement et de la même rareté donnent un objet de rareté supérieure. Trois légendaires donnent un légendaire fusionné. Le résultat conserve <strong>90 %</strong> de la somme des statistiques, ainsi que l'effet et l'ensemble. Le bouton affiche <strong>FUSIONNER</strong> quand les trois sont réunis, sinon <strong>FUSIONNER 2/3</strong> et reste grisé.</li>
+    <li><strong>Verrouiller :</strong> protège un objet de la vente, de la fusion et du démontage ; un objet équipé verrouillé protège aussi son emplacement (jamais remplacé par l'auto-optimisation ni par « Équiper le meilleur »). Le remplacer manuellement demande une confirmation, et l'ancien objet reste dans l'inventaire, verrouillé. Un objet verrouillé de l'inventaire ne peut pas être équipé : déverrouillez-le d'abord. Un emplacement équipé verrouillé affiche <code>VERROU</code> et une bordure orangée.</li>
+    <li><strong>Fusionner :</strong> l'objet ouvert et les <strong>deux meilleurs</strong> objets identifiés et non verrouillés du même emplacement, de la même rareté et du même type bouclier, dans le pool <strong>Inventaire + Coffre de camp</strong>, donnent un objet de rareté supérieure. Trois légendaires donnent un légendaire fusionné. Le résultat conserve <strong>90 %</strong> de la somme des statistiques, ainsi que l'effet et l'ensemble. Le bouton affiche <strong>FUSIONNER</strong> quand les trois sont réunis, sinon <strong>FUSIONNER 2/3</strong> et reste grisé.</li>
     <li><strong>Identifier :</strong> 1 éclat révèle les statistiques d'un objet mystérieux.</li>
     <li><strong>Reforger :</strong> 1 éclat retire ou remplace l'effet (tirage aléatoire).</li>
     <li><strong>Améliorer :</strong> or + 1 éclat augmentent le niveau, l'ATQ et les PV.</li>
@@ -824,6 +824,30 @@
   <p>L'inventaire est limité à 24 objets. Quand il est plein, le jeu compare le nouvel objet au moins bon objet non verrouillé : le meilleur reste dans l'inventaire et l'autre part au coffre. Les objets verrouillés ne sont jamais déplacés automatiquement. Les objets non identifiés utilisent un score provisoire basé sur la rareté et le niveau. Aucun objet n'est détruit : vous pouvez les récupérer un par un, ou en bloc si tout tient dans l'inventaire.</p>
   <p><strong>Capacité :</strong> quand l'inventaire est plein, les boutons <strong>PRENDRE</strong> sont grisés. <strong>TOUT PRENDRE</strong> n'est actif que si tous les objets du coffre tiennent dans les places libres ; sinon il reste grisé et indique combien de places manquent. Le raccourci <strong>Coffre de camp</strong> du camp suit la même règle.</p>
   <p><strong>Aller-retour :</strong> dans la fiche d'un objet de l'inventaire, le bouton <strong>AU COFFRE</strong>, placé dans les actions du bas à côté de <strong>VENDRE</strong>, envoie l'objet au coffre de camp. Il est grisé si l'objet est verrouillé et absent s'il est équipé. Un appui sur un objet du coffre ouvre une fiche réduite : comparaison avec l'équipement porté, <strong>PRENDRE</strong> si une place est libre, <strong>VENDRE</strong> et <strong>DÉMONTER</strong>.</p>
+  <h3>Valorisation manuelle du coffre</h3>
+  <div class="grid">
+    <figure class="shot">
+      <img src="images/stash_valorization.jpg" alt="Coffre de camp ouvert avec synthèse, boutons Fusionner les doublons, Doublons de sets, Vendre / démonter et badges Fusionnable et Protégé">
+      <figcaption>Coffre de camp ouvert : synthèse, actions de valorisation et badges des lignes.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="images/stash_fusion.jpg" alt="Aperçu Fusionner les doublons avec nombre de fusions, légendaires produits, valeur gagnée et objets restants">
+      <figcaption>Aperçu « Fusionner les doublons ? » : fusions, légendaires, valeur et objets restants.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="images/stash_sets.jpg" alt="Aperçu Doublons de sets avec fusions de doublons et purge des doublons restants du coffre">
+      <figcaption>Aperçu « Doublons de sets ? » : fusion des trios puis purge des doublons restants du coffre.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="images/stash_purge.jpg" alt="Aperçu Vendre / démonter avec objets affichés, éligibles, protégés, or, éclats et garde-fou Fusionner d'abord">
+      <figcaption>Aperçu « Vendre / démonter ? » : portée, protections, or, éclats et garde-fou fusion.</figcaption>
+    </figure>
+  </div>
+  <p><strong>Lisibilité du coffre :</strong> le panneau <strong>Coffre de camp</strong> affiche une synthèse : nombre d'objets, sets, hors set, fusions possibles enchaînées hors sets du coffre seul et valeur de vente. Chaque ligne porte des badges : <code>Fusionnable ×N</code> quand le groupe de fusion du pool <strong>Inventaire + Coffre de camp</strong> (même emplacement, même rareté, même type bouclier, identifiés, non verrouillés, non équipés) permet N trios, le nom de l'ensemble, <code>Verrouillé</code>, <code>Non identifié</code> et <code>Protégé</code>. Le tri <strong>Score / Rareté / Niveau / Nom / Ensemble</strong> et le filtre <strong>Fusion</strong> s'appliquent aussi au coffre ; le filtre Fusion utilise le pool Inventaire + Coffre, pas seulement l'inventaire. La liste est affichée par blocs de <strong>30 objets</strong> avec le bouton <code>AFFICHER PLUS (N restants)</code> ; le bloc revient à 30 à la réouverture ou après un changement de filtre ou de tri. <strong>PRENDRE LES OBJETS AFFICHÉS</strong> suit les filtres actifs et reste soumis aux places libres.</p>
+  <p><strong>Fusionner les doublons :</strong> action sur tout le pool <strong>Inventaire + Coffre de camp</strong>, qui ignore les filtres actifs. Elle enchaîne tous les trios éligibles hors ensembles, légendaires, verrouillés, équipés et non identifiés, sans le quota de 8 de l'auto-fusion ; comme l'auto-fusion, elle protège la meilleure pièce d'un groupe de plus de 3. Une fusion dont les <strong>3 pièces viennent du coffre</strong> produit son résultat au coffre ; dès qu'au moins une pièce vient de l'inventaire, le résultat va dans l'inventaire. L'inventaire ne dépasse jamais 24 objets : les déplacements temporaires nécessaires sont restaurés en fin de passage. L'aperçu détaille fusions, légendaires produits, raretés, objets restants et valeur gagnée ; une seule entrée de journal <code>Fusion groupée · ...</code> est écrite après confirmation.</p>
+  <p><strong>Doublons de sets :</strong> action dédiée qui considère comme doublon toute pièce partageant son <strong>ensemble et son emplacement</strong>, toutes raretés et noms de base confondus. La meilleure pièce par couple (ensemble, emplacement) est conservée parmi <strong>équipement + inventaire + coffre</strong>, évaluée au <strong>score de build</strong> (même évaluation que l'auto-optimisation, départagée par le score de tri puis l'identifiant). L'action fusionne les trios de doublons éligibles identifiés, non verrouillés et non équipés du pool Inventaire + Coffre en protégeant la meilleure pièce, recalcule la meilleure pièce après fusion — une pièce fusionnée participe à la comparaison — puis vend ou démonte les doublons restants <strong>du coffre uniquement</strong> avec la règle éclats / vente ci-dessous. Les doublons de l'inventaire ne sont pas purgés et l'équipement n'est pas touché. Le bouton est grisé quand il n'y a aucun doublon à traiter ; l'action ignore les filtres et n'écrit qu'une entrée <code>Doublons de sets · ...</code>.</p>
+  <p><strong>Vendre / démonter :</strong> agit sur les objets <strong>affichés</strong> du coffre selon les filtres actifs (tout le coffre sans filtre) et fige leurs identifiants à l'ouverture de l'aperçu. Les pièces d'ensemble, objets verrouillés et non identifiés sont protégés. Si le stock d'éclats est à <strong>24/24</strong>, aucun objet n'est démonté : tout est vendu. Sinon, l'action choisit le sous-ensemble d'objets à démonter qui <strong>maximise les éclats réellement encaissés après plafond</strong>, puis qui <strong>minimise l'or de vente sacrifié</strong>, et vend le reste. Si la sélection contient encore des fusions possibles, l'aperçu avertit et propose <code>FUSIONNER D'ABORD</code> (qui annule la purge et ouvre l'aperçu de fusion), <code>CONTINUER LA PURGE</code> ou Annuler. L'aperçu affiche ciblés/éligibles, protections (sets, verrouillés, non identifiés comptés une seule fois par objet), ventes et démontages par rareté, or gagné, éclats avant → après et le rappel d'irréversibilité ; une seule entrée <code>Coffre purgé · ...</code> est écrite.</p>
+  <p><strong>Fusion unitaire depuis la fiche d'objet :</strong> le bouton <strong>FUSIONNER</strong> utilise désormais le même pool <strong>Inventaire + Coffre de camp</strong> que le filtre Fusion : l'objet ouvert fait partie du trio, complété par les deux meilleurs autres objets éligibles (même emplacement, rareté et type bouclier, identifiés, non verrouillés, non équipés), avec déplacement temporaire puis restauration si l'inventaire est plein. La capsule d'aide Fusion suit la même règle. Dans la rangée des six emplacements équipés, un objet verrouillé affiche <code>VERROU</code> avec une bordure orangée.</p>
 </section>
 
 <section id="consommables">
@@ -2822,7 +2846,7 @@
 
 
 <footer>
-  La Marche des Âmes · manuel v0.38.0 · <a href="#top">Retour au sommaire</a><br>
+  La Marche des Âmes · manuel v0.39.0 · <a href="#top">Retour au sommaire</a><br>
   Garmin ou Santé Connect · aucune donnée envoyée à un serveur éditeur.
 </footer>
 
