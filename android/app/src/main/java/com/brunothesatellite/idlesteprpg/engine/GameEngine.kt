@@ -4057,7 +4057,6 @@ object GameEngine {
     ): AutoOptimizeResult {
         if (!policy.enabled) return AutoOptimizeResult()
         var identifications = 0
-        var fusions = 0
         var upgrades = 0
         var campBuys = 0
         var equips = 0
@@ -4079,47 +4078,11 @@ object GameEngine {
             guard++
         }
 
-        guard = 0
-        while (fusions < policy.maxFusions && guard < 20) {
-            val fusable = state.inventory
-                .filter {
-                    it.identified && !it.locked && it.setName.isBlank() &&
-                        it.rarity in setOf("common", "uncommon", "rare", "epic")
-                }
-            val groups = fusable
-                .groupBy {
-                    Triple(
-                        it.slot,
-                        it.rarity,
-                        it.slot == "hands" && isShield(it)
-                    )
-                }
-                .entries
-                .filter { (_, items) -> items.size >= 3 }
-            if (groups.isEmpty()) break
-            var acted = false
-            for (entry in groups) {
-                val group = entry.value
-                val protectedIds = if (group.size > 3) {
-                    setOf(bestPieceByUtility(state, group).id)
-                } else {
-                    emptySet()
-                }
-                val eligible = group.filter { it.id !in protectedIds }
-                val chosen = eligible.maxByOrNull { itemScore(it) } ?: continue
-                val before = state.inventory.size
-                val fused = fuseItem(state, chosen.id, protectedIds) ?: continue
-                fusions++
-                guard++
-                if (state.inventory.size >= before) {
-                    acted = true
-                    break
-                }
-                acted = true
-                break
-            }
-            if (!acted) break
-        }
+        val fusionPass = autoFuseWithStash(state, policy.maxFusions)
+        val fusions = fusionPass.fusions
+        val stashOut = fusionPass.stashOut
+        val stashIn = fusionPass.stashIn
+        val stashRestored = fusionPass.stashRestored
 
         guard = 0
         while (upgrades < policy.maxUpgrades && guard < 20) {
@@ -4223,8 +4186,195 @@ object GameEngine {
             equips = equips,
             chests = chests,
             heals = heals,
-            consumableBuys = consumableBuys
+            consumableBuys = consumableBuys,
+            stashOut = stashOut,
+            stashIn = stashIn,
+            stashRestored = stashRestored
         )
+    }
+
+    private const val AUTO_FUSION_STASH_LIMIT = 500
+    private val AUTO_FUSION_RARITIES = setOf("common", "uncommon", "rare", "epic")
+    private val AUTO_FUSION_RARITY_RANK = mapOf(
+        "common" to 0,
+        "uncommon" to 1,
+        "rare" to 2,
+        "epic" to 3
+    )
+    private val AUTO_FUSION_SLOT_ORDER = listOf("weapon", "head", "body", "hands", "feet", "talisman")
+
+    private data class AutoFusionPlan(
+        val slot: String,
+        val rarity: String,
+        val shield: Boolean,
+        val poolSize: Int,
+        val protectedIds: Set<String>,
+        val chosenId: String,
+        val trioIds: List<String>,
+        val withdrawIds: List<String>
+    )
+
+    private data class AutoFusionPassResult(
+        val fusions: Int,
+        val stashOut: Int,
+        val stashIn: Int,
+        val stashRestored: Int
+    )
+
+    private fun autoFusionEligible(item: Item): Boolean =
+        item.identified && !item.locked && item.setName.isBlank() &&
+            item.rarity in AUTO_FUSION_RARITIES
+
+    private fun autoFusionSlotRank(slot: String): Int =
+        AUTO_FUSION_SLOT_ORDER.indexOf(slot).let { if (it >= 0) it else AUTO_FUSION_SLOT_ORDER.size }
+
+    /**
+     * Fusionne les groupes éligibles de l'inventaire et, si nécessaire, du coffre.
+     * Les objets du coffre peuvent être repris pour compléter un trio après avoir
+     * déplacé au coffre le strict minimum d'objets non protégés ; les objets ainsi
+     * déplacés sont restaurés en fin de passage s'il reste de la place.
+     */
+    private fun autoFuseWithStash(state: GameState, maxFusions: Int): AutoFusionPassResult {
+        var fusions = 0
+        var stashOut = 0
+        var stashIn = 0
+        var stashRestored = 0
+        val movedOutIds = LinkedHashSet<String>()
+        var guard = 0
+        while (fusions < maxFusions && guard < 20) {
+            val plans = buildAutoFusionPlans(state)
+            if (plans.isEmpty()) break
+            val protectedSlotIds = protectedInventorySlotIds(state)
+            val protectedGroupIds = plans.flatMapTo(mutableSetOf()) { it.protectedIds }
+            var acted = false
+            for (plan in plans) {
+                val needed = (plan.withdrawIds.size - freeInventorySlots(state)).coerceAtLeast(0)
+                val outgoing = selectStashOutgoingIds(
+                    state,
+                    plan,
+                    protectedSlotIds,
+                    protectedGroupIds,
+                    needed
+                ) ?: continue
+                for (id in outgoing) {
+                    if (moveInventoryItemToStash(state, id)) {
+                        stashOut++
+                        movedOutIds += id
+                    }
+                }
+                for (id in plan.withdrawIds) {
+                    if (withdrawStashItem(state, id)) stashIn++
+                }
+                val trio = plan.trioIds.mapNotNull { id -> state.inventory.firstOrNull { it.id == id } }
+                val chosen = trio.firstOrNull { it.id == plan.chosenId }
+                if (trio.size == 3 && chosen != null) {
+                    fuseChosen(state, chosen, trio)
+                    fusions++
+                }
+                acted = true
+                guard++
+                break
+            }
+            if (!acted) break
+        }
+
+        val restorable = movedOutIds
+            .mapNotNull { id -> state.stash.firstOrNull { it.id == id } }
+            .sortedWith(
+                compareByDescending<Item> { candidateBuildUtility(state, it) }
+                    .thenByDescending { itemScore(it) }
+                    .thenBy { it.id }
+            )
+        for (item in restorable) {
+            if (freeInventorySlots(state) <= 0) break
+            if (withdrawStashItem(state, item.id)) stashRestored++
+        }
+
+        if (stashOut > 0 || stashIn > 0 || stashRestored > 0) {
+            val parts = buildList {
+                if (stashIn > 0) add("$stashIn repris du coffre")
+                if (stashOut > 0) add("$stashOut déplacé(s) au coffre")
+                if (stashRestored > 0) add("$stashRestored restauré(s) en inventaire")
+            }
+            state.journal = addJournal(state, "Auto-fusion · ${parts.joinToString(", ")}", "neutral")
+        }
+
+        return AutoFusionPassResult(fusions, stashOut, stashIn, stashRestored)
+    }
+
+    private fun buildAutoFusionPlans(state: GameState): List<AutoFusionPlan> {
+        val pool = state.inventory + state.stash
+        val stashIds = state.stash.mapTo(mutableSetOf()) { it.id }
+        return pool
+            .filter { autoFusionEligible(it) }
+            .groupBy { Triple(it.slot, it.rarity, it.slot == "hands" && isShield(it)) }
+            .mapNotNull { (key, group) ->
+                if (group.size < 3) return@mapNotNull null
+                val protectedIds = if (group.size > 3) {
+                    setOf(bestPieceByUtility(state, group).id)
+                } else {
+                    emptySet()
+                }
+                val eligible = group.filter { it.id !in protectedIds }
+                val chosen = eligible.maxByOrNull { itemScore(it) } ?: return@mapNotNull null
+                val others = eligible
+                    .asSequence()
+                    .filter { it.id != chosen.id }
+                    .sortedByDescending { itemScore(it) }
+                    .take(2)
+                    .toList()
+                if (others.size < 2) return@mapNotNull null
+                val trioIds = (listOf(chosen) + others).map { it.id }
+                AutoFusionPlan(
+                    slot = key.first,
+                    rarity = key.second,
+                    shield = key.third,
+                    poolSize = group.size,
+                    protectedIds = protectedIds,
+                    chosenId = chosen.id,
+                    trioIds = trioIds,
+                    withdrawIds = trioIds.filter { it in stashIds }
+                )
+            }
+            .sortedWith(
+                compareBy<AutoFusionPlan> { it.withdrawIds.size }
+                    .thenByDescending { AUTO_FUSION_RARITY_RANK[it.rarity] ?: 0 }
+                    .thenByDescending { it.poolSize }
+                    .thenBy { autoFusionSlotRank(it.slot) }
+                    .thenBy { it.shield }
+                    .thenBy { it.trioIds.sorted().joinToString(",") }
+            )
+    }
+
+    private fun protectedInventorySlotIds(state: GameState): Set<String> =
+        state.inventory
+            .filter { it.identified && it.slot.isNotBlank() }
+            .groupBy { it.slot }
+            .values
+            .mapTo(mutableSetOf()) { bestPieceByUtility(state, it).id }
+
+    private fun selectStashOutgoingIds(
+        state: GameState,
+        plan: AutoFusionPlan,
+        protectedSlotIds: Set<String>,
+        protectedGroupIds: Set<String>,
+        needed: Int
+    ): List<String>? {
+        if (needed <= 0) return emptyList()
+        if (state.stash.size + needed > AUTO_FUSION_STASH_LIMIT) return null
+        val trioIds = plan.trioIds.toSet()
+        val candidates = state.inventory
+            .filter {
+                it.identified && !it.locked && it.rarity != "common" &&
+                    it.id !in trioIds && it.id !in protectedSlotIds && it.id !in protectedGroupIds
+            }
+            .sortedWith(
+                compareBy<Item> { candidateBuildUtility(state, it) }
+                    .thenBy { itemScore(it) }
+                    .thenBy { it.id }
+            )
+        if (candidates.size < needed) return null
+        return candidates.take(needed).map { it.id }
     }
 
     fun autoConsumableReserve(state: GameState, reserveGold: Int = 200): Int {
@@ -4269,11 +4419,18 @@ object GameEngine {
         return true
     }
 
-    fun sendToStash(state: GameState, itemId: String): Boolean {
+    /** Déplace un objet non verrouillé de l'inventaire vers le coffre, sans journal. */
+    private fun moveInventoryItemToStash(state: GameState, itemId: String): Boolean {
         val item = state.inventory.firstOrNull { it.id == itemId } ?: return false
         if (item.locked) return false
         state.inventory = state.inventory.filter { it.id != itemId }
         state.stash = state.stash + item
+        return true
+    }
+
+    fun sendToStash(state: GameState, itemId: String): Boolean {
+        val item = state.inventory.firstOrNull { it.id == itemId } ?: return false
+        if (!moveInventoryItemToStash(state, itemId)) return false
         state.journal = addJournal(state, "${itemDisplayName(item)} déplacé au coffre", "neutral")
         return true
     }
@@ -4503,6 +4660,11 @@ object GameEngine {
             .take(2)
             .toList()
         if (chosen.size < 3) return null
+        return fuseChosen(state, item, chosen)
+    }
+
+    /** Applique la fusion d'un trio déjà choisi (3 objets distincts de l'inventaire). */
+    private fun fuseChosen(state: GameState, item: Item, chosen: List<Item>): Item {
         val next = nextRarity(item.rarity)
         val effect = when {
             next == "legendary" -> ITEM_EFFECTS.random(rnd)
