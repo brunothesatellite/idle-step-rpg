@@ -133,6 +133,55 @@ data class AutoOptimizeResult(
             heals + consumableBuys
 }
 
+/** Aperçu / résultat de la fusion manuelle de tous les doublons éligibles. */
+data class StashFusionPreview(
+    val fusions: Int = 0,
+    val producedByRarity: Map<String, Int> = emptyMap(),
+    val valueGained: Long = 0L,
+    val inventoryBefore: Int = 0,
+    val inventoryAfter: Int = 0,
+    val stashBefore: Int = 0,
+    val stashAfter: Int = 0
+) {
+    val legendaryProduced: Int get() = producedByRarity["legendary"] ?: 0
+}
+
+/** Aperçu / résultat de la purge groupée des objets affichés du coffre. */
+data class StashPurgePreview(
+    val displayedCount: Int = 0,
+    val eligibleCount: Int = 0,
+    val protectedSetCount: Int = 0,
+    val protectedLockedCount: Int = 0,
+    val protectedUnidentifiedCount: Int = 0,
+    val soldCount: Int = 0,
+    val dismantledCount: Int = 0,
+    val soldByRarity: Map<String, Int> = emptyMap(),
+    val dismantledByRarity: Map<String, Int> = emptyMap(),
+    val goldGained: Int = 0,
+    val dismantledGoldLost: Int = 0,
+    val shardsBefore: Int = 0,
+    val shardsAfter: Int = 0,
+    val remainingFusions: Int = 0
+) {
+    val shardsGained: Int get() = shardsAfter - shardsBefore
+}
+
+/** Aperçu / résultat de l'action dédiée aux doublons de sets. */
+data class SetDuplicatesPreview(
+    val fusion: StashFusionPreview = StashFusionPreview(),
+    val soldCount: Int = 0,
+    val dismantledCount: Int = 0,
+    val soldByRarity: Map<String, Int> = emptyMap(),
+    val dismantledByRarity: Map<String, Int> = emptyMap(),
+    val goldGained: Int = 0,
+    val dismantledGoldLost: Int = 0,
+    val shardsBefore: Int = 0,
+    val shardsAfter: Int = 0
+) {
+    val shardsGained: Int get() = shardsAfter - shardsBefore
+    val hasWork: Boolean get() = fusion.fusions > 0 || soldCount > 0 || dismantledCount > 0
+}
+
 @Serializable
 data class Item(
     val id: String,

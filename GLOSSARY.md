@@ -48,6 +48,10 @@ _Avoid_: meilleur objet par emplacement (ce n'est qu'un score local)
 Mode automatique qui gère l'équipement, les fusions, les améliorations, le camp et les réserves du joueur à partir du build résultant.
 _Avoid_: auto-equip (l'auto-optimisation couvre aussi les réserves et les achats)
 
+**Auto-fusion** :
+Mécanisme automatique de l'**Auto-optimisation** qui fusionne les doublons éligibles de l'**Inventaire** et du **Coffre de camp**.
+_Avoid_: fusion automatique
+
 ## Interface
 
 **Inventaire** :
@@ -55,8 +59,20 @@ _Avoid_: auto-equip (l'auto-optimisation couvre aussi les réserves et les achat
 _Avoid_: sac (pour désigner l'inventaire complet)
 
 **Équipement** :
-Section de l'**Inventaire** regroupant les six emplacements équipés, les objets non équipés et le coffre de camp.
+Section de l'**Inventaire** regroupant les six emplacements équipés, les objets non équipés et le **Coffre de camp**.
 _Avoid_: stuff (pour désigner la section), sac
+
+**Coffre de camp** :
+Réserve d'objets hors de l'**Inventaire**, alimentée par les débordements de butin et les envois du joueur.
+_Avoid_: stash, entrepôt, banque
+
+**Valorisation du coffre** :
+Ensemble des actions manuelles qui transforment les objets du **Coffre de camp** en valeur exploitable : fusion des doublons, vente et démontage.
+_Avoid_: vider le coffre (pour l'ensemble fusion + vente + démontage), trier le coffre
+
+**Doublon de set** :
+Pièce d'ensemble qui partage son ensemble et son emplacement avec une autre pièce du même ensemble ; une seule pièce par couple (ensemble, emplacement) est conservée.
+_Avoid_: doublon d'ensemble, pièce en double
 
 **Sac** :
 Accès rapide du HUD aux **Consommables**, qui ouvre l'**Inventaire** directement sur l'onglet Consommables.

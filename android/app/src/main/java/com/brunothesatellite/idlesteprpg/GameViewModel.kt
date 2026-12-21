@@ -22,6 +22,9 @@ import com.brunothesatellite.idlesteprpg.engine.ForgeOutcome
 import com.brunothesatellite.idlesteprpg.engine.GameEngine
 import com.brunothesatellite.idlesteprpg.engine.GameState
 import com.brunothesatellite.idlesteprpg.engine.Item
+import com.brunothesatellite.idlesteprpg.engine.SetDuplicatesPreview
+import com.brunothesatellite.idlesteprpg.engine.StashFusionPreview
+import com.brunothesatellite.idlesteprpg.engine.StashPurgePreview
 import com.brunothesatellite.idlesteprpg.engine.bossFor
 import com.brunothesatellite.idlesteprpg.engine.MAX_SHARDS
 import android.annotation.SuppressLint
@@ -38,6 +41,7 @@ import com.brunothesatellite.idlesteprpg.steps.StepFetch
 import com.brunothesatellite.idlesteprpg.steps.StepSourceType
 import com.brunothesatellite.idlesteprpg.ui.AppLocale
 import com.brunothesatellite.idlesteprpg.ui.formatInt
+import com.brunothesatellite.idlesteprpg.ui.formatLong
 import com.brunothesatellite.idlesteprpg.ui.itemName
 import com.brunothesatellite.idlesteprpg.ui.sourceLabel
 import com.brunothesatellite.idlesteprpg.ui.translateText
@@ -1855,6 +1859,65 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
+    fun fuseDuplicates() {
+        viewModelScope.launch {
+            var result = StashFusionPreview()
+            container.gameRepository.mutate { result = GameEngine.fuseDuplicates(it) }
+            _toasts.emit(
+                if (result.fusions > 0) {
+                    tr(
+                        R.string.toast_grouped_fusion,
+                        result.fusions,
+                        result.legendaryProduced,
+                        formatLong(result.valueGained)
+                    )
+                } else {
+                    tr(R.string.dashboard_no_fusable)
+                }
+            )
+        }
+    }
+
+    fun purgeStash(displayedIds: Set<String>) {
+        viewModelScope.launch {
+            var result = StashPurgePreview()
+            container.gameRepository.mutate { result = GameEngine.purgeStash(it, displayedIds) }
+            _toasts.emit(
+                if (result.soldCount + result.dismantledCount > 0) {
+                    tr(
+                        R.string.toast_stash_purged,
+                        result.soldCount,
+                        result.dismantledCount,
+                        formatInt(result.goldGained),
+                        result.shardsGained
+                    )
+                } else {
+                    tr(R.string.stash_purge_empty)
+                }
+            )
+        }
+    }
+
+    fun cleanSetDuplicates() {
+        viewModelScope.launch {
+            var result = SetDuplicatesPreview()
+            container.gameRepository.mutate { result = GameEngine.cleanSetDuplicates(it) }
+            _toasts.emit(
+                if (result.hasWork) {
+                    tr(
+                        R.string.toast_set_duplicates,
+                        result.fusion.fusions,
+                        result.soldCount,
+                        formatInt(result.goldGained),
+                        result.shardsGained
+                    )
+                } else {
+                    tr(R.string.stash_sets_empty)
+                }
+            )
+        }
+    }
+
     fun toggleLock(item: Item) {
         viewModelScope.launch {
             container.gameRepository.mutate { GameEngine.toggleLock(it, item.id) }
@@ -1866,7 +1929,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     fun fuse(item: Item) {
         viewModelScope.launch {
             var fused: Item? = null
-            container.gameRepository.mutate { fused = GameEngine.fuseItem(it, item.id) }
+            container.gameRepository.mutate { fused = GameEngine.fuseItemWithStash(it, item.id) }
             _ui.update { it.dismissItemDetails() }
             drainCapsuleQueue()
             _toasts.emit(
@@ -2122,7 +2185,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         if (_ui.value.inventoryOpen || game.value.fight == null) {
             when {
                 !item.identified -> enqueueCapsule(CapsuleId.UNIDENTIFIED)
-                GameEngine.canFuse(game.value, item) -> enqueueCapsule(CapsuleId.FUSION)
+                GameEngine.canFuseWithStash(game.value, item) -> enqueueCapsule(CapsuleId.FUSION)
             }
         }
     }
