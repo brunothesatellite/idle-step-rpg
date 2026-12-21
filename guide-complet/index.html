@@ -445,7 +445,7 @@
     <li>Ensuite, elle lit les <strong>7 derniers jours</strong>, sans jamais remonter avant la <strong>date de première connexion</strong>.</li>
     <li>Chaque jour n'est compté qu'une fois : pas de double comptage.</li>
     <li>Le rattrapage est plafonné à <strong>100 000 pas</strong> par synchronisation (un marathon fait environ 45 000 pas).</li>
-    <li>Les pas récupérés peuvent être simulés hors ligne : combats, victimes, or, paliers, butin (objets, consommables, rations, éclats), rencontres spéciales et défaites. Un combat de gardien final (palier 500) en cours n'est jamais touché.</li>
+    <li>Les pas récupérés peuvent être simulés hors ligne : combats, or, paliers, butin (objets, consommables, rations, éclats), rencontres spéciales et défaites, et le rapport de synchronisation seul ajoute les victimes. Un combat de gardien final (palier 500) en cours n'est jamais touché.</li>
     <li>La synchronisation Garmin tourne toutes les 60 minutes, à l'ouverture et manuellement. Santé Connect est lu à l'ouverture et manuellement : Android interdit sa lecture en arrière-plan sans une autorisation dédiée, donc le jeu ne la tente pas.</li>
     <li>Le <strong>diagnostic de synchronisation</strong> (Réglages) montre la source active, les 7 jours avec leur état (crédité, aujourd'hui, avant connexion, aucun pas) et les garde-fous appliqués.</li>
   </ul>
@@ -1382,7 +1382,7 @@
     <li>L'onboarding doit être terminé ; le mode révision suspend aussi la simulation.</li>
   </ul>
   <p>Le résumé s'affiche dès 2 minutes d'absence, <strong>même si la réserve était vide</strong>. Sans pas à consommer, la marche n'avance pas, mais un combat déjà en cours (hors gardien final) est tout de même terminé à la reprise, sans consommer de pas. La synchronisation des pas est téléchargée en parallèle mais <strong>appliquée seulement à la fermeture</strong> du résumé : le compteur de pas et la réserve ne bougent qu'après « REPRENDRE LA MARCHE », et le message « Garmin synchronisé · +N pas » ou « Santé Connect synchronisé · +N pas » arrive à ce moment-là.</p>
-<p>Le résumé liste aussi le <strong>butin</strong> : objets récupérés pendant l'absence, consommables, rations et éclats. Il détaille les victimes, les rencontres spéciales et les défaites.</p>
+<p>Le résumé liste aussi le <strong>butin</strong> : objets récupérés pendant l'absence, consommables, rations et éclats. Il mentionne les rencontres spéciales et les défaites ; seul le rapport de synchronisation (Garmin ou Santé Connect) ajoute les victimes.</p>
   <h3>Consommation de la réserve</h3>
   <p>La simulation utilise le <strong>rythme actif normal</strong> (30 ou 60 pas par seconde selon la taille de la réserve), avec un budget réglable dans <strong>Réglages avancés</strong> et trois garde-fous :</p>
   <div class="kpi">
@@ -1397,7 +1397,7 @@
   <ul>
     <li>durée de l'absence ;</li>
     <li>pas consommés et mètres parcourus ;</li>
-    <li>combats, gardiens, victimes, or, paliers, niveaux et coffres ;</li>
+    <li>combats, gardiens, or, paliers, niveaux et coffres ;</li>
     <li>butin : objets, consommables, rations et éclats ;</li>
     <li>défaites et rencontres spéciales ;</li>
     <li>réserve de pas restante.</li>
@@ -1408,7 +1408,7 @@
   <h3>Défaite contre un gardien</h3>
   <p>Si le héros est repoussé pendant la simulation, le résumé l'indique et vous retrouvez la zone de farm correspondante. Aucun combat n'est résolu automatiquement sans que vous le sachiez.</p>
   <h3>Fusion avec la synchronisation des pas</h3>
-  <p>Si une synchronisation de pas (Garmin ou Santé Connect) et une absence arrivent en même temps, les deux rapports sont <strong>fusionnés</strong> en un seul écran : les pas importés et la consommation de la réserve apparaissent ensemble, sans double comptage. Le rapport de synchronisation reprend combats, victimes, or, paliers, butin (objets, consommables, rations, éclats), rencontres spéciales et défaites ; un combat de gardien final en cours n'est pas touché. Le titre devient alors « Absence et rattrapage des pas ».</p>
+  <p>Si une synchronisation de pas (Garmin ou Santé Connect) et une absence arrivent en même temps, les deux rapports sont <strong>fusionnés</strong> en un seul écran : les pas importés et la consommation de la réserve apparaissent ensemble, sans double comptage. Le rapport de synchronisation reprend combats, victimes, or, paliers, butin, rencontres spéciales et défaites ; un combat de gardien final en cours n'est pas touché. Le titre devient alors « Absence et rattrapage des pas ».</p>
   <h3>Rapport persistant</h3>
   <p>Le résumé reste disponible tant que vous n'avez pas appuyé sur <strong>REPRENDRE LA MARCHE</strong>. Quitter l'application ou changer d'écran ne le marque pas comme lu.</p>
   <div class="warn"><strong>Horloge modifiée.</strong> Pour éviter les abus, l'absence est bornée entre 0 et 7 jours. Un changement d'heure ou une horloge avancée ne peut pas déclencher un gain démesuré.</div>

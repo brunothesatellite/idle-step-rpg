@@ -445,7 +445,7 @@
     <li>After that, it reads the <strong>last 7 days</strong>, never going back before the <strong>first connection date</strong>.</li>
     <li>Each day is counted only once: no double counting.</li>
     <li>Catch-up is capped at <strong>100,000 steps</strong> per sync (a marathon is about 45,000 steps).</li>
-    <li>Recovered steps can be simulated offline: fights, kills, gold, floors, loot (items, consumables, rations, shards), special encounters and defeats. A final guardian (floor 500) fight in progress is never touched.</li>
+    <li>Recovered steps can be simulated offline: fights, gold, floors, loot (items, consumables, rations, shards), special encounters and defeats, and only the sync report adds kills. A final guardian (floor 500) fight in progress is never touched.</li>
     <li>Garmin sync runs every 60 minutes, at launch and manually. Health Connect is read at launch and manually: Android forbids background reading without a dedicated permission, so the game does not attempt it.</li>
     <li>The <strong>sync diagnostic</strong> (Settings) shows the active source, the 7 days with their state (credited, today, before connection, no steps) and the safeguards applied.</li>
   </ul>
@@ -1382,7 +1382,7 @@
     <li>Onboarding must be finished; revision mode also suspends the simulation.</li>
   </ul>
   <p>The summary appears from 2 minutes of absence, <strong>even if the reserve was empty</strong>. With no steps to spend, the walk does not advance, but a fight already in progress (other than the final guardian) is still finished on return, without spending steps. Step sync is downloaded in parallel but <strong>only applied when the summary is closed</strong>: the step counter and reserve only move after “RESUME THE WALK”, and the message “Garmin synced · +N steps” or “Health Connect synced · +N steps” arrives at that moment.</p>
-  <p>The summary also lists <strong>loot</strong>: items recovered during the absence, consumables, rations and shards. It details kills, special encounters and defeats.</p>
+  <p>The summary also lists <strong>loot</strong>: items recovered during the absence, consumables, rations and shards. It mentions special encounters and defeats; only the sync report (Garmin or Health Connect) adds kills.</p>
   <h3>Reserve consumption</h3>
   <p>The simulation uses the <strong>normal active rate</strong> (30 or 60 steps per second depending on reserve size), with a budget adjustable in <strong>Advanced settings</strong> and three safeguards:</p>
   <div class="kpi">
@@ -1397,7 +1397,7 @@
   <ul>
     <li>duration of the absence;</li>
     <li>steps used and metres travelled;</li>
-    <li>fights, guardians, kills, gold, floors, levels and chests;</li>
+    <li>fights, guardians, gold, floors, levels and chests;</li>
     <li>loot: items, consumables, rations and shards;</li>
     <li>defeats and special encounters;</li>
     <li>remaining step reserve.</li>
@@ -1408,7 +1408,7 @@
   <h3>Defeat against a guardian</h3>
   <p>If the hero is pushed back during the simulation, the summary says so and you find the corresponding farm zone. No fight is resolved automatically without your knowledge.</p>
   <h3>Merged with step sync</h3>
-  <p>If a step sync (Garmin or Health Connect) and an absence happen at the same time, both reports are <strong>merged</strong> into a single screen: imported steps and reserve consumption appear together, with no double counting. The sync report includes fights, kills, gold, floors, loot (items, consumables, rations, shards), special encounters and defeats; a final guardian fight in progress is not touched. The title then becomes “Absence and step catch-up”.</p>
+  <p>If a step sync (Garmin or Health Connect) and an absence happen at the same time, both reports are <strong>merged</strong> into a single screen: imported steps and reserve consumption appear together, with no double counting. The sync report includes fights, kills, gold, floors, loot, special encounters and defeats; a final guardian fight in progress is not touched. The title then becomes “Absence and step catch-up”.</p>
   <h3>Persistent report</h3>
   <p>The summary stays available until you tap <strong>RESUME THE WALK</strong>. Leaving the app or changing screen does not mark it as read.</p>
   <div class="warn"><strong>Changed clock.</strong> To prevent abuse, absence is bounded between 0 and 7 days. A time change or an advanced clock cannot trigger an excessive gain.</div>

@@ -719,7 +719,7 @@ L'écran du palier 500 agrège le nombre d'exploits, le pourcentage, les compteu
 - Le combat du gardien final (L'Âme Première, palier 500) n'est jamais simulé hors ligne : au retour, le portail est restauré avec le même gardien (même nom, modificateur, capacité) à PV pleins, sans récompense ni défaite, et l'état du héros (PV, ferveur, horloge) est conservé. Le rapport indique l'arrêt au portail. Une synchronisation de fond (Garmin/Santé Connect) qui simule des pas ne touche pas non plus à ce combat en cours (aucun tick, aucun butin, aucune défaite).
 - Si un gardien a été vaincu hors ligne, son résumé de victoire est mis en file et son écran de butin s'affiche après la fermeture du rapport d'absence, et après le journal si celui-ci a été ouvert depuis le rapport ; le rapport d'absence et le journal le masquent tant qu'ils sont ouverts.
 - Les Chasses et les annexes ne sont jamais simulées : elles sont annulées en conservant les blessures déjà subies et l'annexe redevient lançable.
-- Le rapport d'absence détaille pas consommés, combats, gardiens, victimes, or, paliers, niveaux, coffres, butin, consommables, rations, éclats et défaites. Le rapport de synchronisation (Garmin/Santé Connect) reprend combats, victimes, or, paliers, butin (objets, consommables, rations, éclats), rencontres spéciales et défaites.
+- Le rapport d'absence détaille pas consommés, combats, gardiens, or, paliers, niveaux, coffres, butin, consommables, rations, éclats, rencontres spéciales et défaites. Le rapport de synchronisation (Garmin/Santé Connect) reprend jours, pas, distance, combats, victimes, or, paliers, butin, rencontres spéciales et défaites.
 
 ### 13.2 Sauvegarde
 
