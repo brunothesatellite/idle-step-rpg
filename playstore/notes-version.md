@@ -2,15 +2,25 @@
 
 Notes courtes « Nouveautés » à coller dans la Play Console. Une entrée par version depuis la **0.29.0**. Limite Google Play : **500 caractères par langue**.
 
-## Résumé depuis la 0.37.17
+## Résumé depuis la 0.38.1
 
 ### FR
 
-Depuis la 0.37.17 : onboarding refondu en 8 écrans (pas, confort, source, équipement, consommables, gardien, camp, Codex), notes du veilleur interruptives affichées une fois par mécanique et par partie, et mode révision sans modifier la sauvegarde. Invitation unique pour les joueurs existants. Glyphes 2 et 5 de Pixelify Sans redessinés ; dépendance Play modernisée. Règles, équilibrage et sauvegarde v15 inchangés.
+Depuis la 0.38.1 : auto-fusion étendue au coffre de camp (jusqu'à 8 fusions par passage, transferts strictement nécessaires puis restaurés si de la place se libère, coffre plafonné à 500 objets). XP des serments alignée sur l'Autel et la Statue : max(or indexé, 6 % du niveau courant, XP d'un monstre normal), soit environ 18 % de niveau par jour pour trois serments. Journaux d'auto-fusion et de dépôt traduits FR/EN. Sauvegarde v15 compatible.
 
 ### EN
 
-Since 0.37.17: reworked 8-screen onboarding (steps, comfort, source, gear, consumables, guardian, camp, Codex), interruptive Watcher's notes shown once per mechanic and per active game, and a revision mode that leaves the save untouched. One-time invitation for existing players. Pixelify Sans glyphs 2 and 5 redrawn; Play dependency updated. Rules, balance and save v15 unchanged.
+Since 0.38.1: auto-fusion now draws from the camp stash (up to 8 fusions per pass, only the strictly necessary items moved then restored if room frees up, stash capped at 500 items). Oath XP aligned with Altar and Statue: max(indexed gold, 6% of current level, one normal monster XP), about 18% of a level per day for three oaths. Auto-fusion and stash-move journal lines translated FR/EN. Save v15 compatible.
+
+## v0.39.0
+
+### FR
+
+Auto-fusion étendue au coffre de camp : elle puise les objets identifiés, non verrouillés et sans set nécessaires à un trio (8 fusions max par passage) et déplace au coffre le strict minimum d'objets non protégés, restaurés en fin de passage s'il reste de la place. XP des serments alignée sur l'Autel et la Statue (≈ 6 % du niveau par serment). Journaux FR/EN traduits. Règles et guide mis à jour ; sauvegarde v15 inchangée.
+
+### EN
+
+Auto-fusion now draws from the camp stash: it takes identified, unlocked, non-set items needed for a trio (up to 8 fusions per pass) and moves the strict minimum of unprotected items to the stash, restored at the end of the pass if room frees up. Oath XP aligned with Altar and Statue (~6% of a level per oath). FR/EN journal lines translated. Rules and guide updated; save v15 unchanged.
 
 ## v0.38.1
 

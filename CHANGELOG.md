@@ -1,5 +1,13 @@
 # Journal des versions
 
+## v0.39.0 - 21 décembre 2026
+- **Auto-fusion et coffre de camp** : hors sets et légendaires, jusqu'à **8 fusions par passage**, l'auto-fusion puise dans le coffre les objets identifiés, non verrouillés et sans set nécessaires à un trio ; elle déplace d'abord au coffre le strict minimum d'objets non protégés (jamais verrouillés, communs, ni la meilleure pièce d'inventaire pour leur emplacement ou d'un groupe de plus de 3 pièces), restaure en fin de passage les objets déplacés s'il reste de la place, et arrête les envois automatiques à **500 objets** dans le coffre.
+- **Journal bilingue** : nouvelles entrées « Auto-fusion · … » (repris du coffre, déplacé(s) au coffre, restauré(s) en inventaire) et « … déplacé au coffre », traduites en anglais à l'affichage sans changer le format brut.
+- **XP des serments** : `max(flatReward(or de base, palier) ; 6 % de xpNext(niveau) ; XP d'un monstre normal du palier courant)` ; l'ancienne XP égale à l'or reçu reste le plancher de début de partie (≈ 6 % du niveau par serment, ≈ 18 % par jour pour trois serments). Or, éclats et journée parfaite inchangés.
+- **Documentation** : `docs/règles.md` et `docs/règles.html` synchronisés (fusion/coffre, XP des serments) ; guide, manuel, assets embarqués, `docs/spec-auto-optimisation.md`, `docs/plan-equilibrage-consommables.md` et `docs/README.md` alignés ; badges 0.39.0.
+- **Inchangés** : autres règles et équilibrage, sauvegarde v15, télémétrie 8.
+- **Tests** : **415 / 415** (24 suites), lint Android OK, encodage propre, constantes (110 / 141) et documents alignés.
+
 ## v0.38.1 - 20 décembre 2026
 - **Capsules contextuelles interruptives (notes du veilleur)** : voile, interactions bloquées, pause d'interruption distincte de la pause joueur, file ordonnée ; validation par COMPRIS ou Retour puis reprise de l'action déclenchée. En-tête **NOTE DU VEILLEUR** / **WATCHER'S NOTE**.
 - **Déclencheurs corrigés** : Portail à l'ouverture du portail, Sorts à l'entrée en combat hors Chasse, Pression prioritaire et modale hors farm (ou capsule en attente si le combat se termine), Fusion / Objet non identifié / Coffre en attente dans leur dialogue porteur, Chasse au lancement effectif, Absence après le rapport ou le journal, Coffre de camp à l'ouverture ou à l'envoi au dépôt, Camp à l'ouverture, Auto-optimisation à la deuxième ouverture de l'inventaire, Serments dans Stats.
