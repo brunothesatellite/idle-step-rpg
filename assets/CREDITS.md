@@ -86,11 +86,13 @@ Les ressources ajoutées pour les biomes, les monstres et les objets viennent du
 - `item/weapon/` : `short_sword1`, `falchion1`, `eveningstar1`, `rapier1`, `quarterstaff`, `bullwhip2`, `greatsword3`, `hand_axe1`
 - `item/armour/` : `animal_skin1`, `ring_mail1`, `ice_dragon_armour`, `shadow_dragon_scale_mail`, `gold_dragon_armour`, `glove2`, `glove3`, `boots1_brown`, `boots2_jackboots`, `boots3_stripe`
 - `item/armour/headgear/` : `helmet2`, `helmet4`, `helmet5`, `helmet_art2`
-- `item/ring/` : `i-protection`, `i-slaying`, `i-r-poison`, `i-r-cold`
+- `item/ring/` : `i-protection`, `i-r-poison`, `i-r-cold`
 - `item/amulet/` : `i-warding`, `i-spirit`, `i-rage`
 - `item/misc/` : `misc_horn`, `misc_orb2`
 - `item/staff/` : `i-staff_earth`, `i-staff_cold`
 - `item/food/` : `beef_jerky`
+
+> `item/i-slaying.png` (utilisé par l'objet « Anneau des âmes ») a été redessiné comme création originale pour ce projet ; la tuile DCSS d'origine n'est plus utilisée.
 
 **Environnement**
 
