@@ -18,9 +18,17 @@ Ce que je voulais, et ce que je veux garder :
 
 - **Pas de publicité.** (bien que Franck Leboeuf qui veut vendre votre voiture m'aurait fait marrer dans le jeu)
 - **Pas d'achats in-app.** Tout est gratuit, et tout le restera, je suis un (presque) vieil imbécile qui a connu l'aube d'internet et qui croit encore au partage sans rémunération.
-- **Pas de contenu visuel généré par IA.** Les textes sont écrits à la main, j'écris mon code et la doc en m'aidant d'IA (VS Code / Opencode / Orca) - comme tout développeur en 2026, non ? Les visuels sont du pixel art, pas des images générées par IA. L'IA a servi au montage de la vidéo de présentation. En complément des travaux réalisés par l'IA, j'écris mes spécifications fonctionnelles et je déroule mes tests manuellement.
 - **Pas de collecte de données.** L'appli n'a pas de serveur à elle, pas de compte chez moi, pas d'analytics. Les pas sont lus localement sur votre téléphone (Santé Connect), ou via votre source Garmin (clé API Garmin personnelle à fournir à l'application) si vous choisissez cette option. Rien n'est revendu (mentions complètes ici : [Politique de confidentialité — DungeonStep).](https://brunothesatellite.github.io/idle-step-rpg/privacy/)
 - **Le code est entièrement disponible** sur GitHub. Vous pouvez lire, compiler, modifier, auditer (et corriger mes bugs !), forker.
+
+Note sur l'utilisation de l'IA
+- **Pas de contenu visuel généré par IA.** Tout est issue d'une librairie de Pixel Arts sous CC (voir https://github.com/brunothesatellite/idle-step-rpg/blob/main/LICENSES.md)
+- **Pas d'audio généré par IA.** Tout est généré procéduralement par scripts
+- **Pas de texte généré par IA.** J'ai écris le lore, le synopsis. Les noms de monstres traduits par Google Translate ont été vérifiés manuellement (mais il peut y avoir des erreurs)
+- **Les spécifications fonctionnelles ne sont pas générées par IA.** J'écrit moi même les spécifications fonctionnelles, logicielles, les règles et mécanique du jeu
+- **Le code est en partie généré par IA.** J'écris mon code  en m'aidant d'IA (VS Code / Opencode / Orca), principalement pour les aspects IHM, Android / Kotlin n'étant pas mon coeur de métier
+- **La documentation utilisateur est générée par IA.** Le manuel utilisateur, le guide complet, le résumé des règles. Oui, j'avoue c'est tellement pratique de mettre ça à jour automatiquement
+- **La vidéo de présentation a été montée par IA.** L'IA a servi au montage (assemblage des clip, synchronisation du texte avec l'audio) de la vidéo de présentation. 
 
 Au départ, c'était un projet perso pour moi pour me marrer et quelques amis coureurs. Ça a bien grandi, et je suis content de pouvoir le partager plus largement. Je ne gagne rien dessus (je ne suis pas prêt de rembourser les 25€ nécessaires à l'ouverture du compte Google Play Store); si ça vous amuse, c'est déjà beaucoup.
 
