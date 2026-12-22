@@ -25,8 +25,10 @@ Note sur l'utilisation de l'IA
 - **Pas de contenu visuel généré par IA.** Tout est issue d'une librairie de Pixel Arts sous CC (voir https://github.com/brunothesatellite/idle-step-rpg/blob/main/LICENSES.md)
 - **Pas d'audio généré par IA.** Tout est généré procéduralement par scripts
 - **Pas de texte généré par IA.** J'ai écris le lore, le synopsis. Les noms de monstres traduits par Google Translate ont été vérifiés manuellement (mais il peut y avoir des erreurs)
-- **Les spécifications fonctionnelles ne sont pas générées par IA.** J'écrit moi même les spécifications fonctionnelles, logicielles, les règles et mécanique du jeu
+- **Les spécifications fonctionnelles ne sont pas générées par IA.** J'écris moi même les spécifications fonctionnelles, logicielles, les règles et mécanique du jeu
 - **Le code est en partie généré par IA.** J'écris mon code  en m'aidant d'IA (VS Code / Opencode / Orca), principalement pour les aspects IHM, Android / Kotlin n'étant pas mon coeur de métier
+- **Les tests unitaires et la CI sont intégralement générés par IA.** 
+- **Les scénarios de tests fonctionnels et les tests de bout-en-bout, smoke test, etc. sont fait manuellement.** Car comme on dit, la confiance n'exclut pas le contrôle...
 - **La documentation utilisateur est générée par IA.** Le manuel utilisateur, le guide complet, le résumé des règles. Oui, j'avoue c'est tellement pratique de mettre ça à jour automatiquement
 - **La vidéo de présentation a été montée par IA.** L'IA a servi au montage (assemblage des clip, synchronisation du texte avec l'audio) de la vidéo de présentation. 
 
@@ -65,8 +67,10 @@ Note sur l'utilisation de l'IA
 - **Pas de contenu visuel généré par IA.** Tout est issue d'une librairie de Pixel Arts sous CC (voir https://github.com/brunothesatellite/idle-step-rpg/blob/main/LICENSES.md)
 - **Pas d'audio généré par IA.** Tout est généré procéduralement par scripts
 - **Pas de texte généré par IA.** J'ai écris le lore, le synopsis. Les noms de monstres traduits par Google Translate ont été vérifiés manuellement (mais il peut y avoir des erreurs)
-- **Les spécifications fonctionnelles ne sont pas générées par IA.** J'écrit moi même les spécifications fonctionnelles, logicielles, les règles et mécanique du jeu
+- **Les spécifications fonctionnelles ne sont pas générées par IA.** J'écris moi même les spécifications fonctionnelles, logicielles, les règles et mécanique du jeu
 - **Le code est en partie généré par IA.** J'écris mon code  en m'aidant d'IA (VS Code / Opencode / Orca), principalement pour les aspects IHM, Android / Kotlin n'étant pas mon coeur de métier
+- **Les tests unitaires et la CI sont intégralement générés par IA.** 
+- **Les scénarios de tests fonctionnels et les tests de bout-en-bout, smoke test, etc. sont fait manuellement.** Car comme on dit, la confiance n'exclut pas le contrôle...
 - **La documentation utilisateur est générée par IA.** Le manuel utilisateur, le guide complet, le résumé des règles. Oui, j'avoue c'est tellement pratique de mettre ça à jour automatiquement
 - **La vidéo de présentation a été montée par IA.** L'IA a servi au montage (assemblage des clip, synchronisation du texte avec l'audio) de la vidéo de présentation.
   
