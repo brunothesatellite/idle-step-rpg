@@ -607,7 +607,9 @@ data class HuntResult(
     val found: Int,
     val total: Int,
     val allFound: Int,
-    val allTotal: Int
+    val allTotal: Int,
+    /** Ordre d'apparition parmi les popups d'evenement. */
+    val seq: Long = 0L
 )
 
 @Serializable
@@ -826,7 +828,9 @@ data class GuardianVictorySummary(
     val milestoneGold: Int = 0,
     val milestoneShards: Int = 0,
     val firstVictory: Boolean = false,
-    val ending: Boolean = false
+    val ending: Boolean = false,
+    /** Ordre d'apparition parmi les popups d'evenement. */
+    val seq: Long = 0L
 )
 
 @Serializable
@@ -840,7 +844,9 @@ data class SpecialData(
     val shardCost: Int = 0,
     val rationCost: Int = 0,
     val offer: Item? = null,
-    val rewardText: String = ""
+    val rewardText: String = "",
+    /** Ordre d'apparition parmi les popups d'evenement. */
+    val seq: Long = 0L
 )
 
 @Serializable
@@ -852,7 +858,9 @@ data class ChestData(
     var goldMax: Int,
     var rarity: String = "uncommon",
     var expiresAt: Long = 0L,
-    var expiryNotified: Boolean = false
+    var expiryNotified: Boolean = false,
+    /** Ordre d'apparition parmi les popups d'evenement. */
+    var seq: Long = 0L
 )
 
 /** Dernier coup porté, pour l'affichage (événement transitoire). */
@@ -919,6 +927,10 @@ data class GameState(
     var offlineReport: OfflineReport? = null,
     /** Victoires de gardiens en attente de fermeture de l'écran de butin (FIFO). */
     var guardianVictoryQueue: List<GuardianVictorySummary> = emptyList(),
+    /** Compteur monotone pour ordonner les popups d'evenements de marche. */
+    var eventSeq: Long = 0L,
+    /** Sequence du portail du gardien courant, utilisee par la file des popups. */
+    var gateSeq: Long = 0L,
     var bossesToday: Int = 0,
     var smitesToday: Int = 0,
     var farmBossesToday: Int = 0,

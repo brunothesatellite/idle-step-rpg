@@ -1,9 +1,13 @@
 package com.brunothesatellite.idlesteprpg
 
 import com.brunothesatellite.idlesteprpg.data.CapsuleId
+import com.brunothesatellite.idlesteprpg.engine.ChestData
 import com.brunothesatellite.idlesteprpg.engine.FightData
 import com.brunothesatellite.idlesteprpg.engine.GameState
+import com.brunothesatellite.idlesteprpg.engine.GuardianVictorySummary
+import com.brunothesatellite.idlesteprpg.engine.HuntResult
 import com.brunothesatellite.idlesteprpg.engine.OfflineReport
+import com.brunothesatellite.idlesteprpg.engine.SpecialData
 import com.brunothesatellite.idlesteprpg.engine.SpecialOutcome
 import com.brunothesatellite.idlesteprpg.engine.defaultInventory
 import org.junit.Assert.assertEquals
@@ -15,6 +19,27 @@ import org.junit.Test
 class NavigationTest {
 
     private val item = defaultInventory().first()
+
+    private fun special(type: String, seq: Long = 1L) = SpecialData(
+        type = type,
+        title = type.uppercase(),
+        text = "Rencontre de test",
+        acceptLabel = "ACCEPTER",
+        seq = seq
+    )
+
+    private fun huntResult(seq: Long = 1L) = HuntResult(
+        mobId = "test_mob",
+        mobName = "Monstre de test",
+        outcome = "won",
+        hpPercent = 50,
+        biomeKey = "forge",
+        found = 1,
+        total = 2,
+        allFound = 1,
+        allTotal = 2,
+        seq = seq
+    )
 
     @Test
     fun defaultStateHasNoLayer() {
@@ -619,5 +644,202 @@ class NavigationTest {
                 GameState(offlineReport = report.copy(acknowledgedAt = 1L))
             ).not()
         )
+    }
+
+    @Test
+    fun allSpecialTypesWaitForTheOfflineReport() {
+        val report = OfflineReport(
+            days = 0, steps = 0, distanceMeters = 0, minutes = 10, acknowledgedAt = 0L
+        )
+        val ui = UiState()
+        listOf("autel", "source", "marchand", "statue", "risque").forEach { type ->
+            val state = GameState(
+                mode = "special",
+                special = special(type, seq = 1L),
+                offlineReport = report
+            )
+            assertEquals(
+                "type=$type",
+                listOf(RouteKind.OfflineReport),
+                ui.navigationLayers(state).map { it.kind }
+            )
+            assertEquals("type=$type", BackAction.OfflineReport, ui.backAction(state))
+
+            val resume = ui.copy(
+                nav = ui.nav.push(Route.Resume(ResumeUi(0L, ResumePhase.SIMULATING, "Garmin")))
+            )
+            assertFalse(
+                "type=$type",
+                resume.navigationLayers(state).any {
+                    it.kind == RouteKind.Special || it.kind == RouteKind.OfflineReport
+                }
+            )
+
+            val after = state.copy(offlineReport = report.copy(acknowledgedAt = 1L))
+            assertEquals(
+                "type=$type",
+                listOf(RouteKind.Special),
+                ui.navigationLayers(after).map { it.kind }
+            )
+            assertEquals("type=$type", BackAction.Special, ui.backAction(after))
+        }
+    }
+
+    @Test
+    fun allMarchEventsWaitForTheOfflineReport() {
+        val report = OfflineReport(
+            days = 0, steps = 0, distanceMeters = 0, minutes = 5, acknowledgedAt = 0L
+        )
+        val outcome = SpecialOutcome("Offrande acceptee", true)
+        val state = GameState(
+            mode = "gate",
+            special = special("autel", seq = 1L),
+            guardianVictoryQueue = listOf(GuardianVictorySummary(id = 1L, seq = 2L)),
+            huntResult = huntResult(seq = 3L),
+            chest = ChestData("bois", 150, goldMin = 1, goldMax = 2, seq = 4L),
+            gateSeq = 5L,
+            offlineReport = report
+        )
+        val ui = UiState().copy(
+            nav = NavState()
+                .push(Route.Chest)
+                .push(Route.SpecialResult(outcome))
+                .push(Route.BiomeSplash(BiomeSplashUi("forge", seq = 6L)))
+                .push(Route.ChapterCard(ChapterCardUi("act71", ChapterCardKind.ACT, seq = 7L)))
+        )
+        val layers = ui.navigationLayers(state).map { it.kind }
+        assertEquals(listOf(RouteKind.OfflineReport), layers)
+        assertEquals(BackAction.OfflineReport, ui.backAction(state))
+    }
+
+    @Test
+    fun pendingMarchEventsRevealOldestFirst() {
+        val ui = UiState()
+        val olderGuardian = GuardianVictorySummary(
+            id = 7L,
+            bossName = "Roi des Cryptes",
+            clearedFloor = 10,
+            resultingFloor = 11,
+            seq = 1L
+        )
+        val state = GameState(
+            mode = "walk",
+            special = special("autel", seq = 2L),
+            guardianVictoryQueue = listOf(olderGuardian),
+            huntResult = huntResult(seq = 3L)
+        )
+        assertEquals(
+            listOf(RouteKind.GuardianVictory),
+            ui.navigationLayers(state).map { it.kind }
+        )
+        assertEquals(BackAction.GuardianVictory, ui.backAction(state))
+
+        val afterGuardian = state.copy(guardianVictoryQueue = emptyList())
+        assertEquals(
+            listOf(RouteKind.Special),
+            ui.navigationLayers(afterGuardian).map { it.kind }
+        )
+        assertEquals(BackAction.Special, ui.backAction(afterGuardian))
+
+        val afterSpecial = afterGuardian.copy(special = null)
+        assertEquals(
+            listOf(RouteKind.HuntResult),
+            ui.navigationLayers(afterSpecial).map { it.kind }
+        )
+
+        val afterHunt = afterSpecial.copy(huntResult = null, mode = "gate", gateSeq = 4L)
+        assertEquals(
+            listOf(RouteKind.Gate),
+            ui.navigationLayers(afterHunt).map { it.kind }
+        )
+
+        val specialOlder = GameState(
+            mode = "walk",
+            special = special("source", seq = 2L),
+            guardianVictoryQueue = listOf(olderGuardian.copy(seq = 3L))
+        )
+        assertEquals(
+            listOf(RouteKind.Special),
+            ui.navigationLayers(specialOlder).map { it.kind }
+        )
+        assertEquals(
+            listOf(RouteKind.GuardianVictory),
+            ui.navigationLayers(specialOlder.copy(special = null)).map { it.kind }
+        )
+    }
+
+    @Test
+    fun chestAndUiEventsFollowTheSameChronologicalQueue() {
+        val state = GameState(
+            mode = "walk",
+            special = special("statue", seq = 1L),
+            chest = ChestData("bois", 150, goldMin = 1, goldMax = 2, seq = 2L)
+        )
+        val ui = UiState().copy(
+            nav = NavState()
+                .push(Route.Chest)
+                .push(Route.BiomeSplash(BiomeSplashUi("forge", seq = 3L)))
+                .push(Route.ChapterCard(ChapterCardUi("act71", ChapterCardKind.ACT, seq = 4L)))
+        )
+        assertEquals(listOf(RouteKind.Special), ui.navigationLayers(state).map { it.kind })
+
+        val afterSpecial = state.copy(special = null)
+        assertEquals(listOf(RouteKind.Chest), ui.navigationLayers(afterSpecial).map { it.kind })
+
+        val noChestNav = ui.copy(nav = ui.nav.remove(RouteKind.Chest))
+        assertEquals(
+            listOf(RouteKind.BiomeSplash),
+            noChestNav.navigationLayers(afterSpecial).map { it.kind }
+        )
+
+        val noSplashNav = noChestNav.copy(nav = noChestNav.nav.remove(RouteKind.BiomeSplash))
+        assertEquals(
+            listOf(RouteKind.ChapterCard),
+            noSplashNav.navigationLayers(afterSpecial).map { it.kind }
+        )
+    }
+
+    @Test
+    fun specialResultStaysImmediateBeforeTheNextQueuedEvent() {
+        val outcome = SpecialOutcome("Offrande acceptee", true)
+        val resultUi = UiState().copy(nav = NavState().push(Route.SpecialResult(outcome)))
+        val state = GameState(
+            mode = "walk",
+            special = special("autel", seq = 1L),
+            guardianVictoryQueue = listOf(GuardianVictorySummary(id = 2L, seq = 2L))
+        )
+        assertEquals(
+            listOf(RouteKind.SpecialResult),
+            resultUi.navigationLayers(state).map { it.kind }
+        )
+        assertEquals(BackAction.SpecialOutcome, resultUi.backAction(state))
+
+        val closed = resultUi.copy(nav = resultUi.nav.remove(RouteKind.SpecialResult))
+        assertEquals(
+            listOf(RouteKind.Special),
+            closed.navigationLayers(state).map { it.kind }
+        )
+    }
+
+    @Test
+    fun journalHidesPendingMarchEventsUntilClosed() {
+        val state = GameState(mode = "walk", special = special("marchand", seq = 1L))
+        val ui = UiState().withJournalOpen()
+        assertEquals(listOf(RouteKind.Journal), ui.navigationLayers(state).map { it.kind })
+        val closed = ui.copy(nav = ui.nav.remove(RouteKind.Journal))
+        assertEquals(listOf(RouteKind.Special), closed.navigationLayers(state).map { it.kind })
+    }
+
+    @Test
+    fun capsuleWaitsForPendingMarchEventPopups() {
+        val capsule = UiState(activeCapsule = CapsuleId.ABSENCE)
+        assertFalse(
+            capsule.capsuleHostEligible(
+                GameState(mode = "special", special = special("autel", seq = 1L))
+            )
+        )
+        assertFalse(capsule.capsuleHostEligible(GameState(huntResult = huntResult())))
+        assertFalse(capsule.capsuleHostEligible(GameState(mode = "gate")))
+        assertTrue(capsule.capsuleHostEligible(GameState(mode = "walk")))
     }
 }

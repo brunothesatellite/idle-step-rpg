@@ -257,23 +257,82 @@ data class NavState(val routes: List<Route> = emptyList()) {
     }
 }
 
+private data class PendingMarchEvent(val seq: Long, val route: Route)
+
+/** Routes d'evenement portees par la pile UI, a ordonner avec celles de l'etat. */
+private val QUEUED_EVENT_ROUTE_KINDS = setOf(
+    RouteKind.Chest,
+    RouteKind.BiomeSplash,
+    RouteKind.ChapterCard
+)
+
+/** Popups d'evenement qui ne doivent jamais etre rendus pendant le rapport/resume. */
+private val ABSENCE_DEFERRED_EVENT_KINDS = QUEUED_EVENT_ROUTE_KINDS + setOf(
+    RouteKind.Special,
+    RouteKind.SpecialResult,
+    RouteKind.GuardianVictory,
+    RouteKind.HuntResult,
+    RouteKind.Gate,
+    RouteKind.HuntAbandonConfirm
+)
+
+/**
+ * Prochain popup d'evenement de marche a afficher, du plus ancien au plus
+ * recent. Un seq nul (ancienne sauvegarde ou test) retombe sur l'ordre
+ * historique des couches, la plus haute gagnant.
+ */
+private fun UiState.pendingMarchEvent(state: GameState): PendingMarchEvent? {
+    val candidates = buildList {
+        state.special?.let { add(PendingMarchEvent(it.seq, Route.Special)) }
+        state.guardianVictoryQueue.forEach {
+            add(PendingMarchEvent(it.seq, Route.GuardianVictory(it)))
+        }
+        state.huntResult?.let { add(PendingMarchEvent(it.seq, Route.HuntResult)) }
+        if (state.mode == "gate") add(PendingMarchEvent(state.gateSeq, Route.Gate))
+        nav.find<Route.Chest>()?.let {
+            add(PendingMarchEvent(state.chest?.seq ?: 0L, it))
+        }
+        nav.find<Route.BiomeSplash>()?.let {
+            add(PendingMarchEvent(it.splash.seq, it))
+        }
+        nav.find<Route.ChapterCard>()?.let {
+            add(PendingMarchEvent(it.card.seq, it))
+        }
+    }
+    return candidates.minWithOrNull(
+        compareBy<PendingMarchEvent> { it.seq }
+            .thenByDescending { it.route.kind.ordinal }
+    )
+}
+
 /** Couches réellement visibles, de la plus basse à la plus haute. */
 fun UiState.navigationLayers(state: GameState): List<Route> {
+    val reportOpen = state.offlineReport?.acknowledgedAt == 0L
+    val reportPhase = reportOpen || nav.has(RouteKind.Resume)
+    val eventHead = if (!reportPhase && !nav.has(RouteKind.Journal) &&
+        !nav.has(RouteKind.SpecialResult)
+    ) {
+        pendingMarchEvent(state)?.route
+    } else {
+        null
+    }
     val present = buildList {
-        addAll(nav.routes)
+        addAll(
+            nav.routes.filterNot { route ->
+                if (reportPhase) route.kind in ABSENCE_DEFERRED_EVENT_KINDS
+                else route.kind in QUEUED_EVENT_ROUTE_KINDS
+            }
+        )
         if (!onboardingDone || onboardingRevision) add(Route.Onboarding)
-        state.special?.let { add(Route.Special) }
-        val reportOpen = state.offlineReport?.acknowledgedAt == 0L
-        if (reportOpen && !nav.has(RouteKind.Resume)) {
-            add(Route.OfflineReport)
+        if (reportPhase) {
+            if (reportOpen && !nav.has(RouteKind.Resume)) {
+                add(Route.OfflineReport)
+            }
+        } else {
+            eventHead?.let { add(it) }
         }
-        if (!reportOpen && !nav.has(RouteKind.Journal)) {
-            state.guardianVictoryQueue.firstOrNull()?.let { add(Route.GuardianVictory(it)) }
-        }
-        state.huntResult?.let { add(Route.HuntResult) }
         if (state.endingPending && !nav.has(RouteKind.EndingPreview)) add(Route.Ending)
         if (state.mode == "hunt") add(Route.HuntBanner)
-        if (state.mode == "gate") add(Route.Gate)
         dayBanner?.let { add(Route.DayBanner) }
     }.distinctBy { it.kind }
 
@@ -515,6 +574,9 @@ fun UiState.capsuleHostEligible(
     if (state.guardianVictoryQueue.isNotEmpty()) return false
     if (state.endingPending) return false
     if (state.offlineReport?.let { it.acknowledgedAt == 0L } == true) return false
+    if (state.special != null || state.huntResult != null ||
+        state.mode == "special" || state.mode == "gate"
+    ) return false
     // SORTS n'apparait que pendant un combat de gardien confirme (hors Chasse et farm).
     if (capsule == CapsuleId.SPELLS) return state.isSpellsCapsuleFight()
     val fight = state.fight
