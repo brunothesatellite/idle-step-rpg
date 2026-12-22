@@ -500,7 +500,7 @@ Une rencontre spéciale peut remplacer le combat normal à chaque point de comba
 | **Coffre scellé** (pari) | `max(100 ; 0,5 × or d'un monstre normal)` or | 45 % : gain de **3 × la mise** ; sinon mise perdue |
 
 - `flatReward(base)` applique le facteur de palier : `round(base × P(palier))`. `P` vaut le facteur milestone actuel jusqu'au palier 50, puis augmente de 3 % par palier, plafonné à ×12.
-- L'**Autel de braise** et la **Statue du serment** affichent leur récompense d'XP avec la part approximative du niveau courant (`≈12 % du niveau`, `≈6 % du niveau`). L'ancienne récompense reste un plancher pour préserver le début de partie.
+- L'**Autel de braise** et la **Statue du serment** affichent uniquement leurs gains (par exemple `+1,2 k XP` ou `+15 ferveur, +1 éclat, +1,2 k XP`), sans part du niveau. L'ancienne récompense reste un plancher pour préserver le début de partie.
 - Pour le pari, la mise vaut `max(100 ; round(0,5 × or d'un monstre normal au palier))` (l'or d'un monstre normal est celui du palier courant, hors élite) et le gain affiché vaut `3 × mise`.
 - Refuser ne coûte rien. Accepter sans la ressource requise est impossible.
 - Une rencontre en attente met la marche en pause (`mode special`).
@@ -732,6 +732,7 @@ Ouvert depuis un rejeu de l'écran de fin, l'écran des exploits lit la vue fig�
 - Tout combat actif hors gardien final (normal, farm ou combat de gardien) est terminé à la reprise sans consommer de pas, même si la réserve est vide ou que le budget hors ligne est nul ou épuisé ; son issue (victoire, butin ou défaite) compte dans le rapport.
 - Le combat du gardien final (L'Âme Première, palier 500) n'est jamais simulé hors ligne : au retour, le portail est restauré avec le même gardien (même nom, modificateur, capacité) à PV pleins, sans récompense ni défaite, et l'état du héros (PV, ferveur, horloge) est conservé. Le rapport indique l'arrêt au portail. Une synchronisation de fond (Garmin/Santé Connect) qui simule des pas ne touche pas non plus à ce combat en cours (aucun tick, aucun butin, aucune défaite).
 - Si un gardien a été vaincu hors ligne, son résumé de victoire est mis en file et son écran de butin s'affiche après la fermeture du rapport d'absence, et après le journal si celui-ci a été ouvert depuis le rapport ; le rapport d'absence et le journal le masquent tant qu'ils sont ouverts.
+- Au retour, le rapport d'absence s'affiche seul en premier : aucun popup de rencontre spéciale ou d'autre événement de marche ne le recouvre. Une fois fermé, les popups en attente s'affichent une par une, de la plus ancienne à la plus récente ; le résultat d'une rencontre reste immédiat après le choix du joueur.
 - Les Chasses et les annexes ne sont jamais simulées : elles sont annulées en conservant les blessures déjà subies et l'annexe redevient lançable.
 - Le rapport d'absence détaille pas consommés, combats, gardiens, or, paliers, niveaux, coffres, butin, consommables, rations, éclats, rencontres spéciales et défaites. Le rapport de synchronisation (Garmin/Santé Connect) reprend jours, pas, distance, combats, victimes, or, paliers, butin, rencontres spéciales et défaites.
 

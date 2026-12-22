@@ -76,6 +76,9 @@ private const val RESUME_SYNC_BUDGET_MS = 3_000L
 /** Au-delà, un import tardif est abandonné plutôt que d'attendre indéfiniment. */
 private const val RESUME_LATE_SYNC_MAX_MS = 60_000L
 
+/** Plage haute des séquences des popups purement UI (splash, carte de chapitre). */
+private const val UI_EVENT_SEQ_BASE = 1L shl 60
+
 /** Boss qui reçoivent une carte de première rencontre. */
 private val NAMED_BOSS_CARDS = setOf(
     "Mère des Abysses",
@@ -97,7 +100,9 @@ data class ResumeUi(
 data class BiomeSplashUi(
     val biomeKey: String,
     /** Vrai pour le tout premier biome d'une nouvelle partie. */
-    val first: Boolean = false
+    val first: Boolean = false,
+    /** Ordre d'apparition parmi les popups d'evenement. */
+    val seq: Long = 0L
 )
 
 /** Carte narrative : acte, boss, cap du 100 ou ouverture du chapitre II. */
@@ -109,7 +114,9 @@ data class ChapterCardUi(
     val act: Int = 0,
     val bossName: String = "",
     val bossIcon: String = "",
-    val bossFloor: Int = 0
+    val bossFloor: Int = 0,
+    /** Ordre d'apparition parmi les popups d'evenement. */
+    val seq: Long = 0L
 )
 
 data class UiState(
@@ -216,6 +223,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     private var lastBiomeKey: String = ""
     private var lastMusicKey: String = ""
     private val chapterCardsHandled = mutableSetOf<String>()
+    private var uiEventSeq = 0L
     private var lastAutosaveAt: Long = 0L
     private var lastSavedFloor: Int = -1
     private var lastSavedLevel: Int = -1
@@ -233,6 +241,11 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
 
     private fun onboardingBusy(): Boolean =
         _ui.value.onboardingRevision || !_ui.value.onboardingDone
+
+    private fun nextUiEventSeq(): Long {
+        uiEventSeq += 1L
+        return UI_EVENT_SEQ_BASE + uiEventSeq
+    }
 
     init {
         if (!container.settings.onboardingDone && container.settings.onboardingRevision) {
@@ -382,9 +395,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                 val currentBiome = biomeKeyFor(game.value.floor)
                 if (currentBiome != lastBiomeKey) {
                     lastBiomeKey = currentBiome
-                    if (!reportOpen && !resuming && chapterCardFor(game.value) == null) {
-                        queueBiomeSplash(currentBiome)
-                    }
+                    queueBiomeSplash(currentBiome)
                 }
                 maybeQueueChapterCard()
                 delay(stepMs)
@@ -680,7 +691,8 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         if (game.value.offlineReport?.acknowledgedAt == 0L) return
         if (game.value.guardianVictoryQueue.isNotEmpty()) return
         val card = chapterCardFor(game.value) ?: return
-        _ui.update { it.copy(nav = it.nav.push(Route.ChapterCard(card))) }
+        val seq = nextUiEventSeq()
+        _ui.update { it.copy(nav = it.nav.push(Route.ChapterCard(card.copy(seq = seq)))) }
     }
 
     fun dismissChapterCard() {
@@ -699,11 +711,12 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     /** Affiche le splash après un court délai (pour laisser mourir le gardien). */
     private fun queueBiomeSplash(biomeKey: String, delayMs: Long = 500L) {
         biomeSplashJob?.cancel()
+        val seq = nextUiEventSeq()
         biomeSplashJob = viewModelScope.launch {
             if (delayMs > 0L) delay(delayMs)
             while (visible && _ui.value.activeCapsule != null) delay(100)
             if (!visible) return@launch
-            _ui.update { it.copy(nav = it.nav.push(Route.BiomeSplash(BiomeSplashUi(biomeKey)))) }
+            _ui.update { it.copy(nav = it.nav.push(Route.BiomeSplash(BiomeSplashUi(biomeKey, seq = seq)))) }
         }
     }
 
@@ -714,8 +727,9 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         container.ambientMusic.setBiome(lastMusicKey)
         biomeSplashJob?.cancel()
         if (!visible) return
+        val seq = nextUiEventSeq()
         _ui.update {
-            it.copy(nav = it.nav.push(Route.BiomeSplash(BiomeSplashUi(biomeKey, first = first))))
+            it.copy(nav = it.nav.push(Route.BiomeSplash(BiomeSplashUi(biomeKey, first = first, seq = seq))))
         }
     }
 
@@ -2215,6 +2229,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun openChest() {
+        if (game.value.offlineReport?.acknowledgedAt == 0L) return
         if (game.value.chest != null) {
             _ui.update { it.withChestOpen() }
             if (game.value.fight == null) enqueueCapsule(CapsuleId.CHEST)

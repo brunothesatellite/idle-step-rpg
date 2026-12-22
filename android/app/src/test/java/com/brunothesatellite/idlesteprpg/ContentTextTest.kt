@@ -16,13 +16,13 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 class ContentTextTest {
 
-    private fun englishStrings(): Map<String, String> {
+    private fun strings(folder: String): Map<String, String> {
         val candidates = listOf(
-            File("src/main/res/values/strings.xml"),
-            File("app/src/main/res/values/strings.xml"),
-            File("android/app/src/main/res/values/strings.xml")
+            File("src/main/res/$folder/strings.xml"),
+            File("app/src/main/res/$folder/strings.xml"),
+            File("android/app/src/main/res/$folder/strings.xml")
         )
-        val file = candidates.firstOrNull { it.isFile } ?: error("values/strings.xml introuvable")
+        val file = candidates.firstOrNull { it.isFile } ?: error("$folder/strings.xml introuvable")
         val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
         val nodes = document.getElementsByTagName("string")
         val strings = mutableMapOf<String, String>()
@@ -32,6 +32,8 @@ class ContentTextTest {
         }
         return strings
     }
+
+    private fun englishStrings(): Map<String, String> = strings("values")
 
     private fun englishStringGetter(): (Int, Any) -> String {
         val strings = englishStrings()
@@ -110,5 +112,15 @@ class ContentTextTest {
         val strings = englishStrings()
         assertEquals("%1\$s moved to stash", strings["journal_sent_to_stash"])
         assertEquals("Auto-fusion · %1\$s", strings["journal_auto_fusion"])
+    }
+
+    @Test
+    fun specialRewardTemplatesDoNotMentionLevelShare() {
+        val fr = strings("values-fr")
+        val en = strings("values")
+        assertEquals("+%1\$s XP", fr["content_special_autel_reward"])
+        assertEquals("+15 ferveur, +1 éclat, +%1\$s XP", fr["content_special_statue_reward"])
+        assertEquals("+%1\$s XP", en["content_special_autel_reward"])
+        assertEquals("+15 fervour, +1 shard, +%1\$s XP", en["content_special_statue_reward"])
     }
 }

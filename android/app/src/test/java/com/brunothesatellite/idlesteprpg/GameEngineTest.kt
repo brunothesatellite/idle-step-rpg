@@ -2034,6 +2034,25 @@ class GameEngineTest {
         assertNull(state.special)
         assertEquals("walk", state.mode)
         assertEquals(50, state.xp)
+        assertEquals("Ferveur +15 · +1 éclat · +50 XP", outcome.text)
+    }
+
+    @Test
+    fun specialEncounterResolvesAltarWithoutLevelPercent() {
+        val state = GameState().copy(floor = 189, level = 126, shards = 2, mode = "special")
+        state.special = SpecialData(
+            type = "autel",
+            title = "AUTEL DE BRAISE",
+            text = "Test",
+            acceptLabel = "OFFRIR 2 ÉCLATS",
+            shardCost = 2
+        )
+        val outcome = GameEngine.resolveSpecial(state, true)
+        assertTrue(outcome.good)
+        assertTrue(outcome.text.startsWith("Offrande acceptée · +"))
+        assertTrue(outcome.text.endsWith(" XP"))
+        assertTrue(!outcome.text.contains("%"))
+        assertTrue(!outcome.text.contains("niveau"))
     }
 
     @Test
@@ -3632,6 +3651,36 @@ class GameEngineTest {
         assertEquals(1, allowed.smitesToday)
         assertTrue(allowed.fight!!.smiteWin)
         assertFalse(GameEngine.spellAvailable(allowed, "smite"))
+    }
+
+    @Test
+    fun eventSequencesSurviveJsonRoundTrip() {
+        val state = GameState().apply {
+            eventSeq = 12L
+            gateSeq = 11L
+            special = SpecialData(
+                type = "source",
+                title = "SOURCE CLAIRE",
+                text = "Une eau tiède miroite entre les dalles.",
+                acceptLabel = "BOIRE · 1 RATION",
+                seq = 12L
+            )
+            chest = ChestData(
+                type = "bois", quota = 150, goldMin = 40, goldMax = 80, seq = 9L
+            )
+            guardianVictoryQueue = listOf(
+                com.brunothesatellite.idlesteprpg.engine.GuardianVictorySummary(
+                    id = 8L, seq = 10L
+                )
+            )
+        }
+        val json = Json { encodeDefaults = true; ignoreUnknownKeys = true }
+        val restored = json.decodeFromString<GameState>(json.encodeToString(state))
+        assertEquals(12L, restored.eventSeq)
+        assertEquals(11L, restored.gateSeq)
+        assertEquals(12L, restored.special?.seq)
+        assertEquals(9L, restored.chest?.seq)
+        assertEquals(10L, restored.guardianVictoryQueue.single().seq)
     }
 
 }
