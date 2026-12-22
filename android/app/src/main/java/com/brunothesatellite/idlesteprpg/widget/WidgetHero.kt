@@ -21,9 +21,15 @@ object WidgetHero {
     private const val SIZE = 192
     private const val FILE_NAME = "widget_hero.png"
 
+    /**
+     * À incrémenter lorsqu'un asset de paper doll est retouché sans changer de
+     * chemin, afin d'invalider le PNG mis en cache par le widget.
+     */
+    private const val VISUAL_REVISION = 2
+
     /** Change dès qu'une pièce d'équipement change de visuel. */
     fun signature(state: GameState): String =
-        state.equipment
+        "v$VISUAL_REVISION|" + state.equipment
             .sortedBy { it.slot }
             .joinToString("|") {
                 if (USE_LEGACY_PAPER_DOLL) {
