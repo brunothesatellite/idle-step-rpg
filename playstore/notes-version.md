@@ -2,15 +2,25 @@
 
 Notes courtes « Nouveautés » à coller dans la Play Console. Une entrée par version depuis la **0.29.0**. Limite Google Play : **500 caractères par langue**.
 
-## Résumé depuis la 0.38.1
+## Résumé depuis la 0.40.1
 
 ### FR
 
-Depuis la 0.38.1 : auto-fusion au coffre et valorisation manuelle (fusion, doublons de sets, vente/démontage), XP des serments alignée sur l'Autel/Statue, capsule SORTS limitée au combat de gardien. Écran de fin enrichi (instantané figé, paper doll, serments détaillés, rejeu depuis Réglages) ; reprise après absence fiabilisée ; sauvegarde v16 migrée automatiquement.
+Depuis la 0.40.1 : écran de fin enrichi (instantané figé, paper doll, serments détaillés, exploits, rejeu depuis Réglages), reprise après absence fiabilisée (combats résolus, gardien final au portail, rapport avant les événements) et sauvegarde v16 migrée automatiquement. Popups Autel/Statue sans part du niveau, icône de l'Anneau des âmes redessinée, documentations et politique de confidentialité mises à jour.
 
 ### EN
 
-Since 0.38.1: stash auto-fusion and manual valorization (duplicate fusion, set duplicates, sell/dismantle), oath XP aligned with Altar/Statue, SORTS capsule limited to guardian fights. Enriched ending screen (frozen snapshot, paper doll, detailed oaths, replay from Settings); offline resume fixes; save v16 migrates automatically.
+Since 0.40.1: enriched ending screen (frozen snapshot, paper doll, detailed oaths, achievements, replay from Settings), hardened offline resume (active fights settled, final boss at the gate, report before events) and save v16 auto-migration. Altar/Statue popups no longer show level share, Ring of Souls icon redrawn, documentation and privacy policy updated.
+
+## v0.41.1
+
+### FR
+
+Popups Autel de braise et Statue du Serment : part du niveau retirée, seuls les gains s'affichent (+X XP). Reprise après absence : le rapport s'affiche seul avant les popups d'événements de marche, ordonnés du plus ancien au plus récent ; capsule ABSENCE retardée et splash de biome conservé. Icône de l'Anneau des âmes redessinée (5 raretés + widget). Politique de confidentialité : favicons ; template d'issue Bug. Règles, guide et manuel à jour ; sauvegarde v16 inchangée.
+
+### EN
+
+Altar of Embers and Oath Statue popups: level share removed, only gains shown (+X XP). Offline resume: the report displays alone before walking-event popups, ordered oldest to newest; ABSENCE capsule delayed and biome splash kept. Ring of Souls icon redrawn (5 rarities + widget). Privacy policy: favicons; Bug issue template. Rules, guide and manual updated; save v16 unchanged.
 
 ## v0.41.0
 

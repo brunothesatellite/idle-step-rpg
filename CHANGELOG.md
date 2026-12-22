@@ -1,5 +1,13 @@
 # Journal des versions
 
+## v0.41.1 - 22 décembre 2026
+- **Popups de rencontre** : l'Autel de braise et la Statue du Serment affichent uniquement leurs gains (`+X XP`, `+15 ferveur, +1 éclat, +X XP`), sans part approximative du niveau, dans les popups et les messages de résolution FR/EN ; règles et guide alignés.
+- **Reprise après absence** : le rapport d'absence s'affiche seul en premier ; les popups d'événements de marche en attente suivent un par un, du plus ancien au plus récent (compteur `eventSeq` et champs `seq` avec valeurs par défaut) ; résultat de rencontre immédiat après le choix, capsule ABSENCE retardée, splash de biome conservé.
+- **Icône de l'Anneau des âmes** : icône pixel-art originale redessinée pour `item/i-slaying.png` et les cinq raretés, reprise dans le widget et la planche d'équipement ; `assets/CREDITS.md` mis à jour.
+- **Documentation et dépôt** : favicons sur `privacy/index.html`, détail des appels réseau Garmin dans la politique de confidentialité, liens dans les pitchs, template d'issue Bug ; badges 0.41.1.
+- **Inchangés** : règles de jeu, équilibrage, sauvegarde v16, télémétrie 9.
+- **Tests** : **464 / 464** (26 suites), lint Android OK, encodage propre, constantes (110 / 141) et documents alignés.
+
 ## v0.41.0 - 21 décembre 2026
 - **Écran de fin enrichi** : instantané figé `endingSnapshot` capturé une seule fois à la victoire du palier 500 (paper doll de Kaelen et équipement figé, dossier du héros, grande traversée, télémétrie et carnet de route, premier essai exact `bossFirstTryFloors`, serments détaillés, exploits, gardiens 481-500, butin & reliques, jalons, export HTML depuis l'instantané). Reste figé après CONTINUER SANS FIN.
 - **Écrans de détail** : **Serments** plein écran (3 indicateurs, top 3, 24 serments par famille avec `× N`) et **Exploits** s'ouvrent au-dessus du bilan sans le fermer ; en rejeu, ils lisent la vue figée.
