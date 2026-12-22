@@ -92,6 +92,12 @@ object GameEngine {
         if (state.gameClockMs <= 0L) state.gameClockMs = System.currentTimeMillis()
     }
 
+    /** Reserve le prochain rang d'apparition d'un evenement de marche. */
+    private fun nextEventSeq(state: GameState): Long {
+        state.eventSeq += 1L
+        return state.eventSeq
+    }
+
     fun migrate(state: GameState): GameState {
         // v13 → v14 : les anciens timers étaient en heure réelle. On démarre
         // l'horloge de jeu à l'instant courant ; les deadlines encore futures
@@ -1007,6 +1013,7 @@ object GameEngine {
         state.pendingBoss = bossFightForGate(fight)
         state.fight = null
         state.mode = "gate"
+        state.gateSeq = nextEventSeq(state)
         state.lastFightWon = null
     }
 
@@ -1503,6 +1510,7 @@ object GameEngine {
                 )
             }
         }
+        state.special = state.special?.copy(seq = nextEventSeq(state))
         state.mode = "special"
         state.journal = addJournal(state, "Rencontre : ${state.special?.title ?: ""}", "neutral")
         return true
@@ -2395,7 +2403,8 @@ object GameEngine {
             found = mobs.count { isMobDiscovered(state, it.id) },
             total = mobs.size,
             allFound = all.count { isMobDiscovered(state, it.id) },
-            allTotal = all.size
+            allTotal = all.size,
+            seq = nextEventSeq(state)
         )
     }
 
@@ -2425,6 +2434,7 @@ object GameEngine {
         state.pendingBoss = makeBoss(state)
         state.bossRerolled = false
         state.mode = "gate"
+        state.gateSeq = nextEventSeq(state)
         state.journal = addJournal(state, "Portail du gardien — ${state.pendingBoss?.enemyName}", "neutral")
     }
 
@@ -3728,7 +3738,8 @@ object GameEngine {
                 milestoneGold = summaryMilestoneGold,
                 milestoneShards = summaryMilestoneShards,
                 firstVictory = firstBossVictory,
-                ending = summaryEnding
+                ending = summaryEnding,
+                seq = nextEventSeq(state)
             )
             checkOaths(state)
             val maxHp = statsOf(state).maxHp.toDouble()
@@ -3926,10 +3937,11 @@ object GameEngine {
             else -> "runique"
         }
         val expires = System.currentTimeMillis() + CHEST_LIFETIME_MS
+        val seq = nextEventSeq(state)
         val chest = when (type) {
-            "bois" -> ChestData("bois", 150, goldMin = 40, goldMax = 80, rarity = "uncommon", expiresAt = expires)
-            "fer" -> ChestData("fer", 400, goldMin = 130, goldMax = 220, rarity = "rare", expiresAt = expires)
-            else -> ChestData("runique", 900, goldMin = 380, goldMax = 550, rarity = "epic", expiresAt = expires)
+            "bois" -> ChestData("bois", 150, goldMin = 40, goldMax = 80, rarity = "uncommon", expiresAt = expires, seq = seq)
+            "fer" -> ChestData("fer", 400, goldMin = 130, goldMax = 220, rarity = "rare", expiresAt = expires, seq = seq)
+            else -> ChestData("runique", 900, goldMin = 380, goldMax = 550, rarity = "epic", expiresAt = expires, seq = seq)
         }
         if (state.chest == null) {
             state.chest = chest
