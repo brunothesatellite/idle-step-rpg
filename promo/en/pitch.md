@@ -18,10 +18,18 @@ What I wanted, and what I want to keep:
 
 - **No advertising.** (I really hate that!)
 - **No in-app purchases.** Everything is free, and everything will stay free. I'm an (almost) old fool who saw the dawn of the internet and still believes in sharing without payment.
-- **No AI-generated image content.** The texts are written by hand; I do write my code and docs with AI help (VS Code / Opencode / Orca) — like every developer in 2026, right? The visuals are pixel art, not generated images. Promotional video editing was made with the help of AI (python scripting). I still write my functionnal specifications and perform manual testing.
 - **No data collection.** The app has no server of its own, no account with me, no analytics. Steps are read locally on your phone (Health Connect), or through your Garmin source (your own Garmin API key, which you provide to the app) if you choose that option. Nothing is resold. Statement regarding (non) usage of your personnal data (in French sorry): [Politique de confidentialité — DungeonStep)](https://brunothesatellite.github.io/idle-step-rpg/privacy/)
 - **The code is fully available** on GitHub. You can read it, build it, modify it, audit it (and fix my bugs!), fork it.
 
+Note on AI Usage
+- **No AI-generated visual content.** Everything comes from a library of pixel art under a Creative Commons license (see https://github.com/brunothesatellite/idle-step-rpg/blob/main/LICENSES.md).
+- **No AI-generated audio.** Everything is generated procedurally via scripts.
+- **No AI-generated text.** I wrote the lore and the synopsis myself. Monster names translated via Google Translate have been manually verified (though errors may still exist).
+- **Functional specifications are not AI-generated.** I write the functional and software specifications, as well as the game rules and mechanics, myself.
+- **The code is partially AI-generated.** I write my code with the help of AI (VS Code / OpenCode / Orca), primarily for UI/UX aspects, as Android/Kotlin development is not my core area of ​​expertise.
+- **User documentation is AI-generated.** This includes the user manual, the comprehensive guide, and the summary of rules—admittedly, it is incredibly convenient to have these updated automatically.
+- **The presentation video was edited using AI.** AI was used for the editing process (assembling clips and synchronizing text with audio) for the presentation video.
+  
 At first it was a personal project for me and a few runner friends. It has grown a lot, and I'm happy to share it more widely. I make nothing from it (I'm not about to repay the €25 needed to open the Google Play Store account); if it entertains you, that's already a lot.
 
 Two ways to install it:
@@ -52,6 +60,15 @@ Statement regarding (non) usage of your personnal data (in French sorry): [Poli
 Presentation video: https://www.youtube.com/shorts/E51AA6Y6Rg8
 
 If you try it, I'd love your feedback.
+
+Note on AI Usage
+- **No AI-generated visual content.** Everything comes from a library of pixel art under a Creative Commons license (see https://github.com/brunothesatellite/idle-step-rpg/blob/main/LICENSES.md).
+- **No AI-generated audio.** Everything is generated procedurally via scripts.
+- **No AI-generated text.** I wrote the lore and the synopsis myself. Monster names translated via Google Translate have been manually verified (though errors may still exist).
+- **Functional specifications are not AI-generated.** I write the functional and software specifications, as well as the game rules and mechanics, myself.
+- **The code is partially AI-generated.** I write my code with the help of AI (VS Code / OpenCode / Orca), primarily for UI/UX aspects, as Android/Kotlin development is not my core area of ​​expertise.
+- **User documentation is AI-generated.** This includes the user manual, the comprehensive guide, and the summary of rules—admittedly, it is incredibly convenient to have these updated automatically.
+- **The presentation video was edited using AI.** AI was used for the editing process (assembling clips and synchronizing text with audio) for the presentation video.
 
 ## Screenshots (in this folder)
 
