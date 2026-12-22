@@ -1452,14 +1452,13 @@ object GameEngine {
         state.special = when (type) {
             "autel" -> {
                 val xp = altarXp(state.floor, state.level)
-                val pct = specialXpLevelPercent(xp, state.level)
                 SpecialData(
                     type = type,
                     title = "AUTEL DE BRAISE",
                     text = "Une flamme ancienne réclame deux éclats d'âme.",
                     acceptLabel = "OFFRIR 2 ÉCLATS",
                     shardCost = 2,
-                    rewardText = "+$xp XP (≈$pct % du niveau)"
+                    rewardText = "+$xp XP"
                 )
             }
             "source" -> SpecialData(
@@ -1499,14 +1498,13 @@ object GameEngine {
             }
             else -> {
                 val xp = statueXp(state.floor, state.level)
-                val pct = specialXpLevelPercent(xp, state.level)
                 SpecialData(
                     type = type,
                     title = "STATUE DU SERMENT",
                     text = "La pierre garde la chaleur des serments tenus.",
                     acceptLabel = "PRIER · ${flatReward(100, state.floor)} OR",
                     goldCost = flatReward(100, state.floor),
-                    rewardText = "+15 ferveur, +1 éclat, +$xp XP (≈$pct % du niveau)"
+                    rewardText = "+15 ferveur, +1 éclat, +$xp XP"
                 )
             }
         }
@@ -1527,9 +1525,8 @@ object GameEngine {
                 "autel" -> outcome = if (state.shards >= special.shardCost) {
                     state.shards -= special.shardCost
                     val xp = altarXp(state.floor, state.level)
-                    val pct = specialXpLevelPercent(xp, state.level)
                     gainXp(state, xp)
-                    SpecialOutcome("Offrande acceptée · +$xp XP (≈$pct % du niveau)", true)
+                    SpecialOutcome("Offrande acceptée · +$xp XP", true)
                 } else {
                     SpecialOutcome("2 éclats requis.", false)
                 }
@@ -1559,9 +1556,8 @@ object GameEngine {
                     state.ferveurDecayAt = state.lastStepAt
                     state.shards = min(MAX_SHARDS, state.shards + 1)
                     val xp = statueXp(state.floor, state.level)
-                    val pct = specialXpLevelPercent(xp, state.level)
                     gainXp(state, xp)
-                    SpecialOutcome("Ferveur +15 · +1 éclat · +$xp XP (≈$pct % du niveau)", true)
+                    SpecialOutcome("Ferveur +15 · +1 éclat · +$xp XP", true)
                 } else {
                     SpecialOutcome("${special.goldCost} or requis.", false)
                 }

@@ -6,7 +6,6 @@ import androidx.compose.ui.platform.LocalContext
 import com.brunothesatellite.idlesteprpg.R
 import com.brunothesatellite.idlesteprpg.engine.altarXp
 import com.brunothesatellite.idlesteprpg.engine.flatReward
-import com.brunothesatellite.idlesteprpg.engine.specialXpLevelPercent
 import com.brunothesatellite.idlesteprpg.engine.statueXp
 
 /* Catalogue de contenu généré depuis les modèles du moteur.
@@ -884,8 +883,7 @@ fun specialReward(
         val xp = altarXp(floor, level)
         res.getString(
             R.string.content_special_autel_reward,
-            formatCompact(xp),
-            specialXpLevelPercent(xp, level)
+            formatCompact(xp)
         )
     }
     "source" -> res.getString(R.string.content_special_source_reward)
@@ -893,8 +891,7 @@ fun specialReward(
         val xp = statueXp(floor, level)
         res.getString(
             R.string.content_special_statue_reward,
-            formatCompact(xp),
-            specialXpLevelPercent(xp, level)
+            formatCompact(xp)
         )
     }
     "risque" -> res.getString(

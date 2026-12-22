@@ -2034,6 +2034,25 @@ class GameEngineTest {
         assertNull(state.special)
         assertEquals("walk", state.mode)
         assertEquals(50, state.xp)
+        assertEquals("Ferveur +15 · +1 éclat · +50 XP", outcome.text)
+    }
+
+    @Test
+    fun specialEncounterResolvesAltarWithoutLevelPercent() {
+        val state = GameState().copy(floor = 189, level = 126, shards = 2, mode = "special")
+        state.special = SpecialData(
+            type = "autel",
+            title = "AUTEL DE BRAISE",
+            text = "Test",
+            acceptLabel = "OFFRIR 2 ÉCLATS",
+            shardCost = 2
+        )
+        val outcome = GameEngine.resolveSpecial(state, true)
+        assertTrue(outcome.good)
+        assertTrue(outcome.text.startsWith("Offrande acceptée · +"))
+        assertTrue(outcome.text.endsWith(" XP"))
+        assertTrue(!outcome.text.contains("%"))
+        assertTrue(!outcome.text.contains("niveau"))
     }
 
     @Test
