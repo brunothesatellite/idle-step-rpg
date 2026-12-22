@@ -500,7 +500,7 @@ Une rencontre spéciale peut remplacer le combat normal à chaque point de comba
 | **Coffre scellé** (pari) | `max(100 ; 0,5 × or d'un monstre normal)` or | 45 % : gain de **3 × la mise** ; sinon mise perdue |
 
 - `flatReward(base)` applique le facteur de palier : `round(base × P(palier))`. `P` vaut le facteur milestone actuel jusqu'au palier 50, puis augmente de 3 % par palier, plafonné à ×12.
-- L'**Autel de braise** et la **Statue du serment** affichent leur récompense d'XP avec la part approximative du niveau courant (`≈12 % du niveau`, `≈6 % du niveau`). L'ancienne récompense reste un plancher pour préserver le début de partie.
+- L'**Autel de braise** et la **Statue du serment** affichent uniquement leurs gains (par exemple `+1,2 k XP` ou `+15 ferveur, +1 éclat, +1,2 k XP`), sans part du niveau. L'ancienne récompense reste un plancher pour préserver le début de partie.
 - Pour le pari, la mise vaut `max(100 ; round(0,5 × or d'un monstre normal au palier))` (l'or d'un monstre normal est celui du palier courant, hors élite) et le gain affiché vaut `3 × mise`.
 - Refuser ne coûte rien. Accepter sans la ressource requise est impossible.
 - Une rencontre en attente met la marche en pause (`mode special`).
